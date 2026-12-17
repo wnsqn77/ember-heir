@@ -231,7 +231,7 @@ function level(w, h, f) {
     plat(x0, x1, y) { for (let x = x0; x <= x1; x++) if (inb(x, y)) g[y][x] = '='; },
     ladder(x, y0, y1) { for (let y = y0; y <= y1; y++) if (inb(x, y)) g[y][x] = 'H'; },
     put(x, y, ch) { if (inb(x, y)) g[y][x] = ch; },
-    top(x) { for (let y = 0; y < h; y++) if (g[y][x] === '#') return y; return h; },
+    top(x) { for (let y = 1; y < h; y++) if (g[y][x] === '#' && g[y - 1][x] !== '#') return y; return h; }, // first ground surface below air (skips ceilings)
     on(x, ch) { A.put(x, A.top(x) - 1, ch); }, // place on the ground surface
   };
   f(A);
@@ -324,5 +324,98 @@ MAPS.forest = {
     'Q': TRIG(() => treantScene(), { w: 1, cond: () => !P.flags.ember1 }),
     'A': { e: { type: 'obj', id: 'altar1', prop: 'altar', fire: () => !P.flags.ember1, fireY: 40, fireS: 1.3, fireCols: () => ICE.concat(['#fff']), talk: async () => say('', P.flags.ember1 ? '바람의 사당. 이제 고요하다.' : '사당 위에서 얼어붙은 불씨가 희미하게 깜빡인다.') } },
     'B': { e: { type: 'sp', id: 'arena' } },
+  },
+};
+
+// ======================= EMBER MINES =======================
+const minesNPCs = {
+  'N': NPC('beni', 'merchant', '떠돌이 상인 베니', async () => {
+    await say('떠돌이 상인 베니', '흐흐, 이런 곳에서 손님이라니! 광부들 상대로 장사하다 얼음에 갇혀버렸지 뭐야. 구경이나 하고 가.');
+    await openShop(['potion', 'hipotion', 'ether', 'hiether', 'antidote', 'bomb', 'heatgem', 'warp', 'staff2', 'sword2', 'armor2', 'pendant'], '베니의 노점');
+  }, { face: 1 }),
+  'O': NPC('bold', 'miner', '광부 볼드', async () => {
+    const f = P.flags;
+    if (f.minerDone) { await say('볼드', '다리가 다 나으면 이 광산을 다시 열 거야. 그때 불꽃 광석 공짜로 줄게!'); return; }
+    f.minerQ = 1;
+    await say('볼드', '으윽… 낙석에 다리가 깔려서… 꼼짝도 못 하겠어. 혹시… 회복 물약 하나만 나눠줄 수 있겠나?');
+    if (!(P.inv.potion > 0)) { await say('', '회복 물약이 없다… (상인 베니에게서 살 수 있을 것 같다)'); return; }
+    if (await choose(['회복 물약을 준다', '나중에'], { cancel: 1 }) !== 0) return;
+    P.inv.potion--; Snd.sfx('heal');
+    await say('볼드', '후우… 살았다! 고맙네, 젊은 화염술사. 이거라도 받아 주게.');
+    await give('charm'); f.minerDone = 1;
+    await say('볼드', '그리고 하나 알려주지. 맨 아래 옛 제단에 용암 마수가 살아. 불을 먹고 자라는 놈이라 불꽃이 잘 안 먹혀. 물약을 넉넉히 챙겨 가게.');
+  }, { face: -1 }),
+};
+MAPS.mines1 = {
+  name: '잿불 광산 · 상층', theme: 'cave', bg: 'cave', music: 'cave', warpOk: 1,
+  right: ['mines2', 'L'],
+  dark: 0.45, darkCol: '18,8,4',
+  rows: level(112, 18, A => {
+    A.fill(0, 0, 111, 1, '#');
+    A.ground(0, 20, 14); A.ground(21, 26, 12); A.ground(27, 38, 14); A.plat(30, 35, 10);
+    A.ground(39, 46, 16); A.fill(39, 15, 46, 15, '~'); A.plat(40, 45, 11);
+    A.ground(47, 60, 14); A.ladder(55, 6, 13); A.plat(51, 59, 6); A.fill(50, 2, 60, 3, '#');
+    A.ground(61, 70, 15); A.fill(62, 14, 69, 14, '^'); A.plat(62, 69, 11);
+    A.ground(71, 90, 14); A.plat(76, 80, 10); A.plat(83, 88, 7); A.ground(91, 96, 16); A.fill(91, 15, 96, 15, '~'); A.plat(92, 95, 11);
+    A.ground(97, 111, 14);
+    A.put(4, 13, '<'); A.put(110, 13, '>');
+    A.on(2, 'D'); A.on(9, 'c'); A.on(13, 'N'); A.on(24, 'k'); A.on(33, 'k'); A.put(33, 9, 'C');
+    A.put(43, 8, 'b'); A.on(50, 'l'); A.put(57, 5, 'O'); A.put(53, 5, 'E');
+    A.on(74, 'k'); A.put(66, 7, 'b'); A.on(85, 'l'); A.put(86, 6, 'F'); A.on(100, 'k'); A.put(104, 9, 'b'); A.on(108, 'S');
+  }),
+  mons: { k: 'kobold', b: 'bat', l: 'lavaslime' },
+  props: [['crates', 6, 13], ['gbarrel', 16, 13], ['gcrate', 29, 13], ['glamp', 49, 13], ['gbarrel', 73, 13], ['crates', 98, 13], ['glamp', 106, 13]],
+  legend: Object.assign({
+    'D': DOOR('plains', 'M', { prop: 'mine' }),
+    'c': SAVE({ prop: 'campfire' }),
+    'C': CHEST('m1', 'robe2'), 'E': CHEST('m3', 'hipotion', 2), 'F': CHEST('m2', 'heatgem', 2),
+    'S': SIGN('↓ 제3 갱도 — 옛 화로지기의 제단. 「출입 금지 · 뜨거움 주의」'),
+  }, minesNPCs),
+};
+MAPS.mines2 = {
+  name: '잿불 광산 · 심층', theme: 'cave', bg: 'cave', music: 'cave', warpOk: 1,
+  left: ['mines1', 'R'],
+  dark: 0.42, darkCol: '30,8,2',
+  rows: level(128, 20, A => {
+    A.fill(0, 0, 127, 1, '#');
+    A.ground(0, 14, 15); A.ground(15, 20, 17); A.fill(15, 16, 20, 16, '~'); A.plat(16, 19, 12);
+    A.ground(21, 34, 15); A.plat(24, 28, 11); A.plat(30, 34, 8); A.ladder(29, 8, 14);
+    A.ground(35, 50, 17); A.fill(35, 16, 50, 16, '~'); A.plat(36, 39, 13); A.plat(42, 44, 11); A.plat(47, 50, 13);
+    A.ground(51, 66, 15); A.plat(56, 62, 11); A.ground(63, 66, 12);
+    A.ground(67, 76, 17); A.fill(68, 16, 75, 16, '^'); A.plat(68, 75, 12);
+    A.ground(77, 92, 15); A.ladder(84, 6, 14); A.plat(80, 88, 6);
+    A.ground(93, 127, 16);
+    A.put(1, 14, '<');
+    A.on(6, 'g'); A.on(22, 'k'); A.put(32, 7, 'C'); A.on(45, 'b'); A.put(43, 10, 'b'); A.on(55, 'g'); A.on(60, 'l');
+    A.on(79, 'k'); A.put(82, 5, 'D'); A.on(90, 'g'); A.on(94, '!'); A.on(97, 'Q'); A.on(116, 'A'); A.on(110, 'B'); A.on(125, 'X'); A.on(123, 'Y');
+  }),
+  mons: { k: 'kobold', b: 'bat', l: 'lavaslime', g: 'golem' },
+  props: [['gcrate', 9, 14], ['glamp', 26, 14], ['gbarrel', 54, 14], ['crates', 89, 14], ['column', 100, 15], ['column', 122, 15]],
+  legend: {
+    'C': CHEST('m4', 'gold', 400), 'D': CHEST('m5', 'hipotion', 2),
+    '!': SIGN('대지의 사당 — 두 번째 불씨가 잠든 곳'),
+    'Q': TRIG(() => golemScene(), { w: 1, cond: () => !P.flags.ember2 }),
+    'A': { e: { type: 'obj', id: 'altar2', prop: 'altar', fire: () => !P.flags.ember2, fireY: 40, fireS: 1.3, fireCols: () => ['#fff0a0', '#ffb040', '#c87a2a', '#8a4a1a', '#4a2a10'], talk: async () => say('', P.flags.ember2 ? '대지의 사당. 바위 틈으로 따뜻한 기운이 새어 나온다.' : '사당 위에서 흙빛 불씨가 무겁게 깜빡인다.') } },
+    'B': { e: { type: 'sp', id: 'arena' } }, 'Y': SP('lairsp'),
+    'X': { e: { type: 'obj', id: 'lairdoor', prop: 'gate', talk: async () => {
+      if (!P.flags.ending) { await say('', '고대 문자가 새겨진 거대한 돌문이다. 안쪽에서 엄청난 열기가 느껴지지만, 꿈쩍도 하지 않는다.'); return; }
+      if (P.flags.dragonDone) await say('', '돌문 너머에서 고룡의 낮은 숨소리가 들린다.');
+      else await say('이그니', '리안… 성화가 되살아나니까 문이 반응하고 있어! 안쪽에 엄청나게 오래된 불이 있어. …들어가 볼래?');
+      if (await choose(['들어간다', '그만둔다'], { cancel: 1 }) === 0) await warpTo('lair', 'L');
+    } } },
+  },
+};
+// ======================= DRAGON LAIR (post-game) =======================
+MAPS.lair = {
+  name: '고룡의 둥지', theme: 'lair', bg: 'cave', music: 'cave', dark: 0.4, darkCol: '40,8,4',
+  rows: level(44, 16, A => {
+    A.fill(0, 0, 43, 1, '#'); A.ground(0, 43, 13); A.plat(6, 10, 9); A.plat(33, 37, 9);
+    A.put(2, 12, '<'); A.on(1, 'D'); A.on(22, 'Q'); A.put(8, 8, 'C');
+  }),
+  props: [['column', 14, 12], ['column', 30, 12]],
+  legend: {
+    'D': DOOR('mines2', 'lairsp'),
+    'C': CHEST('lair1', 'megapotion', 3),
+    'Q': TRIG(() => dragonScene(), { w: 2, cond: () => !P.flags.dragonDone }),
   },
 };

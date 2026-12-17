@@ -84,7 +84,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - [ ] `12_main.js`: touch buttons, `__dbg`.
 - [ ] `template.html`: meta description.
 - [ ] `build.py`: copy the used assets into dist.
-- [ ] HP balance tweaks. See the ENEMIES notes.
+- [x] HP balance tweaks (boss HP rescaled; keep checking in play).
 - [x] `CREDITS.md`
 - [x] `tools/prep_assets.py` → `assets/game` (100 files + manifest.json)
 - [ ] Playwright run with screenshots. Fix any console errors.
@@ -102,3 +102,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - Fixed: the frost recolour washed out the mountains.
   - Fixed: monsters wandered into the boss arena.
   - Dialog portraits now use the asset sprites.
+- 3rd run (`tools/scenario_mines.js`): the mines (upper and lower) and the dragon lair are built with the level builder. The lava-beast boss fight plays through, sets ember2 and plays the memory scene, with 0 console errors.
+  - Fixed: `level().top()` found the cave ceiling first, which put every entity off the map. It now finds the first ground with air above it.
+  - Fixed: during a boss fight, outside monsters were clamped into the arena, and killed monsters respawned there. Only fight monsters are locked in now, and nothing respawns during an arena fight.
+  - Lava gives off light. The crystal-golem patterns are re-skinned as fire (fire wave, lava beam, falling magma).
+  - Balance: boss HP is scaled down for the action format (treant 2200, lava beast 2800, giant 6000, sirin 7500, kael 9000, heart 12000, dragon 20000).

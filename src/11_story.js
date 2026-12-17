@@ -129,14 +129,19 @@ async function treantScene() {
 }
 async function golemScene() {
   if (P.flags.ember2) return;
-  await say('이그니', '저기야! 대지의 불씨가… 저 수정 덩어리 속에 갇혀 있어!');
+  const al = ev('altar2');
+  await heroWalk(al.x - 360); heroFace(1);
+  await say('이그니', '저기야! 대지의 불씨가… 제단 위에서 울고 있어!');
   shake(6); Snd.sfx('quake');
-  await say('', '수정 골렘이 불씨를 품은 채 깨어난다! 몸 전체가 차가운 빛으로 번뜩인다.');
-  await say('이그니', '조심해, 리안! 저 수정은 불을 튕겨내! 열기를 모아서 한 번에 터뜨려!');
-  const r = await battle(['crystal'], { bg: 'cave' });
+  await say('', '용암 웅덩이가 끓어오르더니, 붉은 갈기를 두른 거대한 마수가 기어 나온다. 불씨에서 새어 나오는 열기를 게걸스럽게 들이켜고 있다.');
+  Snd.sfx('roar');
+  await say('이그니', '불씨의 열을 먹고 저렇게 커진 거야! 조심해, 리안. 저 녀석은 불을 먹어. 불꽃이 잘 안 통할 거야!');
+  await say('이그니', '숨을 들이쉴 때 붉은 줄이 보이면 그 높이를 피해! 바닥이 흔들리면 점프!');
+  const r = await battle(['crystal'], { x: al.x - 120, arena: [93 * TS, 128 * TS], music: 'boss' });
   if (r !== 'win') return;
   P.flags.ember2 = 1;
-  await say('', '수정 골렘이 산산이 부서지고, 그 안에서 흙빛 불씨가 굴러 나왔다.');
+  await say('', '이프리트가 식어 검은 바위가 되어 무너지고, 제단 위의 흙빛 불씨가 천천히 떠올랐다.');
+  for (let i = 0; i < 50; i++) { emit(al.x, al.y - 40, 3, { cols: ['#fff0a0', '#ffb040', '#c87a2a'], smin: 20, smax: 90, layer: 1 }); await frame(); }
   Snd.sfx('learn'); flash('#ffd080', 0.6);
   await say('이그니', '형제여…! …응, 응. 하나가 됐어. 대지의 힘이 느껴져!');
   await say('이그니', '…잠깐, 리안. 대지의 불씨가 뭔가를 보여주려고 해. 성화가 지켜본… 오래된 기억이야.');
@@ -321,10 +326,12 @@ async function endingScene() {
 }
 async function dragonScene() {
   if (P.flags.dragonDone) return;
+  heroFace(1); Snd.sfx('roar'); shake(6); flash('#ff7a1a', 0.4);
+  await say('', '둥지 한가운데, 불꽃의 날개를 두른 거대한 존재가 천천히 고개를 든다.');
   await say('이그나르', '…천 년 만이로군, 화로지기여.');
   await say('이그나르', '너희가 성화라 부르는 그 첫 불꽃은, 본디 나의 숨결에서 태어났다.');
   await say('이그나르', '그 불을 이어받을 자격이 있는지 시험해 주마. 나의 비늘은 웬만한 불꽃으로는 그을리지도 않으니, 각오해라!');
-  const r = await battle(['dragon'], { bg: 'lair' });
+  const r = await battle(['dragon'], { x: 32 * TS, arena: [0, 44 * TS], music: 'boss' });
   if (r !== 'win') return;
   P.flags.dragonDone = 1;
   await say('이그나르', '크하하하! 훌륭하다! 천 년 동안 이토록 뜨거운 불은 처음이로구나.');

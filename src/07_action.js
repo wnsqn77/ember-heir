@@ -425,7 +425,7 @@ function monUpdate(m, dt) {
   if (!m.alive) {
     m.deadT += dt;
     if (m.boss) return;
-    if (m.respawn && m.deadT > 12) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
+    if (m.respawn && m.deadT > 12 && !World.arena) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
     return;
   }
   m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.stun = Math.max(0, m.stun - dt); m.angry = Math.max(0, m.angry - dt); m.inv = Math.max(0, m.inv - dt); m.stkT = Math.max(0, (m.stkT || 0) - dt); if (m.spawnT) m.spawnT = Math.max(0, m.spawnT - dt);
@@ -639,14 +639,14 @@ const BOSS = {
     async summon(m) { Snd.sfx('roar'); for (let i = 0; i < 2; i++) addMon(m.phase ? 'shroom' : 'slime', m.x - 40 - i * 70, World.arenaFloor, m); await bwA(m, 0.8); },
   },
   crystal: {
-    phases: [{ hp: 0.5, say: '수정 골렘의 몸에서 날카로운 결정이 솟아난다!' }],
+    phases: [{ hp: 0.5, say: '이프리트의 갈기에서 용암이 끓어넘친다!' }],
     init(m) { m.face = -1; },
     move(m, dt) { m.vy = Math.min(MAXFALL, m.vy + GRAV * dt); if (m.walkT > 0) { m.walkT -= dt; m.face = Math.sign(heroCX() - m.x - m.w / 2) || m.face; m.vx = m.face * (m.phase ? 90 : 60); } else m.vx = 0; physStep(m, dt); },
     pats: m => m.phase ? ['stomp', 'laser', 'rain', 'laser2', 'stomp'] : ['stomp', 'laser', 'rain'],
-    async stomp(m) { m.walkT = 1.2; if (!await bwA(m, 1.2)) return; m.shake = 0.5; if (!await bwA(m, 0.5)) return; Snd.sfx('quake'); shake(8); const fy = m.y + m.h; shockwave(m.x + m.w / 2, fy, -1, m, 1.2, 320, 'crystalwave'); shockwave(m.x + m.w / 2, fy, 1, m, 1.2, 320, 'crystalwave'); if (m.phase) { await bwA(m, 0.6); shockwave(m.x + m.w / 2, fy, -1, m, 1.2, 380, 'crystalwave'); shockwave(m.x + m.w / 2, fy, 1, m, 1.2, 380, 'crystalwave'); } await bwA(m, 0.8); },
-    async laser(m, yy) { const y = yy ?? World.hero.y + 20; const [x0, x1] = World.arena; m.face = Math.sign(heroCX() - m.x - m.w / 2) || m.face; warn(x0, y - 14, x1 - x0, 28, 1.0, () => { if (!m.alive) return; Snd.sfx('beam'); haz({ x: x0, y: y - 14, w: x1 - x0, h: 28, life: 0.45, atk: m.d.atk, pw: 1.3, kind: 'mag', draw: 'laser' }); }, { kind: 'beam' }); await bwA(m, 1.6); },
+    async stomp(m) { m.walkT = 1.2; if (!await bwA(m, 1.2)) return; m.shake = 0.5; if (!await bwA(m, 0.5)) return; Snd.sfx('quake'); shake(8); const fy = m.y + m.h; shockwave(m.x + m.w / 2, fy, -1, m, 1.2, 320, 'firewave'); shockwave(m.x + m.w / 2, fy, 1, m, 1.2, 320, 'firewave'); if (m.phase) { await bwA(m, 0.6); shockwave(m.x + m.w / 2, fy, -1, m, 1.2, 380, 'firewave'); shockwave(m.x + m.w / 2, fy, 1, m, 1.2, 380, 'firewave'); } await bwA(m, 0.8); },
+    async laser(m, yy) { const y = yy ?? World.hero.y + 20; const [x0, x1] = World.arena; m.face = Math.sign(heroCX() - m.x - m.w / 2) || m.face; warn(x0, y - 14, x1 - x0, 28, 1.0, () => { if (!m.alive) return; Snd.sfx('fire'); haz({ x: x0, y: y - 14, w: x1 - x0, h: 28, life: 0.45, atk: m.d.atk, pw: 1.3, kind: 'mag', draw: 'lavabeam' }); }, { kind: 'beam' }); await bwA(m, 1.6); },
     async laser2(m) { const fy = World.arenaFloor; this.laser(m, fy - 20); await bwA(m, 0.7); await this.laser(m, fy - 110); },
-    async rain(m) { for (let i = 0; i < (m.phase ? 9 : 6); i++) { icicle(rnd(World.arena[0] + 20, World.arena[1] - 20), m, 0.7, 1.1, 'shard'); if (!await bwA(m, 0.16)) return; } await bwA(m, 1); },
+    async rain(m) { for (let i = 0; i < (m.phase ? 9 : 6); i++) { icicle(rnd(World.arena[0] + 20, World.arena[1] - 20), m, 0.7, 1.1, 'magma'); if (!await bwA(m, 0.16)) return; } await bwA(m, 1); },
   },
   giant: {
     phases: [{ hp: 0.4, say: '하르둔: 작은 불씨 따위가아아아!! 눈사태로 묻어주마!' }],
@@ -796,6 +796,8 @@ function drawHaz(cx, cy) {
         for (let i = 0; i < o.w; i += 12) { const sh = hh * (0.7 + ((i * 7) % 5) / 12); const base = y + o.h; ctx.fillStyle = root ? '#5a3a24' : '#3a70c0'; for (let j = 0; j < sh; j += 4) { const ww = Math.max(2, Math.round((1 - j / sh) * 10 / 2) * 2); ctx.fillRect(x + i + 6 - ww / 2, base - j - 4, ww, 4); } ctx.fillStyle = root ? '#8a6a4a' : '#e8f8ff'; ctx.fillRect(x + i + 5, base - sh * 0.9, 2, sh * 0.7); }
         break;
       }
+      case 'lavabeam': { ctx.globalAlpha = 1 - k * 0.5; ctx.fillStyle = '#c8281a'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#ff9a2a'; ctx.fillRect(x, y + 5, o.w, o.h - 10); ctx.fillStyle = '#fff0a0'; ctx.fillRect(x, y + o.h / 2 - 3, o.w, 6); ctx.globalAlpha = 1; if (Math.random() < 0.6) emit(o.x + rnd(0, o.w), o.y + o.h / 2, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 1, smin: 40, smax: 120, layer: 1 }); break; }
+      case 'magma': { ctx.fillStyle = '#3a1a12'; ctx.fillRect(x, y + 4, o.w, o.h - 4); ctx.fillRect(x + 3, y, o.w - 6, o.h); ctx.fillStyle = '#e8401c'; ctx.fillRect(x + 4, y + 6, o.w - 8, o.h - 12); ctx.fillStyle = '#ffd040'; ctx.fillRect(x + 6, y + 9, 5, 5); if (Math.random() < 0.4) emit(o.x + o.w / 2, o.y, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.6, smin: 20, smax: 60, layer: 1 }); break; }
       case 'laser': { ctx.globalAlpha = 1 - k * 0.5; ctx.fillStyle = '#8a5af0'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#e8d8ff'; ctx.fillRect(x, y + 6, o.w, o.h - 12); ctx.fillStyle = '#fff'; ctx.fillRect(x, y + o.h / 2 - 2, o.w, 4); ctx.globalAlpha = 1; break; }
       case 'wave': case 'crystalwave': case 'firewave': { const c = o.draw === 'firewave' ? ['#e8401c', '#ffb02e'] : o.draw === 'crystalwave' ? ['#6a4ad0', '#e8d8ff'] : ['#8ac0f0', '#ffffff']; ctx.fillStyle = c[0]; for (let i = 0; i < 5; i++) ctx.fillRect(x + i * 6, y + o.h - (8 + ((i * 3 + Math.floor(o.t * 30)) % 4) * 5) - (i === 2 ? 10 : 0), 6, 40); ctx.fillStyle = c[1]; ctx.fillRect(x + 10, y + 6, 10, o.h - 6); break; }
       case 'smash': ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff'; ctx.fillRect(x, y + o.h * 0.6, o.w, o.h * 0.4); ctx.globalAlpha = 1; break;

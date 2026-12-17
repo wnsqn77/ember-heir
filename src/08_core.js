@@ -101,7 +101,7 @@ const MAPS = {};
 // NPC looks -> asset sprites. key: town sprite base (idle/walk) or monster strip; hero: recoloured hero sheet
 const NPC_LOOK = {
   tom: { k: 'npc_bearded' }, inn: { k: 'npc_bearded', mode: 'hue40' }, shop: { k: 'npc_hatman' }, merchant: { k: 'npc_hatman', mode: 'hue200' },
-  granny: { k: 'npc_oldman', mode: 'hue300' }, farmer: { k: 'npc_oldman' }, miner: { k: 'npc_bearded', mode: 'hue160' }, hunter: { k: 'npc_hatman', mode: 'hue100' },
+  granny: { k: 'npc_oldman', mode: 'hue300' }, farmer: { k: 'npc_oldman' }, miner: { k: 'npc_bearded', mode: 'hue330' }, hunter: { k: 'npc_hatman', mode: 'hue100' },
   woman: { k: 'npc_woman', mode: 'hue200' }, mina: { k: 'npc_woman', mode: 'hue320' }, refugee: { k: 'npc_oldman', mode: 'pale' }, boy: { k: 'npc_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'npc_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'm_wiz', mode: 'frost', fl: 1 }, cultist: { mon: 'm_wiz', mode: 'ice', fl: 1 },
   elda: { k: 'npc_woman' }, eldaWeak: { k: 'npc_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
@@ -172,7 +172,7 @@ const World = {
     if (tx < 0 || tx >= this.w) { if (this.arena) return '#'; const e = tx < 0 ? this.m.left : this.m.right; if (e) return this.grid[ty][tx < 0 ? 0 : this.w - 1]; return '#'; }
     return this.grid[ty][tx];
   },
-  bounds(b) { if (this.arena) return this.arena; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
+  bounds(b) { const A = this.arena; if (A && (b === this.hero || b.inFight || b.add)) return A; if (A && b.x + b.w <= A[0] + 2) return [0, A[0]]; if (A && b.x >= A[1] - 2) return [A[1], this.w * TS]; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
   vis(e) { return !e.cond || e.cond(); },
   heroPos() { const h = this.hero; return [h.x + h.w / 2, h.y + h.h]; },
   camTarget() {
@@ -323,6 +323,7 @@ const World = {
       for (const p of (m.props || [])) { const P2 = PROP[p[0]]; if (P2 && P2.light) { const [dx, dy, r, col] = P2.light; const s = P2.img ? 2 : 1; L.push([p[1] * TS + TS / 2 - (P2.w || 0) * s / 2 + dx * s - cx, (p[2] + 1) * TS - (P2.h || 0) * s + dy * s - cy, { r, col }]); } }
       for (const e of this.ents) if (e.type === 'save' || e.light) L.push([e.x - cx, e.y - 16 - cy, { r: e.light || 160, col: 'rgba(255,160,70,' }]);
       for (const o of this.hits) if (o.light) L.push([o.x - cx, o.y - cy, { r: o.light, col: 'rgba(255,150,60,' }]);
+      if (THEMES[m.theme] && THEMES[m.theme].liquid === 'lava') { const tx0 = Math.max(0, Math.floor(cx / TS) - 2), tx1 = Math.min(this.w - 1, Math.ceil((cx + W) / TS) + 2); for (let ty = 0; ty < this.h; ty++) for (let tx = tx0; tx <= tx1; tx += 2) if (this.grid[ty][tx] === '~' && this.tileAt(tx, ty - 1) !== '~') L.push([tx * TS + TS - cx, ty * TS - cy, { r: 120 + Math.sin(gameTime * 3 + tx) * 10, col: 'rgba(255,110,40,' }]); }
       for (const o of this.haz) if (o.draw === 'fire' || o.draw === 'lava') L.push([o.x - cx, o.y - cy, { r: 60, col: 'rgba(255,120,40,' }]);
       drawLighting(dark, L, m.darkCol);
     }
@@ -412,8 +413,8 @@ async function restSave(e) {
 async function battle(ids, o = {}) {
   const h = World.hero, list = [];
   const base = o.x ?? (h.x + h.w / 2 + h.face * 220);
-  [].concat(ids).forEach((id, i) => { const x = base + (i - (ids.length - 1) / 2) * 70; const y = floorY(x, h.y - 40); list.push(spawnMon(id, x, y, { respawn: false, angry: 30, spawnT: 0.6 })); });
-  if (o.arena) { World.arenaFloor = floorY((o.arena[0] + o.arena[1]) / 2, h.y); for (const m of World.mons) if (m.alive && !list.includes(m) && m.x + m.w > o.arena[0] - 40 && m.x < o.arena[1] + 40) { m.alive = false; m.deadT = 9; m.respawnT = 0; } }
+  [].concat(ids).forEach((id, i) => { const x = base + (i - (ids.length - 1) / 2) * 70; const y = floorY(x, h.y - 40); list.push(spawnMon(id, x, y, { respawn: false, angry: 30, spawnT: 0.6, inFight: 1 })); });
+  if (o.arena) { World.arenaFloor = floorY((o.arena[0] + o.arena[1]) / 2, h.y); for (const m of World.mons) if (m.alive && !list.includes(m) && m.x + m.w > o.arena[0] - 480 && m.x < o.arena[1] + 480) { m.alive = false; emit(m.x + m.w / 2, m.y + m.h / 2, 12, { cols: ['#888', '#555'], layer: 1 }); m.deadT = 9; m.respawnT = 0; } }
   const r = await fight(list, o);
   if (r === 'lose' && !o.canLose) return 'lose';
   if (!o.music) Snd.music(typeof World.m.music === 'function' ? World.m.music() : World.m.music);
