@@ -110,12 +110,12 @@ const NPC_LOOK = {
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
 function drawNPC(e, cx, cy) {
   const L = NPC_LOOK[e.look];
-  if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(Math.round(e.x - cx), Math.round(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
+  if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(R2(e.x - cx), R2(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
   if (!L) { const s = charSprite(e.look || 'tom', e.face > 0 ? 2 : 1, 0); ctx.drawImage(s, Math.round(e.x - 18 - cx), Math.round(e.y - 44 - cy), 36, 44); return; }
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
-  const s = L.scale || 2, fi = Math.floor((e.t || 0) * 7);
-  drawAnim(key, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode });
+  const fi = Math.floor((e.t || 0) * 7), s = 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
+  drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode });
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2); }
 
@@ -267,7 +267,7 @@ const World = {
     this.wx = this.wx.filter(p => p.y < VIEW_H + 8 && p.y > -10);
   },
   draw() {
-    const cx = Math.round(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = Math.round(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
+    const cx = R2(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
     const m = this.m, th = m.theme;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VIEW_H); ctx.clip();
     drawBG(m, cx, cy);
@@ -316,11 +316,11 @@ const World = {
       if (h.dead) { ctx.globalAlpha = Math.max(0, 1 - (h.deadT || 0)); drawHeroSprite(h, cx, cy, heroLook(), { frame: 15 }); ctx.globalAlpha = 1; }
       else drawHeroSprite(h, cx, cy, heroLook());
     }
-    if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, Math.round(I.x - cx - 14), Math.round(I.y - cy - 16), 28, 32); }
+    if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }
     drawHits(cx, cy); drawHaz(cx, cy);
     partsDraw(1, cx, cy);
     // weather
-    for (const p of this.wx) { ctx.fillStyle = p.ember ? 'rgba(255,170,80,0.7)' : 'rgba(240,248,255,0.85)'; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.z, p.z); }
+    for (const p of this.wx) { ctx.fillStyle = p.ember ? 'rgba(255,170,80,0.7)' : 'rgba(240,248,255,0.85)'; ctx.fillRect(R2(p.x), R2(p.y), p.z === 3 ? 4 : 2, p.z === 3 ? 4 : 2); }
     // lighting
     const dark = typeof m.dark === 'function' ? m.dark() : m.dark;
     if (dark) {

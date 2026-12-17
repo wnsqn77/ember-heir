@@ -13,12 +13,12 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:radial-gradient(ellipse at 50% 110%,#5a1c10 0%,#2a0e12 35%,var(--bg) 70%);color:var(--ink);font:16px/1.5 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#wrap{max-width:980px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%}
+#wrap{max-width:1040px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%}
 header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:center}
 h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:3px 3px 0 #4a0e06}
 header span{color:#c8a890;font-size:14px}
-#screen{position:relative;width:100%;max-width:min(960px,calc((100vh - 120px) * 4 / 3));padding:8px;background:#0b0610;border:4px solid #e8a44a;box-shadow:0 0 0 4px #6a3418,0 0 60px rgba(255,120,40,.25)}
-canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
+#screen{position:relative;width:100%;max-width:min(984px,calc((100vh - 120px) * 4 / 3));padding:8px;background:#0b0610;border:4px solid #e8a44a;box-shadow:0 0 0 4px #6a3418,0 0 60px rgba(255,120,40,.25)}
+canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
 #pad{display:none;width:100%;max-width:560px;justify-content:space-between;align-items:center;padding:4px 8px;gap:12px}
 #dpad{position:relative;width:150px;height:150px;flex:none;touch-action:none}
 #dpad i{position:absolute;background:#3a2030;border:3px solid #e8a44a;box-shadow:0 4px 0 #6a3418}
@@ -68,6 +68,7 @@ const FONT = 'Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
 const FONT9 = 'Galmuri9, Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return c; }
+const R2 = v => Math.round(v / 2) * 2; // snap to the 2x art-pixel grid
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -524,7 +525,7 @@ function subImg(key, x, y, w, h, mode) {
 function drawAnim(key, i, x, y, o = {}) {
   const m = ASSET_MAN[key], src = recolor(key, o.mode); if (!m || !src) return false;
   const s = o.scale || 2, fi = ((Math.floor(i) % m.n) + m.n) % m.n;
-  const w = m.fw * s, h = m.fh * s, dx = Math.round(x - w / 2 + (o.ox || 0) * s * (o.flip ? -1 : 1)), dy = Math.round(y - h + (o.oy || 0) * s);
+  const w = m.fw * s, h = m.fh * s, dx = R2(x - w / 2 + (o.ox || 0) * s * (o.flip ? -1 : 1)), dy = R2(y - h + (o.oy || 0) * s);
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
   if (o.flip) { ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(src, fi * m.fw, 0, m.fw, m.fh, 0, 0, w, h); ctx.restore(); }
   else ctx.drawImage(src, fi * m.fw, 0, m.fw, m.fh, dx, dy, w, h);
@@ -539,6 +540,15 @@ function animFrame(key, i, mode) {
 }
 // opaque bounding box of the first frame (art px), used for hitboxes
 const bboxCache = {};
+// A smaller copy of an animation sheet (nearest-neighbour per frame), so it can be drawn at the
+// standard 2x scale instead of a fractional one: keeps every sprite on the same pixel grid.
+function scaledKey(key, f) {
+  const nk = key + '@' + f; if (ASSET_MAN[nk]) return nk;
+  const m = ASSET_MAN[key], im = IMG[key]; if (!m || !im || !im.width) return key;
+  const fw = Math.round(m.fw * f), fh = Math.round(m.fh * f), c = mk(fw * m.n, fh), g = c.getContext('2d');
+  for (let i = 0; i < m.n; i++) g.drawImage(im, i * m.fw, 0, m.fw, m.fh, i * fw, 0, fw, fh);
+  IMG[nk] = c; ASSET_MAN[nk] = Object.assign({}, m, { fw, fh }); return nk;
+}
 function animBBox(key) {
   if (bboxCache[key]) return bboxCache[key];
   const m = ASSET_MAN[key], im = IMG[key]; if (!m || !im) return { x: 0, y: 0, w: 16, h: 16 };
@@ -668,11 +678,11 @@ function drawBG(m, cx, cy) {
   const mode = S.mode || null;
   ctx.fillStyle = S.layers ? (layerTop(S.layers[0][0], mode) || S.sky) : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
   const horizon = m.horizon != null ? m.horizon * TS : (World.h - 2) * TS; // world y the backgrounds stand on
-  const bottomAt = (f, lift) => Math.round(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
+  const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
     const w = im.width * 2, h = im.height * 2; const yb = bottomAt(f, lift);
-    let x = -Math.round((cx * f) % w); if (x > 0) x -= w;
+    let x = -R2((cx * f) % w); if (x > 0) x -= w;
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
     ctx.globalCompositeOperation = 'source-over';
@@ -687,16 +697,16 @@ function drawBG(m, cx, cy) {
   if (S.panels) {
     const [key, list, f] = S.panels, im = recolor(key, mode); if (im) {
       const total = list.reduce((a, p) => a + p[1] * 2, 0); const yb = bottomAt(f, 0);
-      let x = -Math.round((cx * f) % total); if (x > 0) x -= total;
+      let x = -R2((cx * f) % total); if (x > 0) x -= total;
       for (; x < W; ) for (const [sx, sw] of list) { ctx.drawImage(im, sx, 0, sw, 192, x, yb - 384, sw * 2, 384); x += sw * 2; if (x >= W) break; }
       if (yb - 384 > 0) { ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, yb - 384); }
     }
   }
   if (S.wall) {
-    const im = recolor(S.wall[0], S.wall[1]); if (im) { const sz = 32, ox = -((cx * 0.9 % sz) + sz) % sz, oy = -((cy * 0.9 % sz) + sz) % sz; for (let y = oy; y < VIEW_H; y += sz) for (let x = ox; x < W; x += sz) ctx.drawImage(im, x, y, sz, sz); }
+    const im = recolor(S.wall[0], S.wall[1]); if (im) { const sz = 32, ox = -R2(((cx * 0.9 % sz) + sz) % sz), oy = -R2(((cy * 0.9 % sz) + sz) % sz); for (let y = oy; y < VIEW_H; y += sz) for (let x = ox; x < W; x += sz) ctx.drawImage(im, x, y, sz, sz); }
   }
   if (th === 'citadel' || th === 'throne' || th === 'snow') { // drifting snow motes
-    ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) { const x = ((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W, y = ((i * 61 + gameTime * 20) % VIEW_H); ctx.fillRect(Math.round(x), Math.round(y), 2, 2); }
+    ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) { const x = ((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W, y = ((i * 61 + gameTime * 20) % VIEW_H); ctx.fillRect(R2(x), R2(y), 2, 2); }
   }
 }
 
@@ -793,7 +803,7 @@ function drawProp(name, x, y, cx, cy, o = {}) {
   const p = PROP[name]; if (!p) return;
   const im = propImage(name); if (!im) return;
   const s = p.img ? 2 : (p.scale || 1); const w = im.width * s, h = im.height * s;
-  const dx = Math.round(x - w / 2 - cx), dy = Math.round(y - h - cy);
+  const dx = R2(x - w / 2 - cx), dy = R2(y - h - cy);
   if (dx > W || dx + w < 0 || dy > VIEW_H || dy + h < 0) return;
   if (o.flip) { ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); }
   else ctx.drawImage(im, dx, dy, w, h);
@@ -1339,7 +1349,7 @@ const heroWhite = {};
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
   const fi = o.frame != null ? o.frame : heroFrame(h), flip = h.face < 0;
-  const w = 96, hh = 96, x = Math.round(h.x + h.w / 2 - cx - w / 2), y = Math.round(h.y + h.h - cy - hh + 4);
+  const w = 96, hh = 96, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + 4);
   let src = sh;
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
@@ -2396,22 +2406,22 @@ function whiteOf(c) { let t = whiteCache.get(c); if (!t) { t = silhouette(c, '#f
 function drawMonAsset(m, cx, cy) {
   const sp = m.d.sp, attacking = sp.atk && (m.st === 'wind' || m.st === 'cast' || m.atkAnim > 0);
   const running = sp.run && Math.abs(m.vx) > 60;
-  const key = attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = m.sc;
+  const key = attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = Math.max(1, Math.round(m.sc)); // integer draw scale keeps the pixel grid (hitbox still uses m.sc)
   const fi = Math.floor((attacking ? (m.atkT || m.t) : m.t) * (sp.fps || 8)) % man.n;
   const flip = sp.fl ? m.face > 0 : m.face < 0;
   const bx = m.x + m.w / 2 - cx, by = m.y + m.h - cy;
   const ox = (man.fw / 2 - (bb.x + bb.w / 2)) * s * (flip ? -1 : 1) * (key === sp.key ? 1 : 0);
   const oy = (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
   let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
-  if (m.st === 'wind' || m.shake) x += rnd(-2, 2);
+  if (m.st === 'wind' || m.shake) x += rnd(-2, 2) > 0 ? 2 : -2;
   const a = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
   if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(bx - m.w / 2 + 4), Math.round(by - 3), m.w - 8, 4); }
   const flash = m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
   if (flash) {
     const fr = animFrame(key, fi, sp.mode); const w = man.fw * s, h = man.fh * s;
-    ctx.globalAlpha = a; ctx.save(); ctx.translate(Math.round(x - w / 2) + (flip ? w : 0), Math.round(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
   } else drawAnim(key, fi, x, y, { scale: s, flip, mode: sp.mode, alpha: a });
-  if (m.burn && m.alive) { const fr = animFrame(key, fi, sp.mode), w = man.fw * s, h = man.fh * s; ctx.globalAlpha = a * 0.3; ctx.save(); ctx.translate(Math.round(x - w / 2) + (flip ? w : 0), Math.round(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(tintFire(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1; }
+  if (m.burn && m.alive) { const fr = animFrame(key, fi, sp.mode), w = man.fw * s, h = man.fh * s; ctx.globalAlpha = a * 0.3; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(tintFire(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1; }
   if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
 }
 function drawMon(m, cx, cy) {
@@ -2426,8 +2436,8 @@ function drawMon(m, cx, cy) {
   if (m.fly && !m.boss) y += Math.sin(m.t * 6) * 3;
   ctx.globalAlpha = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (!m.fly) ctx.fillRect(Math.round(m.x - cx + 4), Math.round(m.y + m.h - cy - 3), m.w - 8, 4);
-  ctx.drawImage(m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, Math.round(x), Math.round(y), Math.round(sw), Math.round(sh));
-  if (m.burn) { ctx.globalAlpha *= 0.25; ctx.drawImage(tintFire(n), Math.round(x), Math.round(y), Math.round(sw), Math.round(sh)); }
+  ctx.drawImage(m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, R2(x), R2(y), R2(sw), R2(sh));
+  if (m.burn) { ctx.globalAlpha *= 0.25; ctx.drawImage(tintFire(n), R2(x), R2(y), R2(sw), R2(sh)); }
   ctx.globalAlpha = 1;
   if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
 }
@@ -2662,12 +2672,12 @@ const NPC_LOOK = {
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
 function drawNPC(e, cx, cy) {
   const L = NPC_LOOK[e.look];
-  if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(Math.round(e.x - cx), Math.round(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
+  if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(R2(e.x - cx), R2(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
   if (!L) { const s = charSprite(e.look || 'tom', e.face > 0 ? 2 : 1, 0); ctx.drawImage(s, Math.round(e.x - 18 - cx), Math.round(e.y - 44 - cy), 36, 44); return; }
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
-  const s = L.scale || 2, fi = Math.floor((e.t || 0) * 7);
-  drawAnim(key, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode });
+  const fi = Math.floor((e.t || 0) * 7), s = 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
+  drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode });
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2); }
 
@@ -2819,7 +2829,7 @@ const World = {
     this.wx = this.wx.filter(p => p.y < VIEW_H + 8 && p.y > -10);
   },
   draw() {
-    const cx = Math.round(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = Math.round(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
+    const cx = R2(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
     const m = this.m, th = m.theme;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VIEW_H); ctx.clip();
     drawBG(m, cx, cy);
@@ -2868,11 +2878,11 @@ const World = {
       if (h.dead) { ctx.globalAlpha = Math.max(0, 1 - (h.deadT || 0)); drawHeroSprite(h, cx, cy, heroLook(), { frame: 15 }); ctx.globalAlpha = 1; }
       else drawHeroSprite(h, cx, cy, heroLook());
     }
-    if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, Math.round(I.x - cx - 14), Math.round(I.y - cy - 16), 28, 32); }
+    if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }
     drawHits(cx, cy); drawHaz(cx, cy);
     partsDraw(1, cx, cy);
     // weather
-    for (const p of this.wx) { ctx.fillStyle = p.ember ? 'rgba(255,170,80,0.7)' : 'rgba(240,248,255,0.85)'; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.z, p.z); }
+    for (const p of this.wx) { ctx.fillStyle = p.ember ? 'rgba(255,170,80,0.7)' : 'rgba(240,248,255,0.85)'; ctx.fillRect(R2(p.x), R2(p.y), p.z === 3 ? 4 : 2, p.z === 3 ? 4 : 2); }
     // lighting
     const dark = typeof m.dark === 'function' ? m.dark() : m.dark;
     if (dark) {
@@ -4558,6 +4568,23 @@ function loop(t) {
   });
   cv.addEventListener('pointerdown', () => { Input.any = true; Snd.unlock(); if (Game.top() === TitleMode && !TitleMode.ready) pressKey('ok'), setTimeout(() => releaseKey('ok'), 50); });
 })();
+
+// ---- integer display scale ----
+// The backbuffer is a fixed 640x480 (one art pixel = 2x2). It is shown at a whole number of device
+// pixels per art pixel (k x 320 device px wide), so every pixel on screen is the same size.
+function fitCanvas() {
+  const scr = document.getElementById('screen'), wrap = document.getElementById('wrap'), pad = document.getElementById('pad'); if (!scr || !wrap) return;
+  const dpr = window.devicePixelRatio || 1, cs = getComputedStyle(scr), ws = getComputedStyle(wrap);
+  const chrome = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+  const availW = wrap.clientWidth - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight) - chrome;
+  const padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight + 10 : 0;
+  const availH = Math.max(240, window.innerHeight - 120 - padH);
+  const k = Math.floor(Math.min(availW * dpr / 320, availH * dpr / 240));
+  if (k < 2) { cv.style.width = ''; cv.style.height = ''; scr.style.width = ''; scr.style.maxWidth = ''; return; } // too small for a crisp scale: fill the width
+  const w = k * 320 / dpr, h = k * 240 / dpr;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; scr.style.width = 'auto'; scr.style.maxWidth = 'none';
+}
+window.addEventListener('resize', fitCanvas); fitCanvas();
 
 // ---- boot ----
 function boot(d) {

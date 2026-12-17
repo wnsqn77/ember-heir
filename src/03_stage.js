@@ -117,11 +117,11 @@ function drawBG(m, cx, cy) {
   const mode = S.mode || null;
   ctx.fillStyle = S.layers ? (layerTop(S.layers[0][0], mode) || S.sky) : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
   const horizon = m.horizon != null ? m.horizon * TS : (World.h - 2) * TS; // world y the backgrounds stand on
-  const bottomAt = (f, lift) => Math.round(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
+  const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
     const w = im.width * 2, h = im.height * 2; const yb = bottomAt(f, lift);
-    let x = -Math.round((cx * f) % w); if (x > 0) x -= w;
+    let x = -R2((cx * f) % w); if (x > 0) x -= w;
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
     ctx.globalCompositeOperation = 'source-over';
@@ -136,16 +136,16 @@ function drawBG(m, cx, cy) {
   if (S.panels) {
     const [key, list, f] = S.panels, im = recolor(key, mode); if (im) {
       const total = list.reduce((a, p) => a + p[1] * 2, 0); const yb = bottomAt(f, 0);
-      let x = -Math.round((cx * f) % total); if (x > 0) x -= total;
+      let x = -R2((cx * f) % total); if (x > 0) x -= total;
       for (; x < W; ) for (const [sx, sw] of list) { ctx.drawImage(im, sx, 0, sw, 192, x, yb - 384, sw * 2, 384); x += sw * 2; if (x >= W) break; }
       if (yb - 384 > 0) { ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, yb - 384); }
     }
   }
   if (S.wall) {
-    const im = recolor(S.wall[0], S.wall[1]); if (im) { const sz = 32, ox = -((cx * 0.9 % sz) + sz) % sz, oy = -((cy * 0.9 % sz) + sz) % sz; for (let y = oy; y < VIEW_H; y += sz) for (let x = ox; x < W; x += sz) ctx.drawImage(im, x, y, sz, sz); }
+    const im = recolor(S.wall[0], S.wall[1]); if (im) { const sz = 32, ox = -R2(((cx * 0.9 % sz) + sz) % sz), oy = -R2(((cy * 0.9 % sz) + sz) % sz); for (let y = oy; y < VIEW_H; y += sz) for (let x = ox; x < W; x += sz) ctx.drawImage(im, x, y, sz, sz); }
   }
   if (th === 'citadel' || th === 'throne' || th === 'snow') { // drifting snow motes
-    ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) { const x = ((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W, y = ((i * 61 + gameTime * 20) % VIEW_H); ctx.fillRect(Math.round(x), Math.round(y), 2, 2); }
+    ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) { const x = ((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W, y = ((i * 61 + gameTime * 20) % VIEW_H); ctx.fillRect(R2(x), R2(y), 2, 2); }
   }
 }
 
@@ -242,7 +242,7 @@ function drawProp(name, x, y, cx, cy, o = {}) {
   const p = PROP[name]; if (!p) return;
   const im = propImage(name); if (!im) return;
   const s = p.img ? 2 : (p.scale || 1); const w = im.width * s, h = im.height * s;
-  const dx = Math.round(x - w / 2 - cx), dy = Math.round(y - h - cy);
+  const dx = R2(x - w / 2 - cx), dy = R2(y - h - cy);
   if (dx > W || dx + w < 0 || dy > VIEW_H || dy + h < 0) return;
   if (o.flip) { ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); }
   else ctx.drawImage(im, dx, dy, w, h);

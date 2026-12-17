@@ -538,7 +538,7 @@ const heroWhite = {};
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
   const fi = o.frame != null ? o.frame : heroFrame(h), flip = h.face < 0;
-  const w = 96, hh = 96, x = Math.round(h.x + h.w / 2 - cx - w / 2), y = Math.round(h.y + h.h - cy - hh + 4);
+  const w = 96, hh = 96, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + 4);
   let src = sh;
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
   if (o.alpha != null) ctx.globalAlpha = o.alpha;

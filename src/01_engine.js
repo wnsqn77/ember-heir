@@ -7,6 +7,7 @@ const FONT = 'Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
 const FONT9 = 'Galmuri9, Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return c; }
+const R2 = v => Math.round(v / 2) * 2; // snap to the 2x art-pixel grid
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];

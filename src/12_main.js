@@ -91,6 +91,23 @@ function loop(t) {
   cv.addEventListener('pointerdown', () => { Input.any = true; Snd.unlock(); if (Game.top() === TitleMode && !TitleMode.ready) pressKey('ok'), setTimeout(() => releaseKey('ok'), 50); });
 })();
 
+// ---- integer display scale ----
+// The backbuffer is a fixed 640x480 (one art pixel = 2x2). It is shown at a whole number of device
+// pixels per art pixel (k x 320 device px wide), so every pixel on screen is the same size.
+function fitCanvas() {
+  const scr = document.getElementById('screen'), wrap = document.getElementById('wrap'), pad = document.getElementById('pad'); if (!scr || !wrap) return;
+  const dpr = window.devicePixelRatio || 1, cs = getComputedStyle(scr), ws = getComputedStyle(wrap);
+  const chrome = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+  const availW = wrap.clientWidth - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight) - chrome;
+  const padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight + 10 : 0;
+  const availH = Math.max(240, window.innerHeight - 120 - padH);
+  const k = Math.floor(Math.min(availW * dpr / 320, availH * dpr / 240));
+  if (k < 2) { cv.style.width = ''; cv.style.height = ''; scr.style.width = ''; scr.style.maxWidth = ''; return; } // too small for a crisp scale: fill the width
+  const w = k * 320 / dpr, h = k * 240 / dpr;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; scr.style.width = 'auto'; scr.style.maxWidth = 'none';
+}
+window.addEventListener('resize', fitCanvas); fitCanvas();
+
 // ---- boot ----
 function boot(d) {
   try { if (d && d.P) { applySave(d.P); World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; } else Game.push(TitleMode); }

@@ -736,22 +736,22 @@ function whiteOf(c) { let t = whiteCache.get(c); if (!t) { t = silhouette(c, '#f
 function drawMonAsset(m, cx, cy) {
   const sp = m.d.sp, attacking = sp.atk && (m.st === 'wind' || m.st === 'cast' || m.atkAnim > 0);
   const running = sp.run && Math.abs(m.vx) > 60;
-  const key = attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = m.sc;
+  const key = attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = Math.max(1, Math.round(m.sc)); // integer draw scale keeps the pixel grid (hitbox still uses m.sc)
   const fi = Math.floor((attacking ? (m.atkT || m.t) : m.t) * (sp.fps || 8)) % man.n;
   const flip = sp.fl ? m.face > 0 : m.face < 0;
   const bx = m.x + m.w / 2 - cx, by = m.y + m.h - cy;
   const ox = (man.fw / 2 - (bb.x + bb.w / 2)) * s * (flip ? -1 : 1) * (key === sp.key ? 1 : 0);
   const oy = (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
   let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
-  if (m.st === 'wind' || m.shake) x += rnd(-2, 2);
+  if (m.st === 'wind' || m.shake) x += rnd(-2, 2) > 0 ? 2 : -2;
   const a = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
   if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(bx - m.w / 2 + 4), Math.round(by - 3), m.w - 8, 4); }
   const flash = m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
   if (flash) {
     const fr = animFrame(key, fi, sp.mode); const w = man.fw * s, h = man.fh * s;
-    ctx.globalAlpha = a; ctx.save(); ctx.translate(Math.round(x - w / 2) + (flip ? w : 0), Math.round(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
   } else drawAnim(key, fi, x, y, { scale: s, flip, mode: sp.mode, alpha: a });
-  if (m.burn && m.alive) { const fr = animFrame(key, fi, sp.mode), w = man.fw * s, h = man.fh * s; ctx.globalAlpha = a * 0.3; ctx.save(); ctx.translate(Math.round(x - w / 2) + (flip ? w : 0), Math.round(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(tintFire(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1; }
+  if (m.burn && m.alive) { const fr = animFrame(key, fi, sp.mode), w = man.fw * s, h = man.fh * s; ctx.globalAlpha = a * 0.3; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(tintFire(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1; }
   if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
 }
 function drawMon(m, cx, cy) {
@@ -766,8 +766,8 @@ function drawMon(m, cx, cy) {
   if (m.fly && !m.boss) y += Math.sin(m.t * 6) * 3;
   ctx.globalAlpha = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (!m.fly) ctx.fillRect(Math.round(m.x - cx + 4), Math.round(m.y + m.h - cy - 3), m.w - 8, 4);
-  ctx.drawImage(m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, Math.round(x), Math.round(y), Math.round(sw), Math.round(sh));
-  if (m.burn) { ctx.globalAlpha *= 0.25; ctx.drawImage(tintFire(n), Math.round(x), Math.round(y), Math.round(sw), Math.round(sh)); }
+  ctx.drawImage(m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, R2(x), R2(y), R2(sw), R2(sh));
+  if (m.burn) { ctx.globalAlpha *= 0.25; ctx.drawImage(tintFire(n), R2(x), R2(y), R2(sw), R2(sh)); }
   ctx.globalAlpha = 1;
   if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
 }

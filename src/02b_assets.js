@@ -80,7 +80,7 @@ function subImg(key, x, y, w, h, mode) {
 function drawAnim(key, i, x, y, o = {}) {
   const m = ASSET_MAN[key], src = recolor(key, o.mode); if (!m || !src) return false;
   const s = o.scale || 2, fi = ((Math.floor(i) % m.n) + m.n) % m.n;
-  const w = m.fw * s, h = m.fh * s, dx = Math.round(x - w / 2 + (o.ox || 0) * s * (o.flip ? -1 : 1)), dy = Math.round(y - h + (o.oy || 0) * s);
+  const w = m.fw * s, h = m.fh * s, dx = R2(x - w / 2 + (o.ox || 0) * s * (o.flip ? -1 : 1)), dy = R2(y - h + (o.oy || 0) * s);
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
   if (o.flip) { ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(src, fi * m.fw, 0, m.fw, m.fh, 0, 0, w, h); ctx.restore(); }
   else ctx.drawImage(src, fi * m.fw, 0, m.fw, m.fh, dx, dy, w, h);
@@ -95,6 +95,15 @@ function animFrame(key, i, mode) {
 }
 // opaque bounding box of the first frame (art px), used for hitboxes
 const bboxCache = {};
+// A smaller copy of an animation sheet (nearest-neighbour per frame), so it can be drawn at the
+// standard 2x scale instead of a fractional one: keeps every sprite on the same pixel grid.
+function scaledKey(key, f) {
+  const nk = key + '@' + f; if (ASSET_MAN[nk]) return nk;
+  const m = ASSET_MAN[key], im = IMG[key]; if (!m || !im || !im.width) return key;
+  const fw = Math.round(m.fw * f), fh = Math.round(m.fh * f), c = mk(fw * m.n, fh), g = c.getContext('2d');
+  for (let i = 0; i < m.n; i++) g.drawImage(im, i * m.fw, 0, m.fw, m.fh, i * fw, 0, fw, fh);
+  IMG[nk] = c; ASSET_MAN[nk] = Object.assign({}, m, { fw, fh }); return nk;
+}
 function animBBox(key) {
   if (bboxCache[key]) return bboxCache[key];
   const m = ASSET_MAN[key], im = IMG[key]; if (!m || !im) return { x: 0, y: 0, w: 16, h: 16 };
