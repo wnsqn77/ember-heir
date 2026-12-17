@@ -37,6 +37,8 @@ Build: `python3 build.py` concatenates `src/*.js` into `template.html` → `dist
 - FX: church fireball, enemy-death, magic9 Fire-bomb and spark.
 - The hero has no matching sprite in the packs. Draw a custom fire mage about 40 art px tall, in Gothicvania style: muted palette and dark outline.
 
+Source fragments needed for the rewrite are in `wip/`.
+
 ## Remaining code work
 - [ ] `08_core.js`: new side-scroller World. Keep the head and lighting parts saved from the old file.
 - [ ] `10_maps.js`: levels (village, home, temple, plains, forest1/2, mines1/2, lair, snow1/2, citadel1/2, throne). Reuse the old NPC dialogs and quests.
