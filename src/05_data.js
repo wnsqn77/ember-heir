@@ -202,6 +202,6 @@ const ENEMIES = {
   ghost: { name: '서리 망령', sp: { key: 'm_ghost', atk: 'm_ghostsh', fps: 8 }, art: 'ghost', pal: 'ghost', ai: 'fly', ghost: 1, hp: 520, atk: 52, def: 12, spd: 80, exp: 100, gold: 50, fire: 1.2, holy: 1.6, freeze: 0.2, aggro: 340 },
   sirin: { name: '대사제 시린', sp: { key: 'm_wiz', atk: 'm_wizcast', fps: 8, mode: 'violet', scale: 4, fl: 1 }, look: 'priest', boss: 'sirin', scale: 3, hp: 7500, atk: 58, def: 24, exp: 1900, gold: 1200, fire: 1 },
   kael: { name: '카엘', sp: { hero: 'kael' }, look: 'kael', boss: 'kael', scale: 3, hp: 9000, atk: 66, def: 28, exp: 0, gold: 0, fire: 1 },
-  heart: { name: '겨울의 심장', sp: { key: 'm_demon', fps: 7, scale: 2.6 }, art: 'heart', pal: 'heart', boss: 'heart', scale: 5, hp: 12000, atk: 74, def: 30, exp: 0, gold: 0, fire: 1.2, holy: 1.2 },
+  heart: { name: '겨울의 심장', sp: { key: 'm_demon', fps: 7, scale: 1.7 }, art: 'heart', pal: 'heart', boss: 'heart', scale: 5, hp: 12000, atk: 74, def: 30, exp: 0, gold: 0, fire: 1.2, holy: 1.2 },
   dragon: { name: '염천사 이그나르', sp: { key: 'm_angel', atk: 'm_angelatk', fps: 8, mode: 'fire', scale: 3 }, art: 'dragon', pal: 'dragon', boss: 'dragon', scale: 5, hp: 20000, atk: 100, def: 40, exp: 6000, gold: 5000, fire: 0.6, holy: 1 },
 };

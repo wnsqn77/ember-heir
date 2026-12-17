@@ -686,7 +686,7 @@ const BOSS = {
   heart: {
     phases: [{ hp: 0.66, say: '겨울의 심장: 불꽃이여… 너희는 언제나 잠깐 타오르다 꺼지지.', pal: 'heart2' }, { hp: 0.33, say: '겨울의 심장: 모든 것은 결국 얼어붙는다. 별조차도!' }],
     gap: 0.8,
-    init(m) { m.fly = true; m.ghost = true; m.cy = m.y; },
+    init(m) { m.fly = true; m.ghost = true; m.cy = m.y - 30; },
     move(m, dt) { m.y = m.cy + Math.sin(m.t * 1.5) * 16; m.x += Math.sin(m.t * 0.7) * 30 * dt; m.face = -1; },
     pats: m => m.phase >= 2 ? ['ring', 'spiral', 'pillars', 'end', 'rain', 'ring', 'end'] : m.phase ? ['ring', 'spiral', 'pillars', 'rain'] : ['ring', 'pillars', 'rain'],
     async ring(m) { const n = m.phase ? 3 : 2; for (let k = 0; k < n; k++) { const x = m.x + m.w / 2, y = m.y + m.h / 2; Snd.sfx('ishot'); for (let i = 0; i < 14; i++) eshot(x, y, i / 14 * Math.PI * 2 + k * 0.22, 170, m, 1); if (!await bwA(m, 0.7)) return; } await bwA(m, 0.6); },

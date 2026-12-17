@@ -80,7 +80,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - [x] `04_sprites.js`/`07_action.js`: asset-based monsters (ENEMIES[].sp), NPC_LOOK in 08_core, hero recoloured per class (HERO_LOOKS).
 - [x] `06_player.js`: P.keys hotkeys + autoKey, SAVE_KEY v2. Skill-tree binding with A/S/D/F is in 09_menus.
 - [ ] `09_menus.js`: skill hotkey binding, help text, ascendFx.
-- [ ] `11_story.js`: re-stage the scenes with spawnMon/fight/npcWalk/heroWalk.
+- [x] `11_story.js`: re-stage the scenes with spawnMon/fight/npcWalk/heroWalk (all main scenes done; the dragon scene needs a play check).
 - [ ] `12_main.js`: touch buttons, `__dbg`.
 - [ ] `template.html`: meta description.
 - [ ] `build.py`: copy the used assets into dist.
@@ -108,3 +108,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - Lava gives off light. The crystal-golem patterns are re-skinned as fire (fire wave, lava beam, falling magma).
   - Balance: boss HP is scaled down for the action format (treant 2200, lava beast 2800, giant 6000, sirin 7500, kael 9000, heart 12000, dragon 20000).
 - Next: snow1/snow2 (camp, Otto shop, Irma wolf quest, giant scene), then citadel1/2, throne, and the ending. Also re-stage confessScene (temple) and the 09_menus ascendFx (World.heroPos).
+- 4th run (`tools/scenario_north.js`): the snow field (camp, shrine), the citadel (outer, inner) and the throne are built. The giant, Sirin, Kael and Heart fights and the ending play through: the flags are set, the game returns to the temple and saves, with 0 console errors. All four scenarios pass with 0 errors.
+  - The scenes are re-staged for the side view: confess, giant (Elda walks in), sirin, kael (Elda shields Kael; the blessing buffs before the Heart fight) and ending (Kael and Elda at the altar).
+  - Fixed: the legend letters 'H' and 'I' clashed with the ladder and meltable-ice tiles (heart altar, Irma).
+  - Blizzard weather on the snow maps. Rest braziers in the citadel. Post-ending Elda in the temple.
+  - The Heart boss sprite is scaled down to fit the throne room.
+  - TODO: flying bosses (Kael, Sirin) often float above bolt height; aim help or an upward cast would help. The temple ceiling tiles look heavy.

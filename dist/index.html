@@ -1543,7 +1543,7 @@ const ENEMIES = {
   ghost: { name: '서리 망령', sp: { key: 'm_ghost', atk: 'm_ghostsh', fps: 8 }, art: 'ghost', pal: 'ghost', ai: 'fly', ghost: 1, hp: 520, atk: 52, def: 12, spd: 80, exp: 100, gold: 50, fire: 1.2, holy: 1.6, freeze: 0.2, aggro: 340 },
   sirin: { name: '대사제 시린', sp: { key: 'm_wiz', atk: 'm_wizcast', fps: 8, mode: 'violet', scale: 4, fl: 1 }, look: 'priest', boss: 'sirin', scale: 3, hp: 7500, atk: 58, def: 24, exp: 1900, gold: 1200, fire: 1 },
   kael: { name: '카엘', sp: { hero: 'kael' }, look: 'kael', boss: 'kael', scale: 3, hp: 9000, atk: 66, def: 28, exp: 0, gold: 0, fire: 1 },
-  heart: { name: '겨울의 심장', sp: { key: 'm_demon', fps: 7, scale: 2.6 }, art: 'heart', pal: 'heart', boss: 'heart', scale: 5, hp: 12000, atk: 74, def: 30, exp: 0, gold: 0, fire: 1.2, holy: 1.2 },
+  heart: { name: '겨울의 심장', sp: { key: 'm_demon', fps: 7, scale: 1.7 }, art: 'heart', pal: 'heart', boss: 'heart', scale: 5, hp: 12000, atk: 74, def: 30, exp: 0, gold: 0, fire: 1.2, holy: 1.2 },
   dragon: { name: '염천사 이그나르', sp: { key: 'm_angel', atk: 'm_angelatk', fps: 8, mode: 'fire', scale: 3 }, art: 'dragon', pal: 'dragon', boss: 'dragon', scale: 5, hp: 20000, atk: 100, def: 40, exp: 6000, gold: 5000, fire: 0.6, holy: 1 },
 };
 
@@ -2333,7 +2333,7 @@ const BOSS = {
   heart: {
     phases: [{ hp: 0.66, say: '겨울의 심장: 불꽃이여… 너희는 언제나 잠깐 타오르다 꺼지지.', pal: 'heart2' }, { hp: 0.33, say: '겨울의 심장: 모든 것은 결국 얼어붙는다. 별조차도!' }],
     gap: 0.8,
-    init(m) { m.fly = true; m.ghost = true; m.cy = m.y; },
+    init(m) { m.fly = true; m.ghost = true; m.cy = m.y - 30; },
     move(m, dt) { m.y = m.cy + Math.sin(m.t * 1.5) * 16; m.x += Math.sin(m.t * 0.7) * 30 * dt; m.face = -1; },
     pats: m => m.phase >= 2 ? ['ring', 'spiral', 'pillars', 'end', 'rain', 'ring', 'end'] : m.phase ? ['ring', 'spiral', 'pillars', 'rain'] : ['ring', 'pillars', 'rain'],
     async ring(m) { const n = m.phase ? 3 : 2; for (let k = 0; k < n; k++) { const x = m.x + m.w / 2, y = m.y + m.h / 2; Snd.sfx('ishot'); for (let i = 0; i < 14; i++) eshot(x, y, i / 14 * Math.PI * 2 + k * 0.22, 170, m, 1); if (!await bwA(m, 0.7)) return; } await bwA(m, 0.6); },
@@ -2780,8 +2780,10 @@ const World = {
     if (P.flags.igni) { const I = this.igni; I.t += dt; const tx = h.x + h.w / 2 - h.face * 34, ty = h.y - 6 + Math.sin(I.t * 3) * 6; I.x += (tx - I.x) * Math.min(1, dt * 4); I.y += (ty - I.y) * Math.min(1, dt * 4); if (Math.random() < 0.3) emit(I.x, I.y + 8, 1, { cols: FIRE, ang: Math.PI / 2, spread: 0.6, smin: 10, smax: 30, grav: -40, size: 4, lmax: 0.4, layer: 1 }); }
     // weather
     const cold = this.m.cold && this.m.cold();
-    if (cold || this.m.weather === 'snow') { if (this.wx.length < 70) this.wx.push({ x: rnd(0, W), y: -6, v: rnd(30, 70), s: rnd(-20, 20), z: Math.random() < 0.3 ? 3 : 2 }); }
-    else if (this.m.weather === 'ember') { if (this.wx.length < 40) this.wx.push({ x: rnd(0, W), y: VIEW_H + 4, v: -rnd(20, 50), s: rnd(-10, 10), z: 2, ember: 1 }); }
+    const wth = typeof this.m.weather === 'function' ? this.m.weather() : this.m.weather;
+    if (wth === 'blizzard') { for (let k = 0; k < 2; k++) if (this.wx.length < 170) this.wx.push({ x: rnd(0, W + 200), y: -6, v: rnd(70, 140), s: rnd(-190, -110), z: Math.random() < 0.3 ? 3 : 2 }); }
+    else if (cold || wth === 'snow') { if (this.wx.length < 70) this.wx.push({ x: rnd(0, W), y: -6, v: rnd(30, 70), s: rnd(-20, 20), z: Math.random() < 0.3 ? 3 : 2 }); }
+    else if (wth === 'ember') { if (this.wx.length < 40) this.wx.push({ x: rnd(0, W), y: VIEW_H + 4, v: -rnd(20, 50), s: rnd(-10, 10), z: 2, ember: 1 }); }
     for (const p of this.wx) { p.y += p.v * dt; p.x += (p.s + Math.sin(gameTime + p.y * 0.02) * 10) * dt; }
     this.wx = this.wx.filter(p => p.y < VIEW_H + 8 && p.y > -10);
   },
@@ -3545,7 +3547,7 @@ MAPS.temple = {
     '#........................#',
     '#........................#',
     '#........................#',
-    '#.D.....8..s..A....E.....#',
+    '#.D.....8..s..A....E.P...#',
     '##########################'],
   props: [['column', 5, 8], ['column', 21, 8], ['banner', 10, 5], ['banner', 18, 5]],
   legend: {
@@ -3554,6 +3556,7 @@ MAPS.temple = {
       talk: async () => { if (!P.flags.stolen) await say('', '성화가 고요히 타오르고 있다.'); else if (!P.flags.ending) await say('', '성화가 있던 자리는 차갑게 식어 있다. 희미한 잿불 냄새만이 남아 있다.'); else await say('', '성화가 그 어느 때보다 밝게 타오르고 있다. 이그니의 웃음소리가 들리는 것 같다.'); } } },
     '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => ascension(),
       fireCols: () => (CLASSES[P.cls].tier === 1 && P.lv >= 15 && P.flags.ember2) || (CLASSES[P.cls].tier === 0 && P.lv >= 7) ? HOLY.concat(['#a82020']) : FIRE } },
+    'P': NPC('eldaPost', 'eldaWeak', '엘다', async () => { const l = ['성화가 참 따뜻하구나. 손끝의 불은 잃었지만… 이상하게 마음은 더 따뜻해.', '카엘에게서 편지가 왔단다. 서리골에 첫 화로를 세웠다더구나.', '화로지기의 일은 불을 지키는 게 아니다. 불 곁에 사람이 모이게 하는 거지.']; await say('엘다', pick(l)); }, { cond: () => !!P.flags.ending, face: -1 }),
     'E': NPC('eldaT', 'elda', '엘다', async () => eldaTalk(), { cond: () => P.flags.stolen && !P.flags.ending && !P.flags.eldaLeft && P.flags.tScene !== 1 && P.flags.tScene !== 2, face: -1 }),
   },
   onEnter: async () => { if (P.flags.intro && !P.flags.stolen) await templeScene(); else if (P.flags.ember2 && !P.flags.confess) await confessScene(); },
@@ -3825,6 +3828,164 @@ MAPS.lair = {
   },
 };
 
+// ======================= FROST FIELD =======================
+const snowWeather = () => P.flags.ending ? 'snow' : 'blizzard';
+MAPS.snow1 = {
+  name: '서리 설원 · 피난민 야영지', theme: 'snow', bg: 'snow', music: 'snow', warpOk: 1, weather: snowWeather,
+  right: ['snow2', 'L'],
+  rows: level(150, 16, A => {
+    A.ground(0, 34, 12);
+    A.ground(35, 40, 11); A.ground(41, 50, 13); A.fill(42, 12, 49, 12, '~'); A.plat(43, 48, 9);
+    A.ground(51, 66, 12); A.plat(55, 59, 9); A.plat(61, 65, 6); A.ground(67, 72, 10);
+    A.ground(73, 88, 12); A.fill(76, 11, 79, 11, '^'); A.plat(84, 88, 8); A.ladder(83, 8, 11);
+    A.ground(89, 96, 13); A.fill(90, 12, 95, 12, '~'); A.plat(90, 95, 9);
+    A.ground(97, 120, 12); A.ground(104, 110, 10); A.plat(113, 118, 8);
+    A.ground(121, 126, 14); A.fill(121, 13, 126, 13, '^'); A.plat(121, 126, 10);
+    A.ground(127, 149, 12);
+    A.put(4, 11, '<'); A.put(148, 11, '>');
+    A.on(2, 'D'); A.on(9, 'O'); A.on(13, 'c'); A.on(16, 'U'); A.on(20, 'M'); A.on(24, 'E'); A.on(27, 'K'); A.on(31, '8'); A.on(34, '!');
+    A.on(39, 'w'); A.put(46, 8, 'p'); A.on(54, 'w'); A.put(63, 5, 'C'); A.on(70, 'y'); A.on(81, 'w'); A.put(86, 7, 'F');
+    A.put(93, 8, 'p'); A.on(100, 'w'); A.on(107, 'y'); A.put(116, 7, 'G'); A.on(133, 'w'); A.on(140, 'p');
+  }),
+  mons: { w: 'frostwolf', p: 'wisp', y: 'iceslime' },
+  props: [['fhouse', 7, 11], ['fwagon', 18, 11], ['ftree1', 37, 10], ['fbush', 53, 11], ['ftree2', 75, 11], ['fstatue', 99, 11], ['ftree3', 111, 9], ['fbush', 131, 11], ['ftree1', 145, 11]],
+  legend: {
+    'D': DOOR('plains', 'K', { prop: 'gate' }),
+    'c': SAVE({ prop: 'campfire' }),
+    '8': { e: { type: 'obj', id: 'brazier2', prop: 'brazier', fire: () => true, fireY: 40, fireS: 0.9, talk: () => ascension() } },
+    '!': SIGN('서리 설원 — ← 엠버 평원    → 서리의 사당 · 얼음 성채'),
+    'C': CHEST('s2', 'hiether', 2), 'F': CHEST('s3', 'armor3'), 'G': CHEST('s1', 'staff3'),
+    'O': NPC('otto', 'merchant', '상인 오토', async () => {
+      await say('상인 오토', '이런 눈보라 속에서도 장사는 계속되어야지! 북방 최고의 물건들이야.');
+      await openShop(['hipotion', 'megapotion', 'hiether', 'elixir', 'antidote', 'bigbomb', 'heatgem', 'warp', 'forget', 'staff3', 'sword3', 'robe3', 'armor3', 'frostring', 'pendant'], '오토의 북방 상점');
+    }, { face: 1 }),
+    'M': NPC('irma', 'hunter', '이르마', async () => {
+      const f = P.flags;
+      if (f.wolfDone) { await say('이르마', '네 덕에 늑대들이 얌전해졌어. 장화는 잘 맞아?'); return; }
+      if (!f.wolfQ) {
+        await say('이르마', '하르벤에서 왔다고? 불꽃을 다루는 녀석이라니 반갑군. 여긴 북쪽 마을에서 피난 온 사람들의 야영지야.');
+        await say('이르마', '서리 늑대들이 밤마다 야영지를 노려. 다섯 마리만 사냥해 주면, 내 아끼는 「신속의 장화」를 주지.');
+        f.wolfQ = 1; f.wolfBase = P.kills.frostwolf || 0; toast('퀘스트: 서리 늑대 사냥'); return;
+      }
+      const n = (P.kills.frostwolf || 0) - f.wolfBase;
+      if (n >= 5) { await say('이르마', '다섯 마리 전부? 대단한데! 약속한 장화다. 눈밭에서도 바람처럼 달릴 수 있을 거야.'); await give('boots'); f.wolfDone = 1; }
+      else await say('이르마', `아직 ${5 - n}마리 남았어. 야영지 동쪽 설원에서 마주칠 거야.`);
+    }, { face: 1 }),
+    'E': NPC('elder', 'refugee', '피난민 노인', async () => {
+      if (!P.flags.ember3) { await say('피난민 노인', '카엘… 그 아이를 안다고? 서리골 대장장이의 아들이었지. 그 밤 이후로 죽은 줄로만 알았는데…'); await say('피난민 노인', '그 아이가 성채의 주인이 되어 우리 같은 서리골 생존자들을 거둬줬다는 소문이 있었네. 그런데 이 지독한 눈보라는… 정말 그 아이가 바란 걸까.'); }
+      else await say('피난민 노인', '부탁하네, 젊은이. 카엘을… 그 아이를 구해주게. 그 아이는 원래 누구보다 다정한 아이였어.');
+    }, { face: -1 }),
+    'K': NPC('kid', 'child2', '피난민 아이', async () => {
+      const f = P.flags;
+      if (f.oreDone) { await say('피난민 아이', '광석 난로 덕분에 밤에도 안 추워! 고마워, 불꽃 오빠!'); return; }
+      await say('피난민 아이', '추워… 엄마가 「불꽃 광석」만 있으면 따뜻한 난로를 만들 수 있댔어. 세 개만 있으면 되는데…'); f.oreQ = 1;
+      if ((P.inv.ore || 0) >= 3) {
+        if (await choose(['불꽃 광석 3개를 준다', '나중에'], { cancel: 1 }) === 0) { P.inv.ore -= 3; await say('피난민 아이', '우와아! 따뜻해! 이거, 우리 아빠가 숨겨둔 거야. 오빠 가져!'); await give('elixir'); await give('hiether', 2); f.oreDone = 1; }
+      } else await say('', '(불꽃 광석은 광산의 해골 광부나 지옥묘가 가지고 있는 것 같다)');
+    }, { face: -1 }),
+    'U': OBJ(null, async () => say('', '천막 안에서 아이들이 서로 끌어안고 잠들어 있다. 모닥불 연기가 희미하게 새어 나온다.')),
+  },
+};
+MAPS.snow2 = {
+  name: '서리 설원 · 서리의 사당', theme: 'snow', bg: 'snow', music: 'snow', warpOk: 1, weather: snowWeather,
+  left: ['snow1', 'R'],
+  rows: level(132, 18, A => {
+    A.ground(0, 16, 14); A.ground(17, 22, 12); A.ground(23, 30, 10); A.plat(26, 30, 7);
+    A.ground(31, 44, 14); A.fill(33, 13, 42, 13, '~'); A.plat(33, 36, 10); A.plat(39, 42, 10);
+    A.ground(45, 58, 13); A.ladder(52, 6, 12); A.plat(48, 56, 6);
+    A.ground(59, 70, 14); A.fill(60, 13, 69, 13, '^'); A.plat(60, 64, 11); A.plat(66, 69, 9);
+    A.ground(71, 80, 13); A.ground(81, 131, 14);
+    A.put(1, 13, '<');
+    A.on(10, 'w'); A.on(20, 'y'); A.put(28, 6, 'p'); A.on(44, 'w'); A.put(54, 5, 'C'); A.on(57, 'k'); A.on(68, 'p'); A.on(74, 'w');
+    A.on(78, '!'); A.on(84, 'Q'); A.on(104, 'A'); A.on(98, 'B'); A.on(118, 'L'); A.on(124, 'G'); A.on(127, 'Z');
+  }),
+  mons: { w: 'frostwolf', p: 'wisp', y: 'iceslime', k: 'yeti' },
+  props: [['ftree2', 6, 13], ['fbush', 25, 9], ['ftree3', 47, 12], ['fstatue', 79, 12], ['icecolumn', 92, 13], ['icecolumn', 112, 13], ['ftree1', 129, 13]],
+  legend: {
+    'C': CHEST('s4', 'megapotion', 2),
+    '!': SIGN('서리의 사당 — 세 번째 불씨가 잠든 곳.  그 너머, 얼음 성채'),
+    'Q': TRIG(() => giantScene(), { w: 1, cond: () => !P.flags.ember3 }),
+    'A': { e: { type: 'obj', id: 'altar3', prop: 'altar', fire: () => !P.flags.ember3, fireY: 40, fireS: 1.3, fireCols: () => ['#ffffff', '#cfeaff', '#7ab8f0', '#3a70c0', '#20408a'], talk: async () => say('', P.flags.ember3 ? '얼음 제단에 작은 물방울이 맺혀 있다.' : '푸른빛을 띤 불씨가 얼음 속에서도 꺼지지 않고 타오르고 있다.') } },
+    'B': { e: { type: 'sp', id: 'arena' } },
+    'L': NPC('eldaS', 'elda', '엘다', async () => { await say('엘다', '준비가 되었느냐? 성채 안에서는 돌아올 수 없을지도 모른다. 상처를 돌보고 가거라.'); const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복'); }, { cond: () => P.flags.ember3 && !P.flags.kaelDone, face: 1 }),
+    'G': iceDoor('gateCit', 'ember3', '하늘까지 닿을 듯한 얼음 장벽이다. 세 불씨가 모두 있어야 녹일 수 있을 것 같다.', '세 불씨의 힘을 하나로…! 간다, 리안!', 'citadel1', 'L'),
+    'Z': SAVE({ prop: 'campfire' }),
+  },
+};
+
+// ======================= ICE CITADEL =======================
+const restBrazier = id => ({ e: { type: 'obj', id, prop: 'brazier', light: 140, fire: () => !!P.flags['lit_' + id], fireY: 40, fireS: 0.9, talk: async () => {
+  if (!P.flags['lit_' + id]) { await say('이그니', '꺼진 화로다! 잠깐만… 후우~'); P.flags['lit_' + id] = 1; Snd.sfx('fire'); flash('#ffb02e', 0.4); }
+  const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal');
+  await say('', '화로의 불꽃이 몸을 데운다. HP와 MP가 회복되었다.');
+  await say('', '모험을 기록할까?'); if (await choose(['기록한다', '그만둔다'], { cancel: 1 }) === 0) { saveGame(); await say('', '기록했다.'); }
+} } });
+MAPS.citadel1 = {
+  name: '얼음 성채 · 외성', theme: 'ice', bg: 'citadel', music: 'citadel', warpOk: 1, dark: 0.35, darkCol: '4,8,24',
+  right: ['citadel2', 'L'],
+  rows: level(130, 18, A => {
+    A.fill(0, 0, 129, 1, '#');
+    A.ground(0, 18, 14); A.ground(19, 24, 12); A.ground(25, 36, 14); A.plat(27, 34, 10); A.plat(29, 32, 6);
+    A.ground(37, 46, 16); A.fill(37, 15, 46, 15, '^'); A.plat(38, 41, 12); A.plat(43, 46, 10);
+    A.ground(47, 62, 14); A.ladder(56, 6, 13); A.plat(50, 60, 6);
+    A.ground(63, 74, 12); A.ground(75, 86, 14); A.plat(78, 84, 10);
+    A.ground(87, 94, 16); A.fill(87, 15, 94, 15, '~'); A.plat(88, 93, 12);
+    A.ground(95, 129, 14); A.plat(108, 114, 10);
+    A.put(4, 13, '<'); A.put(128, 13, '>');
+    A.on(2, 'D'); A.on(10, 'r'); A.on(16, 'k'); A.on(22, 'w'); A.put(30, 5, 'C'); A.on(33, 'g'); A.on(44, 'w'); A.on(52, 'k'); A.put(51, 5, 'F');
+    A.on(66, 'V'); A.on(70, 'p'); A.on(80, 'g'); A.put(91, 11, 'w'); A.on(100, 'k'); A.on(104, 'p'); A.put(111, 9, 'E'); A.on(120, 'g');
+  }),
+  mons: { k: 'knight', p: 'priest', g: 'ghost', w: 'wisp' },
+  props: [['icecolumn', 7, 13], ['icecolumn', 26, 13], ['icecolumn', 48, 13], ['icecolumn', 76, 13], ['icecolumn', 98, 13], ['icecolumn', 118, 13]],
+  legend: {
+    'D': DOOR('snow2', 'G', { prop: 'gate' }),
+    'r': restBrazier('rest1'),
+    'C': CHEST('c1', 'staff4'), 'F': CHEST('c2', 'sword4'), 'E': CHEST('c3', 'robe4'),
+    'V': NPC('defector', 'cultist', '교단원', async () => {
+      await say('교단원', '…넌 하르벤의 화염술사구나. 베지 마! 나는 그저… 서리골 출신이라 카엘님을 따랐을 뿐이야.');
+      await say('교단원', '요즘 카엘님은 이상해. 왕좌 뒤의 「심장」 앞에서 밤새 이야기를 나누셔. 그런데… 대답하는 목소리가 들려. 카엘님 목소리를 흉내 내는 차가운 목소리가.');
+      if (!P.flags.defGift) { P.flags.defGift = 1; await say('교단원', '이거라도 가져가. 카엘님을… 부디 데려와 줘.'); await give('hipotion', 2); }
+    }, { face: -1 }),
+  },
+};
+MAPS.citadel2 = {
+  name: '얼음 성채 · 내성', theme: 'ice', bg: 'citadel', music: 'citadel', warpOk: 1, dark: 0.35, darkCol: '4,8,24',
+  left: ['citadel1', 'R'],
+  rows: level(96, 18, A => {
+    A.fill(0, 0, 95, 1, '#');
+    A.ground(0, 14, 14); A.plat(5, 10, 10); A.ground(15, 26, 12); A.plat(18, 24, 8); A.ladder(21, 8, 11);
+    A.ground(27, 40, 14); A.plat(30, 36, 10);
+    A.ground(41, 95, 14);
+    A.put(1, 13, '<');
+    A.on(4, 'r'); A.put(7, 9, 'C'); A.on(17, 'k'); A.put(23, 7, 'F'); A.on(33, 'p'); A.put(34, 9, 'E');
+    A.on(44, 'Q'); A.on(58, 'B'); A.on(72, 'S'); A.on(90, 'V');
+  }),
+  mons: { k: 'knight', p: 'priest' },
+  props: [['icecolumn', 12, 13], ['icecolumn', 28, 13], ['icecolumn', 46, 13], ['icecolumn', 64, 13], ['icecolumn', 82, 13], ['banner', 55, 9], ['banner', 75, 9]],
+  legend: {
+    'r': restBrazier('rest2'),
+    'C': CHEST('c4', 'armor4'), 'F': CHEST('c5', 'elixir'), 'E': CHEST('c6', 'megapotion', 2),
+    'Q': TRIG(() => sirinScene(), { w: 1, cond: () => !P.flags.sirinDone }),
+    'B': { e: { type: 'sp', id: 'arena' } },
+    'S': NPC('sirinD', 'priest', '시린', async () => { await say('시린', '…카엘님을 부탁한다. 저 심장이 그분을 삼키기 전에.'); }, { cond: () => P.flags.sirinDone && !P.flags.kaelDone, face: -1 }),
+    'V': DOOR('throne', 'L', { prop: 'gate', lock: () => !!P.flags.sirinDone, locked: async () => say('', '두꺼운 얼음 문이 굳게 닫혀 있다. 안쪽에서 차가운 고동 소리가 울린다.') }),
+  },
+};
+MAPS.throne = {
+  name: '서리의 왕좌', theme: 'throne', bg: 'throne', music: 'citadel', dark: 0.3, darkCol: '4,8,30',
+  rows: level(40, 14, A => {
+    A.fill(0, 0, 39, 1, '#'); A.ground(0, 39, 11); A.plat(4, 8, 7); A.plat(31, 35, 7);
+    A.put(3, 10, '<'); A.on(1, 'D'); A.on(31, 'J'); A.on(26, 'K');
+  }),
+  props: [['icecolumn', 6, 10], ['icecolumn', 15, 10], ['icecolumn', 24, 10], ['icecolumn', 34, 10]],
+  legend: {
+    'D': DOOR('citadel2', 'V'),
+    'J': { e: { type: 'obj', id: 'heartE', prop: 'altar', fire: () => !P.flags.kaelDone, fireY: 46, fireS: 2.2, light: 160, fireCols: () => ['#ffffff', '#cfeaff', '#7ab8f0', '#3a70c0', '#20408a'], talk: async () => say('', P.flags.kaelDone ? '심장이 있던 자리에 녹은 물이 고여 있다.' : '푸르게 고동치는 거대한 얼음 심장. 보고만 있어도 손끝이 얼어붙는다.') } },
+    'K': NPC('kaelK', 'kael', '카엘', async () => {}, { cond: () => !P.flags.kaelDone, face: -1 }),
+  },
+  onEnter: async () => { if (!P.flags.kaelDone) await kaelScene(); },
+};
+
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;
 async function introScene() {
@@ -3993,8 +4154,8 @@ async function golemScene() {
 }
 async function confessScene() {
   Snd.music('sad');
-  await walkHero('uuu', 0.25);
-  World.dir = 1;
+  const el = ev('eldaT');
+  if (el) { await heroWalk(el.x - 60); heroFace(1); el.face = -1; }
   await say('엘다', '…돌아왔구나. 그 얼굴을 보니, 불씨가 보여준 모양이구나.');
   await say(R_(), '스승님. 서리골을… 정말 스승님이….');
   await say('엘다', '그래. 내가 불태웠다.');
@@ -4012,33 +4173,48 @@ async function confessScene() {
 }
 async function giantScene() {
   if (P.flags.ember3) return;
+  const al = ev('altar3');
+  await heroWalk(al.x - 380); heroFace(1);
+  Snd.sfx('quake'); shake(8);
+  await say('', '얼음 제단 앞의 눈더미가 들썩이더니, 서리 갈기를 두른 거대한 마수가 몸을 일으킨다.');
   await say('하르둔', '불씨를 가지러 왔나, 작은 불꽃. 카엘과 약속했다. 이 불씨는 영원히 얼려 둔다.');
   await say(R_(), '카엘이 당신에게 뭘 약속했는데?');
   await say('하르둔', '영원한 겨울! 우리 서리 거인들이 다시 대지를 활보할 세상이다! 크하하하!');
   await say('이그니', '속지 마, 리안! 카엘이 거인을 이용하는 거야. …아니, 어쩌면 카엘도 누군가에게 이용당하는 건지도 몰라.');
-  const r = await battle(['giant'], { bg: 'snow' });
+  const r = await battle(['giant'], { x: al.x - 90, arena: [86 * TS, 116 * TS], music: 'boss' });
   if (r !== 'win') return;
   P.flags.ember3 = 1;
-  await say('', '서리 거인이 무릎을 꿇자, 얼음 제단 위의 푸른 불씨가 리안에게로 날아들었다.');
+  await say('', '하르둔이 무릎을 꿇자, 얼음 제단 위의 푸른 불씨가 리안에게로 날아들었다.');
+  for (let i = 0; i < 50; i++) { const t = i / 50; emit(lerp(al.x, heroCX(), t), lerp(al.y - 40, World.hero.y + 20, t), 3, { cols: ['#ffffff', '#cfeaff', '#7ab8f0'], smin: 10, smax: 50, layer: 1 }); await frame(); }
   Snd.sfx('learn'); flash('#bfe8ff', 0.7);
   await say('이그니', '다 모였어…! 바람, 대지, 그리고 서리. 성화의 세 조각이 전부!');
   await say('이그니', '봐, 리안! 나 엄청 멋있어졌지? 꼬리 끝이 파래!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   await say('', '…등 뒤에서 눈 밟는 소리가 들린다.');
+  const eS = { type: 'npc', id: 'eldaCome', look: 'elda', name: '엘다', x: World.hero.x - 400, y: World.hero.y + World.hero.h, face: 1, t: 0, vx: 0 };
+  World.ents.push(eS); heroFace(-1);
+  await npcWalk(eS, World.hero.x - 60, 90);
   await say('엘다', '역시 여기 있었구나.');
   await say(R_(), '스승님! 마을은요? 결계는…');
   await say('엘다', '마을 사람들이 화로마다 장작을 넣으며 결계를 지키고 있다. 이 늙은이 하나 빠진다고 무너지진 않아.');
   await say('엘다', '카엘은 북쪽의 얼음 성채에 있다. 성채를 감싼 장벽은 세 불씨의 힘이라면 녹일 수 있을 게다.');
   await say('엘다', '함께 가자, 리안. 이번엔… 내가 그 아이를 마주해야 한다.');
   await say('엘다', '나는 성채 앞에서 기다리마. 준비가 되면 오너라.');
+  await npcWalk(eS, ev('eldaS') ? ev('eldaS').x : eS.x + 500, 110); eS.cond = () => false;
 }
 async function sirinScene() {
   if (P.flags.sirinDone) return;
+  const fy = World.hero.y + World.hero.h, sx = 62 * TS;
+  const si = { type: 'npc', id: 'sirinS', look: 'priest', name: '시린', x: sx, y: fy, face: -1, t: 0, vx: 0 };
+  World.ents.push(si); Snd.sfx('ice'); flash('#bfe8ff', 0.4);
+  await heroWalk(sx - 260); heroFace(1);
   await say('시린', '멈춰라, 하르벤의 화로지기. 이 너머는 카엘님의 왕좌다.');
   await say('시린', '나는 서리골에서 가족을 잃었다. 카엘님은 그런 우리에게 처음으로 「다시는 불타지 않아도 된다」고 말해준 분이다.');
   await say(R_(), '하지만 이 눈보라 때문에 북쪽 사람들도 얼어 죽어 가고 있어요!');
   await say('시린', '…알고 있다. 그래도 나는, 카엘님을 믿는다!');
-  const r = await battle(['sirin'], { bg: 'citadel' });
+  si.cond = () => false;
+  const r = await battle(['sirin'], { x: si.x, arena: [45 * TS, 72 * TS], music: 'boss' });
+  if (r !== 'win') si.cond = null;
   if (r !== 'win') return;
   P.flags.sirinDone = 1;
   await say('시린', '…부탁이다. 카엘님은 요즘 그분이 아니야. 저 심장이… 카엘님을…');
@@ -4046,11 +4222,10 @@ async function sirinScene() {
 }
 async function kaelScene() {
   P.flags.kScene = 1;
-  World.dir = 3;
-  await walkHero('uuuuuu', 0.26);
-  const el = ev('eldaK');
-  await walk(el, 'luuuuu', 0.26); el.dir = 3;
-  const k = ev('kaelK'); k.dir = 0;
+  const k = ev('kaelK'), hrt = ev('heartE');
+  const el = { type: 'npc', id: 'eldaK', look: 'elda', name: '엘다', x: World.hero.x - 40, y: World.hero.y + World.hero.h, face: 1, t: 0, vx: 0 };
+  World.ents.push(el);
+  await Promise.all([heroWalk(k.x - 260, 90), npcWalk(el, k.x - 320, 90)]); heroFace(1); el.face = 1; k.face = -1;
   await say('카엘', '왔군, 리안. …그리고, 스승님.');
   await say('엘다', '카엘.');
   await say('카엘', '불씨를 셋 다 모아 왔나. 고맙군. 덕분에 찾으러 다니는 수고를 덜었어.');
@@ -4067,9 +4242,13 @@ async function kaelScene() {
   else { await say(R_(), '얼어붙은 세상에선 아무도 살 수 없어! 그건 구원이 아니라 무덤이야!'); await say('카엘', '무덤이라도 좋다. 적어도 비명은 들리지 않으니까.'); }
   await say('이그니', '리안, 저 사람 뒤의 심장…! 저게 카엘의 슬픔을 먹고 있어! 카엘의 냉기는 전부 저기서 나오는 거야!');
   await say('카엘', '불씨를 내놓아라, 리안. 거부한다면… 너도 얼려주마.');
-  const r = await battle(['kael'], { bg: 'throne', music: 'boss' });
+  k.cond = () => false;
+  const r = await battle(['kael'], { x: k.x, arena: [0, 40 * TS], music: 'boss' });
   if (r !== 'win') { P.flags.kScene = 0; return; }
   Snd.music('silence');
+  const ke = { type: 'npc', id: 'kaelDown', look: 'kael', name: '카엘', x: Math.min(World.hero.x + 160, hrt.x - 120), y: hrt.y, face: -1, t: 0, vx: 0 };
+  World.ents.push(ke);
+  await heroWalk(ke.x - 90, 90); heroFace(1);
   await say('', '카엘이 무릎을 꿇었다. 주위를 뒤덮던 냉기가 조금씩 옅어진다.');
   await say('카엘', '…왜지. 왜 그 불꽃은… 그렇게 따뜻하지.');
   await say(R_(), '불은 태우기만 하는 게 아니에요. 스승님이 가르쳐 주셨어요. 데우기도 한다고.');
@@ -4079,22 +4258,24 @@ async function kaelScene() {
   await say('???', '…약하구나, 그릇이여. 슬픔이 다한 그릇은 쓸모가 없다.', { top: 1 });
   await say('카엘', '크윽…! 심장이… 나를…!');
   await say('겨울의 심장', '천 년 전, 나를 이 땅 밑에 가둔 그 불꽃. 오늘 너희와 함께 영원히 얼려주마.', { top: 1 });
-  for (let i = 0; i < 40; i++) { emit(k.x * TS + 16, k.y * TS, 3, { cols: ICE, smin: 40, smax: 120, layer: 1, grav: -80 }); await frame(); }
+  for (let i = 0; i < 40; i++) { emit(ke.x, ke.y - 40, 3, { cols: ICE, smin: 40, smax: 120, layer: 1, grav: -80 }); emit(hrt.x, hrt.y - 60, 2, { cols: ICE, smin: 60, smax: 160, layer: 1 }); await frame(); }
   await say('엘다', '카엘!!');
-  el.solid = false; await walk(el, 'uuu', 0.1);
+  await npcWalk(el, ke.x - 30, 200); el.face = 1;
   Snd.sfx('fire'); flash('#ff7a1a', 0.8);
-  for (let i = 0; i < 50; i++) { emit(el.x * TS + 16, el.y * TS + 10, 4, { cols: FIRE, smin: 60, smax: 200, layer: 1 }); emit(el.x * TS + 16, el.y * TS - 10, 2, { cols: ICE, smin: 40, smax: 120, layer: 1 }); await frame(); }
-  P.flags.kScene = 2; el.cond = () => false;
+  for (let i = 0; i < 50; i++) { emit(el.x, el.y - 40, 4, { cols: FIRE, smin: 60, smax: 200, layer: 1 }); emit(el.x + 20, el.y - 60, 2, { cols: ICE, smin: 40, smax: 120, layer: 1 }); await frame(); }
+  P.flags.kScene = 2; el.look = 'eldaWeak';
   await say('엘다', '…이번엔, 지켜주마. 그때 지키지 못한 만큼.');
   await say('카엘', '스승님…!');
   await say('엘다', '리안… 지금이다. 세 불씨를… 하나로…!');
   await say('이그니', '리안! 나를 써! 우리 셋을 전부 태워서— 지금 이 순간만큼은, 우리가 성화가 되는 거야!');
   Snd.sfx('learn'); flash('#ffffff', 1); shake(8);
-  const [hx, hy] = World.heroPos();
-  for (let i = 0; i < 60; i++) { emit(hx + 16, hy + 20, 6, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 0.5, smin: 100, smax: 300, layer: 1 }); await frame(); }
+  const hx = heroCX(), hy = World.hero.y + 20;
+  for (let i = 0; i < 60; i++) { emit(hx, hy, 6, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 0.5, smin: 100, smax: 300, layer: 1 }); await frame(); }
   await say('', '세 불씨가 리안의 불꽃과 하나가 되었다! 「성화의 가호」 — 모든 능력 상승, HP·MP·열기 최대!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
-  const r2 = await battle(['heart'], { bg: 'final', blessing: 1, heat: 100, music: 'final' });
+  const H = World.hero; H.heat = 100; H.buffs.mag = { t: 90, v: 0.5 }; H.buffs.def = { t: 90, v: 0.5 };
+  ke.cond = () => false; el.cond = () => false;
+  const r2 = await battle(['heart'], { x: hrt.x, arena: [0, 40 * TS], music: 'final' });
   if (r2 !== 'win') { P.flags.kScene = 0; return; }
   P.flags.kaelDone = 1;
   await say('겨울의 심장', '…불꽃이여… 너희는… 언제나… 잠깐… 타오를 뿐…', { top: 1 });
@@ -4112,8 +4293,10 @@ async function endingScene() {
     '리안과 이그니, 그리고 두 사람은 함께 하르벤으로 돌아왔다.',
   ], { embers: 1 });
   P.flags.ending = 1; P.flags.eldaLeft = 1;
-  World.load('temple', 7, 5, 3);
-  World.ev.push(NPC('kaelEnd', 8, 4, 'kael', async () => say('카엘', '…따뜻하군. 이 불을 증오했던 시간이 꿈만 같다.'), { dir: 1 }));
+  World.hero = null; World.load('temple', 'start'); P.map = 'temple';
+  { const al0 = ev('altar'); World.hero.x = al0.x - 100; heroFace(1);
+    World.ents.push({ type: 'npc', id: 'kaelEnd', look: 'kael', name: '카엘', x: al0.x + 140, y: al0.y, face: -1, t: 0, vx: 0, talk: async () => say('카엘', '…따뜻하군. 이 불을 증오했던 시간이 꿈만 같다.') });
+    World.ents.push({ type: 'npc', id: 'eldaEnd', look: 'eldaWeak', name: '엘다', x: al0.x + 80, y: al0.y, face: -1, t: 0, vx: 0, talk: async () => say('엘다', '이제 네가 이 불의 주인이다, 화로지기.') }); }
   Game.stack = [WorldMode];
   P.flags.ending = 0;
   await fadeTo(0, 1);
@@ -4123,11 +4306,11 @@ async function endingScene() {
     await say('이그니', '아니! 성화가 되는 거지, 사라지는 게 아니야. 언제나 여기서 하르벤을 데우고 있을게.');
     await say('이그니', '…그리고 가끔은 몰래 놀러 나올 거야. 히히.');
     P.flags.igniHide = 1;
-    const al = World.ev.find(e => e.id === 'altar');
-    const [hx, hy] = World.heroPos();
-    for (let i = 0; i < 40; i++) { const t = i / 40; emit(lerp(hx + 16, al.x * TS + 16, t), lerp(hy, al.y * TS, t), 4, { smin: 10, smax: 40, layer: 1 }); await frame(); }
+    const al = ev('altar');
+    const hx = heroCX(), hy = World.hero.y + 20;
+    for (let i = 0; i < 40; i++) { const t = i / 40; emit(lerp(hx, al.x, t), lerp(hy, al.y - 40, t), 4, { smin: 10, smax: 40, layer: 1 }); await frame(); }
     P.flags.ending = 1; Snd.sfx('bigboom'); flash('#ffe890', 1);
-    for (let i = 0; i < 60; i++) { emit(al.x * TS + 16, al.y * TS + 10, 6, { ang: -Math.PI / 2, spread: 0.6, smin: 60, smax: 240, layer: 1, cols: [...HOLY, ...FIRE.slice(1, 4)] }); await frame(); }
+    for (let i = 0; i < 60; i++) { emit(al.x, al.y - 40, 6, { ang: -Math.PI / 2, spread: 0.6, smin: 60, smax: 240, layer: 1, cols: [...HOLY, ...FIRE.slice(1, 4)] }); await frame(); }
     await say('', '성화가 다시 타올랐다. 그 어느 때보다 밝고, 따뜻하게.');
     await say('엘다', '…따뜻하구나. 천 년 동안 이 불꽃이 지켜 온 온기다.');
     await say('엘다', '내 불은 그 심장 앞에서 전부 타 버렸다. 이제 손끝에 성냥불 하나 피우지 못하겠지.');

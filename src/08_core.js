@@ -256,8 +256,10 @@ const World = {
     if (P.flags.igni) { const I = this.igni; I.t += dt; const tx = h.x + h.w / 2 - h.face * 34, ty = h.y - 6 + Math.sin(I.t * 3) * 6; I.x += (tx - I.x) * Math.min(1, dt * 4); I.y += (ty - I.y) * Math.min(1, dt * 4); if (Math.random() < 0.3) emit(I.x, I.y + 8, 1, { cols: FIRE, ang: Math.PI / 2, spread: 0.6, smin: 10, smax: 30, grav: -40, size: 4, lmax: 0.4, layer: 1 }); }
     // weather
     const cold = this.m.cold && this.m.cold();
-    if (cold || this.m.weather === 'snow') { if (this.wx.length < 70) this.wx.push({ x: rnd(0, W), y: -6, v: rnd(30, 70), s: rnd(-20, 20), z: Math.random() < 0.3 ? 3 : 2 }); }
-    else if (this.m.weather === 'ember') { if (this.wx.length < 40) this.wx.push({ x: rnd(0, W), y: VIEW_H + 4, v: -rnd(20, 50), s: rnd(-10, 10), z: 2, ember: 1 }); }
+    const wth = typeof this.m.weather === 'function' ? this.m.weather() : this.m.weather;
+    if (wth === 'blizzard') { for (let k = 0; k < 2; k++) if (this.wx.length < 170) this.wx.push({ x: rnd(0, W + 200), y: -6, v: rnd(70, 140), s: rnd(-190, -110), z: Math.random() < 0.3 ? 3 : 2 }); }
+    else if (cold || wth === 'snow') { if (this.wx.length < 70) this.wx.push({ x: rnd(0, W), y: -6, v: rnd(30, 70), s: rnd(-20, 20), z: Math.random() < 0.3 ? 3 : 2 }); }
+    else if (wth === 'ember') { if (this.wx.length < 40) this.wx.push({ x: rnd(0, W), y: VIEW_H + 4, v: -rnd(20, 50), s: rnd(-10, 10), z: 2, ember: 1 }); }
     for (const p of this.wx) { p.y += p.v * dt; p.x += (p.s + Math.sin(gameTime + p.y * 0.02) * 10) * dt; }
     this.wx = this.wx.filter(p => p.y < VIEW_H + 8 && p.y > -10);
   },
