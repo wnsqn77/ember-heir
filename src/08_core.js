@@ -102,9 +102,9 @@ const MAPS = {};
 const NPC_LOOK = {
   tom: { k: 'npc_bearded' }, inn: { k: 'npc_bearded', mode: 'hue40' }, shop: { k: 'npc_hatman' }, merchant: { k: 'npc_hatman', mode: 'hue200' },
   granny: { k: 'npc_oldman', mode: 'hue300' }, farmer: { k: 'npc_oldman' }, miner: { k: 'npc_bearded', mode: 'hue160' }, hunter: { k: 'npc_hatman', mode: 'hue100' },
-  woman: { k: 'npc_woman' }, mina: { k: 'npc_woman', mode: 'hue320' }, refugee: { k: 'npc_oldman', mode: 'pale' }, boy: { k: 'npc_hatman', mode: 'hue60', scale: 1.6 },
+  woman: { k: 'npc_woman', mode: 'hue200' }, mina: { k: 'npc_woman', mode: 'hue320' }, refugee: { k: 'npc_oldman', mode: 'pale' }, boy: { k: 'npc_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'npc_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'm_wiz', mode: 'frost', fl: 1 }, cultist: { mon: 'm_wiz', mode: 'ice', fl: 1 },
-  elda: { k: 'npc_woman', mode: 'gold' }, eldaWeak: { k: 'npc_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
+  elda: { k: 'npc_woman' }, eldaWeak: { k: 'npc_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
   kael: { hero: 'kael' },
 };
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
@@ -171,7 +171,7 @@ const World = {
     if (tx < 0 || tx >= this.w) { if (this.arena) return '#'; const e = tx < 0 ? this.m.left : this.m.right; if (e) return this.grid[ty][tx < 0 ? 0 : this.w - 1]; return '#'; }
     return this.grid[ty][tx];
   },
-  bounds(b) { return this.arena ? { x0: this.arena[0], x1: this.arena[1] } : { x0: this.m.left ? -TS * 2 : 0, x1: this.m.right ? this.w * TS + TS * 2 : this.w * TS }; },
+  bounds(b) { if (this.arena) return this.arena; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
   vis(e) { return !e.cond || e.cond(); },
   heroPos() { const h = this.hero; return [h.x + h.w / 2, h.y + h.h]; },
   camTarget() {
@@ -299,6 +299,7 @@ const World = {
       if (e.type === 'npc' && e.name && Math.abs(e.x - (this.hero.x + 11)) < 140 && !this.busy) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
     partsDraw(0, cx, cy);
+    entFlames(cx, cy);
     drawDrops(cx, cy);
     for (const mm of this.mons) drawMon(mm, cx, cy);
     // hero

@@ -9,7 +9,7 @@ async function introScene() {
     '천 년이 흐른 지금 — 화로지기의 마을, 하르벤.',
     '그리고 오늘은 견습 화염술사 리안이 진짜 화염술사가 되는 날이다.',
   ], { embers: 1 });
-  World.load('home', 9, 3, 1);
+  World.hero = null; World.load('home', 'start');
   Game.stack = [WorldMode];
   FX.fade = 1; await fadeTo(0, 1.5);
   await runScript(async () => {
@@ -21,23 +21,28 @@ async function introScene() {
     await say('엘다', '사원에 가서 성화 앞에 서거라. 성화가 너를 인정하면, 네 안의 작은 불씨도 진짜 불꽃이 될 게다.');
     await say('엘다', '가는 길에 이것도 챙겨 가렴. 만일을 위해서다.');
     await give('potion', 2);
-    await say('', '【조작】 방향키로 이동 · Z/Enter로 대화와 조사 · X/Esc로 메뉴 · Shift로 달리기');
+    await say('', '【조작】 ←→ 이동 · X/Space 점프 · Z 공격 · ↑ 대화·문 · A S D F 스킬 · Q/W 물약 · C/Esc 메뉴');
     P.flags.intro = 1;
   });
 }
 async function templeScene() {
   P.flags.tScene = 0;
-  await walkHero('uuuu', 0.22);
+  const al = ev('altar'), ax = al.x, ay = al.y - 40;
+  await heroWalk(al.x - 70); heroFace(1);
   await say('', '성화가 따스하게 타오르고 있다. 손을 뻗자, 불꽃이 리안의 이름을 부르는 것만 같다.');
   await say(R_(), '(성화여… 저를 인정해 주세요. 저도 스승님처럼 누군가를 지키는 불꽃이 되고 싶어요.)');
   Snd.sfx('ice'); flash('#9ad8ff', 0.6); shake(5);
   await wait(0.6);
   await say('???', '…그 불꽃, 잠시 빌려 가겠다.');
   P.flags.tScene = 1; Snd.sfx('door');
-  const k = ev('kaelT'), a = ev('cultA'), b = ev('cultB');
-  World.dir = 0; await wait(0.3);
+  const dx = ev('altar').x - 70 - 300;
+  const k = { type: 'npc', id: 'kaelT', look: 'kael', name: '카엘', x: dx - 60, y: al.y, face: 1, t: 0, vx: 0 };
+  const a = { type: 'npc', id: 'cultA', look: 'cultist', name: '교단원', x: dx - 130, y: al.y, face: 1, t: 0, vx: 0 };
+  const b = { type: 'npc', id: 'cultB', look: 'cultist', name: '교단원', x: dx - 180, y: al.y, face: 1, t: 0, vx: 0 };
+  World.ents.push(k, a, b);
+  heroFace(-1); await wait(0.3);
   Snd.music('citadel');
-  await walk(k, 'u', 0.35);
+  await Promise.all([npcWalk(k, al.x - 170, 60), npcWalk(a, al.x - 250, 60), npcWalk(b, al.x - 300, 60)]);
   await say(R_(), '누, 누구세요? 사원은 화로지기 외에는 출입이…');
   await say('카엘', '알고 있다. 나도 한때 이곳의 화로지기였으니까.');
   await say('카엘', '네가 스승님의 새 제자인가. …작군. 내가 처음 이곳에 왔을 때도 그 정도였지.');
@@ -45,8 +50,6 @@ async function templeScene() {
   await say(R_(), '안 돼요! 성화가 꺼지면 마을이—');
   // the theft
   Snd.sfx('quake');
-  const al = World.ev.find(e => e.id === 'altar');
-  const ax = al.x * TS + 16, ay = al.y * TS + 4;
   for (let i = 0; i < 70; i++) { emit(ax + rnd(-40, 40), ay + rnd(-10, 50), 2, { cols: ICE, smin: 20, smax: 60, grav: -20, layer: 1 }); shake(2); await frame(); }
   flash('#ffffff', 1); Snd.sfx('bigboom');
   P.flags.stolen = 1;
@@ -56,19 +59,21 @@ async function templeScene() {
   await say('카엘', '상관없다. 세 개의 불씨, 하나도 남김없이 얼려주지.');
   await say('카엘', '견습생. 엘다에게 전해라.');
   await say('카엘', '「서리골의 밤을 기억하느냐」고.');
-  k.solid = false; await walk(k, 'dd', 0.3); P.flags.kaelGone = 1; k.cond = () => false;
-  await walk(a, 'R', 0.2);
+  await npcWalk(k, k.x - 400, 90); P.flags.kaelGone = 1; k.cond = () => false;
+  a.face = 1;
   await say('교단원', '카엘님의 길을 막는 자는 얼려버리겠다!');
-  await say('', '【전투】 「스킬」 → 「불꽃탄」으로 공격해 보자. 화염 스킬을 쓰거나 피해를 입으면 「열기」가 쌓인다.');
-  const r = await battle(['cultist0'], { bg: 'temple', noRun: 1, canLose: 1 });
+  await say('', '【전투】 Z 키를 누르면 「불꽃탄」을 쏜다. 화염 스킬을 쓰거나 피해를 입으면 「열기」가 쌓인다.');
+  a.cond = () => false;
+  const r = await battle(['cultist0'], { x: a.x, canLose: 1 });
+  if (World.hero.dead) { World.hero.dead = false; World.hero.inv = 2; }
   if (r === 'lose') { const s = stats(); P.hp = Math.max(1, Math.floor(s.hp / 2)); await say('교단원', '흥, 겨우 이 정도인가. 화로지기도 별것 아니군!'); }
   else await say('교단원', '크윽… 견습 주제에…! 후퇴한다!');
   a.cond = b.cond = () => false;
   P.flags.tScene = 2; Snd.sfx('door');
-  const el = ev('eldaRun');
+  const el = { type: 'npc', id: 'eldaRun', look: 'elda', name: '엘다', x: ev('altar').x - 520, y: al.y, face: 1, t: 0, vx: 0 };
+  World.ents.push(el);
   Snd.music('sad');
-  await walk(el, 'uu', 0.18);
-  World.dir = 0;
+  await npcWalk(el, World.hero.x - 50, 140); heroFace(-1);
   await say('엘다', '리안! 무사하냐!');
   await say('엘다', '성화가… 이럴 수가. 대체 누가 이런 짓을—');
   await say(R_(), '카엘이라는 사람이었어요. 스승님께… 「서리골의 밤을 기억하느냐」고 전하라고….');
@@ -88,10 +93,10 @@ async function templeScene() {
   await give('potion', 3, true); P.gold += 100; Snd.sfx('coin');
   await say('', '회복 물약 3개와 100 골드를 받았다!');
   await say('엘다', '그리고 기억해라. 불꽃은 키우는 만큼 자란다. 싸우며 얻는 깨달음 — 스킬 포인트로 네 불을 다듬어라. 메뉴의 「스킬 트리」에서 말이다.');
-  await say('엘다', '더 강해지면 이 사원의 「전직의 화로」가 너에게 새로운 길을 보여줄 게다. 자, 가거라. 마을 남쪽 문으로 나가면 엠버 평원이다.');
+  await say('엘다', '더 강해지면 이 사원의 「전직의 화로」가 너에게 새로운 길을 보여줄 게다. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
   P.flags.tScene = 0;
-  await walk(el, 'ul', 0.25); el.cond = () => false;
-  toast('메뉴(X) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
+  await npcWalk(el, ev('eldaT') ? ev('eldaT').x : el.x + 300, 70); el.cond = () => false;
+  toast('메뉴(C) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
   Snd.music('sad');
 }
 async function treantScene() {

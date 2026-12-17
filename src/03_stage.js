@@ -226,6 +226,7 @@ function propImage(name) {
  ['gbarrel', 'town_barrel'], ['gcrate', 'town_crate'], ['crates', 'town_crate_stack'], ['gsign', 'town_sign'],
  ['gbush', 'cem_bush_large'], ['gbush2', 'cem_bush_small'], ['gstatue', 'cem_statue'], ['grave1', 'cem_stone_1'], ['grave2', 'cem_stone_2'], ['grave3', 'cem_stone_3'], ['grave4', 'cem_stone_4'],
  ['deadtree1', 'cem_tree_1'], ['deadtree2', 'cem_tree_2'], ['deadtree3', 'cem_tree_3'], ['column', 'church_column']].forEach(([n, k]) => defImgProp(n, k));
+defImgProp('gwindow', 'tw_window'); defImgProp('gwindow2', 'tw_window_bars');
 defImgProp('glamp', 'town_street_lamp', { light: [17, 22, 100, 'rgba(255,190,110,'] });
 // frosted variants for the snow lands
 [['fbush', 'cem_bush_large'], ['ftree1', 'cem_tree_1'], ['ftree2', 'cem_tree_2'], ['ftree3', 'cem_tree_3'], ['fstatue', 'cem_statue'], ['fhouse', 'town_house_c'], ['fwagon', 'town_wagon']].forEach(([n, k]) => defImgProp(n, k, { mode: 'snow' }));

@@ -16,7 +16,7 @@ const TitleMode = {
       if (c.startsWith('소리')) { Snd.toggle(); Snd.sfx('ok'); return; }
       Snd.sfx('ok');
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
-      if (c === '이어하기') { applySave(loadSave()); Game.pop(this); (async () => { FX.fade = 1; World.load(P.map, P.x, P.y, P.dir); Game.stack = [WorldMode]; await fadeTo(0, 2); })(); }
+      if (c === '이어하기') { applySave(loadSave()); Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); })(); }
     }
   },
   draw() {
@@ -93,12 +93,13 @@ function loop(t) {
 
 // ---- boot ----
 function boot(d) {
-  try { if (d && d.P) { applySave(d.P); World.load(P.map, P.x, P.y, P.dir); Game.stack = [WorldMode]; } else Game.push(TitleMode); }
+  try { if (d && d.P) { applySave(d.P); World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; } else Game.push(TitleMode); }
   catch (e) { console.error(e); Game.stack = []; Game.push(TitleMode); }
   requestAnimationFrame(loop);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === WorldMode || m === BattleMode)) ? { P: saveData() } : {});
+if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === WorldMode)) ? { P: saveData() } : {});
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
-fontReady.then(() => { if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, Game, Battle, MAPS, TILES, SKILLS, warpTo, battle, newPlayer, applySave, stats, gainExp, changeClass, runScript, WorldMode, TitleMode, introScene, ENEMIES, Input, treantScene, golemScene, giantScene, sirinScene, ascension, openMenu, confessScene, dragonScene, makeSkillTree, get parts() { return parts; } };
+const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
+Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, ascension, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };

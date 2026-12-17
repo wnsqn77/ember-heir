@@ -1,0 +1,31 @@
+// Playtest driver: node tools/play.js <outdir> <scenario.js>
+// Serves nothing itself: run `python3 -m http.server 8123` inside dist/ first.
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+(async () => {
+  const out = process.argv[2] || 'shots'; fs.mkdirSync(out, { recursive: true });
+  const scen = require(path.resolve(process.argv[3]));
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 720 } });
+  const errs = [];
+  p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+  p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
+  await p.goto('http://localhost:8123/index.html');
+  await p.waitForFunction(() => window.__dbg && window.__dbg.Game.stack.length > 0, null, { timeout: 20000 });
+  let n = 0;
+  const api = {
+    p, wait: ms => p.waitForTimeout(ms),
+    key: async (k, ms = 80) => { await p.evaluate(k => __dbg.pressKey(k), k); await p.waitForTimeout(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
+    hold: async (k, ms) => { await p.evaluate(k => __dbg.pressKey(k), k); await p.waitForTimeout(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
+    shot: async name => { n++; const f = path.join(out, String(n).padStart(2, '0') + '_' + name + '.png'); await p.locator('canvas#cv').screenshot({ path: f }); console.log('shot', f); },
+    ev: (fn, arg) => p.evaluate(fn, arg),
+    // press ok until no dialog/narration is on top (max n)
+    skip: async (max = 400) => {
+      const busyNow = () => p.evaluate(() => { const t = __dbg.Game.top(); return (t && t !== __dbg.WorldMode && t !== __dbg.TitleMode) || (__dbg.World.busy > 0 && !__dbg.World.fight) || __dbg.FXfade > 0; });
+      let idle = 0;
+      for (let i = 0; i < max && idle < 8; i++) { if (await busyNow()) { idle = 0; await api.key('ok', 40); await p.waitForTimeout(70); } else { idle++; await p.waitForTimeout(150); } }
+    },
+  };
+  try { await scen(api); } catch (e) { errs.push('scenario: ' + e.message); }
+  console.log('--- errors (' + errs.length + ') ---'); for (const e of [...new Set(errs)].slice(0, 30)) console.log(e);
+  await b.close();
+})();
