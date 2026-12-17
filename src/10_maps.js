@@ -143,7 +143,7 @@ MAPS.temple = {
     '#........................#',
     '#........................#',
     '#........................#',
-    '#.D.....8..s..A....E.P...#',
+    '#.D.....8..s..A....E.P.T.#',
     '##########################'],
   props: [['column', 5, 12], ['column', 21, 12], ['banner', 10, 9], ['banner', 18, 9]],
   legend: {
@@ -152,6 +152,7 @@ MAPS.temple = {
       talk: async () => { if (!P.flags.stolen) await say('', '성화가 고요히 타오르고 있다.'); else if (!P.flags.ending) await say('', '성화가 있던 자리는 차갑게 식어 있다. 희미한 잿불 냄새만이 남아 있다.'); else await say('', '성화가 그 어느 때보다 밝게 타오르고 있다. 이그니의 웃음소리가 들리는 것 같다.'); } } },
     '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => ascension(),
       fireCols: () => (CLASSES[P.cls].tier === 1 && P.lv >= 15 && P.flags.ember2) || (CLASSES[P.cls].tier === 0 && P.lv >= 7) ? HOLY.concat(['#a82020']) : FIRE } },
+    'T': { e: { type: 'obj', id: 'trialFire', prop: 'brazier', spId: 'trialsp', light: 120, fire: () => !!P.flags.ember1, fireY: 40, fireS: 1.1, fireCols: () => TRIAL_FIRE, talk: () => trialTalk() } },
     'P': NPC('eldaPost', 'eldaWeak', '엘다', async () => { const l = ['성화가 참 따뜻하구나. 손끝의 불은 잃었지만… 이상하게 마음은 더 따뜻해.', '카엘에게서 편지가 왔단다. 서리골에 첫 화로를 세웠다더구나.', '화로지기의 일은 불을 지키는 게 아니다. 불 곁에 사람이 모이게 하는 거지.']; await say('엘다', pick(l)); }, { cond: () => !!P.flags.ending, face: -1 }),
     'E': NPC('eldaT', 'elda', '엘다', async () => eldaTalk(), { cond: () => P.flags.stolen && !P.flags.ending && !P.flags.eldaLeft && P.flags.tScene !== 1 && P.flags.tScene !== 2, face: -1 }),
   },

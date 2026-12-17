@@ -79,15 +79,15 @@ Source fragments needed for the rewrite are in `wip/`.
 - [~] `03_stage.js`: switch the renderer to the Gothicvania assets. Done: `02b_assets.js` loader and recolour, plus ground and platform tiles for all 10 themes, verified with `tools/test_tiles.js` (needs `python3 -m http.server 8123` in dist/). To do: parallax drawBG from assets, image props such as houses and trees.
 - [x] `04_sprites.js`/`07_action.js`: asset-based monsters (ENEMIES[].sp), NPC_LOOK in 08_core, hero recoloured per class (HERO_LOOKS).
 - [x] `06_player.js`: P.keys hotkeys + autoKey, SAVE_KEY v2. Skill-tree binding with A/S/D/F is in 09_menus.
-- [ ] `09_menus.js`: skill hotkey binding, help text, ascendFx.
+- [x] `09_menus.js`: skill hotkey binding, help text, ascendFx.
 - [x] `11_story.js`: re-stage the scenes with spawnMon/fight/npcWalk/heroWalk (all main scenes done; the dragon scene needs a play check).
 - [x] `12_main.js`: touch buttons (jump/attack, skills 1-4, HP/MP potions, menu, cancel), `__dbg`.
 - [x] `template.html`: meta description, keyboard help, mobile layout.
-- [ ] `build.py`: copy the used assets into dist.
+- [x] `build.py`: copy the used assets into dist.
 - [x] HP balance tweaks (boss HP rescaled; keep checking in play).
 - [x] `CREDITS.md`
 - [x] `tools/prep_assets.py` → `assets/game` (100 files + manifest.json)
-- [ ] Playwright run with screenshots. Fix any console errors.
+- [x] Playwright run with screenshots. Fix any console errors.
 - [x] Artifact '잿불의 계승자', slug 6127d6e9-c522-42f7-b380-26cd89527fe0, https://claude.ai/artifact/CzqYqg7F74gn1HAivpaxF1. Republish with publish_files: slug plus base_version from get_artifact, and the dist/ files. The fonts load from the jsdelivr fallback.
 
 ## Playtest log
@@ -133,3 +133,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 8th run (`tools/scenario_saves.js`): save → reload page → title 「이어하기」 round-trip on all 15 maps. Each lands on the same map and position with 0 errors. (An earlier mismatch on mines2/snow2 was the test waiting too long next to a monster: knock-back or death, not a save bug.)
   - Fixed: the return stone (귀환석) called `warpTo('village', 15, 21, 3)`, which is top-down-era coordinates. It now warps to the village inn spawn (`warpTo('village','inn')`). Verified from the forest.
   - Regression scenarios intro/forest/mines/north/dragon/skills/ascend all pass with 0 errors.
+- 9th run: fixed the cave/ice stalactite fringe drawn along the map's bottom edge (the bottom edge counted as an open face). Fixed 열기의 펜던트: heatGain 8 was added as ×9 heat. Equipment heatGain is now a percentage (30%).
+  - New content 「불씨의 시련」: the purple brazier in the temple (after ember1) opens an endless wave-survival arena (`src/11b_trial.js`). Every 5th wave has an elite. First clears of waves 5/10/15/20 give relics (시련의 증표, 잿불 왕관, 불멸의 불꽃, 시련의 홍염장). Losing costs nothing. The quest log shows the best record. `tools/scenario_trial.js`: waves 1–6, reward, lose and return, 0 errors.

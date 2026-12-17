@@ -275,6 +275,7 @@ function questList() {
   if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
   if (f.wolfQ) q.push(['서리 늑대 사냥', f.wolfDone ? '완료' : `서리 늑대 처치 ${Math.min(5, (P.kills.frostwolf || 0) - (f.wolfBase || 0))}/5`, !!f.wolfDone]);
   if (f.oreQ) q.push(['따뜻한 광석', f.oreDone ? '완료' : `불꽃 광석 3개를 설원 야영지의 피난민에게 (보유 ${P.inv.ore || 0})`, !!f.oreDone]);
+  if (f.trialMet) q.push(['불씨의 시련', `사원의 보랏빛 화로. 최고 기록 ${f.trialBest || 0}번째 시련 (5·10·15·20번째 돌파 시 유물)`, false]);
   if (f.ending && !f.dragonDone) q.push(['???', '광산 깊은 곳 봉인된 문 너머에서 거대한 열기가 느껴진다.', false]);
   return q;
 }

@@ -1508,8 +1508,12 @@ const EQUIP = {
   neck1: { slot: 'acc', name: '마나 목걸이', mp: 25, price: 0 },
   charm: { slot: 'acc', name: '수호 부적', def: 6, res: 6, price: 0 },
   boots: { slot: 'acc', name: '신속의 장화', spd: 10, price: 0 },
-  pendant: { slot: 'acc', name: '열기의 펜던트', heatGain: 8, mag: 4, price: 900 },
+  pendant: { slot: 'acc', name: '열기의 펜던트', heatGain: 30, mag: 4, price: 900 },
   frostring: { slot: 'acc', name: '서리 저항 반지', freezeImm: 1, res: 6, price: 700 },
+  trial5: { slot: 'acc', name: '시련의 증표', hp: 25, mag: 6, def: 4, price: 0 },
+  trial10: { slot: 'acc', name: '잿불 왕관', mag: 14, atk: 8, heatGain: 15, price: 0 },
+  trial15: { slot: 'acc', name: '불멸의 불꽃', hp: 70, mp: 30, mag: 20, res: 10, heatGain: 25, price: 0 },
+  trial20: { slot: 'wpn', name: '시련의 홍염장', mag: 58, mp: 30, atk: 12, price: 0 },
   dheart: { slot: 'acc', name: '고룡의 심장', hp: 60, mp: 30, atk: 8, mag: 8, def: 8, res: 8, spd: 8, luk: 8, price: 0 },
 };
 const STAT_KO = { hp: '최대HP', mp: '최대MP', atk: '공격', mag: '마력', def: '방어', res: '마방', spd: '속도', luk: '행운' };
@@ -1517,7 +1521,7 @@ function equipDesc(e) {
   const d = EQUIP[e]; if (!d) return '';
   const parts = [];
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd', 'luk']) if (d[k]) parts.push(`${STAT_KO[k]}+${d[k]}`);
-  if (d.heatGain) parts.push(`열기획득+${d.heatGain}`);
+  if (d.heatGain) parts.push(`열기획득+${d.heatGain}%`);
   if (d.freezeImm) parts.push('빙결 면역');
   return parts.join(' ');
 }
@@ -1575,7 +1579,7 @@ function passives() {
     if (!s || !s.pass || !r) continue;
     const p = s.pass(r); for (const k in p) o[k] = (o[k] || 0) + p[k];
   }
-  for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain; if (e.freezeImm) o.freezeImm = 1; }
+  for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain / 100; if (e.freezeImm) o.freezeImm = 1; }
   return o;
 }
 function stats() {
@@ -2692,6 +2696,7 @@ const World = {
       const e = Object.assign({ x: xC, y: yB, tx, ty, face: 1, t: rnd(0, 3), vx: 0 }, typeof L.e === 'function' ? L.e(tx, ty) : L.e);
       if (e.type === 'sp') { sps[e.id] = [xC + (e.dx || 0), yB]; continue; }
       if (e.type === 'door' || e.type === 'portal') sps[e.sp || ch] = sps[e.sp || ch] || [xC, yB];
+      if (e.spId) sps[e.spId] = [xC - TS, yB];
       e.hx = e.x; this.ents.push(e);
     }
     this.sps = sps;
@@ -2827,7 +2832,7 @@ const World = {
       const c = this.tileAt(tx, ty); if (!c || c === '.') continue;
       const X = tx * TS - cx, Y = ty * TS - cy;
       if (c === '#') {
-        const open = t => { const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
+        const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
         const mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
         const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
         if (!(mask & 1) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
@@ -3264,6 +3269,7 @@ function questList() {
   if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
   if (f.wolfQ) q.push(['서리 늑대 사냥', f.wolfDone ? '완료' : `서리 늑대 처치 ${Math.min(5, (P.kills.frostwolf || 0) - (f.wolfBase || 0))}/5`, !!f.wolfDone]);
   if (f.oreQ) q.push(['따뜻한 광석', f.oreDone ? '완료' : `불꽃 광석 3개를 설원 야영지의 피난민에게 (보유 ${P.inv.ore || 0})`, !!f.oreDone]);
+  if (f.trialMet) q.push(['불씨의 시련', `사원의 보랏빛 화로. 최고 기록 ${f.trialBest || 0}번째 시련 (5·10·15·20번째 돌파 시 유물)`, false]);
   if (f.ending && !f.dragonDone) q.push(['???', '광산 깊은 곳 봉인된 문 너머에서 거대한 열기가 느껴진다.', false]);
   return q;
 }
@@ -3577,7 +3583,7 @@ MAPS.temple = {
     '#........................#',
     '#........................#',
     '#........................#',
-    '#.D.....8..s..A....E.P...#',
+    '#.D.....8..s..A....E.P.T.#',
     '##########################'],
   props: [['column', 5, 12], ['column', 21, 12], ['banner', 10, 9], ['banner', 18, 9]],
   legend: {
@@ -3586,6 +3592,7 @@ MAPS.temple = {
       talk: async () => { if (!P.flags.stolen) await say('', '성화가 고요히 타오르고 있다.'); else if (!P.flags.ending) await say('', '성화가 있던 자리는 차갑게 식어 있다. 희미한 잿불 냄새만이 남아 있다.'); else await say('', '성화가 그 어느 때보다 밝게 타오르고 있다. 이그니의 웃음소리가 들리는 것 같다.'); } } },
     '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => ascension(),
       fireCols: () => (CLASSES[P.cls].tier === 1 && P.lv >= 15 && P.flags.ember2) || (CLASSES[P.cls].tier === 0 && P.lv >= 7) ? HOLY.concat(['#a82020']) : FIRE } },
+    'T': { e: { type: 'obj', id: 'trialFire', prop: 'brazier', spId: 'trialsp', light: 120, fire: () => !!P.flags.ember1, fireY: 40, fireS: 1.1, fireCols: () => TRIAL_FIRE, talk: () => trialTalk() } },
     'P': NPC('eldaPost', 'eldaWeak', '엘다', async () => { const l = ['성화가 참 따뜻하구나. 손끝의 불은 잃었지만… 이상하게 마음은 더 따뜻해.', '카엘에게서 편지가 왔단다. 서리골에 첫 화로를 세웠다더구나.', '화로지기의 일은 불을 지키는 게 아니다. 불 곁에 사람이 모이게 하는 거지.']; await say('엘다', pick(l)); }, { cond: () => !!P.flags.ending, face: -1 }),
     'E': NPC('eldaT', 'elda', '엘다', async () => eldaTalk(), { cond: () => P.flags.stolen && !P.flags.ending && !P.flags.eldaLeft && P.flags.tScene !== 1 && P.flags.tScene !== 2, face: -1 }),
   },
@@ -4380,6 +4387,85 @@ async function dragonScene() {
   await say('이그나르', '잊지 마라, 작은 화로지기. 불은 꺼지지 않는 것이 아니라 — 이어지는 것이다.');
 }
 
+// ======================= 불씨의 시련 (wave-survival arena) =======================
+const TRIAL_FIRE = ['#ffffff', '#f0d8ff', '#c090f0', '#8050d0', '#402080'];
+const TRIAL_TIERS = [
+  ['slime', 'dog', 'moth'], ['shroom', 'wolf', 'dog'], ['bat', 'kobold', 'lavaslime'],
+  ['golem', 'kobold', 'bat'], ['frostwolf', 'wisp', 'iceslime'], ['yeti', 'knight', 'priest', 'ghost'],
+];
+const TRIAL_REWARDS = { 5: 'trial5', 10: 'trial10', 15: 'trial15', 20: 'trial20' };
+MAPS.trial = {
+  name: '불씨의 시련', theme: 'temple', bg: 'temple', music: 'boss', dark: 0.3, darkCol: '20,8,40',
+  rows: [
+    '######################',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#.D........s.........#',
+    '######################'],
+  props: [['column', 4, 11], ['column', 17, 11]],
+  legend: { 'D': DOOR('temple', 'trialsp'), 's': SP('start') },
+};
+function trialWave(n) {
+  const pool = TRIAL_TIERS[Math.min(TRIAL_TIERS.length - 1, Math.floor((n - 1) / 3))];
+  const cnt = Math.min(6, 2 + ((n - 1) % 3) + (n > 18 ? 1 : 0));
+  const ids = []; for (let i = 0; i < cnt; i++) ids.push(pick(pool));
+  return ids;
+}
+async function trialTalk() {
+  const f = P.flags;
+  if (!f.ember1) { await say('', '보랏빛 재가 쌓인 낡은 화로다. 불씨를 하나라도 지니고 있다면 반응할지도 모른다.'); return; }
+  if (!f.trialMet) {
+    f.trialMet = 1;
+    await say('시련의 불꽃', '…불씨를 지닌 자여. 나는 옛 화염술사들이 남긴 「시련의 불꽃」이다.');
+    await say('시련의 불꽃', '내 안으로 들어오면 끝없이 밀려오는 환영과 싸우게 된다. 쓰러져도 목숨을 잃지는 않지.');
+    await say('시련의 불꽃', '다섯 번째 시련을 넘을 때마다 옛 화염술사의 유물을 내어주마.');
+  }
+  await say('시련의 불꽃', `최고 기록: ${f.trialBest || 0}번째 시련.  도전하겠느냐?`);
+  if (await choose(['도전한다', '그만둔다'], { cancel: 1 }) !== 0) return;
+  await trialRun();
+}
+async function trialRun() {
+  P.flags.trialRuns = (P.flags.trialRuns || 0) + 1;
+  await warpTo('trial', 'start');
+  const L = 2 * TS, R = 20 * TS; let n = 0, res = 'win';
+  for (;;) {
+    n++;
+    World.shout = { text: `제 ${n} 시련${n % 5 === 0 ? ' — 정예가 나타난다!' : ''}`, t: 0 }; Snd.sfx('enc');
+    await bw(1.4);
+    const ids = trialWave(n), list = [], scale = n > 18 ? 1 + 0.12 * (n - 18) : 1, hy = World.hero.y;
+    ids.forEach((id, i) => {
+      const x = i % 2 ? rnd(R - 170, R - 40) : rnd(L + 40, L + 170);
+      const m = spawnMon(id, x, floorY(x, hy - 40), { respawn: false, angry: 30, spawnT: 0.6, inFight: 1 });
+      if (n % 5 === 0 && i === 0) { m.hp = m.max = Math.round(m.max * 3); m.d = Object.assign({}, m.d, { name: '정예 ' + m.d.name, exp: m.d.exp * 3, gold: m.d.gold * 3 }); m.elite = 1; }
+      if (scale > 1) { m.hp = m.max = Math.round(m.max * scale); m.d = Object.assign({}, m.d, { atk: Math.round(m.d.atk * scale) }); }
+      list.push(m);
+    });
+    res = await fight(list, { arena: [L - TS, R + TS], canLose: 1 });
+    if (res === 'lose') break;
+    P.flags.trialBest = Math.max(P.flags.trialBest || 0, n);
+    const g = 20 + n * 15; P.gold += g; Snd.sfx('coin'); toast(`제 ${n} 시련 돌파!  +${g}G`, '#d8b0ff');
+    const s = stats(); P.hp = Math.min(s.hp, P.hp + Math.round(s.hp * 0.2)); P.mp = Math.min(s.mp, P.mp + Math.round(s.mp * 0.2));
+    const rw = TRIAL_REWARDS[n];
+    if (rw && !P.flags['trialR' + n]) { P.flags['trialR' + n] = 1; addItem(rw); Snd.sfx('item'); flash('#c090f0', 0.4); await say('시련의 불꽃', `${n}번째 시련을 넘은 증거다. 「${itemName(rw)}」을(를) 받아라.`); }
+    if (n % 5 === 0) {
+      await say('시련의 불꽃', `${n}번째 시련까지 버텼구나. 더 나아가겠느냐?`);
+      if (await choose(['계속한다', '돌아간다']) === 1) break;
+    } else await bw(1.2);
+  }
+  if (res === 'lose') await bw(0.8);
+  const s = stats(); P.hp = s.hp; P.mp = s.mp;
+  const got = res === 'lose' ? n - 1 : n;
+  await warpTo('temple', 'trialsp');
+  await say('시련의 불꽃', `이번 기록은 ${got}번째 시련.  최고 기록은 ${P.flags.trialBest || 0}번째다. 언제든 다시 오너라.`);
+}
+
 // ===================== TITLE & MAIN =====================
 const TitleMode = {
   opaque: true, i: 0, ready: false, t: 0,
@@ -4484,7 +4570,7 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, ascension, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, ascension, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
 
 
 }

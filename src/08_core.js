@@ -144,6 +144,7 @@ const World = {
       const e = Object.assign({ x: xC, y: yB, tx, ty, face: 1, t: rnd(0, 3), vx: 0 }, typeof L.e === 'function' ? L.e(tx, ty) : L.e);
       if (e.type === 'sp') { sps[e.id] = [xC + (e.dx || 0), yB]; continue; }
       if (e.type === 'door' || e.type === 'portal') sps[e.sp || ch] = sps[e.sp || ch] || [xC, yB];
+      if (e.spId) sps[e.spId] = [xC - TS, yB];
       e.hx = e.x; this.ents.push(e);
     }
     this.sps = sps;
@@ -279,7 +280,7 @@ const World = {
       const c = this.tileAt(tx, ty); if (!c || c === '.') continue;
       const X = tx * TS - cx, Y = ty * TS - cy;
       if (c === '#') {
-        const open = t => { const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
+        const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
         const mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
         const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
         if (!(mask & 1) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }

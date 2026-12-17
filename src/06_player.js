@@ -17,7 +17,7 @@ function passives() {
     if (!s || !s.pass || !r) continue;
     const p = s.pass(r); for (const k in p) o[k] = (o[k] || 0) + p[k];
   }
-  for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain; if (e.freezeImm) o.freezeImm = 1; }
+  for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain / 100; if (e.freezeImm) o.freezeImm = 1; }
   return o;
 }
 function stats() {

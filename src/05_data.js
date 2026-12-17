@@ -158,8 +158,12 @@ const EQUIP = {
   neck1: { slot: 'acc', name: '마나 목걸이', mp: 25, price: 0 },
   charm: { slot: 'acc', name: '수호 부적', def: 6, res: 6, price: 0 },
   boots: { slot: 'acc', name: '신속의 장화', spd: 10, price: 0 },
-  pendant: { slot: 'acc', name: '열기의 펜던트', heatGain: 8, mag: 4, price: 900 },
+  pendant: { slot: 'acc', name: '열기의 펜던트', heatGain: 30, mag: 4, price: 900 },
   frostring: { slot: 'acc', name: '서리 저항 반지', freezeImm: 1, res: 6, price: 700 },
+  trial5: { slot: 'acc', name: '시련의 증표', hp: 25, mag: 6, def: 4, price: 0 },
+  trial10: { slot: 'acc', name: '잿불 왕관', mag: 14, atk: 8, heatGain: 15, price: 0 },
+  trial15: { slot: 'acc', name: '불멸의 불꽃', hp: 70, mp: 30, mag: 20, res: 10, heatGain: 25, price: 0 },
+  trial20: { slot: 'wpn', name: '시련의 홍염장', mag: 58, mp: 30, atk: 12, price: 0 },
   dheart: { slot: 'acc', name: '고룡의 심장', hp: 60, mp: 30, atk: 8, mag: 8, def: 8, res: 8, spd: 8, luk: 8, price: 0 },
 };
 const STAT_KO = { hp: '최대HP', mp: '최대MP', atk: '공격', mag: '마력', def: '방어', res: '마방', spd: '속도', luk: '행운' };
@@ -167,7 +171,7 @@ function equipDesc(e) {
   const d = EQUIP[e]; if (!d) return '';
   const parts = [];
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd', 'luk']) if (d[k]) parts.push(`${STAT_KO[k]}+${d[k]}`);
-  if (d.heatGain) parts.push(`열기획득+${d.heatGain}`);
+  if (d.heatGain) parts.push(`열기획득+${d.heatGain}%`);
   if (d.freezeImm) parts.push('빙결 면역');
   return parts.join(' ');
 }
