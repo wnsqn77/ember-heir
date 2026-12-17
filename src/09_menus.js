@@ -1,0 +1,439 @@
+// ===================== MENUS =====================
+function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+function drawHeroCard(x, y, big) {
+  const s = stats();
+  ctx.drawImage(charSprite(heroLook(), 0, 0), x, y, big ? 72 : 54, big ? 88 : 66);
+  const tx = x + (big ? 90 : 70);
+  txt(P.name, tx, y + 2, '#ffe0a0', 22); txt(`Lv ${P.lv}  ${CLASSES[P.cls].name}`, tx, y + 30, '#d8c8e8', 18);
+  txt('HP', tx, y + 56, '#ff9a9a', 16); bar(tx + 34, y + 58, 150, 10, P.hp, s.hp, '#e8504a'); txt(`${P.hp}/${s.hp}`, tx + 196, y + 53, '#fff', 16);
+  txt('MP', tx, y + 76, '#9ab8ff', 16); bar(tx + 34, y + 78, 150, 10, P.mp, s.mp, '#4a8af0'); txt(`${P.mp}/${s.mp}`, tx + 196, y + 73, '#fff', 16);
+}
+function openMenu() { Game.push(makeMainMenu()); }
+function makeMainMenu() {
+  const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '저장', '설정', '닫기'];
+  return {
+    i: 0,
+    update() {
+      if (nav('up')) { this.i = (this.i + opts.length - 1) % opts.length; Snd.sfx('cur'); }
+      if (nav('down')) { this.i = (this.i + 1) % opts.length; Snd.sfx('cur'); }
+      if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
+      if (pr('ok')) {
+        consume('ok'); Snd.sfx('ok');
+        const o = opts[this.i];
+        if (o === '닫기') Game.pop(this);
+        if (o === '상태') Game.push(makeStatus());
+        if (o === '스킬 트리') Game.push(makeSkillTree());
+        if (o === '아이템') Game.push(makeItems());
+        if (o === '장비') Game.push(makeEquip());
+        if (o === '퀘스트') Game.push(makeQuests());
+        if (o === '저장') runScript(async () => { const ok = saveGame(); await say('', ok ? '모험의 기록을 남겼다. (이 브라우저에 저장됩니다)' : '저장에 실패했다… (브라우저 저장소를 사용할 수 없습니다)'); });
+        if (o === '설정') Game.push(makeSettings());
+      }
+    },
+    draw() {
+      win(W - 196, 16, 180, opts.length * 34 + 28);
+      opts.forEach((o, i) => txt(o, W - 150, 32 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
+      cursorArrow(W - 180, 36 + this.i * 34);
+      win(16, 16, 420, 150);
+      drawHeroCard(34, 34, true);
+      win(16, 172, 420, 80);
+      txt(`골드  ${P.gold} G`, 36, 186, '#ffd34d', 18); txt(`플레이 ${fmtTime(P.time)}`, 416, 186, '#c8b8d8', 18, 'right');
+      txt(`스킬 포인트 ${P.sp}`, 36, 214, P.sp ? '#ffb02e' : '#c8b8d8', 18); txt(World.m ? World.m.name : '', 416, 214, '#c8b8d8', 18, 'right');
+      if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt('!', W - 40, 32 + 34, '#ffb02e', 20);
+    }
+  };
+}
+function makeStatus() {
+  return {
+    update() { if (pr('cancel') || pr('ok') || pr('menu')) { consume('cancel'); consume('ok'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); } },
+    draw() {
+      const s = stats(), c = CLASSES[P.cls];
+      win(16, 16, W - 32, H - 32);
+      drawHeroCard(40, 40, true);
+      txt('다음 레벨까지', 340, 46, '#c8b8d8', 16); bar(340, 72, 250, 10, P.exp, expNext(P.lv), '#ffd34d'); txt(`${P.exp} / ${expNext(P.lv)}`, 590, 88, '#fff', 16, 'right');
+      txt(`스킬 포인트 ${P.sp}   골드 ${P.gold}`, 340, 112, '#ffb02e', 16);
+      const rows = [['공격', s.atk], ['마력', s.mag], ['방어', s.def], ['마법방어', s.res], ['속도', s.spd], ['행운', s.luk], ['치명타', Math.round(s.crit * 100) + '%'], ['치명 피해', Math.round(s.critDmg * 100) + '%']];
+      rows.forEach(([k, v], i) => { const x = 50 + (i % 2) * 280, y = 160 + Math.floor(i / 2) * 32; txt(k, x, y, '#d8c8e8', 18); txt(String(v), x + 220, y, '#fff', 18, 'right'); });
+      txt('장비', 50, 300, '#ffb02e', 18);
+      [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => { txt(k, 50, 328 + i * 26, '#c8b8d8', 16); txt(e ? EQUIP[e].name : '-', 130, 328 + i * 26, '#fff', 16); txt(e ? equipDesc(e) : '', 590, 328 + i * 26, '#a898b8', 14, 'right'); });
+      wrap(c.desc, 560, 16).forEach((l, i) => txt(l, 50, 412 + i * 20, '#b8a8c8', 16));
+    }
+  };
+}
+// ---------- Skill tree ----------
+function makeSkillTree() {
+  const tabs = () => { const c = CLASSES[P.cls]; return ['base', c.branch || 'X']; };
+  const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
+  const NX = c => 70 + c * 125, NY = r => 96 + r * 66;
+  return {
+    tab: 0, sel: 'firebolt', fx: 0,
+    update(dt) {
+      const tb = tabs();
+      const switchTab = () => { this.tab = (this.tab + 1) % 2; Snd.sfx('cur'); const ns = nodes(tb[this.tab]); if (ns.length) this.sel = ns[0]; };
+      if (pr('menu')) { consume('menu'); switchTab(); return; }
+      if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); return; }
+      const ns = nodes(tb[this.tab]);
+      if (!ns.length) { if (nav('left') || nav('right') || pr('ok')) { consume('ok'); switchTab(); } return; }
+      if (!ns.includes(this.sel)) this.sel = ns[0];
+      const cur = SKILLS[this.sel];
+      for (const [d, dx, dy] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
+        if (!nav(d)) continue;
+        let best = null, bd = 1e9;
+        for (const id of ns) { if (id === this.sel) continue; const s = SKILLS[id]; const ddx = s.x - cur.x, ddy = s.y - cur.y; const along = ddx * dx + ddy * dy; if (along <= 0) continue; const perp = Math.abs(ddx * dy) + Math.abs(ddy * dx); const sc = along + perp * 2.2; if (sc < bd) { bd = sc; best = id; } }
+        if (best) { this.sel = best; Snd.sfx('cur'); }
+        else if (d === 'right' && this.tab === 0 || d === 'left' && this.tab === 1) switchTab();
+      }
+      if (pr('ok')) {
+        consume('ok');
+        const c = canLearn(this.sel);
+        if (!c.ok) { Snd.sfx('bad'); this.err = c.why; this.errT = 1.5; return; }
+        P.sp--; P.skills[this.sel] = (P.skills[this.sel] || 0) + 1; clampHP();
+        Snd.sfx('learn'); const s = SKILLS[this.sel];
+        emit(NX(s.x) + 24, NY(s.y) + 24, 30, { cols: [s.col, '#fff', ...FIRE.slice(1, 4)], smax: 140, layer: 3 });
+      }
+      if (this.errT) this.errT = Math.max(0, this.errT - dt);
+    },
+    draw() {
+      const tb = tabs();
+      ctx.fillStyle = '#100a16'; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (H - ((gameTime * (10 + i % 5 * 6) + i * 53) % H)); ctx.fillStyle = i % 3 ? '#3a1a14' : '#5a2418'; ctx.fillRect(x, Math.round(y), 2, 2); }
+      // tabs
+      const tName = t => t === 'X' ? '전직의 길 (잠김)' : TREE_TITLE[t];
+      tb.forEach((t, i) => { const x = 16 + i * 230; win(x, 8, 220, 44, { bg: i === this.tab ? 'rgba(90,36,20,0.95)' : 'rgba(24,14,34,0.9)' }); txt(tName(t), x + 110, 20, i === this.tab ? '#ffe066' : '#a898b8', 18, 'center'); });
+      txt(`SP ${P.sp}`, W - 24, 20, P.sp ? '#ffb02e' : '#a898b8', 22, 'right');
+      txt('C: 탭 전환', W - 110, 24, '#6a5a7a', 14, 'right');
+      const t = tb[this.tab];
+      if (t === 'X') {
+        win(16, 60, W - 32, H - 76);
+        txt('Lv 7이 되면 사원의 「전직의 화로」에서 전직할 수 있다.', W / 2, 80, '#ffe0a0', 18, 'center');
+        ['A', 'B', 'C'].forEach((b, i) => {
+          const cid = { A: 'inferno', B: 'phoenix', C: 'blade' }[b], c = CLASSES[cid], x = 40 + i * 192;
+          win(x, 112, 180, 340);
+          ctx.drawImage(charSprite(c.look, 0, Math.floor(gameTime * 2) % 3), x + 54, 130, 72, 88);
+          txt(c.name, x + 90, 228, '#ffd08a', 18, 'center'); txt(c.role, x + 90, 252, '#ffb02e', 14, 'center');
+          wrap(c.desc, 150, 14).slice(0, 5).forEach((l, k) => txt(l, x + 16, 278 + k * 18, '#c8b8d8', 14));
+          nodes(b).filter(id => SKILLS[id].act).slice(0, 4).forEach((id, k) => { ctx.drawImage(icon(SKILLS[id].icon, SKILLS[id].col), x + 18, 376 + k * 18, 14, 14); txt(SKILLS[id].name, x + 38, 374 + k * 18, '#a898b8', 14); });
+        });
+        partsDraw(3); return;
+      }
+      const ns = nodes(t);
+      // tier line
+      if (t !== 'base') { ctx.fillStyle = '#5a2a1a'; ctx.fillRect(40, NY(2) - 12, W - 80, 2); txt(CLASSES[P.cls].tier >= 2 ? '2차 전직 개방' : '2차 전직 필요 (Lv 15)', W - 40, NY(2) - 32, CLASSES[P.cls].tier >= 2 ? '#ffb02e' : '#7a6a8a', 14, 'right'); }
+      // lines
+      for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
+        const a = SKILLS[id], b = SKILLS[rid]; const lit = skillRank(rid) > 0;
+        ctx.strokeStyle = lit ? '#ffb02e' : '#4a3a5a'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(NX(b.x) + 24, NY(b.y) + 24); ctx.lineTo(NX(a.x) + 24, NY(a.y) + 24); ctx.stroke();
+      }
+      for (const id of ns) {
+        const s = SKILLS[id], r = skillRank(id), x = NX(s.x), y = NY(s.y);
+        const can = canLearn(id).ok, sel = id === this.sel;
+        const locked = !can && r === 0;
+        ctx.fillStyle = '#0b0610'; ctx.fillRect(x - 4, y - 4, 56, 56);
+        ctx.fillStyle = r > 0 ? (r >= s.max ? '#ffd34d' : '#e8a44a') : can ? (Math.floor(gameTime * 3) % 2 ? '#ff8a3a' : '#c86a2a') : '#3a2a4a';
+        ctx.fillRect(x - 2, y - 2, 52, 52);
+        ctx.fillStyle = s.ult ? '#3a1410' : s.act ? '#24142e' : '#1a1a2a'; ctx.fillRect(x + 2, y + 2, 44, 44);
+        ctx.globalAlpha = locked ? 0.35 : 1;
+        ctx.drawImage(icon(s.icon, s.col), x + 8, y + 8, 32, 32);
+        ctx.globalAlpha = 1;
+        if (!s.act) { ctx.fillStyle = '#6ab0ff'; ctx.fillRect(x + 2, y + 2, 6, 6); }
+        txt(`${r}/${s.max}`, x + 24, y + 50, r > 0 ? '#ffe066' : '#7a6a8a', 14, 'center');
+        if (sel) { const o = Math.round(Math.sin(gameTime * 8)) * 2; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(x - 7 - o, y - 7 - o, 62 + o * 2, 62 + o * 2); }
+      }
+      partsDraw(3);
+      // detail
+      const s = SKILLS[this.sel], r = skillRank(this.sel);
+      win(16, 348, W - 32, 124);
+      ctx.drawImage(icon(s.icon, s.col), 34, 366, 32, 32);
+      txt(s.name, 78, 362, '#ffe0a0', 20);
+      const type = s.ult ? '궁극기' : s.act ? '액티브' : '패시브';
+      txt(`${type}  Lv ${r}/${s.max}${s.act ? `   MP ${s.mp(Math.max(1, r))}` : ''}`, 78, 388, '#c8b8d8', 14);
+      const dl = wrap((r ? '현재: ' + s.desc(r) : s.desc(1)), 560, 16);
+      dl.slice(0, 2).forEach((l, i) => txt(l, 34, 410 + i * 20, '#fff', 16));
+      if (r && r < s.max) txt('다음: ' + wrap(s.desc(r + 1), 520, 14)[0], 34, 450, '#a8e8a0', 14);
+      const c = canLearn(this.sel);
+      txt(c.ok ? 'Z: 배우기 (SP 1)' : c.why, W - 34, 364, c.ok ? '#ffb02e' : '#ff8a8a', 16, 'right');
+      if (this.errT) txt(this.err, W / 2, 316, '#ff8a8a', 18, 'center');
+    }
+  };
+}
+// ---------- Items ----------
+function makeItems() {
+  return {
+    i: 0,
+    list() { return Object.keys(P.inv).filter(k => P.inv[k] > 0); },
+    update() {
+      const L = this.list();
+      if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
+      if (!L.length) return;
+      this.i = clamp(this.i, 0, L.length - 1);
+      if (nav('up')) { this.i = (this.i + L.length - 1) % L.length; Snd.sfx('cur'); }
+      if (nav('down')) { this.i = (this.i + 1) % L.length; Snd.sfx('cur'); }
+      if (pr('ok')) { consume('ok'); runScript(() => useFieldItem(L[this.i], this)); }
+    },
+    draw() {
+      const L = this.list();
+      win(16, 16, W - 32, H - 32);
+      txt('아이템', 40, 32, '#ffb02e', 20);
+      txt(`${P.gold} G`, W - 40, 32, '#ffd34d', 18, 'right');
+      if (!L.length) { txt('가방이 비어 있다.', W / 2, 200, '#a898b8', 20, 'center'); return; }
+      const rows = 10, top = Math.max(0, Math.min(this.i - 5, L.length - rows));
+      L.slice(top, top + rows).forEach((id, j) => { const i = top + j; const it = ITEMS[id]; const y = 70 + j * 30; txt(it.name, 70, y, i === this.i ? '#ffe066' : it.fd ? '#fff' : '#a898b8', 18); txt(`×${P.inv[id]}`, W - 50, y, '#c8b8d8', 18, 'right'); });
+      cursorArrow(42, 72 + (this.i - top) * 30);
+      win(28, H - 112, W - 56, 84);
+      wrap(ITEMS[L[this.i]].desc, W - 100, 18).forEach((l, k) => txt(l, 48, H - 96 + k * 24, '#d8c8e8', 18));
+    }
+  };
+}
+async function useFieldItem(id, menu) {
+  const it = ITEMS[id], s = stats();
+  if (!it.fd) { Snd.sfx('bad'); await say('', '지금은 사용할 수 없다.'); return; }
+  if (it.kind === 'heal') { if (P.hp >= s.hp) { await say('', 'HP가 가득 차 있다.'); return; } P.hp = Math.min(s.hp, P.hp + it.v); }
+  if (it.kind === 'mp') { if (P.mp >= s.mp) { await say('', 'MP가 가득 차 있다.'); return; } P.mp = Math.min(s.mp, P.mp + it.v); }
+  if (it.kind === 'full') { P.hp = s.hp; P.mp = s.mp; }
+  if (it.kind === 'cure') { await say('', '지금은 아픈 곳이 없다.'); return; }
+  if (it.kind === 'warp') {
+    if (!World.m.warpOk) { await say('', '이곳에서는 귀환석이 반응하지 않는다.'); return; }
+    P.inv[id]--; Game.stack = Game.stack.filter(m => m === WorldMode); Snd.sfx('learn'); flash('#ffb02e', 0.6); await warpTo('village', 15, 21, 3); return;
+  }
+  if (it.kind === 'forget') {
+    await say('', '망각의 물약을 마시면 배운 스킬을 모두 잊고 포인트를 돌려받는다. 마실까?');
+    if (await choose(['마신다', '그만둔다'], { cancel: 1 }) !== 0) return;
+    resetSkills();
+  }
+  P.inv[id]--; Snd.sfx('heal');
+  toast(`${it.name} 사용`);
+}
+// ---------- Equip ----------
+function makeEquip() {
+  const slots = [['wpn', '무기'], ['arm', '방어구'], ['acc', '장신구']];
+  return {
+    i: 0, pick: null, j: 0,
+    opts(sl) { return [null, ...Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].slot === sl)]; },
+    update() {
+      if (this.pick == null) {
+        if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
+        if (nav('up')) { this.i = (this.i + 2) % 3; Snd.sfx('cur'); }
+        if (nav('down')) { this.i = (this.i + 1) % 3; Snd.sfx('cur'); }
+        if (pr('ok')) { consume('ok'); Snd.sfx('ok'); this.pick = slots[this.i][0]; this.j = 0; }
+      } else {
+        const L = this.opts(this.pick);
+        if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); this.pick = null; return; }
+        if (nav('up')) { this.j = (this.j + L.length - 1) % L.length; Snd.sfx('cur'); }
+        if (nav('down')) { this.j = (this.j + 1) % L.length; Snd.sfx('cur'); }
+        if (pr('ok')) {
+          consume('ok'); const nw = L[this.j], old = P.eq[this.pick];
+          if (this.pick === 'wpn' && !nw) { Snd.sfx('bad'); return; }
+          if (old) P.owned[old] = (P.owned[old] || 0) + 1;
+          if (nw) P.owned[nw]--;
+          P.eq[this.pick] = nw; clampHP(); Snd.sfx('ok'); this.pick = null;
+        }
+      }
+    },
+    draw() {
+      win(16, 16, W - 32, H - 32);
+      txt('장비', 40, 32, '#ffb02e', 20);
+      slots.forEach(([k, n], i) => { const y = 70 + i * 34; txt(n, 70, y, '#c8b8d8', 18); const e = P.eq[k]; txt(e ? EQUIP[e].name : '- 없음 -', 170, y, i === this.i && this.pick == null ? '#ffe066' : '#fff', 18); txt(e ? equipDesc(e) : '', W - 40, y + 2, '#a898b8', 14, 'right'); });
+      if (this.pick == null) cursorArrow(42, 72 + this.i * 34);
+      const s = stats();
+      const show = ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'];
+      let s2 = null;
+      if (this.pick) {
+        const L = this.opts(this.pick);
+        win(40, 180, 330, 270);
+        L.slice(0, 8).forEach((id, j) => txt(id ? `${EQUIP[id].name} ×${P.owned[id]}` : '(해제)', 80, 196 + j * 30, j === this.j ? '#ffe066' : '#fff', 18));
+        cursorArrow(56, 198 + this.j * 30);
+        const id = L[this.j]; const old = P.eq[this.pick];
+        P.eq[this.pick] = id; s2 = stats(); P.eq[this.pick] = old;
+        if (id) txt(equipDesc(id), 56, 418, '#a898b8', 14);
+      }
+      win(384, 180, 220, 270);
+      show.forEach((k, i) => { const y = 198 + i * 34; txt(STAT_KO[k], 404, y, '#c8b8d8', 16); txt(String(s[k]), 520, y, '#fff', 16, 'right'); if (s2 && s2[k] !== s[k]) txt(`→ ${s2[k]}`, 590, y, s2[k] > s[k] ? '#7aff8a' : '#ff8a8a', 16, 'right'); });
+    }
+  };
+}
+// ---------- Quests ----------
+function questList() {
+  const f = P.flags, q = [];
+  let main;
+  if (!f.stolen) main = '사원에 가서 성화 앞에서 견습의 의식을 치르자.';
+  else if (!f.ember1) main = '서쪽 「속삭임 숲」의 바람 사당에서 첫 번째 불씨를 찾자. (마을 남쪽 → 평원 서쪽)';
+  else if (!f.ember2) main = '평원 동쪽 산의 「잿불 광산」에서 대지의 불씨를 찾자. 길을 막은 얼음은 이그니가 녹일 수 있다.';
+  else if (!f.ember3) main = '평원 북동쪽 고개 너머 「서리 설원」의 서리 사당에서 마지막 불씨를 찾자.';
+  else if (!f.kaelDone) main = '설원 북쪽 「얼음 성채」로 가서 카엘을 막자.';
+  else if (!f.ending) main = '…';
+  else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
+  q.push(['주 임무', main, false]);
+  if (f.stolen && CLASSES[P.cls].tier === 0) q.push(['전직', P.lv >= 7 ? '사원의 「전직의 화로」에서 전직할 수 있다!' : 'Lv 7이 되면 사원의 「전직의 화로」에서 전직할 수 있다.', false]);
+  if (CLASSES[P.cls].tier === 1) q.push(['2차 전직', P.lv >= 15 && f.ember2 ? '「전직의 화로」에서 2차 전직을 할 수 있다!' : 'Lv 15 이상, 대지의 불씨를 얻은 뒤 「전직의 화로」에서 2차 전직.', false]);
+  if (f.catQ) q.push(['잃어버린 나비', f.catDone ? '완료' : f.catFound ? '나비를 미나에게 데려다주자.' : '미나의 고양이 「나비」를 속삭임 숲에서 찾자.', !!f.catDone]);
+  if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
+  if (f.wolfQ) q.push(['서리 늑대 사냥', f.wolfDone ? '완료' : `서리 늑대 처치 ${Math.min(5, (P.kills.frostwolf || 0) - (f.wolfBase || 0))}/5`, !!f.wolfDone]);
+  if (f.oreQ) q.push(['따뜻한 광석', f.oreDone ? '완료' : `불꽃 광석 3개를 설원 야영지의 피난민에게 (보유 ${P.inv.ore || 0})`, !!f.oreDone]);
+  if (f.ending && !f.dragonDone) q.push(['???', '광산 깊은 곳 봉인된 문 너머에서 거대한 열기가 느껴진다.', false]);
+  return q;
+}
+function makeQuests() {
+  return {
+    update() { if (pr('cancel') || pr('ok') || pr('menu')) { consume('cancel'); consume('ok'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); } },
+    draw() {
+      win(16, 16, W - 32, H - 32);
+      txt('퀘스트', 40, 32, '#ffb02e', 20);
+      let y = 70;
+      for (const [t, d, done] of questList()) {
+        txt(t, 48, y, done ? '#7a6a8a' : '#ffe0a0', 18); y += 26;
+        for (const l of wrap(d, W - 120, 16)) { txt(l, 64, y, done ? '#6a5a7a' : '#d8c8e8', 16); y += 22; }
+        y += 10;
+      }
+      const em = ['ember1', 'ember2', 'ember3'].filter(f => P.flags[f]).length;
+      txt('불씨', 48, H - 70, '#ffb02e', 18);
+      ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 110 + i * 100, H - 80, 28, 32); ctx.globalAlpha = 1; txt(n, 144 + i * 100, H - 70, has ? '#fff' : '#5a4a6a', 16); });
+    }
+  };
+}
+function makeSettings() {
+  return {
+    i: 0,
+    update() {
+      if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
+      if (nav('up') || nav('down')) { this.i = 1 - this.i; Snd.sfx('cur'); }
+      if (pr('ok')) { consume('ok'); if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); } else { Game.pop(this); Snd.sfx('ok'); } }
+    },
+    draw() {
+      win(16, 16, W - 32, H - 32);
+      txt('설정', 40, 32, '#ffb02e', 20);
+      txt(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`, 80, 80, this.i === 0 ? '#ffe066' : '#fff', 20);
+      txt('돌아가기', 80, 116, this.i === 1 ? '#ffe066' : '#fff', 20);
+      cursorArrow(52, 84 + this.i * 36);
+      const help = ['조작법', '방향키 / WASD : 이동, 메뉴 선택', 'Z · Enter · Space : 결정, 대화, 조사', 'X · Esc : 취소, 메뉴 열기', 'C · M : 메뉴 (스킬 트리에서는 탭 전환)', 'Shift : 달리기', '', '열기: 화염 스킬을 쓰거나 피해를 입으면 차오른다.', '100이 되면 궁극기를 쓸 수 있다. (2차 전직 후)', '방어하면 받는 피해가 절반이 되고 열기가 오른다.'];
+      help.forEach((l, i) => txt(l, 60, 176 + i * 26, i === 0 ? '#ffb02e' : '#d8c8e8', 16));
+    }
+  };
+}
+// ---------- Shop ----------
+function openShop(stock, title = '상점') {
+  return new Promise(res => {
+    const m = {
+      mode: 0, i: 0, j: 0, qty: 1, msg: '',
+      sellList() { return [...Object.keys(P.inv).filter(k => P.inv[k] > 0 && ITEMS[k].price), ...Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].price)]; },
+      price(id) { return (ITEMS[id] || EQUIP[id]).price; },
+      update() {
+        if (this.mode === 0) {
+          if (nav('up') || nav('down')) { this.i = (this.i + (nav('up') ? 2 : 1)) % 3; Snd.sfx('cur'); }
+          if (pr('cancel') || (pr('ok') && this.i === 2)) { consume('ok'); consume('cancel'); Snd.sfx('cancel'); Game.pop(this); res(); return; }
+          if (pr('ok')) { consume('ok'); Snd.sfx('ok'); this.mode = this.i + 1; this.j = 0; this.qty = 1; }
+          return;
+        }
+        const L = this.mode === 1 ? stock : this.sellList();
+        if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); this.mode = 0; return; }
+        if (!L.length) return;
+        this.j = clamp(this.j, 0, L.length - 1);
+        if (nav('up')) { this.j = (this.j + L.length - 1) % L.length; this.qty = 1; Snd.sfx('cur'); }
+        if (nav('down')) { this.j = (this.j + 1) % L.length; this.qty = 1; Snd.sfx('cur'); }
+        const id = L[this.j], isEq = !!EQUIP[id];
+        const maxQ = this.mode === 1 ? Math.max(1, Math.min(isEq ? 1 : 99, Math.floor(P.gold / this.price(id)))) : (isEq ? P.owned[id] : P.inv[id]);
+        if (nav('right')) { this.qty = Math.min(maxQ, this.qty + 1); Snd.sfx('cur'); }
+        if (nav('left')) { this.qty = Math.max(1, this.qty - 1); Snd.sfx('cur'); }
+        if (pr('ok')) {
+          consume('ok');
+          if (this.mode === 1) {
+            const cost = this.price(id) * this.qty;
+            if (P.gold < cost) { Snd.sfx('bad'); this.msg = '골드가 부족합니다.'; return; }
+            P.gold -= cost; addItem(id, this.qty); Snd.sfx('coin'); this.msg = `${itemName(id)} ×${this.qty} 구입!`; this.qty = 1;
+          } else {
+            const v = Math.floor(this.price(id) / 2) * this.qty;
+            if (isEq) P.owned[id] -= this.qty; else P.inv[id] -= this.qty;
+            P.gold += v; Snd.sfx('coin'); this.msg = `${itemName(id)} ×${this.qty} 판매 (+${v}G)`; this.qty = 1;
+          }
+        }
+      },
+      draw() {
+        win(16, 16, W - 32, H - 32);
+        txt(title, 40, 32, '#ffb02e', 20); txt(`${P.gold} G`, W - 40, 32, '#ffd34d', 20, 'right');
+        if (this.mode === 0) { ['구입', '판매', '나가기'].forEach((o, i) => txt(o, 80, 80 + i * 36, i === this.i ? '#ffe066' : '#fff', 20)); cursorArrow(52, 84 + this.i * 36); txt(this.msg, 80, 220, '#a8e8a0', 18); return; }
+        const L = this.mode === 1 ? stock : this.sellList();
+        if (!L.length) { txt('팔 수 있는 물건이 없다.', W / 2, 200, '#a898b8', 20, 'center'); return; }
+        const rows = 9, top = Math.max(0, Math.min(this.j - 4, L.length - rows));
+        L.slice(top, top + rows).forEach((id, k) => {
+          const i = top + k, y = 70 + k * 30, isEq = !!EQUIP[id];
+          const have = isEq ? (P.owned[id] || 0) + (Object.values(P.eq).includes(id) ? 1 : 0) : (P.inv[id] || 0);
+          txt(itemName(id), 70, y, i === this.j ? '#ffe066' : '#fff', 18);
+          txt(`보유 ${have}`, 430, y + 2, '#8a7a9a', 14, 'right');
+          txt(`${this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)} G`, W - 50, y, '#ffd34d', 18, 'right');
+        });
+        cursorArrow(42, 72 + (this.j - top) * 30);
+        const id = L[this.j];
+        win(28, H - 140, W - 56, 112);
+        const d = ITEMS[id] ? ITEMS[id].desc : equipDesc(id) + (EQUIP[id].slot === 'wpn' ? ' (무기)' : EQUIP[id].slot === 'arm' ? ' (방어구)' : ' (장신구)');
+        txt(d, 48, H - 124, '#d8c8e8', 16);
+        txt(`수량  ◀ ${this.qty} ▶   합계 ${(this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)) * this.qty} G`, 48, H - 96, '#fff', 18);
+        txt(this.msg, 48, H - 66, '#a8e8a0', 16);
+      }
+    };
+    Game.push(m);
+  });
+}
+// ---------- Class change ----------
+function pickClass() {
+  return new Promise(res => {
+    const ids = ['inferno', 'phoenix', 'blade'];
+    const m = {
+      i: 0,
+      update() {
+        if (nav('left')) { this.i = (this.i + 2) % 3; Snd.sfx('cur'); }
+        if (nav('right')) { this.i = (this.i + 1) % 3; Snd.sfx('cur'); }
+        if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); res(null); }
+        if (pr('ok')) { consume('ok'); Snd.sfx('ok'); Game.pop(this); res(ids[this.i]); }
+      },
+      draw() {
+        ctx.fillStyle = 'rgba(10,4,8,0.85)'; ctx.fillRect(0, 0, W, H);
+        txt('불꽃의 길을 선택하라', W / 2, 20, '#ffe0a0', 22, 'center');
+        ids.forEach((id, i) => {
+          const c = CLASSES[id], x = 20 + i * 204, sel = i === this.i;
+          win(x, 60, 192, 400, { border: sel ? '#ffe066' : '#8a5a3a', bg: sel ? 'rgba(70,26,16,0.96)' : 'rgba(24,14,34,0.94)' });
+          ctx.drawImage(charSprite(c.look, 0, sel ? Math.floor(gameTime * 4) % 3 : 0), x + 60, 78, 72, 88);
+          if (sel && Math.random() < 0.4) emit(x + 96 + rnd(-40, 40), 170, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 80, layer: 3 });
+          txt(c.name, x + 96, 176, sel ? '#ffe066' : '#fff', 20, 'center');
+          txt(c.role, x + 96, 204, '#ffb02e', 14, 'center');
+          wrap(c.desc, 160, 16).forEach((l, k) => txt(l, x + 16, 232 + k * 22, '#d8c8e8', 16));
+          txt('주요 스킬', x + 16, 346, '#a898b8', 14);
+          Object.keys(SKILLS).filter(s => SKILLS[s].tree === c.branch && SKILLS[s].act).slice(0, 3).forEach((s, k) => { ctx.drawImage(icon(SKILLS[s].icon, SKILLS[s].col), x + 16, 368 + k * 24, 16, 16); txt(SKILLS[s].name, x + 38, 366 + k * 24, '#fff', 16); });
+        });
+        partsDraw(3);
+        txt('◀ ▶ 선택   Z 결정   X 취소', W / 2, H - 16, '#8a7a9a', 14, 'center');
+      }
+    };
+    Game.push(m);
+  });
+}
+async function ascension() {
+  const c = CLASSES[P.cls];
+  if (!P.flags.stolen) { await say('', '오래된 화로다. 지금은 차갑게 식어 있다.'); return; }
+  if (c.tier === 0) {
+    if (P.lv < 7) { await say('', `화로가 희미하게 깜빡인다… 아직 불꽃이 충분히 자라지 않은 것 같다. (Lv 7 이상 필요 · 현재 Lv ${P.lv})`); return; }
+    await say('', '화로에 손을 얹자, 몸 안의 불꽃이 세 갈래로 갈라져 흔들린다.');
+    const pick = await pickClass(); if (!pick) return;
+    await say('', `「${CLASSES[pick].name}」의 길을 걷겠습니까? (되돌릴 수 없습니다)`);
+    if (await choose(['예', '아니오'], { cancel: 1 }) !== 0) return;
+    await ascendFx(); changeClass(pick);
+    await say('', `${P.name}은(는) ${CLASSES[pick].name}(으)로 전직했다! 스킬 포인트 +2. 새로운 스킬 트리가 열렸다.`);
+    return;
+  }
+  if (c.tier === 1) {
+    if (P.lv < 15 || !P.flags.ember2) { await say('', `화로가 따뜻하게 반응한다. 더 큰 불꽃을 품으면 다음 경지에 오를 수 있을 것 같다. (Lv 15 이상, 대지의 불씨 필요 · 현재 Lv ${P.lv})`); return; }
+    const nx = CLASSES[c.next];
+    await say('', `불꽃이 거세게 일렁인다. 「${nx.name}」(으)로 2차 전직하겠습니까?`);
+    if (await choose(['예', '아니오'], { cancel: 1 }) !== 0) return;
+    await ascendFx(); changeClass(c.next);
+    await say('', `${P.name}은(는) ${nx.name}(으)로 각성했다! 스킬 포인트 +2. 궁극기를 배울 수 있게 되었다.`);
+    return;
+  }
+  await say('', '화로의 불꽃이 당신의 불꽃에 경의를 표하듯 고개를 숙인다.');
+}
+async function ascendFx() {
+  Snd.sfx('quake'); shake(6);
+  const [hx, hy] = World.heroPos();
+  for (let i = 0; i < 60; i++) { emit(hx + 16 + rnd(-20, 20), hy + 30, 6, { ang: -Math.PI / 2, spread: 0.2, smin: 150, smax: 400, lmax: 0.8, size: 10, layer: 1, grav: 0 }); await frame(); }
+  Snd.sfx('learn'); flash('#ffffff', 1); Snd.sfx('bigboom');
+  await wait(0.6);
+}

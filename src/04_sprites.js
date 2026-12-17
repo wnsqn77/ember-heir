@@ -1,0 +1,498 @@
+// ===================== CHARACTER SPRITES =====================
+// dir: 0 down, 1 left, 2 right, 3 up ; frame 0 idle, 1 stepA, 2 stepB
+const LOOKS = {
+  hero0: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'wizard', hatC: '#c8352a', band: '#f0c040', robe: '#c8352a', trim: '#f0c040', style: 'robe', wpn: 'staff', orb: '#ffb030' },
+  heroA1: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'wizard', hatC: '#7a1020', band: '#ffb030', robe: '#7a1020', trim: '#ffb030', style: 'robe', wpn: 'staff', orb: '#ff5020' },
+  heroA2: { skin: '#f2c49b', hair: '#ff9a3a', hs: 'spiky', hat: 'wizard', hatC: '#2a0c14', band: '#ff7a1a', robe: '#2a0c14', trim: '#ff7a1a', style: 'robe', wpn: 'staff', orb: '#fff070' },
+  heroB1: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'hood', hatC: '#f08a2a', robe: '#f4ead6', trim: '#ff9a2a', style: 'robe', wpn: 'staff', orb: '#ffe070' },
+  heroB2: { skin: '#f2c49b', hair: '#ffb04a', hs: 'spiky', hat: 'hood', hatC: '#e84a2a', robe: '#fff6e0', trim: '#ffd040', style: 'robe', wpn: 'staff', orb: '#fffbe0' },
+  heroC1: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'band', band: '#c8352a', robe: '#a8b0bc', trim: '#c8352a', style: 'armor', wpn: 'sword' },
+  heroC2: { skin: '#f2c49b', hair: '#ff8a2a', hs: 'spiky', hat: 'helmet', hatC: '#7a2a2a', horns: 1, robe: '#7a2a2a', trim: '#ffb030', style: 'armor', wpn: 'sword' },
+  elda: { skin: '#e8b890', hair: '#e8e8f0', hs: 'bun', robe: '#8a3a5a', trim: '#e8b040', style: 'robe', wpn: 'staff', orb: '#ff7a3a', old: 1 },
+  eldaWeak: { skin: '#d8b8a0', hair: '#e8e8f0', hs: 'bun', robe: '#6a4a5a', trim: '#a89070', style: 'robe', old: 1 },
+  kael: { skin: '#e8c8b0', hair: '#cfeaff', hs: 'long', robe: '#2a4a7a', trim: '#bfe4ff', style: 'robe', wpn: 'staff', orb: '#9ad8ff' },
+  cultist: { skin: '#d8b8a0', hair: '#2a2a3a', hs: 'short', hat: 'hood', hatC: '#3a5a8a', robe: '#2a3a5a', trim: '#8ac0f0', style: 'robe' },
+  mina: { skin: '#f6d0b0', hair: '#7a3a1a', hs: 'pig', robe: '#e85a8a', trim: '#fff', style: 'dress' },
+  tom: { skin: '#e8b890', hair: '#5a3a1a', hs: 'short', hat: 'helmet', hatC: '#8a8a9a', robe: '#8a8a9a', trim: '#3a6ac8', style: 'armor', wpn: 'spear' },
+  inn: { skin: '#f0c098', hair: '#3a2a1a', hs: 'short', robe: '#5a8a4a', trim: '#f0e0c0', style: 'tunic', beard: '#3a2a1a' },
+  shop: { skin: '#f0c098', hair: '#c89a3a', hs: 'short', robe: '#3a6a9a', trim: '#e8d8a0', style: 'tunic' },
+  granny: { skin: '#e8b890', hair: '#c8c8d0', hs: 'bun', robe: '#6a5a8a', trim: '#d8c8a0', style: 'dress', old: 1 },
+  farmer: { skin: '#e0a878', hair: '#6a4a2a', hs: 'short', robe: '#8a6a3a', trim: '#4a6a2a', style: 'tunic' },
+  woman: { skin: '#f6d0b0', hair: '#a83a2a', hs: 'long', robe: '#4a8a8a', trim: '#f0e0c0', style: 'dress' },
+  boy: { skin: '#f0c098', hair: '#2a2a2a', hs: 'spiky', robe: '#3a8ac8', trim: '#f0e0c0', style: 'tunic' },
+  miner: { skin: '#e0a878', hair: '#5a4a3a', hs: 'short', hat: 'helmet', hatC: '#d8a030', robe: '#6a5a4a', trim: '#3a3a3a', style: 'tunic', beard: '#6a5a4a' },
+  hunter: { skin: '#f0c098', hair: '#d8d0c0', hs: 'long', hat: 'hood', hatC: '#7a6a5a', robe: '#5a6a4a', trim: '#a88a5a', style: 'tunic', wpn: 'spear' },
+  merchant: { skin: '#e0a878', hair: '#3a2a1a', hs: 'short', hat: 'hood', hatC: '#8a4a8a', robe: '#6a3a6a', trim: '#f0c040', style: 'robe' },
+  refugee: { skin: '#e8c8b0', hair: '#4a3a3a', hs: 'short', hat: 'hood', hatC: '#6a7a8a', robe: '#5a6a7a', trim: '#8a9aaa', style: 'robe' },
+  child2: { skin: '#f6d0b0', hair: '#e8c040', hs: 'pig', robe: '#8ac85a', trim: '#fff', style: 'dress' },
+  priest: { skin: '#e8c8b0', hair: '#8ac0f0', hs: 'short', hat: 'hood', hatC: '#e8f4ff', robe: '#4a6aa0', trim: '#e8f4ff', style: 'robe', wpn: 'staff', orb: '#bfe8ff' },
+};
+const charCache = {};
+function charSprite(lookId, dir, fr) {
+  const key = lookId + dir + fr; if (charCache[key]) return charCache[key];
+  const o = LOOKS[lookId];
+  let c;
+  if (dir === 1) c = flipH(buildChar(o, 2, fr));
+  else c = buildChar(o, dir, fr);
+  outlineCanvas(c, '#1a1222');
+  charCache[key] = c; return c;
+}
+function buildChar(o, dir, fr) {
+  const c = mk(18, 22), g = c.getContext('2d');
+  const P = (x, y, w, h, col) => { if (!col) return; g.fillStyle = col; g.fillRect(x + 1, y + 1, w, h); };
+  const side = dir === 2, up = dir === 3, down = dir === 0;
+  const skin = o.skin, skinD = shade(skin, -0.18), hair = o.hair, hairD = shade(hair, -0.28), hairL = shade(hair, 0.3);
+  const robe = o.robe, robeD = shade(robe, -0.28), robeL = shade(robe, 0.2), trim = o.trim || '#ccc';
+  const boots = '#4a2c20', eye = '#2a1a2a', wood = '#7a4a24';
+  const metal = o.style === 'armor' ? robe : '#a0a8b8';
+  // weapon behind (up view)
+  const staff = (x, yTop) => { P(x, yTop + 2, 1, 12, wood); P(x - 1, yTop, 3, 3, o.orb || '#ffb030'); P(x - 1, yTop, 1, 1, '#fff'); };
+  if (up && o.wpn === 'staff') staff(2, 6);
+  if (up && o.wpn === 'spear') { P(2, 2, 1, 16, wood); P(2, 0, 1, 2, '#e0e8f0'); }
+  if (up && o.wpn === 'sword') { P(2, 10, 1, 6, '#dfe6f2'); P(1, 15, 3, 1, '#c09030'); }
+  // long hair behind body (down/side)
+  if (o.hs === 'long' && down) { P(3, 8, 1, 8, hair); P(12, 8, 1, 8, hair); }
+  // feet
+  if (!side) {
+    const ly = fr === 1 ? -1 : 0, ry = fr === 2 ? -1 : 0;
+    P(5, 18 + ly, 2, 2, boots); P(9, 18 + ry, 2, 2, boots);
+  } else {
+    if (fr === 0) { P(6, 18, 2, 2, boots); P(9, 18, 2, 2, boots); }
+    else if (fr === 1) { P(5, 18, 2, 2, boots); P(10, 18, 2, 2, boots); }
+    else { P(7, 18, 2, 2, boots); P(8, 17, 2, 2, shade(boots, -0.2)); }
+  }
+  // body
+  const robeStyle = o.style === 'robe' || o.style === 'dress';
+  if (!side) {
+    if (robeStyle) {
+      P(4, 13, 8, 4, robe); P(3, 16, 10, 2, robe); P(10, 13, 2, 4, robeD); P(10, 16, 3, 2, robeD);
+      P(3, 17, 10, 1, o.style === 'dress' ? shade(robe, -0.15) : trim);
+      if (down) { P(6, 13, 4, 1, trim); if (o.style === 'robe') P(7, 14, 2, 3, shade(robe, -0.12)); }
+    } else if (o.style === 'armor') {
+      P(4, 13, 8, 5, metal); P(4, 13, 8, 1, shade(metal, 0.3)); P(10, 13, 2, 5, shade(metal, -0.25));
+      if (down) { P(6, 14, 4, 4, trim); P(6, 14, 4, 1, shade(trim, 0.25)); }
+      P(5, 17, 2, 1, '#3a3a44'); P(9, 17, 2, 1, '#3a3a44');
+    } else {
+      P(4, 13, 8, 4, robe); P(10, 13, 2, 4, robeD); P(4, 15, 8, 1, '#5a3a1a'); if (down) P(7, 15, 2, 1, '#d8b040');
+      P(5, 17, 2, 1, '#4a3a5a'); P(9, 17, 2, 1, '#4a3a5a');
+    }
+    // arms
+    const armC = o.style === 'armor' ? shade(metal, -0.1) : robe;
+    P(3, 13, 1, 4, armC); P(12, 13, 1, 4, shade(armC, -0.25));
+    P(3, 17, 1, 1, skin); P(12, 17, 1, 1, skin);
+  } else {
+    if (robeStyle) { P(5, 13, 6, 4, robe); P(4, 16, 8, 2, robe); P(5, 13, 1, 5, robeD); P(4, 17, 8, 1, o.style === 'dress' ? shade(robe, -0.15) : trim); P(10, 13, 1, 1, trim); }
+    else if (o.style === 'armor') { P(5, 13, 6, 5, metal); P(5, 13, 6, 1, shade(metal, 0.3)); P(9, 14, 2, 4, trim); P(6, 17, 2, 1, '#3a3a44'); }
+    else { P(5, 13, 6, 4, robe); P(5, 15, 6, 1, '#5a3a1a'); P(6, 17, 2, 1, '#4a3a5a'); P(9, 17, 1, 1, '#4a3a5a'); }
+    const sw = fr === 1 ? 1 : fr === 2 ? -1 : 0;
+    P(7 + sw, 14, 2, 3, o.style === 'armor' ? shade(metal, -0.2) : robeD); P(8 + sw, 17, 1, 1, skin);
+  }
+  // head
+  if (up) {
+    P(4, 6, 8, 7, hair); P(4, 6, 8, 1, hairL); P(4, 12, 8, 1, hairD);
+    if (o.hs === 'long') P(4, 12, 8, 4, hair);
+    if (o.hs === 'pig') { P(2, 8, 2, 4, hair); P(12, 8, 2, 4, hair); }
+    if (o.hs === 'bun') { P(6, 3, 4, 3, hair); P(6, 3, 4, 1, hairL); }
+    if (o.hs === 'spiky') { P(4, 5, 1, 1, hair); P(6, 4, 2, 2, hair); P(9, 5, 2, 1, hair); P(11, 5, 1, 1, hair); P(5, 12, 1, 2, hair); P(10, 12, 1, 2, hair); }
+  } else if (down) {
+    P(4, 6, 8, 7, skin); P(4, 12, 8, 1, skinD);
+    P(6, 9, 1, 2, eye); P(9, 9, 1, 2, eye);
+    if (!o.old) { P(5, 11, 1, 1, '#f0907a'); P(10, 11, 1, 1, '#f0907a'); } else { P(5, 10, 1, 1, skinD); P(10, 10, 1, 1, skinD); }
+    P(4, 6, 8, 2, hair); P(4, 8, 1, 3, hair); P(11, 8, 1, 3, hair); P(5, 8, 2, 1, hair); P(8, 8, 1, 1, hair); P(10, 8, 1, 1, hair); P(6, 6, 2, 1, hairL);
+    if (o.hs === 'spiky') { P(4, 5, 1, 1, hair); P(6, 4, 2, 2, hair); P(9, 5, 2, 1, hair); P(11, 5, 1, 1, hair); P(7, 4, 1, 1, hairL); }
+    if (o.hs === 'long') { P(3, 7, 1, 9, hair); P(12, 7, 1, 9, hair); }
+    if (o.hs === 'pig') { P(2, 8, 2, 4, hair); P(12, 8, 2, 4, hair); P(2, 8, 2, 1, '#e8506a'); P(12, 8, 2, 1, '#e8506a'); }
+    if (o.hs === 'bun') { P(6, 3, 4, 3, hair); P(6, 3, 4, 1, hairL); }
+    if (o.beard) { P(5, 11, 6, 3, o.beard); P(6, 11, 4, 1, skin); }
+  } else { // side right
+    P(5, 6, 7, 7, skin); P(5, 12, 7, 1, skinD);
+    P(10, 9, 1, 2, eye); if (!o.old) P(10, 11, 1, 1, '#f0907a');
+    P(5, 6, 7, 2, hair); P(5, 8, 3, 4, hair); P(11, 8, 1, 1, hair); P(6, 6, 2, 1, hairL);
+    if (o.hs === 'spiky') { P(5, 5, 1, 1, hair); P(7, 4, 2, 2, hair); P(10, 5, 1, 1, hair); P(4, 7, 1, 2, hair); }
+    if (o.hs === 'long') P(4, 8, 2, 8, hair);
+    if (o.hs === 'pig') P(3, 8, 2, 4, hair);
+    if (o.hs === 'bun') { P(3, 5, 3, 3, hair); }
+    if (o.beard) P(8, 11, 4, 3, o.beard);
+  }
+  // hats
+  const hatC = o.hatC || robe, hatD = shade(hatC, -0.3), hatL = shade(hatC, 0.2);
+  if (o.hat === 'wizard') {
+    if (!side) {
+      P(4, 4, 8, 3, hatC); P(5, 2, 6, 2, hatC); P(6, 1, 4, 1, hatC); P(8, 0, 3, 1, hatC); P(11, 0, 1, 1, hatC);
+      P(5, 3, 2, 3, hatL); P(4, 6, 8, 1, o.band || trim); P(2, 7, 12, 1, hatD);
+    } else {
+      P(5, 4, 7, 3, hatC); P(6, 2, 5, 2, hatC); P(6, 1, 4, 1, hatC); P(4, 0, 4, 1, hatC); P(3, 1, 1, 1, hatC);
+      P(7, 3, 2, 3, hatL); P(5, 6, 7, 1, o.band || trim); P(3, 7, 11, 1, hatD);
+    }
+  } else if (o.hat === 'hood') {
+    if (down) { P(3, 5, 10, 3, hatC); P(3, 8, 1, 5, hatC); P(12, 8, 1, 5, hatC); P(4, 5, 8, 1, hatL); P(3, 12, 10, 1, hatD); }
+    else if (up) { P(3, 5, 10, 9, hatC); P(4, 5, 8, 1, hatL); P(3, 13, 10, 1, hatD); }
+    else { P(4, 5, 8, 3, hatC); P(4, 8, 4, 5, hatC); P(5, 5, 6, 1, hatL); }
+  } else if (o.hat === 'helmet') {
+    if (!side) { P(4, 4, 8, 4, hatC); P(4, 4, 8, 1, hatL); P(3, 7, 10, 1, hatD); if (down) P(7, 5, 2, 2, o.trim); if (o.horns) { P(2, 2, 1, 4, '#f0e0c0'); P(13, 2, 1, 4, '#f0e0c0'); P(3, 4, 1, 1, '#f0e0c0'); P(12, 4, 1, 1, '#f0e0c0'); } }
+    else { P(5, 4, 7, 4, hatC); P(5, 4, 7, 1, hatL); P(4, 7, 9, 1, hatD); if (o.horns) { P(6, 1, 1, 3, '#f0e0c0'); P(5, 1, 1, 1, '#f0e0c0'); } }
+  } else if (o.hat === 'band') {
+    if (!side) P(4, 7, 8, 1, o.band); else { P(5, 7, 7, 1, o.band); P(4, 8, 1, 3, o.band); }
+  }
+  // weapon front
+  if (down && o.wpn === 'staff') staff(13, 6);
+  if (side && o.wpn === 'staff') staff(12, 6);
+  if (down && o.wpn === 'spear') { P(13, 3, 1, 16, wood); P(13, 0, 1, 3, '#e0e8f0'); P(12, 2, 3, 1, '#e0e8f0'); }
+  if (side && o.wpn === 'spear') { P(12, 3, 1, 16, wood); P(12, 0, 1, 3, '#e0e8f0'); }
+  if (down && o.wpn === 'sword') { P(13, 10, 1, 7, '#dfe6f2'); P(13, 10, 1, 1, '#fff'); P(12, 16, 3, 1, '#c09030'); P(13, 17, 1, 1, '#7a4a24'); }
+  if (side && o.wpn === 'sword') { P(12, 10, 1, 7, '#dfe6f2'); P(11, 16, 3, 1, '#c09030'); }
+  return c;
+}
+
+// ---- Igni (fire spirit companion) ----
+const igniCache = {};
+function igniSprite(fr, stage = 1) {
+  const key = fr + '_' + stage; if (igniCache[key]) return igniCache[key];
+  const c = mk(14, 16), g = c.getContext('2d');
+  const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const outer = stage >= 3 ? '#6ab8ff' : '#ff6a1a', mid = stage >= 2 ? '#ffb02e' : '#ff9a2a', core = '#fff3b0';
+  const sway = [0, 1, 0, -1][fr];
+  P(3, 7, 8, 7, outer); P(2, 9, 10, 4, outer); P(4, 5 + 0, 6, 2, outer); P(5 + sway, 3, 4, 2, outer); P(6 + sway, 1, 2, 2, outer); P(9 + sway, 3, 1, 2, outer); P(3 - sway, 5, 1, 2, outer);
+  P(4, 8, 6, 5, mid); P(5, 6, 4, 2, mid); P(6 + sway, 4, 2, 2, mid);
+  P(5, 10, 4, 3, core); P(6, 8, 2, 2, core);
+  P(5, 9, 1, 2, '#3a1010'); P(8, 9, 1, 2, '#3a1010');
+  if (stage >= 3) { P(2, 9, 1, 2, '#bfe8ff'); P(11, 9, 1, 2, '#bfe8ff'); }
+  outlineCanvas(c, '#3a1208');
+  return igniCache[key] = c;
+}
+const CAT = [strSprite([
+  '..o......o..',
+  '..oo....oo..',
+  '..oooooooo..',
+  '..oeooooeo..',
+  '..oooppooo..',
+  '...oooooo...o',
+  '...ooowooo.oo',
+  '..oooowwoooo.',
+  '..ooooooooo..',
+  '..oo.oo.oo...'], { o: '#4a4a52', e: '#e8d040', p: '#f0a0b0', w: '#e8e8f0' }),
+strSprite([
+  '..o......o..',
+  '..oo....oo..',
+  '..oooooooo..',
+  '..oeooooeo..',
+  '..oooppooo..',
+  '...oooooo..o.',
+  '...ooowooo.o.',
+  '..oooowwoooo.',
+  '..ooooooooo..',
+  '...oo.oo.oo..'], { o: '#4a4a52', e: '#e8d040', p: '#f0a0b0', w: '#e8e8f0' })];
+
+// ===================== MONSTER SPRITES =====================
+const MON_ART = {
+  slime: [
+    '......bbbb......',
+    '....bbbbbbbb....',
+    '...bwwbbbbbbb...',
+    '..bwwbbbbbbbbb..',
+    '..bbbbbbbbbbbb..',
+    '.bbbbebbbbebbbb.',
+    '.bbbbebbbbebbbb.',
+    'bbbbbbbbbbbbbbbb',
+    'bbbbbbbmmbbbbbbc',
+    'cbbbbbbbbbbbbbcc',
+    '.ccbbbbbbbbbbcc.',
+    '..cccccccccccc..'],
+  shroom: [
+    '.....rrrrrr.....',
+    '...rrwwrrrrrr...',
+    '..rwwwrrrrwwrr..',
+    '.rrwwrrrrrwwwrr.',
+    '.rrrrrrrwrrwrrr.',
+    'rrwwrrrrrrrrrrrr',
+    'rwwwrrrrrrwwrrrd',
+    'drrrrrrrrrwwrrdd',
+    '.dddddddddddddd.',
+    '....ssssssss....',
+    '....sesssses....',
+    '....sesssses....',
+    '....sssmmsss....',
+    '...ssssssssss...',
+    '..ss.ssssss.ss..',
+    '.....tt..tt.....',
+    '....ttt..ttt....'],
+  wolf: [
+    '...................g..',
+    '..................gg..',
+    '.................ggg..',
+    '.......gggggggggggggg.',
+    '.....ggggggggggggggwgg',
+    '...gggggggggggggggggggn',
+    '..gggggggggggggggggll.',
+    '.gg.ggggggggggggggl...',
+    'gg..gggggggggggggg....',
+    'g...ggggllllllgggg....',
+    '....ggg.......gggg....',
+    '....gg.........gg.....',
+    '....gg.........gg.....',
+    '...dd.........dd......'],
+  moth: [
+    '.ww............ww.',
+    '..ww..........ww..',
+    '....a........a....',
+    '.pppp...bb...pppp.',
+    'ppqqpp.bbbb.ppqqpp',
+    'pqqqqppbeebppqqqqp',
+    'pqyyqppbbbbppqyyqp',
+    'pqqqqppbbbbppqqqqp',
+    'ppqqpp.bbbb.ppqqpp',
+    '.pppp..bbbb..pppp.',
+    '..pp...bbbb...pp..',
+    '........bb........'],
+  bat: [
+    '..a..............a..',
+    '.aaa...b....b...aaa.',
+    'aaaaa..bb..bb..aaaaa',
+    'aaaaaa.bbbbbb.aaaaaa',
+    'aaaaaaabebbebbaaaaaa',
+    'aaaaaaabbbbbbbaaaaaa',
+    '.aaa.aaabbbbbaaa.aaa',
+    '..a...aa.wbw.aa...a.',
+    '.......a.....a......'],
+  kobold: [
+    '...e.......e....',
+    '...ee.....ee....',
+    '...eeeeeeeee....',
+    '..eeweeeeewee...',
+    '..eeeeeeeeeee...',
+    '..eeeennneeee...',
+    '...eeeeeeeee..h.',
+    '....ccccccc..hhh',
+    '...ccccccccc.hh.',
+    '..eeccccccccee..',
+    '..e.ccccccc..e..',
+    '....bbbbbbb.....',
+    '....ee...ee.....',
+    '...eee...eee....'],
+  golem: [
+    '.......ssssssss.........',
+    '......ssssssssss........',
+    '......sllsssssss........',
+    '......sseessseess.......',
+    '......ssssssssss........',
+    '..ssss.ssssssss.ssss....',
+    '.sssssssssssssssssssss..',
+    'sllssssssccsssssssslss..',
+    'ssssssssccccsssssssssss.',
+    'sssss.ssscccsssss.sssss.',
+    'ssss..ssssssssssss.ssss.',
+    'sss...sssssssssss...sss.',
+    'ccc...ssssddssssss..ccc.',
+    'ccc...sssddddsssss..ccc.',
+    '......ssss..sssss.......',
+    '.....ssss....ssss.......',
+    '....sssss....sssss......',
+    '....ccccc....ccccc......'],
+  wisp: [
+    '.......w........',
+    '......ww....w...',
+    '...w..www..ww...',
+    '...wwwwwwwwww...',
+    '..wwbbbbbbbbww..',
+    '..wbbbbbbbbbbw..',
+    '.wbbbbbbbbbbbbw.',
+    '.wbbebbbbbbebbw.',
+    '.wbbebbbbbbebbw.',
+    '.wbbbbbbmbbbbbw.',
+    '..wbbbbbbbbbbw..',
+    '..wwbbbbbbbbww..',
+    '...wwbbbbbbww...',
+    '....wwbbbbww....',
+    '......wwww......',
+    '.......ww.......'],
+  yeti: [
+    '.......wwwwwwww.......',
+    '.....wwwwwwwwwwww.....',
+    '....wwwwwwwwwwwwww....',
+    '....wwsssssssssww.....',
+    '....wssbsssssbssw.....',
+    '....wssssssssssw......',
+    '...wwwsmmmmmmswww.....',
+    '..wwwwwsmttmsswwww....',
+    '.wwwwwwwwwwwwwwwwww...',
+    'wwwwwwwwwwwwwwwwwwww..',
+    'wwww.wwwwwwwwwww.wwww.',
+    'www..wwwwwwwwwww..www.',
+    'www..wwwwwwwwwww..www.',
+    'sss..wwwwwwwwwww..sss.',
+    'sss..wwwwwwwwwww..sss.',
+    '.....wwwww.wwwww......',
+    '.....wwww...wwww......',
+    '....wwwww...wwwww.....',
+    '....sssss...sssss.....'],
+  knight: [
+    '.......bbbb.......',
+    '......bwwbbb......',
+    '.....bbbbbbbb.....',
+    '.....bdddddddb....',
+    '.....bdeeddedb....',
+    '.....bbbbbbbbb....',
+    '...wwbbbbbbbbbww..',
+    '..wwbbbwwwwbbbbww.',
+    '..wbbbbwbbwbbbbbw.',
+    '..wbbbbbwwbbbbbbw.',
+    '..bb.bbbbbbbbb.bb.',
+    '..bb.ccccccccc.bb.',
+    '..ss.bbbbbbbbb.ss.',
+    '..ss.bbbbbbbbb.ss.',
+    '..ss.bbbb.bbbb....',
+    '..ss.bbb...bbb....',
+    '..s..bbb...bbb....',
+    '....wbbb...bbbw...',
+    '....wwww...wwww...'],
+  ghost: [
+    '.....wwwwww.....',
+    '...wwwwwwwwww...',
+    '..wwwwwwwwwwww..',
+    '.wwwwwwwwwwwwww.',
+    '.wwweewwwweewww.',
+    '.wwweewwwweewww.',
+    '.wwwwwwwwwwwwww.',
+    '.wwwwwwmmwwwwww.',
+    'wwwwwwmmmmwwwwww',
+    'wwwwwwwwwwwwwwww',
+    '.wwwwwwwwwwwwww.',
+    '..wwwwwwwwwwwww.',
+    '..wwwwwwwwwwwwww',
+    '.wwww.wwww.wwww.',
+    '.ww....ww....ww.'],
+  treant: [
+    '..........ll..ll...l...........',
+    '......lll.llllllll.ll..ll......',
+    '....llllllllllllllllllllll.....',
+    '...lllllddllllllllllddllllll...',
+    '..lllllllllllldllllllllllllll..',
+    '..llddlllllllllllllllllddllll..',
+    '.lllllllllllllllllllllllllllll.',
+    '.lllllllddlllllllllllllllllll..',
+    '..lllllllllllbbbbbbbllllllll...',
+    '...lllllllbbbbbbbbbbbblllll....',
+    '.....lllbbbbbbbbbbbbbbbll......',
+    '.......bbbbbbbbbbbbbbbbb.......',
+    '.......bbbbeebbbbbbeebbb.......',
+    '.......bbbbeebbbbbbeebbb.......',
+    '.......bbbbbbbbbbbbbbbbb.......',
+    '...bb..bbbbbbbmmmmbbbbbb..bb...',
+    '..bbbb.bbbbbbmmmmmmbbbbb.bbbb..',
+    '.bb.bbbbbbbbbbmmmmbbbbbbbbb.bb.',
+    '.b...bbbbbbbbbbbbbbbbbbbbb...b.',
+    '......bbbbbbbbbbbbbbbbbbbb.....',
+    '.......bbbbbbbbbbbbbbbbbb......',
+    '.......bbbbbbbbbbbbbbbbbb......',
+    '......bbbbbbbbbbbbbbbbbbbb.....',
+    '.....bbbbb.bbbbbbbbbb.bbbbb....',
+    '....bbbb...bbbb..bbbb...bbbb...',
+    '...bbb....bbbb....bbbb....bbb..',
+    '..bb.....bbb........bbb.....bb.'],
+  heart: [
+    '..........ww........ww..........',
+    '.........wbbw......wbbw.........',
+    '.......wwbbbbww..wwbbbbww.......',
+    '......wbbbbbbbbwwbbbbbbbbw......',
+    '.....wbbllbbbbbbbbbbbbbbbbw.....',
+    '....wbblllbbbbbbbbbbbbbbbbbw....',
+    '....wbbllbbbbbbbbbbbbbbbbbbw....',
+    '...wbbbbbbbbbbbbbbbbbbbbbbbbw...',
+    '...wbbbbbbbbbbccccbbbbbbbbbbw...',
+    '...wbbbbbbbbbccrrccbbbbbbbbbw...',
+    '...wbbbbbbbbbcrrrrcbbbbbbbbbw...',
+    '....wbbbbbbbbccrrccbbbbbbbbw....',
+    '....wbbbbbbbbbccccbbbbbbbbbw....',
+    '.....wbbbbbbbbbbbbbbbbbbbbw.....',
+    '......wbbbbbbbbbbbbbbbbbbw......',
+    '.......wbbbbbbbbbbbbbbbbw.......',
+    '........wbbbbbbbbbbbbbbw........',
+    '.........wbbbbbbbbbbbbw.........',
+    '..........wbbbbbbbbbbw..........',
+    '...........wbbbbbbbbw...........',
+    '............wbbbbbbw............',
+    '.............wbbbbw.............',
+    '..............wbbw..............',
+    '...............ww...............'],
+  dragon: [
+    '..........................hh....',
+    '.........................hh.....',
+    '..................rrrrrrrrr.....',
+    '.................rrrrrrrrrrrr...',
+    '................rrrrrrrerrrrrrn.',
+    '.....w.........rrrrrrrrrrrrrrrrr',
+    '....ww........rrrrrrrryyyyyy....',
+    '...www.......rrrrrr.............',
+    '..wwww......rrrrrr..............',
+    '.wwwwww....rrrrrr...............',
+    'wwwwwwww..rrrrrrr...............',
+    'wwwwwwwwwrrrrrrrrr..............',
+    '.wwwwwwwrrrrrrrrrrr.............',
+    '..wwwwwrrrrryyyyyrrr............',
+    '...wwwrrrrryyyyyyyrrr...........',
+    '....rrrrrrryyyyyyyrrrr..........',
+    '...rrrrrrrryyyyyyyrrrrr.........',
+    '..rrrrrrrrrryyyyyrrrrrrr........',
+    '.rrrr.rrrrrrrrrrrrrr.rrrr.......',
+    'rrr...rrrr.....rrrr...rrrrr.....',
+    'rr....rrr.......rrr.....rrrrr...',
+    '.....ccc........ccc.......rrrrr.',
+    '...........................rrrr'],
+};
+const MON_PAL = {
+  slime_g: { b: '#5ac85a', c: '#2e8a3a', w: '#d8ffd0', e: '#1a2a1a', m: '#1a4a2a' },
+  slime_l: { b: '#ff7a2a', c: '#c83a1a', w: '#fff0a0', e: '#3a0a0a', m: '#6a1a0a' },
+  slime_i: { b: '#8ad0ff', c: '#4a8ad0', w: '#ffffff', e: '#1a2a4a', m: '#2a4a7a' },
+  shroom: { r: '#d83a3a', w: '#fff0e0', d: '#8a2020', s: '#f0e0c0', e: '#2a1a1a', m: '#a86a5a', t: '#8a6a4a' },
+  wolf_g: { g: '#7a7a88', l: '#b8b8c4', w: '#ffd040', n: '#1a1a1a', d: '#4a4a56' },
+  wolf_b: { g: '#8a5a3a', l: '#c8a07a', w: '#ffd040', n: '#1a1a1a', d: '#5a3a24' },
+  wolf_i: { g: '#c8e4f8', l: '#ffffff', w: '#3ab0ff', n: '#2a3a5a', d: '#8ab0d0' },
+  moth: { w: '#c8b870', a: '#c8b870', p: '#8a5ac8', q: '#c89af0', y: '#f0e060', b: '#5a4a3a', e: '#ff4040' },
+  bat: { a: '#5a3a6a', b: '#7a5a8a', e: '#ff4040', w: '#fff' },
+  kobold: { e: '#c88a4a', w: '#1a1a1a', n: '#3a2a1a', c: '#6a6a3a', b: '#5a3a1a', h: '#9aa0aa' },
+  golem_r: { s: '#8a7a6a', l: '#aa9a8a', c: '#5a4a3a', e: '#ffb030', d: '#3a2a1a' },
+  golem_c: { s: '#8a6ae8', l: '#d0c0ff', c: '#5a3ab8', e: '#ffffff', d: '#2a1a6a' },
+  wisp: { w: '#e8f8ff', b: '#6ab8f0', e: '#1a2a5a', m: '#2a4a8a' },
+  wisp_f: { w: '#fff0c0', b: '#ff8a3a', e: '#3a0a0a', m: '#6a1a0a' },
+  yeti: { w: '#eef4fa', s: '#8ab0d0', b: '#1a2a4a', m: '#3a1a2a', t: '#ffffff' },
+  yeti_g: { w: '#bcd8f0', s: '#5a7aa8', b: '#ff4040', m: '#1a1a3a', t: '#ffffff' },
+  knight: { b: '#6a9ad0', w: '#d8f0ff', d: '#1a2a4a', e: '#7af0ff', c: '#3a5a8a', s: '#c8e8ff' },
+  ghost: { w: '#c8e0f8', e: '#2a3a6a', m: '#4a6a9a' },
+  treant: { l: '#4a7a3a', d: '#2a5a2a', b: '#6a4a3a', e: '#8affff', m: '#2a1a1a' },
+  heart: { w: '#e8f8ff', b: '#5a9ae0', l: '#c8ecff', c: '#2a4a9a', r: '#ff3a5a' },
+  heart2: { w: '#ffffff', b: '#3a5ac0', l: '#a8d8ff', c: '#1a2a6a', r: '#ff1a3a' },
+  dragon: { r: '#c83a1a', y: '#ffb030', w: '#7a1a10', e: '#ffff60', h: '#f0e0c0', n: '#1a0a0a', c: '#3a1a0a' },
+};
+const monCache = {};
+function monSprite(art, pal) {
+  const k = art + '|' + pal; if (monCache[k]) return monCache[k];
+  const s = strSprite(MON_ART[art], MON_PAL[pal]);
+  return monCache[k] = { n: s, w: silhouette(s, '#ffffff'), r: tint(s, '#ff2020', 0.5) };
+}
+// big char-based enemies (cultist/kael)
+function charMon(look) {
+  const k = 'char|' + look; if (monCache[k]) return monCache[k];
+  const s = charSprite(look, 2, 0);
+  return monCache[k] = { n: s, w: silhouette(s, '#fff'), r: tint(s, '#ff2020', 0.5) };
+}
+
+// ===================== ICONS =====================
+const ICON_ART = {
+  bolt: ['....oo..', '...oyyo.', '..oyywo.', '.oyyyyo.', 'oyyyyo..', '.oyyo...', '..oo....', '........'],
+  ball: ['..oooo..', '.oyyyyo.', 'oyywwyyo', 'oyywwyyo', 'oyyyyyyo', 'oyyyyyyo', '.oyyyyo.', '..oooo..'],
+  wave: ['o..o..o.', 'yo.yo.yo', '.yo.yo.y', '..yy.yy.', 'o..o..o.', 'yo.yo.yo', '.yo.yo.y', '..yy.yy.'],
+  shield: ['.oooooo.', 'oyyyyyyo', 'oyywwyyo', 'oyywwyyo', 'oyyyyyyo', '.oyyyyo.', '..oyyo..', '...oo...'],
+  heart: ['.oo..oo.', 'oyyooyyo', 'oywyyyyo', 'oyyyyyyo', '.oyyyyo.', '..oyyo..', '...oo...', '........'],
+  star: ['...oo...', '...yy...', 'oyyyyyyo', '.oyyyyo.', '..oyyo..', '.oyooyo.', '.yo..oy.', '........'],
+  sword: ['......oo', '.....oyo', '....oyo.', '.o.oyo..', '..oyo...', '..yo....', '.o.o....', 'o.......'],
+  eye: ['........', '..oooo..', '.oyyyyo.', 'oyywwyyo', 'oyywwyyo', '.oyyyyo.', '..oooo..', '........'],
+  up: ['...oo...', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', '...yy...', '...yy...', '...yy...', '...oo...'],
+  wing: ['o.......', 'yo......', 'yyo...o.', 'yyyo.oy.', '.yyyoyy.', '..yyyyy.', '...yyy..', '....o...'],
+  drop: ['...oo...', '..oyyo..', '..oyyo..', '.oyyyyo.', 'oyywyyyo', 'oyyyyyyo', '.oyyyyo.', '..oooo..'],
+  sun: ['y..oo..y', '.y.yy.y.', '..oyyo..', 'oyywwyyo', 'oyywwyyo', '..oyyo..', '.y.yy.y.', 'y..oo..y'],
+};
+const iconCache = {};
+function icon(name, col) {
+  const k = name + col; if (iconCache[k]) return iconCache[k];
+  return iconCache[k] = strSprite(ICON_ART[name] || ICON_ART.star, { o: shade(col, -0.45), y: col, w: shade(col, 0.6) }, { outline: false });
+}

@@ -1,0 +1,325 @@
+// ===================== STORY SCRIPTS =====================
+const R_ = () => P.name;
+async function introScene() {
+  Snd.music('title');
+  await narrate([
+    '아주 먼 옛날, 끝나지 않는 겨울이 세상을 덮었다.',
+    '얼어붙은 대지에서 사람들을 지켜낸 것은 단 하나의 불꽃이었다.',
+    '사람들은 그 불꽃을 「성화(聖火)」라 불렀고, 성화를 지키는 화염술사들을 「화로지기」라 불렀다.',
+    '천 년이 흐른 지금 — 화로지기의 마을, 하르벤.',
+    '그리고 오늘은 견습 화염술사 리안이 진짜 화염술사가 되는 날이다.',
+  ], { embers: 1 });
+  World.load('home', 9, 3, 1);
+  Game.stack = [WorldMode];
+  FX.fade = 1; await fadeTo(0, 1.5);
+  await runScript(async () => {
+    await wait(0.4);
+    await say('엘다', '리안, 이제야 일어났구나. 해가 벌써 중천이다.');
+    await say('엘다', '오늘이 무슨 날인지 잊은 건 아니겠지? 견습의 마지막 의식 날이다.');
+    await say(R_(), '잊을 리가요! 어젯밤엔 설레서 한숨도 못 잤다고요.');
+    await say('엘다', '후후, 그래서 늦잠을 잤구나.');
+    await say('엘다', '사원에 가서 성화 앞에 서거라. 성화가 너를 인정하면, 네 안의 작은 불씨도 진짜 불꽃이 될 게다.');
+    await say('엘다', '가는 길에 이것도 챙겨 가렴. 만일을 위해서다.');
+    await give('potion', 2);
+    await say('', '【조작】 방향키로 이동 · Z/Enter로 대화와 조사 · X/Esc로 메뉴 · Shift로 달리기');
+    P.flags.intro = 1;
+  });
+}
+async function templeScene() {
+  P.flags.tScene = 0;
+  await walkHero('uuuu', 0.22);
+  await say('', '성화가 따스하게 타오르고 있다. 손을 뻗자, 불꽃이 리안의 이름을 부르는 것만 같다.');
+  await say(R_(), '(성화여… 저를 인정해 주세요. 저도 스승님처럼 누군가를 지키는 불꽃이 되고 싶어요.)');
+  Snd.sfx('ice'); flash('#9ad8ff', 0.6); shake(5);
+  await wait(0.6);
+  await say('???', '…그 불꽃, 잠시 빌려 가겠다.');
+  P.flags.tScene = 1; Snd.sfx('door');
+  const k = ev('kaelT'), a = ev('cultA'), b = ev('cultB');
+  World.dir = 0; await wait(0.3);
+  Snd.music('citadel');
+  await walk(k, 'u', 0.35);
+  await say(R_(), '누, 누구세요? 사원은 화로지기 외에는 출입이…');
+  await say('카엘', '알고 있다. 나도 한때 이곳의 화로지기였으니까.');
+  await say('카엘', '네가 스승님의 새 제자인가. …작군. 내가 처음 이곳에 왔을 때도 그 정도였지.');
+  await say('카엘', '비켜라, 꼬마. 이 불꽃은 너무 오래 타올랐다.');
+  await say(R_(), '안 돼요! 성화가 꺼지면 마을이—');
+  // the theft
+  Snd.sfx('quake');
+  const al = World.ev.find(e => e.id === 'altar');
+  const ax = al.x * TS + 16, ay = al.y * TS + 4;
+  for (let i = 0; i < 70; i++) { emit(ax + rnd(-40, 40), ay + rnd(-10, 50), 2, { cols: ICE, smin: 20, smax: 60, grav: -20, layer: 1 }); shake(2); await frame(); }
+  flash('#ffffff', 1); Snd.sfx('bigboom');
+  P.flags.stolen = 1;
+  for (let k2 = 0; k2 < 3; k2++) { const ang = [Math.PI * 1.1, -Math.PI * 0.5, -0.1][k2]; emit(ax, ay, 40, { ang, spread: 0.15, smin: 250, smax: 500, lmax: 1.2, size: 8, grav: 0, drag: 0.99, layer: 1 }); }
+  await wait(1.2);
+  await say('카엘', '…흩어졌나. 성화 스스로 몸을 쪼개 달아나다니.');
+  await say('카엘', '상관없다. 세 개의 불씨, 하나도 남김없이 얼려주지.');
+  await say('카엘', '견습생. 엘다에게 전해라.');
+  await say('카엘', '「서리골의 밤을 기억하느냐」고.');
+  k.solid = false; await walk(k, 'dd', 0.3); P.flags.kaelGone = 1; k.cond = () => false;
+  await walk(a, 'R', 0.2);
+  await say('교단원', '카엘님의 길을 막는 자는 얼려버리겠다!');
+  await say('', '【전투】 「스킬」 → 「불꽃탄」으로 공격해 보자. 화염 스킬을 쓰거나 피해를 입으면 「열기」가 쌓인다.');
+  const r = await battle(['cultist0'], { bg: 'temple', noRun: 1, canLose: 1 });
+  if (r === 'lose') { const s = stats(); P.hp = Math.max(1, Math.floor(s.hp / 2)); await say('교단원', '흥, 겨우 이 정도인가. 화로지기도 별것 아니군!'); }
+  else await say('교단원', '크윽… 견습 주제에…! 후퇴한다!');
+  a.cond = b.cond = () => false;
+  P.flags.tScene = 2; Snd.sfx('door');
+  const el = ev('eldaRun');
+  Snd.music('sad');
+  await walk(el, 'uu', 0.18);
+  World.dir = 0;
+  await say('엘다', '리안! 무사하냐!');
+  await say('엘다', '성화가… 이럴 수가. 대체 누가 이런 짓을—');
+  await say(R_(), '카엘이라는 사람이었어요. 스승님께… 「서리골의 밤을 기억하느냐」고 전하라고….');
+  await say('엘다', '……!');
+  await wait(0.6);
+  await say('엘다', '…카엘. 결국 그 아이가….');
+  await say(R_(), '아는 사람이에요?');
+  await say('엘다', '내 첫 번째 제자였다. 누구보다 불을 잘 다루던… 그리고 누구보다 불을 두려워하던 아이.');
+  await say('엘다', '지금은 그 이야기를 할 때가 아니구나. 잘 들어라, 리안.');
+  await say('엘다', '성화는 완전히 꺼지지 않았다. 위험을 느끼고 스스로 세 개의 불씨로 갈라져 달아난 게다.');
+  await say('엘다', '옛 화로지기들은 이런 날을 대비해 세 곳에 사당을 지어 두었지. 불씨들은 그곳으로 날아갔을 거다.');
+  await say('엘다', '서쪽 속삭임 숲의 「바람의 사당」. 동쪽 잿불 광산의 「대지의 사당」. 그리고 북쪽 서리 설원의 「서리의 사당」.');
+  await say('엘다', '성화가 없으면 이 땅은 머지않아 잿빛 겨울에 잠긴다. …벌써 공기가 차가워지는구나.');
+  await say('엘다', '나는 남은 힘으로 마을에 결계를 쳐서 추위를 막아야 한다. 그러니… 리안, 네가 가야 한다.');
+  await say(R_(), '제가요? 저는 아직 견습인데….');
+  await say('엘다', '의식은 아직 끝나지 않았다. 세 불씨를 모아 성화를 되살려라. 그것이 너의 마지막 시험이다.');
+  await give('potion', 3, true); P.gold += 100; Snd.sfx('coin');
+  await say('', '회복 물약 3개와 100 골드를 받았다!');
+  await say('엘다', '그리고 기억해라. 불꽃은 키우는 만큼 자란다. 싸우며 얻는 깨달음 — 스킬 포인트로 네 불을 다듬어라. 메뉴의 「스킬 트리」에서 말이다.');
+  await say('엘다', '더 강해지면 이 사원의 「전직의 화로」가 너에게 새로운 길을 보여줄 게다. 자, 가거라. 마을 남쪽 문으로 나가면 엠버 평원이다.');
+  P.flags.tScene = 0;
+  await walk(el, 'ul', 0.25); el.cond = () => false;
+  toast('메뉴(X) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
+  Snd.music('sad');
+}
+async function treantScene() {
+  if (P.flags.ember1) return;
+  await say('', '거대한 나무뿌리가 사당을 휘감고 있다. 뿌리 끝마다 하얀 서리가 엉겨 붙어 있다.');
+  await say('썩은뿌리', '…차가워… 추워… 따뜻한 것… 내놔… 그 불씨… 나의 것…!');
+  await say(R_(), '저 불씨는 성화의 조각이야. 돌려받겠어!');
+  const r = await battle(['treant'], { bg: 'forest' });
+  if (r !== 'win') return;
+  P.flags.ember1 = 1;
+  await say('', '썩은뿌리의 몸에서 서리가 녹아내리자, 거목은 조용히 잠들 듯 움직임을 멈췄다.');
+  const al = World.ev.find(e => e.id === 'altar1'); const ax = al.x * TS + 16, ay = al.y * TS;
+  Snd.sfx('learn');
+  for (let i = 0; i < 60; i++) { emit(ax, ay, 3, { smin: 20, smax: 90, layer: 1 }); await frame(); }
+  flash('#ffb02e', 0.6);
+  await say('???', '…따뜻해. 너, 화로지기의 냄새가 나.');
+  await say('이그니', '안녕! 나는 이그니. 성화에서 떨어져 나온 불씨… 「바람의 불씨」야!');
+  await say('이그니', '저 나무는 원래 사당을 지키던 착한 정령이었어. 누가 뿌린 서리 때문에 미쳐버렸던 거야.');
+  await say(R_(), '카엘이야. 성화를 꺼뜨리고, 불씨를 전부 얼리겠다고 했어.');
+  await say('이그니', '흐응… 그럼 서둘러야겠다! 다른 형제들이 느껴져. 동쪽 산 아래에서… 대지의 불씨가 울고 있어.');
+  await say('이그니', '평원 동쪽 길을 얼음이 막고 있었지? 이제 내가 있으니까 녹일 수 있어. 같이 가자, 리안!');
+  const s = stats(); P.hp = s.hp; P.mp = s.mp;
+  Snd.sfx('lvl');
+  await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
+  if (CLASSES[P.cls].tier === 0) await say('이그니', '아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv 7이 되면 마을 사원의 「전직의 화로」에 가 봐. 새로운 길이 열릴 거야!');
+}
+async function golemScene() {
+  if (P.flags.ember2) return;
+  await say('이그니', '저기야! 대지의 불씨가… 저 수정 덩어리 속에 갇혀 있어!');
+  shake(6); Snd.sfx('quake');
+  await say('', '수정 골렘이 불씨를 품은 채 깨어난다! 몸 전체가 차가운 빛으로 번뜩인다.');
+  await say('이그니', '조심해, 리안! 저 수정은 불을 튕겨내! 열기를 모아서 한 번에 터뜨려!');
+  const r = await battle(['crystal'], { bg: 'cave' });
+  if (r !== 'win') return;
+  P.flags.ember2 = 1;
+  await say('', '수정 골렘이 산산이 부서지고, 그 안에서 흙빛 불씨가 굴러 나왔다.');
+  Snd.sfx('learn'); flash('#ffd080', 0.6);
+  await say('이그니', '형제여…! …응, 응. 하나가 됐어. 대지의 힘이 느껴져!');
+  await say('이그니', '…잠깐, 리안. 대지의 불씨가 뭔가를 보여주려고 해. 성화가 지켜본… 오래된 기억이야.');
+  Snd.music('sad');
+  await narrate([
+    '15년 전. 북쪽 서리 왕국과의 전쟁이 한창이던 겨울.',
+    '왕국의 궁정 마법사 엘다에게 명령이 내려왔다.',
+    '「적군의 보급로인 국경 마을, 서리골을 불태워라.」',
+    '엘다는 망설였다. 그러나 명령은 명령이었다.',
+    '그날 밤, 서리골은 붉은 불길에 휩싸였다. 군인도, 농부도, 아이도 가리지 않고.',
+    '잿더미 속에서 엘다는 한 소년을 발견했다. 온몸에 화상을 입은 채 눈 속에서 떨고 있던 아이.',
+    '엘다는 아이를 하르벤으로 데려와 제자로 키웠다. 진실은 끝내 말하지 못한 채로.',
+    '그 아이의 이름은 — 카엘이었다.',
+  ], { bg: '#1a0604', col: '#ffb09a', embers: 1 });
+  await say(R_(), '…스승님이… 서리골을….');
+  await say('이그니', '리안….');
+  await say('이그니', '불씨는 거짓말을 못 해. 하지만 불씨가 보여주는 건 그날 밤뿐이야. 그 뒤의 15년은… 엘다에게 직접 물어봐야 해.');
+  await say('이그니', '마지막 불씨는 북쪽 설원에 있어. 평원 북동쪽 고개의 빙벽도 이젠 녹일 수 있을 거야.');
+  const s = stats(); P.hp = s.hp; P.mp = s.mp;
+  Snd.music('cave');
+  if (CLASSES[P.cls].tier === 1) await say('이그니', '그리고 리안, Lv 15가 되면 「전직의 화로」에서 한 번 더 강해질 수 있어! 설원 야영지에도 화로가 있다고 불씨가 말해줬어.');
+}
+async function confessScene() {
+  Snd.music('sad');
+  await walkHero('uuu', 0.25);
+  World.dir = 1;
+  await say('엘다', '…돌아왔구나. 그 얼굴을 보니, 불씨가 보여준 모양이구나.');
+  await say(R_(), '스승님. 서리골을… 정말 스승님이….');
+  await say('엘다', '그래. 내가 불태웠다.');
+  await say('엘다', '명령이었다고 변명할 수도 있겠지. 하지만 불을 붙인 건 내 손이었다. 그 밤의 비명은 지금도 귓가에 들린다.');
+  await say('엘다', '카엘을 키운 것이 속죄였는지, 내 죄를 덮으려는 비겁함이었는지… 나도 모르겠구나.');
+  const c = await choose(['스승님은 카엘을 아꼈잖아요', '왜 말하지 않았어요?']);
+  if (c === 0) await say('엘다', '…그래. 그 아이를 아꼈다. 내 자식처럼. 그래서 더 말할 수 없었다. 진실을 알면 그 아이가 떠날까 봐.');
+  else await say('엘다', '두려웠다. 그 아이의 눈에서 증오를 보게 될까 봐. …결국 이렇게 될 것을.');
+  await say('엘다', '리안. 불은 그런 것이다. 쥐는 자에 따라 마을을 태우기도, 사람을 데우기도 하지.');
+  await say('엘다', '카엘은 불이 없는 세상을 원하는 게다. 다시는 누구도 불타지 않는 세상을. 그 마음을… 나는 탓할 자격이 없구나.');
+  await say('엘다', '하지만 성화가 사라지면 이 땅의 모든 생명이 얼어 죽는다. 그것만은 막아야 한다.');
+  await say('엘다', '가거라, 리안. 마지막 불씨를 찾아라. 그리고… 카엘을 만나거든 전해다오—');
+  await say('엘다', '…아니다. 그 말은, 내가 직접 해야겠지.');
+  P.flags.confess = 1;
+}
+async function giantScene() {
+  if (P.flags.ember3) return;
+  await say('하르둔', '불씨를 가지러 왔나, 작은 불꽃. 카엘과 약속했다. 이 불씨는 영원히 얼려 둔다.');
+  await say(R_(), '카엘이 당신에게 뭘 약속했는데?');
+  await say('하르둔', '영원한 겨울! 우리 서리 거인들이 다시 대지를 활보할 세상이다! 크하하하!');
+  await say('이그니', '속지 마, 리안! 카엘이 거인을 이용하는 거야. …아니, 어쩌면 카엘도 누군가에게 이용당하는 건지도 몰라.');
+  const r = await battle(['giant'], { bg: 'snow' });
+  if (r !== 'win') return;
+  P.flags.ember3 = 1;
+  await say('', '서리 거인이 무릎을 꿇자, 얼음 제단 위의 푸른 불씨가 리안에게로 날아들었다.');
+  Snd.sfx('learn'); flash('#bfe8ff', 0.7);
+  await say('이그니', '다 모였어…! 바람, 대지, 그리고 서리. 성화의 세 조각이 전부!');
+  await say('이그니', '봐, 리안! 나 엄청 멋있어졌지? 꼬리 끝이 파래!');
+  const s = stats(); P.hp = s.hp; P.mp = s.mp;
+  await say('', '…등 뒤에서 눈 밟는 소리가 들린다.');
+  await say('엘다', '역시 여기 있었구나.');
+  await say(R_(), '스승님! 마을은요? 결계는…');
+  await say('엘다', '마을 사람들이 화로마다 장작을 넣으며 결계를 지키고 있다. 이 늙은이 하나 빠진다고 무너지진 않아.');
+  await say('엘다', '카엘은 북쪽의 얼음 성채에 있다. 성채를 감싼 장벽은 세 불씨의 힘이라면 녹일 수 있을 게다.');
+  await say('엘다', '함께 가자, 리안. 이번엔… 내가 그 아이를 마주해야 한다.');
+  await say('엘다', '나는 성채 앞에서 기다리마. 준비가 되면 오너라.');
+}
+async function sirinScene() {
+  if (P.flags.sirinDone) return;
+  await say('시린', '멈춰라, 하르벤의 화로지기. 이 너머는 카엘님의 왕좌다.');
+  await say('시린', '나는 서리골에서 가족을 잃었다. 카엘님은 그런 우리에게 처음으로 「다시는 불타지 않아도 된다」고 말해준 분이다.');
+  await say(R_(), '하지만 이 눈보라 때문에 북쪽 사람들도 얼어 죽어 가고 있어요!');
+  await say('시린', '…알고 있다. 그래도 나는, 카엘님을 믿는다!');
+  const r = await battle(['sirin'], { bg: 'citadel' });
+  if (r !== 'win') return;
+  P.flags.sirinDone = 1;
+  await say('시린', '…부탁이다. 카엘님은 요즘 그분이 아니야. 저 심장이… 카엘님을…');
+  await say('', '시린은 쓰러진 채 왕좌로 향하는 계단을 가리켰다.');
+}
+async function kaelScene() {
+  P.flags.kScene = 1;
+  World.dir = 3;
+  await walkHero('uuuuuu', 0.26);
+  const el = ev('eldaK');
+  await walk(el, 'luuuuu', 0.26); el.dir = 3;
+  const k = ev('kaelK'); k.dir = 0;
+  await say('카엘', '왔군, 리안. …그리고, 스승님.');
+  await say('엘다', '카엘.');
+  await say('카엘', '불씨를 셋 다 모아 왔나. 고맙군. 덕분에 찾으러 다니는 수고를 덜었어.');
+  await say('카엘', '스승님. 기억하십니까? 서리골의 밤을.');
+  await say('엘다', '하루도 잊은 적 없다.');
+  await say('카엘', '그런데 왜 말하지 않았습니까! 15년 동안! 당신의 불꽃이 내 가족을 태웠다는 걸!');
+  await say('엘다', '…두려웠다. 네가 나를 미워하게 될까 봐. 그건 변명조차 되지 못한다는 걸 안다.');
+  await say('엘다', '카엘. 모든 죄는 나에게 있다. 벌을 내리려거든 나에게 내려라. 세상에 내리지 말고.');
+  await say('카엘', '벌? 아니요. 이건 구원입니다.');
+  await say('카엘', '불이 있는 한 전쟁은 계속됩니다. 누군가는 또 명령을 받고, 누군가의 마을은 또 불타겠죠.');
+  await say('카엘', '그러니 모든 불을 끄겠습니다. 얼어붙은 세상은 고요하니까. 아무도 다시는 불타지 않으니까.');
+  const c = await choose(['당신의 슬픔은 이해해요. 하지만…', '얼어붙은 세상에선 아무도 살 수 없어!']);
+  if (c === 0) { await say(R_(), '당신의 슬픔은 이해해요. 하지만 불을 모두 끈다고 그 밤이 사라지진 않아요.'); await say('카엘', '…이해한다고? 불에 타 본 적도 없는 네가?'); }
+  else { await say(R_(), '얼어붙은 세상에선 아무도 살 수 없어! 그건 구원이 아니라 무덤이야!'); await say('카엘', '무덤이라도 좋다. 적어도 비명은 들리지 않으니까.'); }
+  await say('이그니', '리안, 저 사람 뒤의 심장…! 저게 카엘의 슬픔을 먹고 있어! 카엘의 냉기는 전부 저기서 나오는 거야!');
+  await say('카엘', '불씨를 내놓아라, 리안. 거부한다면… 너도 얼려주마.');
+  const r = await battle(['kael'], { bg: 'throne', music: 'boss' });
+  if (r !== 'win') { P.flags.kScene = 0; return; }
+  Snd.music('silence');
+  await say('', '카엘이 무릎을 꿇었다. 주위를 뒤덮던 냉기가 조금씩 옅어진다.');
+  await say('카엘', '…왜지. 왜 그 불꽃은… 그렇게 따뜻하지.');
+  await say(R_(), '불은 태우기만 하는 게 아니에요. 스승님이 가르쳐 주셨어요. 데우기도 한다고.');
+  await say('카엘', '…데운다, 라.');
+  Snd.sfx('quake'); shake(10); flash('#9ad8ff', 0.6);
+  await wait(0.6);
+  await say('???', '…약하구나, 그릇이여. 슬픔이 다한 그릇은 쓸모가 없다.', { top: 1 });
+  await say('카엘', '크윽…! 심장이… 나를…!');
+  await say('겨울의 심장', '천 년 전, 나를 이 땅 밑에 가둔 그 불꽃. 오늘 너희와 함께 영원히 얼려주마.', { top: 1 });
+  for (let i = 0; i < 40; i++) { emit(k.x * TS + 16, k.y * TS, 3, { cols: ICE, smin: 40, smax: 120, layer: 1, grav: -80 }); await frame(); }
+  await say('엘다', '카엘!!');
+  el.solid = false; await walk(el, 'uuu', 0.1);
+  Snd.sfx('fire'); flash('#ff7a1a', 0.8);
+  for (let i = 0; i < 50; i++) { emit(el.x * TS + 16, el.y * TS + 10, 4, { cols: FIRE, smin: 60, smax: 200, layer: 1 }); emit(el.x * TS + 16, el.y * TS - 10, 2, { cols: ICE, smin: 40, smax: 120, layer: 1 }); await frame(); }
+  P.flags.kScene = 2; el.cond = () => false;
+  await say('엘다', '…이번엔, 지켜주마. 그때 지키지 못한 만큼.');
+  await say('카엘', '스승님…!');
+  await say('엘다', '리안… 지금이다. 세 불씨를… 하나로…!');
+  await say('이그니', '리안! 나를 써! 우리 셋을 전부 태워서— 지금 이 순간만큼은, 우리가 성화가 되는 거야!');
+  Snd.sfx('learn'); flash('#ffffff', 1); shake(8);
+  const [hx, hy] = World.heroPos();
+  for (let i = 0; i < 60; i++) { emit(hx + 16, hy + 20, 6, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 0.5, smin: 100, smax: 300, layer: 1 }); await frame(); }
+  await say('', '세 불씨가 리안의 불꽃과 하나가 되었다! 「성화의 가호」 — 모든 능력 상승, HP·MP·열기 최대!');
+  const s = stats(); P.hp = s.hp; P.mp = s.mp;
+  const r2 = await battle(['heart'], { bg: 'final', blessing: 1, heat: 100, music: 'final' });
+  if (r2 !== 'win') { P.flags.kScene = 0; return; }
+  P.flags.kaelDone = 1;
+  await say('겨울의 심장', '…불꽃이여… 너희는… 언제나… 잠깐… 타오를 뿐…', { top: 1 });
+  await say(R_(), '잠깐이면 충분해. 그 잠깐을 끝없이 이어 가는 게, 화로지기니까.');
+  Snd.sfx('bigboom'); flash('#ffffff', 1); shake(14);
+  await wait(1);
+  await endingScene();
+}
+async function endingScene() {
+  await fadeTo(1, 1);
+  Snd.music('ending');
+  await narrate([
+    '겨울의 심장이 부서지자, 북쪽 하늘을 뒤덮었던 눈보라가 거짓말처럼 걷혔다.',
+    '엘다는 마지막 불꽃을 모두 태워 카엘을 지켜냈고, 다행히 숨은 붙어 있었다.',
+    '리안과 이그니, 그리고 두 사람은 함께 하르벤으로 돌아왔다.',
+  ], { embers: 1 });
+  P.flags.ending = 1; P.flags.eldaLeft = 1;
+  World.load('temple', 7, 5, 3);
+  World.ev.push(NPC('kaelEnd', 8, 4, 'kael', async () => say('카엘', '…따뜻하군. 이 불을 증오했던 시간이 꿈만 같다.'), { dir: 1 }));
+  Game.stack = [WorldMode];
+  P.flags.ending = 0;
+  await fadeTo(0, 1);
+  await runScript(async () => {
+    await say('이그니', '자, 리안. 이제 우리가 돌아갈 차례야.');
+    await say(R_(), '이그니… 사라지는 거야?');
+    await say('이그니', '아니! 성화가 되는 거지, 사라지는 게 아니야. 언제나 여기서 하르벤을 데우고 있을게.');
+    await say('이그니', '…그리고 가끔은 몰래 놀러 나올 거야. 히히.');
+    P.flags.igniHide = 1;
+    const al = World.ev.find(e => e.id === 'altar');
+    const [hx, hy] = World.heroPos();
+    for (let i = 0; i < 40; i++) { const t = i / 40; emit(lerp(hx + 16, al.x * TS + 16, t), lerp(hy, al.y * TS, t), 4, { smin: 10, smax: 40, layer: 1 }); await frame(); }
+    P.flags.ending = 1; Snd.sfx('bigboom'); flash('#ffe890', 1);
+    for (let i = 0; i < 60; i++) { emit(al.x * TS + 16, al.y * TS + 10, 6, { ang: -Math.PI / 2, spread: 0.6, smin: 60, smax: 240, layer: 1, cols: [...HOLY, ...FIRE.slice(1, 4)] }); await frame(); }
+    await say('', '성화가 다시 타올랐다. 그 어느 때보다 밝고, 따뜻하게.');
+    await say('엘다', '…따뜻하구나. 천 년 동안 이 불꽃이 지켜 온 온기다.');
+    await say('엘다', '내 불은 그 심장 앞에서 전부 타 버렸다. 이제 손끝에 성냥불 하나 피우지 못하겠지.');
+    await say('엘다', '괜찮다. 이제 네 차례니까. …리안, 의식을 마치마. 너는 오늘부터 이 성화의 화로지기다.');
+    await say('카엘', '…스승님. 저는 서리골로 돌아가겠습니다.');
+    await say('카엘', '15년 동안 아무도 돌아가지 않은 땅입니다. 다시 집을 짓고, 흩어진 사람들을 불러 모으고….');
+    await say('카엘', '리안. 성화의 불씨를 조금 나눠 줄 수 있겠나? 서리골에도… 화로가 하나쯤 있어야 할 것 같아서.');
+    await say(R_(), '물론이죠!');
+    await say('카엘', '불을 증오하던 내가 불을 들고 고향에 돌아가는군. …우습지.');
+    await say('엘다', '아니, 카엘. 그게 바로 화로지기다.');
+    P.flags.igniHide = 0;
+    await narrate([
+      '그해 겨울, 하르벤에는 다시 성화가 타올랐고,',
+      '북쪽의 폐허 서리골에는 15년 만에 처음으로 굴뚝 연기가 피어올랐다.',
+      '불은 태우기도 하고, 데우기도 한다.',
+      '그것을 쥔 손이 무엇을 택하느냐에 따라.',
+      '— 잿불의 계승자 · 끝 —',
+    ], { embers: 1, col: '#ffe0b0' });
+    await narrate([`플레이 시간 ${fmtTime(P.time)} · Lv ${P.lv} ${CLASSES[P.cls].name}\n\n끝까지 함께해 주셔서 고맙습니다!`, '엔딩 후에도 모험은 계속됩니다.\n잿불 광산 깊은 곳, 봉인된 돌문이 당신을 기다리고 있습니다…'], { embers: 1, col: '#ffd08a' });
+    saveGame();
+    toast('자동 저장되었습니다');
+  });
+}
+async function dragonScene() {
+  if (P.flags.dragonDone) return;
+  await say('이그나르', '…천 년 만이로군, 화로지기여.');
+  await say('이그나르', '너희가 성화라 부르는 그 첫 불꽃은, 본디 나의 숨결에서 태어났다.');
+  await say('이그나르', '그 불을 이어받을 자격이 있는지 시험해 주마. 나의 비늘은 웬만한 불꽃으로는 그을리지도 않으니, 각오해라!');
+  const r = await battle(['dragon'], { bg: 'lair' });
+  if (r !== 'win') return;
+  P.flags.dragonDone = 1;
+  await say('이그나르', '크하하하! 훌륭하다! 천 년 동안 이토록 뜨거운 불은 처음이로구나.');
+  await say('이그나르', '이것을 가져가라. 나의 불꽃이 깃든 지팡이와, 나의 심장의 조각이다.');
+  await give('staff5'); await give('dheart');
+  await say('이그나르', '잊지 마라, 작은 화로지기. 불은 꺼지지 않는 것이 아니라 — 이어지는 것이다.');
+}

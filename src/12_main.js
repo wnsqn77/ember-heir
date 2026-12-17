@@ -1,0 +1,104 @@
+// ===================== TITLE & MAIN =====================
+const TitleMode = {
+  opaque: true, i: 0, ready: false, t: 0,
+  enter() { this.t = 0; this.i = loadSave() ? 1 : 0; this.ready = false; parts = []; },
+  opts() { const o = ['새로운 모험']; if (loadSave()) o.push('이어하기'); o.push(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`); return o; },
+  update(dt) {
+    this.t += dt;
+    if (!this.ready) { if (Input.any || pr('ok')) { consume('ok'); this.ready = true; Snd.unlock(); Snd.music('title'); Snd.sfx('ok'); } return; }
+    const o = this.opts();
+    if (nav('up')) { this.i = (this.i + o.length - 1) % o.length; Snd.sfx('cur'); }
+    if (nav('down')) { this.i = (this.i + 1) % o.length; Snd.sfx('cur'); }
+    this.i = clamp(this.i, 0, o.length - 1);
+    if (pr('ok')) {
+      consume('ok');
+      const c = o[this.i];
+      if (c.startsWith('소리')) { Snd.toggle(); Snd.sfx('ok'); return; }
+      Snd.sfx('ok');
+      if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
+      if (c === '이어하기') { applySave(loadSave()); Game.pop(this); (async () => { FX.fade = 1; World.load(P.map, P.x, P.y, P.dir); Game.stack = [WorldMode]; await fadeTo(0, 2); })(); }
+    }
+  },
+  draw() {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0614'); g.addColorStop(0.6, '#2a0e14'); g.addColorStop(1, '#4a1a10');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 60; i++) { const x = (i * 131) % W, y = (i * 71) % 260; ctx.fillStyle = i % 4 ? '#5a4a6a' : '#c8b8e8'; ctx.fillRect(x, y, 2, 2); }
+    ctx.fillStyle = '#1a0a10';
+    for (let x = 0; x < W; x += 4) { const h = 300 + Math.sin(x * 0.012) * 40 + Math.sin(x * 0.031) * 20; ctx.fillRect(x, h, 4, H - h); }
+    ctx.fillStyle = '#100608';
+    for (let x = 0; x < W; x += 4) { const h = 360 + Math.sin(x * 0.02 + 2) * 24; ctx.fillRect(x, h, 4, H - h); }
+    // brazier + flame
+    const cx = W / 2, by = 372;
+    ctx.fillStyle = '#3a3a46'; ctx.fillRect(cx - 20, by, 40, 60); ctx.fillStyle = '#8a7a5a'; ctx.fillRect(cx - 44, by - 10, 88, 16); ctx.fillStyle = '#c8b88a'; ctx.fillRect(cx - 44, by - 10, 88, 4);
+    const gl = ctx.createRadialGradient(cx, by - 60, 0, cx, by - 60, 220); gl.addColorStop(0, 'rgba(255,150,60,0.35)'); gl.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    for (let k = 0; k < 6; k++) emit(cx + rnd(-30, 30), by - 10, 1, { ang: -Math.PI / 2, spread: 0.25, smin: 80, smax: 200, lmax: 0.9, size: 12, grav: -20, layer: 4 });
+    if (Math.random() < 0.3) emit(rnd(0, W), H, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 70, lmin: 3, lmax: 6, size: 4, grav: 0, drag: 1, layer: 4 });
+    partsDraw(4);
+    // title
+    const ty = 70 + Math.sin(this.t * 1.5) * 3;
+    setFont(52, true);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#3a0a04'; for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4], [4, 4]]) ctx.fillText('잿불의 계승자', cx + dx, ty + dy);
+    const tg = ctx.createLinearGradient(0, ty, 0, ty + 56); tg.addColorStop(0, '#fff3b0'); tg.addColorStop(0.5, '#ffb02e'); tg.addColorStop(1, '#e8401c');
+    ctx.fillStyle = tg; ctx.fillText('잿불의 계승자', cx, ty);
+    txt('꺼진 성화와 세 개의 불씨', cx, ty + 70, '#e8c8a8', 18, 'center');
+    if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 누르거나 화면을 눌러 시작', cx, 300, '#fff', 20, 'center'); }
+    else {
+      const o = this.opts();
+      win(cx - 130, 196, 260, o.length * 36 + 24);
+      o.forEach((s, i) => txt(s, cx - 80, 210 + i * 36, i === this.i ? '#ffe066' : '#fff', 20));
+      cursorArrow(cx - 110, 214 + this.i * 36);
+    }
+    txt('Z/Enter 결정 · X/Esc 취소 · 방향키 이동', cx, H - 26, '#7a5a5a', 14, 'center');
+  }
+};
+
+let last = performance.now();
+function loop(t) {
+  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  gameTime += dt;
+  inputUpdate(dt);
+  timersUpdate(dt);
+  partsUpdate(dt); floatsUpdate(dt); fxUpdate(dt);
+  const top = Game.top();
+  try { if (top) top.update(dt); } catch (e) { console.error(e); }
+  let start = 0;
+  for (let i = Game.stack.length - 1; i >= 0; i--) if (Game.stack[i].opaque) { start = i; break; }
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  for (let i = start; i < Game.stack.length; i++) { try { Game.stack[i].draw(); } catch (e) { console.error(e); } }
+  if (FX.flash > 0) { ctx.globalAlpha = Math.min(1, FX.flash); ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  if (FX.fade > 0) { ctx.globalAlpha = FX.fade; ctx.fillStyle = FX.fadeCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  inputEnd();
+  requestAnimationFrame(loop);
+}
+
+// ---- touch controls ----
+(function touch() {
+  const pad = document.getElementById('dpad');
+  let cur = null;
+  const dirOf = e => { const r = pad.getBoundingClientRect(); const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; if (Math.hypot(x, y) < r.width * 0.12) return cur; return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'); };
+  const set = d => { if (d === cur) return; if (cur) releaseKey(cur); cur = d; if (d) pressKey(d); pad.dataset.d = d || ''; };
+  if (pad) {
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); set(dirOf(e)); });
+    pad.addEventListener('pointermove', e => { if (cur) set(dirOf(e)); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, () => set(null));
+  }
+  document.querySelectorAll('[data-k]').forEach(b => {
+    const k = b.dataset.k;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); pressKey(k); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('on'); releaseKey(k); });
+  });
+  cv.addEventListener('pointerdown', () => { Input.any = true; Snd.unlock(); if (Game.top() === TitleMode && !TitleMode.ready) pressKey('ok'), setTimeout(() => releaseKey('ok'), 50); });
+})();
+
+// ---- boot ----
+function boot(d) {
+  try { if (d && d.P) { applySave(d.P); World.load(P.map, P.x, P.y, P.dir); Game.stack = [WorldMode]; } else Game.push(TitleMode); }
+  catch (e) { console.error(e); Game.stack = []; Game.push(TitleMode); }
+  requestAnimationFrame(loop);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === WorldMode || m === BattleMode)) ? { P: saveData() } : {});
+const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
+fontReady.then(() => { if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, Game, Battle, MAPS, TILES, SKILLS, warpTo, battle, newPlayer, applySave, stats, gainExp, changeClass, runScript, WorldMode, TitleMode, introScene, ENEMIES, Input, treantScene, golemScene, giantScene, sirinScene, ascension, openMenu, confessScene, dragonScene, makeSkillTree, get parts() { return parts; } };

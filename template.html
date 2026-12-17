@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>잿불의 계승자</title>
+<meta name="claude:search" content="도트 그래픽 턴제 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 세 불씨를 되찾으러 숲·광산·설원·얼음 성채를 모험한다. 스킬 트리, 세 갈래 전직과 2차 전직, 열기 게이지와 궁극기가 있는 픽셀 아트 판타지 롤플레잉 게임으로, 키보드와 터치 패드로 플레이한다.">
+<style>
+@font-face{font-family:Galmuri11;font-weight:400;font-display:swap;src:url('fonts/Galmuri11.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2') format('woff2')}
+@font-face{font-family:Galmuri11;font-weight:700;font-display:swap;src:url('fonts/Galmuri11-Bold.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:Galmuri9;font-weight:400;font-display:swap;src:url('fonts/Galmuri9.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri9.woff2') format('woff2')}
+:root{color-scheme:dark;--bg:#140a0e;--ink:#f2e2d2;--ember:#ffb02e;--deep:#2a1016}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 110%,#5a1c10 0%,#2a0e12 35%,var(--bg) 70%);color:var(--ink);font:16px/1.5 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#wrap{max-width:980px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:center}
+h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:3px 3px 0 #4a0e06}
+header span{color:#c8a890;font-size:14px}
+#screen{position:relative;width:100%;max-width:min(960px,calc((100vh - 120px) * 4 / 3));padding:8px;background:#0b0610;border:4px solid #e8a44a;box-shadow:0 0 0 4px #6a3418,0 0 60px rgba(255,120,40,.25)}
+canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
+#pad{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;padding:4px 8px;gap:12px}
+#dpad{position:relative;width:150px;height:150px;flex:none;touch-action:none}
+#dpad i{position:absolute;background:#3a2030;border:3px solid #e8a44a;box-shadow:0 4px 0 #6a3418}
+#dpad .h{left:0;top:50px;width:150px;height:50px}#dpad .v{left:50px;top:0;width:50px;height:150px}
+#dpad b{position:absolute;width:0;height:0;border:10px solid transparent;pointer-events:none}
+#dpad .u{left:65px;top:8px;border-bottom-color:#ffd08a}#dpad .d{left:65px;bottom:8px;border-top-color:#ffd08a}
+#dpad .l{top:65px;left:8px;border-right-color:#ffd08a}#dpad .r{top:65px;right:8px;border-left-color:#ffd08a}
+#dpad[data-d=up] .u,#dpad[data-d=down] .d,#dpad[data-d=left] .l,#dpad[data-d=right] .r{filter:brightness(1.6)}
+.btns{display:grid;grid-template-columns:repeat(2,64px);gap:10px 14px;align-items:center}
+.btns button{font:inherit;font-size:15px;width:64px;height:64px;border-radius:50%;border:3px solid #e8a44a;background:#7a2a18;color:#fff3d8;box-shadow:0 4px 0 #3a0e06;touch-action:none}
+.btns button.b{background:#3a2030}.btns button.m{grid-column:span 2;width:100%;height:44px;border-radius:22px;background:#2a1a2a;font-size:14px}
+.btns button.on{transform:translateY(3px);box-shadow:0 1px 0 #3a0e06;filter:brightness(1.3)}
+.btns button:focus-visible{outline:3px solid #fff}
+.help{margin:0;color:#a88a80;font-size:13px;text-align:center;max-width:70ch}
+.help kbd{font:inherit;color:#ffd08a;background:#2a1418;border:1px solid #6a3418;padding:0 5px}
+@media (hover:none),(pointer:coarse),(max-width:700px){#pad{display:flex}.help.k{display:none}}
+@media (max-width:700px){h1{font-size:26px}header span{display:none}#wrap{padding:8px 6px}#screen{padding:4px;border-width:3px}}
+@media (prefers-reduced-motion:reduce){.btns button.on{transform:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><h1>잿불의 계승자</h1><span>꺼진 성화와 세 개의 불씨 · 도트 RPG</span></header>
+<div id="screen"><canvas id="cv" width="640" height="480" aria-label="게임 화면"></canvas></div>
+<div id="pad">
+  <div id="dpad" aria-label="방향 패드"><i class="h"></i><i class="v"></i><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b></div>
+  <div class="btns"><button class="b" data-k="cancel" aria-label="취소">B<br>취소</button><button data-k="ok" aria-label="결정">A<br>결정</button><button class="m" data-k="menu" aria-label="메뉴">메뉴 · 탭전환</button></div>
+</div>
+<p class="help k"><kbd>방향키</kbd>/<kbd>WASD</kbd> 이동 · <kbd>Z</kbd>/<kbd>Enter</kbd> 결정·대화 · <kbd>X</kbd>/<kbd>Esc</kbd> 취소·메뉴 · <kbd>C</kbd> 메뉴·스킬트리 탭 · <kbd>Shift</kbd> 달리기</p>
+<p class="help">진행 상황은 메뉴의 「저장」으로 이 브라우저에 기록됩니다.</p>
+</div>
+<script>
+/*__GAME__*/
+</script>
+</body>
+</html>
