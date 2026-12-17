@@ -39,6 +39,40 @@ Build: `python3 build.py` concatenates `src/*.js` into `template.html` → `dist
 
 Source fragments needed for the rewrite are in `wip/`.
 
+## Decisions made
+- Hero: `tools/make_hero.py` → `assets/game/hero.png`. 48x48 cells, original art. Frames: idle 0-3, run 4-9, jump 10, fall 11, cast 12-14, hurt 15, climb 16-17, dash 18, ult 19. Recolour per class in the game with the key palette.
+- Scale: 16px art drawn at 2x. Humans are about 40 art px tall (80 screen px), so the hero box is about 24x70. Raise the jump to about 4.5 tiles (GRAV 1700, JUMP_V 700). Corridors need at least 4 tiles of headroom.
+- Tile rects:
+  - church: floor top row y≈164, x 0-144/192-240; blocks (16,112) and (64,112) 32x32; pillar (112,74).
+  - cemetery: grass top (64,64) with overhang above; dirt (64,80); deep (16,96).
+  - caverns: top (0-112,240); fill (16,256); left face (112,y); right face (368,y); ceiling (128-352,80); cobble platform (128-352,144).
+  - town: sliced ground.png / wall.png / top-wood.png.
+- Monster mapping (Gothicvania sprites; recolour icy for frost areas):
+  - slime → spider
+  - dog / wolf → wolf-skin
+  - frostwolf → white wolf (56x32, 4 frames)
+  - moth → swamp ghost, tinted green
+  - shroom → swamp thing
+  - bat → fire-skull (96x112, 8 frames, scaled 0.5)
+  - kobold → skeleton-clothed
+  - lavaslime → burning-ghoul
+  - golem → hell-gato
+  - wisp → ghost-halo, icy
+  - iceslime → spider, icy
+  - yeti → hell-beast, icy
+  - knight → skeleton, icy
+  - cultist / priest / sirin → church wizard, icy
+  - ghost → patreon ghost (64x80, 7 frames)
+- Boss mapping: rename the bosses and update the story text to match.
+  - forest boss → nightmare (128x96, 4 frames)
+  - mines boss → hell-beast (55x67, 6 frames) with fire pillar
+  - giant → hell-gato, icy and big
+  - kael → hero recoloured
+  - heart → demon (160x144, 6 frames)
+  - dragon → angel, fire tint
+- NPCs: town bearded (40x47, idle 5 / walk 6), hat-man (39x52, 4/6), oldman (34x42, 8/12), woman (37x46, 7/6). Tint them for variety.
+- FX: demon breath-fire (160x96, 5 frames) works as an explosion effect.
+
 ## Remaining code work
 - [ ] `08_core.js`: new side-scroller World. Keep the head and lighting parts saved from the old file.
 - [ ] `10_maps.js`: levels (village, home, temple, plains, forest1/2, mines1/2, lair, snow1/2, citadel1/2, throne). Reuse the old NPC dialogs and quests.
