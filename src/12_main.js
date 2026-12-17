@@ -84,7 +84,7 @@ function loop(t) {
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, () => set(null));
   }
   document.querySelectorAll('[data-k]').forEach(b => {
-    const k = b.dataset.k;
+    const k = b.dataset.k.split(' ');
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); pressKey(k); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('on'); releaseKey(k); });
   });

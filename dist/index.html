@@ -19,7 +19,7 @@ h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:3px 3
 header span{color:#c8a890;font-size:14px}
 #screen{position:relative;width:100%;max-width:min(960px,calc((100vh - 120px) * 4 / 3));padding:8px;background:#0b0610;border:4px solid #e8a44a;box-shadow:0 0 0 4px #6a3418,0 0 60px rgba(255,120,40,.25)}
 canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
-#pad{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;padding:4px 8px;gap:12px}
+#pad{display:none;width:100%;max-width:560px;justify-content:space-between;align-items:center;padding:4px 8px;gap:12px}
 #dpad{position:relative;width:150px;height:150px;flex:none;touch-action:none}
 #dpad i{position:absolute;background:#3a2030;border:3px solid #e8a44a;box-shadow:0 4px 0 #6a3418}
 #dpad .h{left:0;top:50px;width:150px;height:50px}#dpad .v{left:50px;top:0;width:50px;height:150px}
@@ -27,27 +27,33 @@ canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image
 #dpad .u{left:65px;top:8px;border-bottom-color:#ffd08a}#dpad .d{left:65px;bottom:8px;border-top-color:#ffd08a}
 #dpad .l{top:65px;left:8px;border-right-color:#ffd08a}#dpad .r{top:65px;right:8px;border-left-color:#ffd08a}
 #dpad[data-d=up] .u,#dpad[data-d=down] .d,#dpad[data-d=left] .l,#dpad[data-d=right] .r{filter:brightness(1.6)}
-.btns{display:grid;grid-template-columns:repeat(2,64px);gap:10px 14px;align-items:center}
-.btns button{font:inherit;font-size:15px;width:64px;height:64px;border-radius:50%;border:3px solid #e8a44a;background:#7a2a18;color:#fff3d8;box-shadow:0 4px 0 #3a0e06;touch-action:none}
-.btns button.b{background:#3a2030}.btns button.m{grid-column:span 2;width:100%;height:44px;border-radius:22px;background:#2a1a2a;font-size:14px}
+.btns{display:grid;grid-template-columns:repeat(4,52px);gap:8px;align-items:center;justify-items:center}
+.btns button{font:inherit;font-size:13px;line-height:1.1;width:52px;height:52px;border-radius:50%;border:3px solid #e8a44a;background:#3a2030;color:#fff3d8;box-shadow:0 4px 0 #3a0e06;touch-action:none;padding:0}
+.btns button.big{width:68px;height:68px;font-size:15px;background:#7a2a18;grid-column:span 2}
+.btns button.sm{width:46px;height:40px;border-radius:12px;font-size:12px;background:#2a1a2a}
 .btns button.on{transform:translateY(3px);box-shadow:0 1px 0 #3a0e06;filter:brightness(1.3)}
 .btns button:focus-visible{outline:3px solid #fff}
 .help{margin:0;color:#a88a80;font-size:13px;text-align:center;max-width:70ch}
 .help kbd{font:inherit;color:#ffd08a;background:#2a1418;border:1px solid #6a3418;padding:0 5px}
 @media (hover:none),(pointer:coarse),(max-width:700px){#pad{display:flex}.help.k{display:none}}
 @media (max-width:700px){h1{font-size:26px}header span{display:none}#wrap{padding:8px 6px}#screen{padding:4px;border-width:3px}}
+@media (max-width:440px){#pad{gap:8px;padding:4px 2px}.btns{grid-template-columns:repeat(4,44px);gap:6px}.btns button{width:44px;height:44px;font-size:12px}.btns button.big{width:60px;height:60px;font-size:13px}.btns button.sm{width:42px;height:36px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){.btns button.on{transform:none}}
 </style>
 </head>
 <body>
 <div id="wrap">
-<header><h1>잿불의 계승자</h1><span>꺼진 성화와 세 개의 불씨 · 도트 RPG</span></header>
+<header><h1>잿불의 계승자</h1><span>꺼진 성화와 세 개의 불씨 · 횡스크롤 액션 RPG</span></header>
 <div id="screen"><canvas id="cv" width="640" height="480" aria-label="게임 화면"></canvas></div>
 <div id="pad">
   <div id="dpad" aria-label="방향 패드"><i class="h"></i><i class="v"></i><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b></div>
-  <div class="btns"><button class="b" data-k="cancel" aria-label="취소">B<br>취소</button><button data-k="ok" aria-label="결정">A<br>결정</button><button class="m" data-k="menu" aria-label="메뉴">메뉴 · 탭전환</button></div>
+  <div class="btns">
+    <button data-k="s1" aria-label="스킬 1">1</button><button data-k="s2" aria-label="스킬 2">2</button><button data-k="s3" aria-label="스킬 3">3</button><button data-k="s4" aria-label="스킬 4">4</button>
+    <button class="big" data-k="jump cancel" aria-label="점프 · 취소">점프<br>B</button><button class="big" data-k="atk ok" aria-label="공격 · 결정">공격<br>A</button>
+    <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="cancel" aria-label="취소">취소</button>
+  </div>
 </div>
-<p class="help k"><kbd>방향키</kbd>/<kbd>WASD</kbd> 이동 · <kbd>Z</kbd>/<kbd>Enter</kbd> 결정·대화 · <kbd>X</kbd>/<kbd>Esc</kbd> 취소·메뉴 · <kbd>C</kbd> 메뉴·스킬트리 탭 · <kbd>Shift</kbd> 달리기</p>
+<p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
 <p class="help">진행 상황은 메뉴의 「저장」으로 이 브라우저에 기록됩니다.</p>
 </div>
 <script>
@@ -2658,6 +2664,7 @@ function drawNPC(e, cx, cy) {
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2); }
 
+const CEIL_THEMES = { temple: ['#120a1c', '#5a4a78', '#2a1e3a'], room: ['#1a100c', '#6a4424', '#3a2414'], throne: ['#060a18', '#4a6a9a', '#1a2a4a'], ice: ['#060a18', '#4a6a9a', '#1a2a4a'] };
 const World = {
   id: null, m: null, grid: null, w: 0, h: 0, ents: [], hero: null, mons: [], hits: [], haz: [], warns: [], drops: [], wt: [], busy: 0, fight: null, arena: null, arenaFloor: 0, fightBusy: 0,
   cam: { x: 0, y: 0 }, sfxT: 0, shout: null, toasts: [], banner: null, igni: { x: 0, y: 0, t: 0 }, wx: [], liqT: 0,
@@ -2713,6 +2720,7 @@ const World = {
   },
   bounds(b) { const A = this.arena; if (A && (b === this.hero || b.inFight || b.add)) return A; if (A && b.x + b.w <= A[0] + 2) return [0, A[0]]; if (A && b.x >= A[1] - 2) return [A[1], this.w * TS]; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
   vis(e) { return !e.cond || e.cond(); },
+  ceilAt(tx, ty) { for (let k = 1; k <= 10; k++) { const yy = ty + k; if (yy >= this.h) return false; const q = this.grid[yy] && this.grid[yy][Math.max(0, Math.min(this.w - 1, tx))]; if (q !== '#' && q !== 'I') return true; } return false; },
   heroPos() { const h = this.hero; return [h.x + h.w / 2, h.y + h.h]; },
   camTarget() {
     const h = this.hero, vw = W, vh = VIEW_H, look = h.face * 40;
@@ -2819,6 +2827,7 @@ const World = {
         const open = t => { const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
         const mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
         const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
+        if (!(mask & 1) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
       } else if (c === '=') ctx.drawImage(platTile(th), X, Y, TS, TS);
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
@@ -3287,7 +3296,7 @@ function makeSettings() {
       txt(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`, 80, 80, this.i === 0 ? '#ffe066' : '#fff', 20);
       txt('돌아가기', 80, 116, this.i === 1 ? '#ffe066' : '#fff', 20);
       cursorArrow(52, 84 + this.i * 36);
-      const help = ['조작법', '방향키 / WASD : 이동, 메뉴 선택', 'Z · Enter · Space : 결정, 대화, 조사', 'X · Esc : 취소, 메뉴 열기', 'C · M : 메뉴 (스킬 트리에서는 탭 전환)', 'Shift : 달리기', '', '열기: 화염 스킬을 쓰거나 피해를 입으면 차오른다.', '100이 되면 궁극기를 쓸 수 있다. (2차 전직 후)', '방어하면 받는 피해가 절반이 되고 열기가 오른다.'];
+      const help = ['조작법', '← → : 이동   ↑ : 대화 · 문 · 조사   ↓+점프 : 발판 내려가기', 'Z : 공격 (불꽃탄) · 결정      X · Space : 점프', 'A S D F : 스킬 (스킬 트리에서 A~F로 배치)', 'Q : 회복 물약   W : 마나 물약   C · Esc : 메뉴', '사다리 앞에서 ↑↓ : 오르내리기', '', '열기: 화염 스킬을 쓰거나 피해를 입으면 차오른다.', '열기가 가득하면 강력한 기술의 연료가 된다.', '모닥불 · 화로 앞에서 ↑ : 회복하고 기록하기'];
       help.forEach((l, i) => txt(l, 60, 176 + i * 26, i === 0 ? '#ffb02e' : '#d8c8e8', 16));
     }
   };
@@ -3562,9 +3571,12 @@ MAPS.temple = {
     '#........................#',
     '#........................#',
     '#........................#',
+    '#........................#',
+    '#........................#',
+    '#........................#',
     '#.D.....8..s..A....E.P...#',
     '##########################'],
-  props: [['column', 5, 8], ['column', 21, 8], ['banner', 10, 5], ['banner', 18, 5]],
+  props: [['column', 5, 12], ['column', 21, 12], ['banner', 10, 9], ['banner', 18, 9]],
   legend: {
     'D': DOOR('village', 'temple'), 's': SP('start'),
     'A': { e: { type: 'obj', id: 'altar', prop: 'altar', fire: () => !P.flags.stolen || P.flags.ending, fireY: 40, fireS: 2, light: 140,
@@ -4451,7 +4463,7 @@ function loop(t) {
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, () => set(null));
   }
   document.querySelectorAll('[data-k]').forEach(b => {
-    const k = b.dataset.k;
+    const k = b.dataset.k.split(' ');
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); pressKey(k); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('on'); releaseKey(k); });
   });

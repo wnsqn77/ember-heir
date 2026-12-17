@@ -81,8 +81,8 @@ Source fragments needed for the rewrite are in `wip/`.
 - [x] `06_player.js`: P.keys hotkeys + autoKey, SAVE_KEY v2. Skill-tree binding with A/S/D/F is in 09_menus.
 - [ ] `09_menus.js`: skill hotkey binding, help text, ascendFx.
 - [x] `11_story.js`: re-stage the scenes with spawnMon/fight/npcWalk/heroWalk (all main scenes done; the dragon scene needs a play check).
-- [ ] `12_main.js`: touch buttons, `__dbg`.
-- [ ] `template.html`: meta description.
+- [x] `12_main.js`: touch buttons (jump/attack, skills 1-4, HP/MP potions, menu, cancel), `__dbg`.
+- [x] `template.html`: meta description, keyboard help, mobile layout.
 - [ ] `build.py`: copy the used assets into dist.
 - [x] HP balance tweaks (boss HP rescaled; keep checking in play).
 - [x] `CREDITS.md`
@@ -114,4 +114,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - Blizzard weather on the snow maps. Rest braziers in the citadel. Post-ending Elda in the temple.
   - The Heart boss sprite is scaled down to fit the throne room.
   - Fixed: flying bosses floated above bolt height, and the arenas were wider than the screen, so bosses blinked out of view. Basic bolts now tilt up to about 40° toward the nearest enemy in front (aimAssist). Every boss arena is now one screen wide (20 tiles), which locks the camera into a boss room. Kael damage over 100 presses went from about 400 to about 1700.
-  - TODO: the temple ceiling tiles look heavy.
+  - The temple ceiling is fixed (see 5th run).
+- 5th run (`tools/scenario_dragon.js`, `tools/mobile_check.js`): the post-game dragon fight plays through and sets dragonDone.
+  - Fixed: boss triggers fired again during and right after a fight, which spawned duplicate dragons. Triggers now wait while a fight runs, and a trigger doesn't re-fire until its own scene ends (e.running). The forest trigger was moved out of its arena.
+  - Fixed: the lair stone door was out of reach from its spawn point.
+  - Touch controls rebuilt for action play and checked on an iPhone 13 viewport (fits at 390px). The in-game help and page help now describe the action controls.
+  - Indoor ceilings (temple, home, citadel, throne) draw as a dark band with a molding instead of ground tiles. The temple is 4 rows taller, so its background fills the screen.

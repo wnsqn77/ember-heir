@@ -119,6 +119,7 @@ function drawNPC(e, cx, cy) {
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2); }
 
+const CEIL_THEMES = { temple: ['#120a1c', '#5a4a78', '#2a1e3a'], room: ['#1a100c', '#6a4424', '#3a2414'], throne: ['#060a18', '#4a6a9a', '#1a2a4a'], ice: ['#060a18', '#4a6a9a', '#1a2a4a'] };
 const World = {
   id: null, m: null, grid: null, w: 0, h: 0, ents: [], hero: null, mons: [], hits: [], haz: [], warns: [], drops: [], wt: [], busy: 0, fight: null, arena: null, arenaFloor: 0, fightBusy: 0,
   cam: { x: 0, y: 0 }, sfxT: 0, shout: null, toasts: [], banner: null, igni: { x: 0, y: 0, t: 0 }, wx: [], liqT: 0,
@@ -174,6 +175,7 @@ const World = {
   },
   bounds(b) { const A = this.arena; if (A && (b === this.hero || b.inFight || b.add)) return A; if (A && b.x + b.w <= A[0] + 2) return [0, A[0]]; if (A && b.x >= A[1] - 2) return [A[1], this.w * TS]; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
   vis(e) { return !e.cond || e.cond(); },
+  ceilAt(tx, ty) { for (let k = 1; k <= 10; k++) { const yy = ty + k; if (yy >= this.h) return false; const q = this.grid[yy] && this.grid[yy][Math.max(0, Math.min(this.w - 1, tx))]; if (q !== '#' && q !== 'I') return true; } return false; },
   heroPos() { const h = this.hero; return [h.x + h.w / 2, h.y + h.h]; },
   camTarget() {
     const h = this.hero, vw = W, vh = VIEW_H, look = h.face * 40;
@@ -280,6 +282,7 @@ const World = {
         const open = t => { const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
         const mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
         const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
+        if (!(mask & 1) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
       } else if (c === '=') ctx.drawImage(platTile(th), X, Y, TS, TS);
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
