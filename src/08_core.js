@@ -241,8 +241,8 @@ const World = {
     // triggers & edges
     if (control) {
       const hx = h.x + h.w / 2;
-      for (const e of this.ents) if (e.type === 'trig' && this.vis(e) && Math.abs(hx - e.x) < (e.w || 1) * TS / 2 && (!e.once || !P.flags['trig_' + this.id + e.tx])) {
-        if (e.once) setF('trig_' + this.id + e.tx); runScript(() => e.fn(e)); break;
+      if (!this.fight) for (const e of this.ents) if (e.type === 'trig' && this.vis(e) && Math.abs(hx - e.x) < (e.w || 1) * TS / 2 && !e.running && (!e.once || !P.flags['trig_' + this.id + e.tx])) {
+        if (e.once) setF('trig_' + this.id + e.tx); e.running = 1; runScript(async () => { try { await e.fn(e); } finally { e.running = 0; } }); break;
       }
       if (!this.busy && !this.arena) {
         if (hx < 4 && this.m.left) runScript(() => warpTo(this.m.left[0], this.m.left[1]));

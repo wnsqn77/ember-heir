@@ -2780,8 +2780,8 @@ const World = {
     // triggers & edges
     if (control) {
       const hx = h.x + h.w / 2;
-      for (const e of this.ents) if (e.type === 'trig' && this.vis(e) && Math.abs(hx - e.x) < (e.w || 1) * TS / 2 && (!e.once || !P.flags['trig_' + this.id + e.tx])) {
-        if (e.once) setF('trig_' + this.id + e.tx); runScript(() => e.fn(e)); break;
+      if (!this.fight) for (const e of this.ents) if (e.type === 'trig' && this.vis(e) && Math.abs(hx - e.x) < (e.w || 1) * TS / 2 && !e.running && (!e.once || !P.flags['trig_' + this.id + e.tx])) {
+        if (e.once) setF('trig_' + this.id + e.tx); e.running = 1; runScript(async () => { try { await e.fn(e); } finally { e.running = 0; } }); break;
       }
       if (!this.busy && !this.arena) {
         if (hx < 4 && this.m.left) runScript(() => warpTo(this.m.left[0], this.m.left[1]));
@@ -3725,7 +3725,7 @@ MAPS.forest = {
     A.on(10, 'W'); A.on(16, 'm'); A.on(26, 'x'); A.on(33, 's'); A.put(38, 7, 'C');
     A.on(43, 'w'); A.on(56, 'x'); A.on(63, 'm'); A.put(62, 5, 'm'); A.put(70, 5, 'D');
     A.on(76, 'w'); A.on(84, 'x'); A.on(92, 'c'); A.on(101, 'm'); A.on(107, 'w'); A.on(114, 'x');
-    A.on(117, 'n'); A.on(120, '!'); A.on(126, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
+    A.on(117, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
   }),
   mons: { m: 'moth', x: 'shroom', w: 'wolf', s: 'slime' },
   props: [['deadtree1', 6, 13], ['gbush', 14, 13], ['deadtree3', 34, 13], ['gbush2', 50, 13], ['deadtree2', 77, 13], ['gbush', 86, 13], ['deadtree1', 112, 12], ['gstatue', 136, 13], ['grave2', 132, 13], ['grave3', 145, 13]],
@@ -3810,7 +3810,7 @@ MAPS.mines2 = {
     A.ground(93, 127, 16);
     A.put(1, 14, '<');
     A.on(6, 'g'); A.on(22, 'k'); A.put(32, 7, 'C'); A.on(45, 'b'); A.put(43, 10, 'b'); A.on(55, 'g'); A.on(60, 'l');
-    A.on(79, 'k'); A.put(82, 5, 'D'); A.on(90, 'g'); A.on(94, '!'); A.on(97, 'Q'); A.on(116, 'A'); A.on(110, 'B'); A.on(125, 'X'); A.on(123, 'Y');
+    A.on(79, 'k'); A.put(82, 5, 'D'); A.on(90, 'g'); A.on(94, '!'); A.on(97, 'Q'); A.on(116, 'A'); A.on(110, 'B'); A.on(125, 'X'); A.on(124, 'Y');
   }),
   mons: { k: 'kobold', b: 'bat', l: 'lavaslime', g: 'golem' },
   props: [['gcrate', 9, 14], ['glamp', 26, 14], ['gbarrel', 54, 14], ['crates', 89, 14], ['column', 100, 15], ['column', 122, 15]],
