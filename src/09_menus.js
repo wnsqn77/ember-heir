@@ -87,9 +87,14 @@ function makeSkillTree() {
         consume('ok');
         const c = canLearn(this.sel);
         if (!c.ok) { Snd.sfx('bad'); this.err = c.why; this.errT = 1.5; return; }
-        P.sp--; P.skills[this.sel] = (P.skills[this.sel] || 0) + 1; clampHP();
+        P.sp--; P.skills[this.sel] = (P.skills[this.sel] || 0) + 1; clampHP(); autoKey(this.sel);
         Snd.sfx('learn'); const s = SKILLS[this.sel];
         emit(NX(s.x) + 24, NY(s.y) + 24, 30, { cols: [s.col, '#fff', ...FIRE.slice(1, 4)], smax: 140, layer: 3 });
+      }
+      for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) {
+        consume('s' + (i + 1)); const sk = SKILLS[this.sel];
+        if (!sk.act || sk.basic || !skillRank(this.sel)) { Snd.sfx('bad'); this.err = '배운 액티브 스킬만 단축키에 넣을 수 있다'; this.errT = 1.5; }
+        else { P.keys = P.keys.map(k => k === this.sel ? null : k); P.keys[i] = this.sel; Snd.sfx('ok'); this.err = `${sk.name} → [${'ASDF'[i]}]`; this.errT = 1.5; }
       }
       if (this.errT) this.errT = Math.max(0, this.errT - dt);
     },

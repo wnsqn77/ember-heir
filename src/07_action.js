@@ -1,5 +1,5 @@
 // ===================== ACTION: physics, hero, combat, monsters, bosses =====================
-const GRAV = 1500, JUMP_V = 545, MAXFALL = 760;
+const GRAV = 1700, JUMP_V = 700, MAXFALL = 820;
 const solidC = c => c === '#' || c === 'I';
 function solidT(tx, ty) { return solidC(World.tileAt(tx, ty)); }
 function platT(tx, ty) { const c = World.tileAt(tx, ty); return c === '=' || (c === 'H' && World.tileAt(tx, ty - 1) !== 'H'); }
@@ -42,7 +42,7 @@ function floorY(x, y) { const tx = Math.floor(x / TS); for (let ty = Math.max(0,
 function floatW(x, y, text, col, size = 20, big) { floats.push({ x, y, text: String(text), col, size, t: 0, w: 1, big }); }
 
 // ---------- Hero ----------
-function makeHero(x, y) { return { x, y, w: 18, h: 40, vx: 0, vy: 0, face: 1, onGround: false, climb: false, inv: 0, cd: {}, castT: 0, kb: 0, drop: 0, coyote: 0, jumpBuf: 0, anim: 0, buffs: {}, st: {}, regenT: 0, safe: [x, y], heat: 0, combatT: 9, dash: null, auto: null, dead: false, featherT: 0, atkLock: true, poseT: 0 }; }
+function makeHero(x, y) { return { x, y, w: 22, h: 64, vx: 0, vy: 0, face: 1, onGround: false, climb: false, inv: 0, cd: {}, castT: 0, kb: 0, drop: 0, coyote: 0, jumpBuf: 0, anim: 0, buffs: {}, st: {}, regenT: 0, safe: [x, y], heat: 0, combatT: 9, dash: null, auto: null, dead: false, featherT: 0, atkLock: true, poseT: 0 }; }
 const heroCX = () => World.hero.x + World.hero.w / 2;
 function heroUpdate(h, dt, control) {
   const s = stats(), p = s.p;
@@ -73,7 +73,7 @@ function heroUpdate(h, dt, control) {
   const ccx = Math.floor(heroCX() / TS);
   const lad = ty => World.tileAt(ccx, ty) === 'H';
   if (!h.climb && control && !h.kb) {
-    const bodyLad = lad(Math.floor((h.y + h.h - 6) / TS)) || lad(Math.floor((h.y + 12) / TS));
+    const bodyLad = lad(Math.floor((h.y + h.h - 6) / TS)) || lad(Math.floor((h.y + 24) / TS));
     if (up && bodyLad) { h.climb = true; h.vx = 0; h.vy = 0; }
     else if (down && h.onGround && lad(Math.floor((h.y + h.h + 4) / TS))) { h.climb = true; h.y += 6; h.vx = 0; h.vy = 0; }
   }
@@ -83,7 +83,7 @@ function heroUpdate(h, dt, control) {
     if (dy) { stepY(h, dy * 135 * dt); h.anim += dt; }
     const feetT = Math.floor((h.y + h.h - 1) / TS);
     if (dy < 0 && !lad(feetT)) { h.y = (feetT + 1) * TS - h.h; h.climb = false; h.onGround = true; }
-    else if (!lad(feetT) && !lad(Math.floor((h.y + 12) / TS))) h.climb = false;
+    else if (!lad(feetT) && !lad(Math.floor((h.y + 24) / TS))) h.climb = false;
     else if (dy > 0 && solidT(ccx, Math.floor((h.y + h.h + 1) / TS))) h.climb = false;
     if (control && pr('jump') && ax) { h.climb = false; h.vy = -JUMP_V * 0.65; h.vx = ax * spd; h.face = ax; }
     if (!h.climb) h.coyote = 0;
@@ -157,7 +157,7 @@ function useItemNow(id) {
   if (it.kind === 'heat') { h.heat = Math.min(100, h.heat + it.v); floatW(heroCX(), h.y - 10, '열기 +' + it.v, '#ffb02e', 18); }
   if (it.kind === 'bomb') A.bomb(it.v);
   Snd.sfx(it.kind === 'bomb' ? 'fire' : 'heal');
-  if (it.kind !== 'bomb') emit(heroCX(), h.y + 20, 12, { cols: it.kind === 'mp' ? ICE : HOLY, smin: 20, smax: 80, layer: 1 });
+  if (it.kind !== 'bomb') emit(heroCX(), h.y + 32, 12, { cols: it.kind === 'mp' ? ICE : HOLY, smin: 20, smax: 80, layer: 1 });
 }
 function healHero(n, quiet) {
   const s = stats(); n = Math.round(n); if (n <= 0 || P.hp <= 0) return;
@@ -168,7 +168,7 @@ function healHero(n, quiet) {
 // ---------- Hero attacks ----------
 function addHit(o) { o.hitSet = new Map(); o.t = 0; o.life = o.life ?? 1; o.pierce = o.pierce ?? 0; o.vx = o.vx || 0; o.vy = o.vy || 0; o.heat = o.heat ?? 1; World.hits.push(o); return o; }
 function nearMon(range, dirOnly, from) {
-  const h = World.hero, x = from ? from[0] : heroCX(), y = from ? from[1] : h.y + 20; let best = null, bd = range;
+  const h = World.hero, x = from ? from[0] : heroCX(), y = from ? from[1] : h.y + 32; let best = null, bd = range;
   for (const m of World.mons) { if (!m.alive || m.hidden) continue; const mx = m.x + m.w / 2, my = m.y + m.h / 2; if (dirOnly && Math.sign(mx - x) !== h.face && Math.abs(mx - x) > 20) continue; const d = Math.hypot(mx - x, (my - y) * 1.5); if (d < bd) { bd = d; best = m; } }
   return best;
 }
@@ -177,28 +177,28 @@ const A = {
     const h = World.hero;
     if (isBlade()) {
       Snd.sfx('slash');
-      addHit({ x: heroCX() + h.face * 34, y: h.y + 20, w: 70, h: 54, life: 0.12, pw: 1.25 + 0.15 * (r - 1), kind: 'hyb', el: 'fire', pierce: r >= 3 ? 3 : 1, heat: 2, kb: 120, draw: 'slash', dir: h.face });
+      addHit({ x: heroCX() + h.face * 34, y: h.y + 32, w: 70, h: 54, life: 0.12, pw: 1.25 + 0.15 * (r - 1), kind: 'hyb', el: 'fire', pierce: r >= 3 ? 3 : 1, heat: 2, kb: 120, draw: 'slash', dir: h.face });
       return;
     }
     Snd.sfx('bolt');
     const pierce = r >= 5 ? 2 : r >= 3 ? 1 : 0;
-    addHit({ x: heroCX() + h.face * 14, y: h.y + 16, w: 18, h: 14, vx: h.face * 560, life: 0.72, pw: SKILLS.firebolt.pw(r), el: 'fire', pierce, wall: 1, heat: 2, kb: 60, draw: 'bolt', light: 50,
+    addHit({ x: heroCX() + h.face * 14, y: h.y + 28, w: 18, h: 14, vx: h.face * 560, life: 0.72, pw: SKILLS.firebolt.pw(r), el: 'fire', pierce, wall: 1, heat: 2, kb: 60, draw: 'bolt', light: 50,
       fx: o => { if (Math.random() < 0.7) emit(o.x, o.y, 1, { smin: 5, smax: 30, lmax: 0.35, size: 6, grav: -40, layer: 1 }); }, onEnd: o => emit(o.x, o.y, 8, { smin: 30, smax: 120, lmax: 0.4, layer: 1 }) });
   },
   fireball(r) {
     const h = World.hero; Snd.sfx('fire');
     const boom = o => { if (o.boomed) return; o.boomed = 1; Snd.sfx('boom'); shake(3); emit(o.x, o.y, 40, { smin: 60, smax: 260, size: 10, lmax: 0.6, layer: 1 }); addHit({ x: o.x, y: o.y, w: 150, h: 130, life: 0.12, pw: SKILLS.fireball.pw(r), el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'boom', light: 160 }); };
-    addHit({ x: heroCX() + h.face * 16, y: h.y + 16, w: 26, h: 26, vx: h.face * 420, vy: -40, grav: 120, life: 1.0, pw: 0, el: 'fire', wall: 1, draw: 'ball', light: 90, noDmg: 1,
+    addHit({ x: heroCX() + h.face * 16, y: h.y + 28, w: 26, h: 26, vx: h.face * 420, vy: -40, grav: 120, life: 1.0, pw: 0, el: 'fire', wall: 1, draw: 'ball', light: 90, noDmg: 1,
       fx: o => emit(o.x, o.y, 2, { smin: 10, smax: 50, lmax: 0.5, size: 8, grav: -60, layer: 1 }), onHitAny: boom, onEnd: boom });
   },
   flamewall(r) {
     const h = World.hero; Snd.sfx('buff'); Snd.sfx('fire');
-    h.buffs.wall = { t: 12, red: 0.15 + 0.05 * r, tickT: 0, tick: (b, dt) => { b.tickT -= dt; if (Math.random() < 0.6) { const a = rnd(0, Math.PI * 2); emit(heroCX() + Math.cos(a) * 26, h.y + 22 + Math.sin(a) * 30, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 60, lmax: 0.4, size: 6, layer: 1 }); } if (b.tickT <= 0) { b.tickT = 0.5; addHit({ x: heroCX(), y: h.y + 20, w: 76, h: 66, life: 0.05, pw: SKILLS.flamewall.pw(r), el: 'fire', pierce: 99, heat: 1, kb: 160 }); } } };
-    emit(heroCX(), h.y + 20, 40, { smin: 60, smax: 180, layer: 1 });
+    h.buffs.wall = { t: 12, red: 0.15 + 0.05 * r, tickT: 0, tick: (b, dt) => { b.tickT -= dt; if (Math.random() < 0.6) { const a = rnd(0, Math.PI * 2); emit(heroCX() + Math.cos(a) * 26, h.y + 34 + Math.sin(a) * 30, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 60, lmax: 0.4, size: 6, layer: 1 }); } if (b.tickT <= 0) { b.tickT = 0.5; addHit({ x: heroCX(), y: h.y + 32, w: 76, h: 66, life: 0.05, pw: SKILLS.flamewall.pw(r), el: 'fire', pierce: 99, heat: 1, kb: 160 }); } } };
+    emit(heroCX(), h.y + 32, 40, { smin: 60, smax: 180, layer: 1 });
   },
   scorch(r) {
     const h = World.hero; const m = nearMon(380, true);
-    const x = m ? m.x + m.w / 2 : heroCX() + h.face * 180; const fy = floorY(x, (m ? m.y + m.h - 10 : h.y + 20));
+    const x = m ? m.x + m.w / 2 : heroCX() + h.face * 180; const fy = floorY(x, (m ? m.y + m.h - 10 : h.y + 32));
     Snd.sfx('fire');
     for (let i = 0; i < 12; i++) emit(x + rnd(-20, 20), fy, 1, { ang: -Math.PI / 2, spread: 0.2, smin: 40, smax: 80, lmax: 0.3, size: 6, layer: 1 });
     addHit({ x, y: fy - 80, w: 64, h: 170, delay: 0.18, life: 0.25, pw: SKILLS.scorch.pw(r), el: 'fire', pierce: 99, heat: 6, burnBonus: 0.3, kb: 80, draw: 'pillar', light: 160, sfx: 'boom',
@@ -209,7 +209,7 @@ const A = {
     for (let i = 0; i < 6; i++) setTimeoutW(i * 0.1, () => {
       Snd.sfx('bolt');
       const a = -Math.PI / 2 + h.face * (0.4 + i * 0.25) + rnd(-0.2, 0.2);
-      addHit({ x: heroCX(), y: h.y + 10, w: 18, h: 18, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, life: 1.6, pw: SKILLS.storm.pw(r), el: 'fire', heat: 3, homing: 7, draw: 'bolt', light: 50, kb: 40,
+      addHit({ x: heroCX(), y: h.y + 22, w: 18, h: 18, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, life: 1.6, pw: SKILLS.storm.pw(r), el: 'fire', heat: 3, homing: 7, draw: 'bolt', light: 50, kb: 40,
         fx: o => emit(o.x, o.y, 1, { smin: 5, smax: 20, lmax: 0.3, size: 6, grav: -20, layer: 1 }), onEnd: o => emit(o.x, o.y, 10, { smin: 30, smax: 120, lmax: 0.4, layer: 1 }) });
     });
   },
@@ -234,20 +234,20 @@ const A = {
   rekindle(r) {
     const h = World.hero; Snd.sfx('heal');
     healHero(hstat('mag') * (1.6 + 0.35 * (r - 1)) + 20);
-    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; emit(heroCX() + Math.cos(a) * 20, h.y + 20 + Math.sin(a) * 20, 1, { ang: a, spread: 0.1, smin: 120, smax: 200, cols: [...HOLY, ...FIRE.slice(2, 4)], size: 8, lmax: 0.4, grav: 0, layer: 1 }); }
-    addHit({ x: heroCX(), y: h.y + 20, w: 150, h: 110, life: 0.15, pw: SKILLS.rekindle.pw(r), el: 'fire', pierce: 99, heat: 0, kb: 320 });
+    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; emit(heroCX() + Math.cos(a) * 20, h.y + 32 + Math.sin(a) * 20, 1, { ang: a, spread: 0.1, smin: 120, smax: 200, cols: [...HOLY, ...FIRE.slice(2, 4)], size: 8, lmax: 0.4, grav: 0, layer: 1 }); }
+    addHit({ x: heroCX(), y: h.y + 32, w: 150, h: 110, life: 0.15, pw: SKILLS.rekindle.pw(r), el: 'fire', pierce: 99, heat: 0, kb: 320 });
   },
   purify(r) {
     const h = World.hero; Snd.sfx('heal'); h.st = {};
     h.buffs.regen = { t: 8, k: 0, tick: (b, dt) => { b.k += dt; if (b.k >= 1) { b.k = 0; healHero(stats().hp * (0.02 + 0.01 * r), true); emit(heroCX(), h.y + 30, 6, { cols: HOLY, ang: -Math.PI / 2, spread: 0.8, smin: 30, smax: 80, layer: 1 }); } } };
-    emit(heroCX(), h.y + 20, 30, { cols: HOLY, smin: 40, smax: 120, layer: 1 });
+    emit(heroCX(), h.y + 32, 30, { cols: HOLY, smin: 40, smax: 120, layer: 1 });
   },
   holyfire(r) {
     const h = World.hero; Snd.sfx('holy');
     const len = 380, x = heroCX() + h.face * (len / 2 + 10);
-    addHit({ x, y: h.y + 16, w: len, h: 30, life: 0.2, pw: SKILLS.holyfire.pw(r), el: 'holy', pierce: 99, heat: 3, kb: 90, draw: 'beam', dir: h.face, light: 120,
+    addHit({ x, y: h.y + 28, w: len, h: 30, life: 0.2, pw: SKILLS.holyfire.pw(r), el: 'holy', pierce: 99, heat: 3, kb: 90, draw: 'beam', dir: h.face, light: 120,
       onHit: (o, m, d) => { if (!o.healed) { o.healed = 0; } if (o.healed < stats().hp * 0.08) { const v = d * 0.15; o.healed += v; healHero(v, true); } } });
-    for (let i = 0; i < 30; i++) emit(heroCX() + h.face * rnd(10, len), h.y + 16 + rnd(-8, 8), 1, { cols: HOLY, smin: 10, smax: 60, size: 6, lmax: 0.4, layer: 1 });
+    for (let i = 0; i < 30; i++) emit(heroCX() + h.face * rnd(10, len), h.y + 28 + rnd(-8, 8), 1, { cols: HOLY, smin: 10, smax: 60, size: 6, lmax: 0.4, layer: 1 });
   },
   descent(r) {
     const h = World.hero; Snd.sfx('bigboom'); flash('#fff3b0', 0.8);
@@ -259,16 +259,16 @@ const A = {
   },
   flameblade(r) {
     const h = World.hero; Snd.sfx('slash'); Snd.sfx('fire');
-    addHit({ x: heroCX() + h.face * 40, y: h.y + 18, w: 90, h: 70, life: 0.12, pw: SKILLS.flameblade.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'slash', dir: h.face, big: 1 });
-    addHit({ x: heroCX() + h.face * 50, y: h.y + 18, w: 30, h: 56, vx: h.face * 520, life: 0.55, pw: SKILLS.flameblade.pw(r) * 0.7, kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 120, draw: 'crescent', dir: h.face, light: 80,
+    addHit({ x: heroCX() + h.face * 40, y: h.y + 30, w: 90, h: 70, life: 0.12, pw: SKILLS.flameblade.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'slash', dir: h.face, big: 1 });
+    addHit({ x: heroCX() + h.face * 50, y: h.y + 30, w: 30, h: 56, vx: h.face * 520, life: 0.55, pw: SKILLS.flameblade.pw(r) * 0.7, kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 120, draw: 'crescent', dir: h.face, light: 80,
       fx: o => emit(o.x, o.y + rnd(-20, 20), 1, { smin: 5, smax: 30, lmax: 0.3, size: 6, layer: 1 }) });
   },
   breath(r) {
     const h = World.hero; Snd.sfx('fire');
     for (let i = 0; i < 6; i++) setTimeoutW(i * 0.14, () => {
       if (h.dead) return;
-      for (let k = 0; k < 14; k++) emit(heroCX() + h.face * 20, h.y + 18, 1, { ang: h.face > 0 ? 0 : Math.PI, spread: 0.35, smin: 250, smax: 480, size: 12, lmax: 0.45, grav: -40, drag: 0.94, layer: 1 });
-      addHit({ x: heroCX() + h.face * 120, y: h.y + 18, w: 220, h: 90, life: 0.08, pw: SKILLS.breath.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 60, light: 140 });
+      for (let k = 0; k < 14; k++) emit(heroCX() + h.face * 20, h.y + 30, 1, { ang: h.face > 0 ? 0 : Math.PI, spread: 0.35, smin: 250, smax: 480, size: 12, lmax: 0.45, grav: -40, drag: 0.94, layer: 1 });
+      addHit({ x: heroCX() + h.face * 120, y: h.y + 30, w: 220, h: 90, life: 0.08, pw: SKILLS.breath.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 60, light: 140 });
       if (i % 2 === 0) Snd.sfx('fire');
     });
     h.castT = 0.8;
@@ -276,22 +276,22 @@ const A = {
   dance(r) {
     const h = World.hero; Snd.sfx('slash');
     h.dash = { t: 0, dur: 0.32, dir: h.face, sp: 700 };
-    for (let i = 0; i < 3; i++) setTimeoutW(0.05 + i * 0.12, () => { Snd.sfx('slash'); addHit({ x: heroCX(), y: h.y + 20, w: 120, h: 70, life: 0.12, pw: SKILLS.dance.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 40, draw: 'slash', dir: i % 2 ? -h.face : h.face, big: 1 }); });
+    for (let i = 0; i < 3; i++) setTimeoutW(0.05 + i * 0.12, () => { Snd.sfx('slash'); addHit({ x: heroCX(), y: h.y + 32, w: 120, h: 70, life: 0.12, pw: SKILLS.dance.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 40, draw: 'slash', dir: i % 2 ? -h.face : h.face, big: 1 }); });
   },
   release(r) {
     const h = World.hero; Snd.sfx('bigboom'); flash('#ff7a1a', 0.7); shake(10);
-    addHit({ x: heroCX() + h.face * 200, y: h.y + 10, w: 420, h: 220, life: 0.25, pw: SKILLS.release.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 0, kb: 300, draw: 'dragonslash', dir: h.face, light: 300 });
+    addHit({ x: heroCX() + h.face * 200, y: h.y + 22, w: 420, h: 220, life: 0.25, pw: SKILLS.release.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 0, kb: 300, draw: 'dragonslash', dir: h.face, light: 300 });
     for (let i = 0; i < 120; i++) emit(heroCX() + h.face * rnd(0, 420), h.y + rnd(-90, 110), 1, { smin: 50, smax: 300, size: 12, lmax: 0.8, layer: 1 });
     h.buffs.atk = { t: 15, v: 0.4 };
   },
   counter() {
     const h = World.hero; Snd.sfx('fire');
-    addHit({ x: heroCX(), y: h.y + 20, w: 110, h: 80, life: 0.1, pw: 1.5, kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 260 });
-    emit(heroCX(), h.y + 20, 30, { smin: 80, smax: 220, layer: 1 });
+    addHit({ x: heroCX(), y: h.y + 32, w: 110, h: 80, life: 0.1, pw: 1.5, kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 260 });
+    emit(heroCX(), h.y + 32, 30, { smin: 80, smax: 220, layer: 1 });
   },
   bomb(v) {
     const h = World.hero;
-    addHit({ x: heroCX() + h.face * 12, y: h.y + 10, w: 18, h: 18, vx: h.face * 300, vy: -330, grav: 1000, life: 1.2, pw: 0, noDmg: 1, el: 'fire', wall: 1, draw: 'bomb', ground: 1,
+    addHit({ x: heroCX() + h.face * 12, y: h.y + 22, w: 18, h: 18, vx: h.face * 300, vy: -330, grav: 1000, life: 1.2, pw: 0, noDmg: 1, el: 'fire', wall: 1, draw: 'bomb', ground: 1,
       onEnd: o => { Snd.sfx('boom'); shake(5); emit(o.x, o.y, 50, { smin: 60, smax: 280, size: 10, lmax: 0.7, layer: 1 }); addHit({ x: o.x, y: o.y - 20, w: 180, h: 140, life: 0.12, fixed: v, el: 'fire', pierce: 99, heat: 5, kb: 260, draw: 'boom', light: 200 }); } });
   },
 };
@@ -465,7 +465,7 @@ function monUpdate(m, dt) {
       const bob = Math.sin(m.t * 3) * 30;
       let tx, ty;
       if (m.retreat > 0) { m.retreat -= dt; tx = m.x + m.w / 2 - Math.sign(dx) * 100; ty = m.y - 60; }
-      else if (sees) { if (d.ai === 'float') { tx = heroCX() - Math.sign(dx) * 170; ty = h.y - 50 + bob; } else { tx = heroCX(); ty = h.y + 10 + bob * 0.3; } }
+      else if (sees) { if (d.ai === 'float') { tx = heroCX() - Math.sign(dx) * 170; ty = h.y - 50 + bob; } else { tx = heroCX(); ty = h.y + 22 + bob * 0.3; } }
       else { tx = m.home[0] + m.w / 2 + Math.sin(m.t * 0.6) * 80; ty = m.home[1] + m.h / 2 + bob; }
       const ax = clamp(tx - (m.x + m.w / 2), -1, 1), ay = clamp(ty - (m.y + m.h / 2), -1, 1);
       m.vx = approach(m.vx, Math.sign(tx - (m.x + m.w / 2)) * sp * (Math.abs(tx - m.x - m.w / 2) > 8 ? 1 : 0), 400 * dt);
@@ -495,8 +495,8 @@ const shrink = (b, k) => ({ x: b.x + b.w * k, y: b.y + b.h * k, w: b.w * (1 - 2 
 function monShoot(m, s) {
   const h = World.hero, x = m.x + m.w / 2 + m.face * m.w * 0.3, y = m.y + m.h * 0.35;
   m.face = Math.sign(heroCX() - x) || m.face;
-  if (s.arc) { const tx = heroCX(), t = 0.9, vx = (tx - x) / t, vy = (h.y + 20 - y - 0.5 * 900 * t * t) / t; haz({ x: x - 8, y: y - 8, w: 16, h: 16, vx, vy, grav: 900, life: 2, atk: m.d.atk, pw: s.pw, kind: 'mag', draw: s.kind, solid: 1, poison: s.poison, one: 1 }); }
-  else { let vx = m.face * s.sp, vy = 0; if (s.aim) { const a = Math.atan2(h.y + 20 - y, heroCX() - x); vx = Math.cos(a) * s.sp; vy = Math.sin(a) * s.sp; } haz({ x: x - 9, y: y - 6, w: 18, h: 12, vx, vy, life: 2, atk: m.d.atk, pw: s.pw, kind: 'mag', draw: s.kind, solid: 1, freeze: s.freeze, one: 1 }); }
+  if (s.arc) { const tx = heroCX(), t = 0.9, vx = (tx - x) / t, vy = (h.y + 32 - y - 0.5 * 900 * t * t) / t; haz({ x: x - 8, y: y - 8, w: 16, h: 16, vx, vy, grav: 900, life: 2, atk: m.d.atk, pw: s.pw, kind: 'mag', draw: s.kind, solid: 1, poison: s.poison, one: 1 }); }
+  else { let vx = m.face * s.sp, vy = 0; if (s.aim) { const a = Math.atan2(h.y + 32 - y, heroCX() - x); vx = Math.cos(a) * s.sp; vy = Math.sin(a) * s.sp; } haz({ x: x - 9, y: y - 6, w: 18, h: 12, vx, vy, life: 2, atk: m.d.atk, pw: s.pw, kind: 'mag', draw: s.kind, solid: 1, freeze: s.freeze, one: 1 }); }
   Snd.sfx(s.kind === 'ice' ? 'ishot' : 'throw');
 }
 
@@ -551,7 +551,7 @@ function heroDown() {
   const h = World.hero, s = stats();
   if (s.p.revive && h.featherT <= 0) {
     P.hp = Math.round(s.hp * s.p.revive); h.featherT = 180; h.inv = 3; Snd.sfx('heal'); flash('#ffb02e', 0.7);
-    for (let i = 0; i < 60; i++) emit(heroCX(), h.y + 20, 1, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 1.2, smin: 80, smax: 260, size: 8, layer: 1 });
+    for (let i = 0; i < 60; i++) emit(heroCX(), h.y + 32, 1, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 1.2, smin: 80, smax: 260, size: 8, layer: 1 });
     toast('불사조 깃털 — 잿더미에서 다시 일어섰다!', '#ffb02e'); return;
   }
   h.dead = true; h.vx = 0; h.deadT = 0; P.hp = 0;
@@ -613,7 +613,7 @@ function icicle(x, m, delay = 0.7, pw = 1.1, look = 'icicle') {
 }
 function eshot(x, y, ang, sp, m, pw = 1, draw = 'ice', o = {}) { return haz(Object.assign({ x: x - 9, y: y - 9, w: 18, h: 18, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 4, atk: m.d.atk, pw, kind: 'mag', draw, one: 1, solid: o.solid ?? 0, freeze: draw === 'ice' ? 0.15 : 0, pad: 0.15 }, o)); }
 function shockwave(x, fy, dir, m, pw = 1.2, sp = 330, look = 'wave') { return haz({ x: x - 15, y: fy - 30, w: 30, h: 30, vx: dir * sp, life: 2.4, atk: m.d.atk, pw, kind: 'phys', draw: look, dir, fx: o => { if (Math.random() < 0.5) emit(o.x + 15, o.y + 30, 1, { cols: look === 'wave' ? ['#fff', '#c8e8ff', '#8ac0f0'] : FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 60, smax: 140, grav: 400, size: 4, lmax: 0.4, layer: 1 }); if (o.x < World.arena[0] - 30 || o.x > World.arena[1]) o.dead = 1; } }); }
-function aimAt(x, y) { const h = World.hero; return Math.atan2(h.y + 20 - y, heroCX() - x); }
+function aimAt(x, y) { const h = World.hero; return Math.atan2(h.y + 32 - y, heroCX() - x); }
 function addMon(id, x, y, m) { const live = World.mons.filter(o => o.add && o.alive).length; if (live >= 4) return; const a = spawnMon(id, x, y, { add: 1, respawn: false, angry: 30, spawnT: 0.5 }); emit(x, y - 20, 20, { cols: ICE, layer: 1 }); return a; }
 function floorBand(m, delay, pw, look = 'frost', hh = 44) {
   const [x0, x1] = World.arena, fy = World.arenaFloor;

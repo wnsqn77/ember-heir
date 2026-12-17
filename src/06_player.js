@@ -6,7 +6,7 @@ function newPlayer() {
     base: { hp: 42, mp: 20, atk: 6, mag: 10, def: 5, res: 6, spd: 7, luk: 5 },
     hp: 42, mp: 20, sp: 0, skills: { firebolt: 1 },
     inv: { potion: 2 }, eq: { wpn: 'staff0', arm: 'robe0', acc: null }, owned: {},
-    flags: {}, kills: {}, map: 'home', x: 9, y: 3, dir: 0, steps: 0, time: 0, lastSave: 0,
+    flags: {}, kills: {}, keys: [null, null, null, null], map: 'home', x: null, y: null, dir: 0, steps: 0, time: 0, lastSave: 0,
   };
 }
 function expNext(lv) { return Math.floor(8 * Math.pow(lv, 1.6)) + 4; }
@@ -71,7 +71,7 @@ function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act
 function resetSkills() {
   let n = 0; for (const id in P.skills) n += P.skills[id];
   n -= 1; // firebolt rank 1 free
-  P.skills = { firebolt: 1 }; P.sp += n; clampHP();
+  P.skills = { firebolt: 1 }; P.sp += n; P.keys = [null, null, null, null]; clampHP();
 }
 function changeClass(id) {
   const c = CLASSES[id]; const before = stats();
@@ -82,8 +82,16 @@ function changeClass(id) {
   for (const k in charCache) if (k.startsWith('hero')) delete charCache[k];
 }
 // ---- save ----
-const SAVE_KEY = 'ember_heir_save_v1';
+const SAVE_KEY = 'ember_heir_save_v2';
 function saveData() { return JSON.parse(JSON.stringify(P)); }
 function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); return true; } catch (e) { return false; } }
 function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-function applySave(d) { P = Object.assign(newPlayer(), d); P.flags = P.flags || {}; P.owned = P.owned || {}; clampHP(); }
+function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; clampHP(); }
+
+// hotkeys A S D F: put a newly learned active skill in the first free slot
+function autoKey(id) {
+  const s = SKILLS[id]; if (!s || !s.act || s.basic) return;
+  P.keys = P.keys || [null, null, null, null];
+  if (P.keys.includes(id)) return;
+  const i = P.keys.indexOf(null); if (i >= 0) { P.keys[i] = id; toast && World.toasts && toast(`${s.name} → [${'ASDF'[i]}] 키`, '#ffd08a'); }
+}
