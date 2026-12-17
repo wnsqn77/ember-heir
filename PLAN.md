@@ -88,7 +88,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - [x] `CREDITS.md`
 - [x] `tools/prep_assets.py` → `assets/game` (100 files + manifest.json)
 - [ ] Playwright run with screenshots. Fix any console errors.
-- [ ] Publish the artifact '잿불의 계승자' with icon "game".
+- [x] Artifact '잿불의 계승자', slug 6127d6e9-c522-42f7-b380-26cd89527fe0, https://claude.ai/artifact/CzqYqg7F74gn1HAivpaxF1. Republish with publish_files: slug plus base_version from get_artifact, and the dist/ files. The fonts load from the jsdelivr fallback.
 
 ## Playtest log
 - Run a playtest with `cd dist && python3 -m http.server 8123 &`, then `node tools/play.js <outdir> tools/scenario_intro.js`.
@@ -107,3 +107,4 @@ Source fragments needed for the rewrite are in `wip/`.
   - Fixed: during a boss fight, outside monsters were clamped into the arena, and killed monsters respawned there. Only fight monsters are locked in now, and nothing respawns during an arena fight.
   - Lava gives off light. The crystal-golem patterns are re-skinned as fire (fire wave, lava beam, falling magma).
   - Balance: boss HP is scaled down for the action format (treant 2200, lava beast 2800, giant 6000, sirin 7500, kael 9000, heart 12000, dragon 20000).
+- Next: snow1/snow2 (camp, Otto shop, Irma wolf quest, giant scene), then citadel1/2, throne, and the ending. Also re-stage confessScene (temple) and the 09_menus ascendFx (World.heroPos).

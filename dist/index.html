@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>잿불의 계승자</title>
-<meta name="claude:search" content="도트 그래픽 턴제 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 세 불씨를 되찾으러 숲·광산·설원·얼음 성채를 모험한다. 스킬 트리, 세 갈래 전직과 2차 전직, 열기 게이지와 궁극기가 있는 픽셀 아트 판타지 롤플레잉 게임으로, 키보드와 터치 패드로 플레이한다.">
+<meta name="claude:search" content="도트 그래픽 횡스크롤 액션 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 불씨를 되찾으러 평원·숲·광산·설원을 달리고 뛰며 실시간으로 불꽃 마법을 쏘아 싸운다. 고딕풍 픽셀아트 배경과 보스전, 스킬 트리와 전직이 있는 메트로배니아 풍 플랫포머.">
 <style>
 @font-face{font-family:Galmuri11;font-weight:400;font-display:swap;src:url('fonts/Galmuri11.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2') format('woff2')}
 @font-face{font-family:Galmuri11;font-weight:700;font-display:swap;src:url('fonts/Galmuri11-Bold.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2') format('woff2')}
@@ -1530,7 +1530,7 @@ const ENEMIES = {
     shot: { kind: 'rock', cd: 2.6, pw: 0.9, sp: 240, range: 280, arc: 1 } },
   lavaslime: { name: '불타는 구울', sp: { key: 'm_ghoul', fps: 10, fl: 1 }, art: 'slime', pal: 'slime_l', ai: 'hop', hp: 190, atk: 24, def: 10, spd: 60, exp: 24, gold: 16, fire: 0.4, drop: [['ore', 0.15]], burnTouch: 1 },
   golem: { name: '지옥묘', sp: { key: 'm_gato', fps: 8, fl: 1 }, art: 'golem', pal: 'golem_r', ai: 'heavy', hp: 420, atk: 32, def: 18, spd: 35, exp: 40, gold: 30, fire: 0.8, drop: [['ore', 0.35]], scale: 2.5, aggro: 240 },
-  crystal: { name: '용암 마수 이프리트', sp: { key: 'm_beast', atk: 'm_beastbr', fps: 8, scale: 4, fl: 1 }, art: 'golem', pal: 'golem_c', boss: 'crystal', scale: 5, hp: 3200, atk: 34, def: 12, exp: 700, gold: 600, fire: 0.75 },
+  crystal: { name: '용암 마수 이프리트', sp: { key: 'm_beast', atk: 'm_beastbr', fps: 8, scale: 4, fl: 1 }, art: 'golem', pal: 'golem_c', boss: 'crystal', scale: 5, hp: 2800, atk: 34, def: 12, exp: 700, gold: 600, fire: 0.75 },
   frostwolf: { name: '서리 늑대', sp: { key: 'm_wolf', fps: 12 }, art: 'wolf', pal: 'wolf_i', ai: 'dash', hp: 330, atk: 36, def: 14, spd: 95, exp: 48, gold: 22, fire: 1.5, drop: [['pelt', 0.3]], freeze: 0.25, aggro: 300 },
   wisp: { name: '얼음 정령', sp: { key: 'm_ghosth', fps: 8, mode: 'ice' }, art: 'wisp', pal: 'wisp', ai: 'float', hp: 260, atk: 30, def: 10, spd: 70, exp: 50, gold: 24, fire: 1.6, drop: [['ether', 0.12]], aggro: 320,
     shot: { kind: 'ice', cd: 2.4, pw: 1, sp: 280, range: 320, aim: 1, freeze: 0.2 } },
