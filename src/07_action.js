@@ -182,7 +182,8 @@ const A = {
     }
     Snd.sfx('bolt');
     const pierce = r >= 5 ? 2 : r >= 3 ? 1 : 0;
-    addHit({ x: heroCX() + h.face * 14, y: h.y + 28, w: 18, h: 14, vx: h.face * 560, life: 0.72, pw: SKILLS.firebolt.pw(r), el: 'fire', pierce, wall: 1, heat: 2, kb: 60, draw: 'bolt', light: 50,
+    const bx = heroCX() + h.face * 14, by = h.y + 28, [avx, avy] = aimAssist(bx, by + 7, h.face, 560);
+    addHit({ x: bx, y: by, w: 18, h: 14, vx: avx, vy: avy, life: 0.72, pw: SKILLS.firebolt.pw(r), el: 'fire', pierce, wall: 1, heat: 2, kb: 60, draw: 'bolt', light: 50,
       fx: o => { if (Math.random() < 0.7) emit(o.x, o.y, 1, { smin: 5, smax: 30, lmax: 0.35, size: 6, grav: -40, layer: 1 }); }, onEnd: o => emit(o.x, o.y, 8, { smin: 30, smax: 120, lmax: 0.4, layer: 1 }) });
   },
   fireball(r) {
@@ -326,6 +327,20 @@ function hitsUpdate(dt) {
     if (!o.dead && o.t >= (o.delay || 0) + o.life) endHit(o);
   }
   World.hits = World.hits.filter(o => !o.dead);
+}
+// soft aim: tilt a horizontal shot (up to ~40°) toward the nearest enemy in front that the straight line would miss
+function aimAssist(x, y, face, sp) {
+  let best = null, bd = 1e9;
+  for (const m of World.mons) {
+    if (!m.alive || m.spawnT > 0) continue;
+    const mx = m.x + m.w / 2, my = m.y + m.h / 2, dx = (mx - x) * face;
+    if (dx < 20 || dx > 460) continue;
+    if (y >= m.y && y <= m.y + m.h) return [face * sp, 0];
+    const dy = my - y; if (Math.abs(dy) > dx * 0.85) continue;
+    const d = dx + Math.abs(dy) * 0.5; if (d < bd) { bd = d; best = [dx, dy]; }
+  }
+  if (!best) return [face * sp, 0];
+  const a = Math.atan2(best[1], best[0]); return [face * Math.cos(a) * sp, Math.sin(a) * sp];
 }
 function endHit(o) { if (o.dead) return; o.dead = 1; if (o.onEnd) o.onEnd(o); }
 

@@ -113,4 +113,5 @@ Source fragments needed for the rewrite are in `wip/`.
   - Fixed: the legend letters 'H' and 'I' clashed with the ladder and meltable-ice tiles (heart altar, Irma).
   - Blizzard weather on the snow maps. Rest braziers in the citadel. Post-ending Elda in the temple.
   - The Heart boss sprite is scaled down to fit the throne room.
-  - TODO: flying bosses (Kael, Sirin) often float above bolt height; aim help or an upward cast would help. The temple ceiling tiles look heavy.
+  - Fixed: flying bosses floated above bolt height, and the arenas were wider than the screen, so bosses blinked out of view. Basic bolts now tilt up to about 40° toward the nearest enemy in front (aimAssist). Every boss arena is now one screen wide (20 tiles), which locks the camera into a boss room. Kael damage over 100 presses went from about 400 to about 1700.
+  - TODO: the temple ceiling tiles look heavy.
