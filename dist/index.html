@@ -455,7 +455,55 @@ function loadAssets(onProgress) {
     im.onload = () => { IMG[k] = im; done++; onProgress && onProgress(done / keys.length); res(); };
     im.onerror = () => { console.warn('asset failed', k); done++; res(); };
     im.src = 'assets/' + ASSET_MAN[k].file;
-  }))).then(() => { assetsReady = true; });
+  }))).then(() => { paletteAssets(); assetsReady = true; });
+}
+// ---- one global palette ----
+// Every asset image (and every recoloured copy) is snapped to this 32-colour palette at load time, so
+// the town, forest, cave, snow and citadel packs read as one game. Runtime light/glow gradients stay
+// smooth on purpose (quantising them made ugly bands).
+const PALETTE = ['#0d0a14', '#1e1830', '#342a48', '#4e4264', '#6e6284', '#9a90aa', '#d4cede', '#fffaf0',
+  '#2a1a18', '#4a2e22', '#6e4630', '#94663e', '#bf9058', '#e6c48e',
+  '#5a1424', '#8e2230', '#c63a34', '#ef6a3a', '#ffa630', '#ffe070',
+  '#1c3024', '#30502e', '#52783a', '#8cae52',
+  '#121c38', '#1e3458', '#2e5284', '#4a7eb6', '#82b6e2', '#c4e8ff',
+  '#3a2a5a', '#8a6aa0'];
+function rgbLab(r, g, b) {
+  const f = v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; };
+  const R = f(r), G = f(g), B = f(b);
+  const x = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.9505, y = R * 0.2126 + G * 0.7152 + B * 0.0722, z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.089;
+  const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * h(y) - 16, 500 * (h(x) - h(y)), 200 * (h(y) - h(z))];
+}
+const PAL_RGB = PALETTE.map(hexToRgb), PAL_LAB = PAL_RGB.map(c => rgbLab(c[0], c[1], c[2])), palMemo = new Map();
+function palNearest(r, g, b) {
+  const k = (r << 16) | (g << 8) | b; let v = palMemo.get(k); if (v) return v;
+  const L = rgbLab(r, g, b); let best = 0, bd = 1e9;
+  for (let i = 0; i < PAL_LAB.length; i++) { const P = PAL_LAB[i], d = (L[0] - P[0]) ** 2 + (L[1] - P[1]) ** 2 + (L[2] - P[2]) ** 2; if (d < bd) { bd = d; best = i; } }
+  v = PAL_RGB[best]; palMemo.set(k, v); return v;
+}
+// opt.mute: 0..1, desaturate and flatten contrast first (used for parallax backgrounds)
+const qScratch = document.createElement('canvas'), qg = qScratch.getContext('2d', { willReadFrequently: true });
+function quantizeCanvas(c, opt = {}) {
+  qScratch.width = c.width; qScratch.height = c.height; qg.drawImage(c, 0, 0);
+  const g = qg, d = g.getImageData(0, 0, c.width, c.height), p = d.data, mu = opt.mute || 0;
+  for (let i = 0; i < p.length; i += 4) {
+    if (p[i + 3] < 8) { p[i + 3] = 0; continue; }
+    let r = p[i], gg = p[i + 1], b = p[i + 2];
+    if (mu) { const l = r * 0.3 + gg * 0.59 + b * 0.11, t = mu * 0.45; r += (l - r) * t; gg += (l - gg) * t; b += (l - b) * t; const k = 1 - mu * 0.3, m = 70; r = m + (r - m) * k; gg = m + (gg - m) * k; b = m + (b - m) * k; }
+    const q = palNearest(Math.round(r), Math.round(gg), Math.round(b)); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2];
+  }
+  g.putImageData(d, 0, 0); const cg = c.getContext('2d'); cg.clearRect(0, 0, c.width, c.height); cg.drawImage(qScratch, 0, 0); return c;
+}
+function paletteAssets() {
+  const bgKeys = new Set();
+  if (typeof BG_SPEC !== 'undefined') for (const k in BG_SPEC) { const S = BG_SPEC[k]; (S.layers || []).forEach((l, i) => bgKeys.add(l[0] + '|' + i + '|' + S.layers.length)); if (S.panels) bgKeys.add(S.panels[0] + '|0|1'); }
+  const bgMute = {}; for (const e of bgKeys) { const [k, i, n] = e.split('|'); const v = 0.75 - 0.4 * (+i / Math.max(1, +n - 1)); bgMute[k] = Math.max(bgMute[k] || 0, v); }
+  for (const k in IMG) {
+    if (k === 'hero') continue; // recoloured per class by exact colours first (heroSheet quantises its output)
+    const im = IMG[k]; if (!im || !im.width) continue;
+    const c = mk(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0);
+    IMG[k] = quantizeCanvas(c, { mute: bgMute[k] || 0 });
+  }
 }
 const hasImg = k => !!IMG[k];
 const aMan = k => ASSET_MAN[k];
@@ -503,6 +551,7 @@ function recolor(key, mode) {
     }
   }
   g.putImageData(d, 0, 0);
+  quantizeCanvas(c);
   return recCache[ck] = c;
 }
 function hueRot(r, g, b, deg) {
@@ -601,6 +650,11 @@ function groundTile(th, mask, v, depth = 1) {
   if ((mask & 8) && S.bottom) blit(pick(S.bottom), TOV);
   if ((mask & 2) && S.left) { const im = recolor(S.img, S.mode); g.drawImage(im, S.left[0], S.left[1], 6, 16, 0, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
   if ((mask & 4) && S.right) { const im = recolor(S.img, S.mode); g.drawImage(im, S.right[0] + 10, S.right[1], 6, 16, 10, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
+  if (depth > 1 && !(mask & 1)) { // deep fill: step down the palette so the play surface reads first
+    const d = g.getImageData(0, TOV, 16, 16), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.55), Math.round(p[i + 1] * 0.55), Math.round(p[i + 2] * 0.6)); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
+    g.putImageData(d, 0, TOV);
+  }
   if (!S.left) { g.fillStyle = 'rgba(10,6,16,0.55)'; if (mask & 2) g.fillRect(0, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 4) g.fillRect(15, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 8) g.fillRect(0, TOV + 15, 16, 1); }
   return tileCache[k] = c;
 }
@@ -1332,6 +1386,7 @@ function heroSheet(look) {
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const hx = ((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]).toString(16).padStart(6, '0'); const r = map[hx]; if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; } }
     g.putImageData(d, 0, 0);
   }
+  quantizeCanvas(c);
   return heroSheetCache[look] = c;
 }
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT}

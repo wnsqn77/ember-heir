@@ -40,6 +40,11 @@ function groundTile(th, mask, v, depth = 1) {
   if ((mask & 8) && S.bottom) blit(pick(S.bottom), TOV);
   if ((mask & 2) && S.left) { const im = recolor(S.img, S.mode); g.drawImage(im, S.left[0], S.left[1], 6, 16, 0, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
   if ((mask & 4) && S.right) { const im = recolor(S.img, S.mode); g.drawImage(im, S.right[0] + 10, S.right[1], 6, 16, 10, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
+  if (depth > 1 && !(mask & 1)) { // deep fill: step down the palette so the play surface reads first
+    const d = g.getImageData(0, TOV, 16, 16), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.55), Math.round(p[i + 1] * 0.55), Math.round(p[i + 2] * 0.6)); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
+    g.putImageData(d, 0, TOV);
+  }
   if (!S.left) { g.fillStyle = 'rgba(10,6,16,0.55)'; if (mask & 2) g.fillRect(0, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 4) g.fillRect(15, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 8) g.fillRect(0, TOV + 15, 16, 1); }
   return tileCache[k] = c;
 }

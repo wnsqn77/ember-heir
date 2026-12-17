@@ -521,6 +521,7 @@ function heroSheet(look) {
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const hx = ((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]).toString(16).padStart(6, '0'); const r = map[hx]; if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; } }
     g.putImageData(d, 0, 0);
   }
+  quantizeCanvas(c);
   return heroSheetCache[look] = c;
 }
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT}

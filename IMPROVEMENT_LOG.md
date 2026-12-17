@@ -52,3 +52,32 @@
   - `screenshots/` zoom crops show even 3x3 pixel blocks.
   - intro and forest scenarios pass with 0 errors, and the mobile portrait check passes.
 - **알려진 문제 (기존):** on landscape phones the touch pad sits below the screen. That was true before this change and isn't fixed here.
+
+## 3. 에셋 ✅ (교체 없음, 검증)
+- **결정: Gothicvania(CC0, ansimuz)를 유지하고 새 팩을 섞지 않음.**
+  - Kenney's pixel packs (Pixel Platformer and others) are CC0, but they're 18 px, round and cute, with bright flat colours.
+  - Mixed with Gothicvania's 16 px gothic shading, the art style and pixel density would clash. The request was that styles match.
+  - So I stayed with one family. All assets are already CC0 and recorded in CREDITS.md.
+- **애니메이션 연결 확인:**
+  - The hero sheet (`assets/game/hero.png`, 20 frames of 48x48) was opened and each frame checked.
+  - Frames: idle 0–3, run 4–9, jump up/down 10–11, attack (cast) 12–14, hurt 15, climb 16–17, dash 18, ultimate 19.
+  - `heroFrame()` already maps every state to its frame.
+  - Enemies use idle/run/attack sheets where the pack has them. Hurt is shown as a white silhouette flash.
+
+## 4. 색감 ✅
+- **팔레트 하나 (32색):** `PALETTE` in `src/02b_assets.js`.
+  - Ramps: 7 purple-grey neutrals plus white, 6 earth browns, 4 reds, 2 fire, 4 greens, 6 blues/ice, 2 violet.
+  - I tried a median-cut palette taken from the screenshots first. It turned the hero's red and the greens to mud, so I built the palette by hand instead.
+  - Rejected first draft: its `#5a3070` violet pulled grey-purple roofs to a loud purple. It's now `#3a2a5a`/`#8a6aa0`.
+- **적용 방식:**
+  - At load, every asset image, every recoloured variant (snow/ice/fire modes) and every class-recoloured hero sheet is mapped to the nearest palette colour in CIELAB.
+  - Runtime light, glow and fade gradients are not quantized: snapping them made heavy banding (tested and rejected).
+  - Load cost is about 0.3 s, measured with headless Chromium.
+- **배경 채도/대비 낮춤:**
+  - Parallax layers are desaturated and contrast-flattened before quantizing. The far layer is muted more (0.75 down to 0.35 toward the front).
+- **땅속 채움 어둡게:**
+  - Ground tiles 2+ rows below the surface drop to darker palette entries (x0.55, in-palette).
+  - The play surface now reads first, and the busy skull-dirt fill sits back as shadow.
+- **결과:** the red hero and enemies pop against the muted backgrounds (`screenshots/before` vs the step captures).
+  - intro, mines, forest and north scenarios: 0 errors.
+  - A getImageData readback warning was removed by reading back on a `willReadFrequently` scratch canvas.
