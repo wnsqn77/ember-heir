@@ -558,50 +558,40 @@ const THEMES = {
   temple: { top: '#d8c8a8', topL: '#f0e4c8', topD: '#a8987a', dirt: '#8a7a64', dirtL: '#a8987e', dirtD: '#5a4c3c', plat: 'stone', bg: 'temple', brick: 1 },
 };
 const tileCache = {};
-// mask bits: 1 top open, 2 left open, 4 right open, 8 bottom open
-function groundTile(th, mask, v) {
-  const k = 'g' + th + mask + '_' + v; if (tileCache[k]) return tileCache[k];
-  const T = THEMES[th], c = mk(16, 16), g = c.getContext('2d');
-  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  const rr = srand(v * 977 + mask * 31 + th.length * 7);
-  R(0, 0, 16, 16, T.dirt);
-  if (T.brick) {
-    R(0, 0, 16, 16, T.dirt);
-    for (let y = 0; y < 16; y += 5) { R(0, y, 16, 1, T.dirtD); const off = (y / 5) % 2 ? 4 : 11; R(off, y, 1, 5, T.dirtD); R(off + 1, y + 1, 3, 1, T.dirtL); }
-  } else if (T.plank) {
-    for (let y = 0; y < 16; y += 4) { R(0, y, 16, 1, T.dirtD); R(((y * 7 + v * 5) % 14) + 1, y + 1, 1, 3, T.dirtD); }
-  } else if (T.rock) {
-    for (let i = 0; i < 5; i++) { const x = Math.floor(rr() * 13), y = Math.floor(rr() * 13); R(x, y, 3 + Math.floor(rr() * 2), 2, T.dirtL); R(x, y + 2, 3, 1, T.dirtD); }
-  } else {
-    for (let i = 0; i < 7; i++) { const x = Math.floor(rr() * 15), y = Math.floor(rr() * 15); R(x, y, 1 + (i % 2), 1, i % 3 ? T.dirtD : T.dirtL); }
-    if (rr() < 0.25) { const x = Math.floor(rr() * 11) + 2, y = Math.floor(rr() * 8) + 6; R(x, y, 3, 2, '#8a8070'); R(x, y, 3, 1, '#a8a090'); }
-  }
-  if (mask & 1) {
-    const top = T.top;
-    if (th === 'snow' || th === 'ice' || th === 'throne') {
-      R(0, 0, 16, 4, top); R(0, 0, 16, 1, T.topL);
-      for (let x = 0; x < 16; x += 2) { const d = Math.floor(rr() * 3); R(x, 4, 2, d, top); if (d) R(x, 4 + d, 2, 1, T.topD); }
-    } else if (T.rock || T.brick || T.plank) {
-      R(0, 0, 16, 3, top); R(0, 0, 16, 1, T.topL); R(0, 3, 16, 1, T.topD);
-    } else {
-      R(0, 0, 16, 4, top); R(0, 0, 16, 1, T.topL);
-      for (let x = 0; x < 16; x++) { const d = Math.floor(rr() * 3); if (d) R(x, 4, 1, d, top); R(x, 4 + d, 1, 1, T.topD); }
-      for (let i = 0; i < 3; i++) R(Math.floor(rr() * 15), 1 + Math.floor(rr() * 2), 1, 1, T.topL);
-      if (rr() < 0.4) { const x = Math.floor(rr() * 13) + 1; R(x, -1 + 1, 1, 1, T.topL); }
-    }
-  }
-  if (mask & 2) { R(0, mask & 1 ? 2 : 0, 1, 16, T.dirtD); }
-  if (mask & 4) { R(15, mask & 1 ? 2 : 0, 1, 16, T.dirtD); }
-  if (mask & 8) { R(0, 15, 16, 1, T.dirtD); }
+// Asset tile specs: rects are 16x16 art px in the source image; `top` rects name the surface line (8px of overhang above is copied too).
+const TS_SPEC = {
+  town: { img: 'tw_ground', top: [[0, 9]], fill: [[0, 26]], deep: [[0, 32]], plat: ['tw_top_wood', 0, 0] },
+  room: { img: 'tw_ground', top: [[0, 9]], fill: [['tw_wall', 0, 0]], deep: [['tw_wall_b', 0, 0]], plat: ['tw_top_wood', 0, 0] },
+  plains: { img: 'cem_tiles', top: [[64, 64], [80, 64], [96, 64], [112, 64]], fill: [[64, 80], [80, 80], [96, 80], [112, 80]], deep: [[32, 96], [32, 96], [16, 96]], plat: ['tw_top_wood', 0, 0] },
+  forest: { img: 'cem_tiles', top: [[64, 64], [80, 64], [96, 64], [112, 64], [192, 64]], fill: [[64, 80], [80, 80], [96, 80], [112, 80]], deep: [[32, 96], [16, 96]], plat: ['tw_top_wood', 0, 0] },
+  snow: { img: 'cem_tiles', mode: 'snow', top: [[64, 64], [80, 64], [96, 64], [112, 64]], fill: [[64, 80], [80, 80], [96, 80]], deep: [[32, 96]], plat: ['tw_top_wood', 0, 0, 'frost'] },
+  cave: { img: 'cav_tiles', top: [[0, 240], [16, 240], [32, 240], [48, 240], [64, 240], [80, 240]], fill: [[16, 256], [48, 256], [144, 200], [200, 32], [288, 176]], deep: [[16, 264], [160, 216], [240, 40]],
+    left: [112, 48], right: [368, 48], bottom: [[160, 80], [192, 80], [224, 80], [256, 80]], plat: ['cav_tiles', 160, 144] },
+  lair: { img: 'cav_tiles', mode: 'ember', top: [[0, 240], [16, 240], [32, 240], [48, 240], [64, 240]], fill: [[16, 256], [48, 256], [144, 200]], deep: [[160, 216]],
+    left: [112, 48], right: [368, 48], bottom: [[160, 80], [192, 80], [224, 80]], plat: ['cav_tiles', 160, 144, 'ember'] },
+  temple: { img: 'church_tiles', top: [[64, 167], [80, 167], [96, 167], [128, 167], [144, 167]], fill: [[18, 118], [66, 118], [118, 100]], deep: [[118, 116], [66, 124]], plat: ['church_tiles', 208, 160] },
+  ice: { img: 'church_tiles', mode: 'ice', top: [[64, 167], [80, 167], [96, 167], [128, 167], [144, 167]], fill: [[18, 118], [66, 118], [118, 100]], deep: [[118, 116]], plat: ['church_tiles', 208, 160, 'ice'] },
+  throne: { img: 'church_tiles', mode: 'frost', top: [[64, 167], [80, 167], [96, 167], [128, 167]], fill: [[18, 118], [66, 118]], deep: [[118, 116]], plat: ['church_tiles', 208, 160, 'frost'] },
+};
+const TOV = 8; // overhang rows above a tile (art px)
+// mask bits: 1 top open, 2 left open, 4 right open, 8 bottom open. Returns a 16x24 canvas (tile occupies rows 8..23).
+function groundTile(th, mask, v, depth = 1) {
+  const k = 'g' + th + mask + '_' + v + '_' + (depth > 1 ? 1 : 0); if (tileCache[k]) return tileCache[k];
+  const S = TS_SPEC[th] || TS_SPEC.town, c = mk(16, 16 + TOV), g = c.getContext('2d');
+  const pick = (arr) => arr[v % arr.length];
+  const blit = (r, dy = TOV, sy0 = 0, h = 16) => { const key = typeof r[0] === 'string' ? r[0] : S.img, x = typeof r[0] === 'string' ? r[1] : r[0], y = typeof r[0] === 'string' ? r[2] : r[1]; const im = recolor(key, S.mode); if (im) g.drawImage(im, x, y + sy0, 16, h, 0, dy + sy0, 16, h); };
+  blit(depth > 1 ? pick(S.deep) : pick(S.fill));
+  if (mask & 1) { const r = pick(S.top); const im = recolor(S.img, S.mode); if (im) { g.clearRect(0, 0, 16, TOV); g.drawImage(im, r[0], r[1] - TOV, 16, 16 + TOV, 0, 0, 16, 16 + TOV); } }
+  if ((mask & 8) && S.bottom) blit(pick(S.bottom), TOV);
+  if ((mask & 2) && S.left) { const im = recolor(S.img, S.mode); g.drawImage(im, S.left[0], S.left[1], 6, 16, 0, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
+  if ((mask & 4) && S.right) { const im = recolor(S.img, S.mode); g.drawImage(im, S.right[0] + 10, S.right[1], 6, 16, 10, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
+  if (!S.left) { g.fillStyle = 'rgba(10,6,16,0.55)'; if (mask & 2) g.fillRect(0, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 4) g.fillRect(15, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 8) g.fillRect(0, TOV + 15, 16, 1); }
   return tileCache[k] = c;
 }
 function platTile(th) {
   const k = 'p' + th; if (tileCache[k]) return tileCache[k];
-  const T = THEMES[th], c = mk(16, 16), g = c.getContext('2d'); const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  if (T.plat === 'wood') { R(0, 0, 16, 5, '#a8743a'); R(0, 0, 16, 1, '#d09a58'); R(0, 4, 16, 1, '#5a3418'); R(5, 1, 1, 3, '#7a4a24'); R(12, 1, 1, 3, '#7a4a24'); R(2, 5, 2, 3, '#5a3418'); R(12, 5, 2, 3, '#5a3418'); }
-  else if (T.plat === 'stone') { R(0, 0, 16, 6, T.dirtL); R(0, 0, 16, 1, T.topL); R(0, 5, 16, 1, T.dirtD); R(7, 1, 1, 4, T.dirtD); R(1, 6, 14, 1, T.dirtD); }
-  else { R(0, 0, 16, 5, '#a8d8f8'); R(0, 0, 16, 1, '#ffffff'); R(0, 4, 16, 1, '#5a8ac0'); R(3, 1, 4, 1, '#e8f8ff'); for (let x = 1; x < 16; x += 4) R(x, 5, 2, 2 + (x % 3), '#8ac0e8'); }
-  return tileCache[k] = c;
+  const S = TS_SPEC[th] || TS_SPEC.town, [key, x, y, mode] = S.plat;
+  return tileCache[k] = subImg(key, x, y, 16, 16, mode) || mk(16, 16);
 }
 function ladderTile(th) {
   const k = 'l' + th; if (tileCache[k]) return tileCache[k];

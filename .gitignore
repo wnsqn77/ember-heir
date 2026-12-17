@@ -2,3 +2,4 @@ assets/_zips/
 assets/src/
 node_modules/
 *.log
+dist/tiletest.html

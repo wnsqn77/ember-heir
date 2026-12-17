@@ -76,7 +76,7 @@ Source fragments needed for the rewrite are in `wip/`.
 ## Remaining code work
 - [ ] `08_core.js`: new side-scroller World. Keep the head and lighting parts saved from the old file.
 - [ ] `10_maps.js`: levels (village, home, temple, plains, forest1/2, mines1/2, lair, snow1/2, citadel1/2, throne). Reuse the old NPC dialogs and quests.
-- [ ] `03_stage.js`: switch the renderer to the Gothicvania assets (load images, tile sampling, parallax, props).
+- [~] `03_stage.js`: switch the renderer to the Gothicvania assets. Done: `02b_assets.js` loader and recolour, plus ground and platform tiles for all 10 themes, verified with `tools/test_tiles.js` (needs `python3 -m http.server 8123` in dist/). To do: parallax drawBG from assets, image props such as houses and trees.
 - [ ] `04_sprites.js`: asset-based monster and NPC animation, plus the custom hero.
 - [ ] `06_player.js`: P.keys hotkeys, SAVE_KEY v2, start map 'home'.
 - [ ] `09_menus.js`: skill hotkey binding, help text, ascendFx.
@@ -89,3 +89,6 @@ Source fragments needed for the rewrite are in `wip/`.
 - [x] `tools/prep_assets.py` → `assets/game` (100 files + manifest.json)
 - [ ] Playwright run with screenshots. Fix any console errors.
 - [ ] Publish the artifact '잿불의 계승자' with icon "game".
+
+## Playtest log
+- (none yet; game not runnable until the 08_core rewrite)
