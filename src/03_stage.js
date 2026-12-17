@@ -94,41 +94,53 @@ function pineRow(g, w, base, col, snow, n, size, seed) {
   const r = srand(seed);
   for (let i = 0; i < n; i++) { const x = Math.floor(r() * w), s = size * (0.7 + r() * 0.6); for (let k = 0; k < s; k += 2) { const ww = Math.round((k / s) * s * 0.5 / 2) * 2 + 2; g.fillStyle = col; g.fillRect(x - ww / 2, base - s + k, ww, 2); if (snow && k % 8 === 0) { g.fillStyle = snow; g.fillRect(x - ww / 2, base - s + k, ww, 2); } } g.fillStyle = col; g.fillRect(x - 2, base, 4, 8); }
 }
+// Asset parallax layers. f = scroll factor; each layer's bottom is pinned to the map's horizon line, moved by f.
+const BG_SPEC = {
+  town: { sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
+  plains: { sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
+  dusk: { sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
+  forest: { sky: '#1e2a2a', layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
+  graveyard: { sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
+  cave: { sky: '#1a1626', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
+  lair: { sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
+  snow: { sky: '#c8d8ec', mode: 'frost', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
+  citadel: { sky: '#0c1428', mode: 'ice', layers: [['oldc_bg', 0.3, 0]] },
+  throne: { sky: '#080c1e', mode: 'frost', layers: [['oldc_bg', 0.4, 0]] },
+  temple: { sky: '#1c1a2c', panels: ['church_bg', [[0, 160], [176, 128], [0, 160], [320, 128], [464, 80], [560, 64]], 0.5, 0] },
+  room: { sky: '#241820', wall: ['tw_wall', 'dark'] },
+};
 function drawBG(m, cx, cy) {
-  const th = m.bg || THEMES[m.theme].bg; const cold = m.cold && m.cold();
-  const par = (c, f, yOff = 0) => { const w = c.width; let x = -Math.round((cx * f) % w); if (x > 0) x -= w; const y = Math.round(yOff - cy * f * 0.5); for (; x < W; x += w) ctx.drawImage(c, x, y); };
-  const grad = (a, b, c2) => { const g = ctx.createLinearGradient(0, 0, 0, VIEW_H); g.addColorStop(0, a); g.addColorStop(c2 ? 0.6 : 1, b); if (c2) g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, VIEW_H); };
-  if (th === 'town' || th === 'plains') {
-    if (cold) grad('#5a6478', '#a8b0bc'); else if (m.dusk) grad('#3a2a5a', '#e8885a', '#f0b070'); else grad('#5aa0e0', '#bfe0f4', '#e8f4f0');
-    if (!cold) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; for (let i = 0; i < 6; i++) { const x = ((i * 173 - cx * 0.05 + gameTime * 4) % (W + 200) + W + 200) % (W + 200) - 100, y = 40 + (i * 53) % 110; ctx.fillRect(Math.round(x), y, 70, 10); ctx.fillRect(Math.round(x) + 14, y - 8, 40, 8); } }
-    par(bgLayer('mtn' + (cold ? 1 : 0), 800, 300, (g, w, h) => { ridge(g, w, h, 150, 50, 0.011, 0.031, cold ? '#6a7488' : '#7a9ac0', 0); ridge(g, w, h, 160, 26, 0.0157, 0.04, cold ? '#8a92a4' : '#9ab8d8', 50); g.fillStyle = '#ffffff'; for (let x = 0; x < w; x += 2) { const y = 150 + Math.sin(x * 0.011) * 50 + Math.sin(x * 0.031) * 25; if (y < 120) g.fillRect(x, Math.round(y / 2) * 2, 2, 6); } }), 0.12, 90);
-    par(bgLayer('hill' + (cold ? 1 : 0), 900, 260, (g, w, h) => { ridge(g, w, h, 140, 22, 0.009, 0.023, cold ? '#4a5a5a' : '#4a9a50', 100); treeRow(g, w, 150, cold ? '#3a4a48' : '#2e7a3e', null, 18, 34, 5); }), 0.3, 190);
-  } else if (th === 'forest') {
-    grad('#0e2a1e', '#2a5a34', '#3a6a3a');
-    par(bgLayer('ftr1', 700, 460, (g, w, h) => { const r = srand(3); for (let i = 0; i < 14; i++) { const x = Math.floor(r() * w), ww = 14 + Math.floor(r() * 18); g.fillStyle = '#163a24'; g.fillRect(x, 0, ww, h); g.fillStyle = '#1e4a2c'; g.fillRect(x + 2, 0, 3, h); } treeRow(g, w, 90, '#16402a', null, 20, 70, 9); }), 0.2, 0);
-    ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const x = ((i * 220 - cx * 0.35) % 900 + 900) % 900 - 100; ctx.fillStyle = 'rgba(200,255,180,0.05)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 180, VIEW_H); ctx.lineTo(x + 90, VIEW_H); ctx.fill(); } ctx.globalCompositeOperation = 'source-over';
-    par(bgLayer('ftr2', 900, 460, (g, w, h) => { const r = srand(11); for (let i = 0; i < 9; i++) { const x = Math.floor(r() * w), ww = 22 + Math.floor(r() * 20); g.fillStyle = '#0e2a18'; g.fillRect(x, 0, ww, h); g.fillStyle = '#1a3a22'; g.fillRect(x + ww - 4, 0, 4, h); } treeRow(g, w, 60, '#0e3420', '#2a6a3a', 26, 90, 4); }), 0.45, 0);
-  } else if (th === 'cave' || th === 'lair') {
-    if (th === 'lair') grad('#1a0606', '#3a0e08', '#6a1a0a'); else grad('#0a0806', '#1e1612', '#2a1c14');
-    par(bgLayer(th + 'r1', 800, 480, (g, w, h) => { const r = srand(th === 'lair' ? 21 : 7); g.fillStyle = th === 'lair' ? '#2a0c08' : '#1a1410'; for (let i = 0; i < 16; i++) { const x = Math.floor(r() * w), ww = 20 + r() * 50, hh = 60 + r() * 160; for (let k = 0; k < hh; k += 4) { const k2 = ww * (1 - k / hh); g.fillRect(Math.round(x - k2 / 2), k, Math.round(k2), 4); g.fillRect(Math.round(x + 40 - k2 / 2), h - k, Math.round(k2), 4); } } if (th === 'cave') for (let i = 0; i < 10; i++) { const x = Math.floor(r() * w), y = 100 + Math.floor(r() * 300); g.fillStyle = '#3a8aa8'; g.fillRect(x, y, 4, 8); g.fillStyle = '#8ae8ff'; g.fillRect(x, y, 2, 4); } }), 0.25, 0);
-  } else if (th === 'snow') {
-    grad('#7a8aa0', '#c0ccd8', '#dde6ee');
-    par(bgLayer('smtn', 800, 320, (g, w, h) => { ridge(g, w, h, 140, 60, 0.008, 0.027, '#9aaac0', 0); g.fillStyle = '#f0f6ff'; for (let x = 0; x < w; x += 2) { const y = 140 + Math.sin(x * 0.008) * 60 + Math.sin(x * 0.027) * 30; g.fillRect(x, Math.round(y / 2) * 2, 2, Math.max(0, 140 - y) * 0.6 + 6); } }), 0.1, 70);
-    par(bgLayer('spine', 900, 260, (g, w, h) => { ridge(g, w, h, 170, 14, 0.01, 0.03, '#c8d4e0', 0); pineRow(g, w, 180, '#4a5a6a', '#e8f0f8', 22, 70, 13); }), 0.3, 170);
-  } else if (th === 'citadel' || th === 'throne') {
-    grad('#060a1e', '#14244a', '#2a3a6a');
-    ctx.fillStyle = '#c8d8ff'; for (let i = 0; i < 50; i++) { const x = ((i * 131 - cx * 0.02) % W + W) % W, y = (i * 47) % 240; ctx.fillRect(Math.round(x), y, 2, 2); }
-    ctx.globalCompositeOperation = 'lighter'; for (let b = 0; b < 3; b++) { ctx.fillStyle = ['rgba(80,255,180,0.06)', 'rgba(120,160,255,0.06)', 'rgba(200,120,255,0.04)'][b]; for (let x = 0; x < W; x += 4) { const y = 40 + b * 30 + Math.sin(x * 0.01 + gameTime * 0.5 + b) * 30 + Math.sin(x * 0.023 - gameTime * 0.3) * 14; ctx.fillRect(x, y, 4, 60 + Math.sin(x * 0.05 + gameTime) * 20); } } ctx.globalCompositeOperation = 'source-over';
-    if (th === 'throne') par(bgLayer('thp', 320, 480, (g, w, h) => { g.fillStyle = '#1a2a52'; g.fillRect(100, 0, 60, h); g.fillStyle = '#24386a'; g.fillRect(106, 0, 10, h); g.fillStyle = '#3a5a9a'; g.fillRect(96, 60, 68, 10); g.fillRect(96, 300, 68, 10); g.fillStyle = '#6a2a4a'; g.fillRect(200, 80, 40, 120); g.fillStyle = '#8ac0f0'; g.fillRect(212, 110, 16, 16); }), 0.6, 0);
-    else par(bgLayer('spire', 900, 420, (g, w, h) => { const r = srand(5); for (let i = 0; i < 9; i++) { const x = Math.floor(r() * w), ww = 30 + r() * 40, hh = 160 + r() * 200; g.fillStyle = '#22386a'; g.fillRect(Math.round(x), h - hh, Math.round(ww), hh); for (let k = 0; k < 30; k += 2) g.fillRect(Math.round(x + ww / 2 - (30 - k) / 2 * ww / 30), h - hh - 30 + k, Math.round((30 - k) * ww / 30), 2); g.fillStyle = '#8ac0f0'; for (let k = 0; k < 4; k++) g.fillRect(Math.round(x + ww / 2 - 3), h - hh + 30 + k * 40, 6, 10); } }), 0.25, 30);
-  } else if (th === 'room' || th === 'temple') {
-    const tile = bgLayer('wall' + th, 64, 64, (g) => { const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-      if (th === 'room') { R(0, 0, 64, 64, '#5a3a2a'); for (let x = 0; x < 64; x += 16) { R(x, 0, 1, 64, '#3e2618'); R(x + 1, 0, 1, 64, '#6e4a34'); } R(0, 0, 64, 2, '#3e2618'); }
-      else { R(0, 0, 64, 64, '#6a5e52'); for (let y = 0; y < 64; y += 16) { R(0, y, 64, 2, '#4a4038'); const o = (y / 16) % 2 ? 0 : 16; for (let x = o; x < 64; x += 32) R(x, y, 2, 16, '#4a4038'); R(o + 4, y + 4, 8, 2, '#7a6e60'); } } });
-    const ox = -((cx % 64) + 64) % 64, oy = -((cy % 64) + 64) % 64;
-    for (let y = oy; y < VIEW_H; y += 64) for (let x = ox; x < W; x += 64) ctx.drawImage(tile, x, y);
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 0, W, VIEW_H);
-  } else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, VIEW_H); }
+  let th = m.bg || THEMES[m.theme].bg; if (th === 'plains' && m.dusk) th = 'dusk';
+  const cold = m.cold && m.cold(), S = BG_SPEC[th] || BG_SPEC.town;
+  const mode = S.mode || (cold && !S.mode && (th === 'town' || th === 'plains') ? 'frost' : null);
+  ctx.fillStyle = cold && th === 'plains' ? '#c8d0dc' : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
+  const horizon = m.horizon != null ? m.horizon * TS : (m.h - 2) * TS; // world y the backgrounds stand on
+  const bottomAt = (f, lift) => Math.round(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift * 0) + lift;
+  if (S.layers) for (const [key, f, lift, comp] of S.layers) {
+    const im = recolor(key, mode); if (!im) continue;
+    const w = im.width * 2, h = im.height * 2; const yb = bottomAt(f, lift);
+    let x = -Math.round((cx * f) % w); if (x > 0) x -= w;
+    if (comp) ctx.globalCompositeOperation = comp;
+    for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+    if (key === S.layers[0][0] && yb < VIEW_H) { // extend the far layer's bottom colour downward
+      ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
+    }
+  }
+  if (S.panels) {
+    const [key, list, f] = S.panels, im = recolor(key, mode); if (im) {
+      const total = list.reduce((a, p) => a + p[1] * 2, 0); const yb = bottomAt(f, 0);
+      let x = -Math.round((cx * f) % total); if (x > 0) x -= total;
+      for (; x < W; ) for (const [sx, sw] of list) { ctx.drawImage(im, sx, 0, sw, 192, x, yb - 384, sw * 2, 384); x += sw * 2; if (x >= W) break; }
+      if (yb - 384 > 0) { ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, yb - 384); }
+    }
+  }
+  if (S.wall) {
+    const im = recolor(S.wall[0], S.wall[1]); if (im) { const sz = 32, ox = -((cx * 0.9 % sz) + sz) % sz, oy = -((cy * 0.9 % sz) + sz) % sz; for (let y = oy; y < VIEW_H; y += sz) for (let x = ox; x < W; x += sz) ctx.drawImage(im, x, y, sz, sz); }
+  }
+  if (th === 'citadel' || th === 'throne' || th === 'snow') { // drifting snow motes
+    ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) { const x = ((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W, y = ((i * 61 + gameTime * 20) % VIEW_H); ctx.fillRect(Math.round(x), Math.round(y), 2, 2); }
+  }
 }
 
 // ---------- Props (decorations drawn behind entities) ----------
@@ -202,3 +214,29 @@ defProp('chest', 28, 22, (R) => { R(0, 6, 28, 16, '#a8642a'); R(0, 0, 28, 8, '#c
 defProp('chestO', 28, 22, (R) => { R(0, 6, 28, 16, '#a8642a'); R(2, 0, 24, 6, '#3a1a0a'); R(0, -0, 28, 2, '#c8843a'); R(0, 7, 28, 2, '#5a3418'); R(0, 0, 2, 22, '#5a3418'); R(26, 0, 2, 22, '#5a3418'); });
 defProp('altar', 48, 40, (R) => { R(0, 30, 48, 10, '#8a8a9a'); R(6, 14, 36, 16, '#a8a8b8'); R(6, 14, 36, 3, '#c8c8d0'); R(2, 8, 44, 8, '#8a8a9a'); R(2, 8, 44, 2, '#c8c8d0'); });
 defProp('portal', 40, 64, () => { }, { outline: false });
+
+// ---------- Image props (Gothicvania). Drawn at 2x, anchored bottom-centre. ----------
+function defImgProp(name, key, o = {}) { PROP[name] = Object.assign({ img: key, mode: o.mode, outline: false }, o); }
+function propImage(name) {
+  const p = PROP[name]; if (!p) return null;
+  if (p.img) { const im = recolor(p.img, p.mode); if (im) { p.w = im.width; p.h = im.height; } return im; }
+  return propCanvas(name);
+}
+[['house_a', 'town_house_a'], ['house_b', 'town_house_b'], ['house_c', 'town_house_c'], ['wagon', 'town_wagon'], ['gwell', 'town_well'],
+ ['gbarrel', 'town_barrel'], ['gcrate', 'town_crate'], ['crates', 'town_crate_stack'], ['gsign', 'town_sign'],
+ ['gbush', 'cem_bush_large'], ['gbush2', 'cem_bush_small'], ['gstatue', 'cem_statue'], ['grave1', 'cem_stone_1'], ['grave2', 'cem_stone_2'], ['grave3', 'cem_stone_3'], ['grave4', 'cem_stone_4'],
+ ['deadtree1', 'cem_tree_1'], ['deadtree2', 'cem_tree_2'], ['deadtree3', 'cem_tree_3'], ['column', 'church_column']].forEach(([n, k]) => defImgProp(n, k));
+defImgProp('glamp', 'town_street_lamp', { light: [17, 22, 100, 'rgba(255,190,110,'] });
+// frosted variants for the snow lands
+[['fbush', 'cem_bush_large'], ['ftree1', 'cem_tree_1'], ['ftree2', 'cem_tree_2'], ['ftree3', 'cem_tree_3'], ['fstatue', 'cem_statue'], ['fhouse', 'town_house_c'], ['fwagon', 'town_wagon']].forEach(([n, k]) => defImgProp(n, k, { mode: 'snow' }));
+defImgProp('icecolumn', 'church_column', { mode: 'ice' });
+// draw any prop: (x,y) world bottom-centre, cam offset
+function drawProp(name, x, y, cx, cy, o = {}) {
+  const p = PROP[name]; if (!p) return;
+  const im = propImage(name); if (!im) return;
+  const s = p.img ? 2 : (p.scale || 1); const w = im.width * s, h = im.height * s;
+  const dx = Math.round(x - w / 2 - cx), dy = Math.round(y - h - cy);
+  if (dx > W || dx + w < 0 || dy > VIEW_H || dy + h < 0) return;
+  if (o.flip) { ctx.save(); ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); }
+  else ctx.drawImage(im, dx, dy, w, h);
+}
