@@ -101,23 +101,27 @@ async function templeScene() {
 }
 async function treantScene() {
   if (P.flags.ember1) return;
-  await say('', '거대한 나무뿌리가 사당을 휘감고 있다. 뿌리 끝마다 하얀 서리가 엉겨 붙어 있다.');
-  await say('썩은뿌리', '…차가워… 추워… 따뜻한 것… 내놔… 그 불씨… 나의 것…!');
+  const al = ev('altar1');
+  await heroWalk(al.x - 330); heroFace(1);
+  await say('', '사당 위에서 얼어붙은 불씨가 깜빡인다. 그 앞을 검은 말 한 마리가 지키고 있다. 갈기마다 푸른 서리가 타오른다.');
+  Snd.sfx('roar'); shake(5);
+  await say('서리갈기 악몽마', '…차가워… 추워… 따뜻한 것… 내놔… 그 불씨… 나의 것…!');
   await say(R_(), '저 불씨는 성화의 조각이야. 돌려받겠어!');
-  const r = await battle(['treant'], { bg: 'forest' });
+  const r = await battle(['treant'], { x: al.x - 80, arena: [121 * TS, 150 * TS], music: 'boss' });
   if (r !== 'win') return;
   P.flags.ember1 = 1;
-  await say('', '썩은뿌리의 몸에서 서리가 녹아내리자, 거목은 조용히 잠들 듯 움직임을 멈췄다.');
-  const al = World.ev.find(e => e.id === 'altar1'); const ax = al.x * TS + 16, ay = al.y * TS;
+  await say('', '악몽마의 갈기에서 서리가 녹아내리자, 검은 말은 조용히 잠들 듯 쓰러져 안개처럼 흩어졌다.');
+  const ax = al.x, ay = al.y - 40;
   Snd.sfx('learn');
   for (let i = 0; i < 60; i++) { emit(ax, ay, 3, { smin: 20, smax: 90, layer: 1 }); await frame(); }
   flash('#ffb02e', 0.6);
+  P.flags.igni = 1;
   await say('???', '…따뜻해. 너, 화로지기의 냄새가 나.');
   await say('이그니', '안녕! 나는 이그니. 성화에서 떨어져 나온 불씨… 「바람의 불씨」야!');
-  await say('이그니', '저 나무는 원래 사당을 지키던 착한 정령이었어. 누가 뿌린 서리 때문에 미쳐버렸던 거야.');
+  await say('이그니', '저 말은 원래 사당을 지키던 착한 정령이었어. 누가 뿌린 서리 때문에 미쳐버렸던 거야.');
   await say(R_(), '카엘이야. 성화를 꺼뜨리고, 불씨를 전부 얼리겠다고 했어.');
-  await say('이그니', '흐응… 그럼 서둘러야겠다! 다른 형제들이 느껴져. 동쪽 산 아래에서… 대지의 불씨가 울고 있어.');
-  await say('이그니', '평원 동쪽 길을 얼음이 막고 있었지? 이제 내가 있으니까 녹일 수 있어. 같이 가자, 리안!');
+  await say('이그니', '흐응… 그럼 서둘러야겠다! 다른 형제들이 느껴져. 평원 땅속 깊은 곳에서… 대지의 불씨가 울고 있어.');
+  await say('이그니', '평원 한가운데 갱도 입구를 얼음이 막고 있었지? 이제 내가 있으니까 녹일 수 있어. 같이 가자, 리안!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');

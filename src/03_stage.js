@@ -109,13 +109,15 @@ const BG_SPEC = {
   temple: { sky: '#1c1a2c', panels: ['church_bg', [[0, 160], [176, 128], [0, 160], [320, 128], [464, 80], [560, 64]], 0.5, 0] },
   room: { sky: '#241820', wall: ['tw_wall', 'dark'] },
 };
+const topCols = {};
+function layerTop(key, mode) { const k = key + mode; if (k in topCols) return topCols[k]; const im = recolor(key, mode); if (!im) return null; const c = mk(1, 1), g = c.getContext('2d'); g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return topCols[k] = d[3] > 200 ? `rgb(${d[0]},${d[1]},${d[2]})` : null; }
 function drawBG(m, cx, cy) {
   let th = m.bg || THEMES[m.theme].bg; if (th === 'plains' && m.dusk) th = 'dusk';
   const cold = m.cold && m.cold(), S = BG_SPEC[th] || BG_SPEC.town;
-  const mode = S.mode || (cold && !S.mode && (th === 'town' || th === 'plains') ? 'frost' : null);
-  ctx.fillStyle = cold && th === 'plains' ? '#c8d0dc' : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
-  const horizon = m.horizon != null ? m.horizon * TS : (m.h - 2) * TS; // world y the backgrounds stand on
-  const bottomAt = (f, lift) => Math.round(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift * 0) + lift;
+  const mode = S.mode || null;
+  ctx.fillStyle = S.layers ? (layerTop(S.layers[0][0], mode) || S.sky) : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
+  const horizon = m.horizon != null ? m.horizon * TS : (World.h - 2) * TS; // world y the backgrounds stand on
+  const bottomAt = (f, lift) => Math.round(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
     const w = im.width * 2, h = im.height * 2; const yb = bottomAt(f, lift);
@@ -127,6 +129,7 @@ function drawBG(m, cx, cy) {
       ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
     }
   }
+  if (cold && (th === 'town' || th === 'plains' || th === 'dusk')) { ctx.fillStyle = 'rgba(120,150,200,0.35)'; ctx.fillRect(0, 0, W, VIEW_H); }
   if (S.panels) {
     const [key, list, f] = S.panels, im = recolor(key, mode); if (im) {
       const total = list.reduce((a, p) => a + p[1] * 2, 0); const yb = bottomAt(f, 0);

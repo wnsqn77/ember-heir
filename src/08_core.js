@@ -41,7 +41,7 @@ function makeDialog(name, text, o = {}) {
         ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(30, y + 18, 84, 94);
         const s = this.igni ? igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1) : charSprite(this.look, 0, 0);
         if (this.igni) ctx.drawImage(s, 44, y + 28, 56, 64);
-        else { ctx.save(); ctx.beginPath(); ctx.rect(30, y + 18, 84, 94); ctx.clip(); ctx.drawImage(s, 18, y + 2, 108, 132); ctx.restore(); }
+        else { ctx.save(); ctx.beginPath(); ctx.rect(30, y + 18, 84, 94); ctx.clip(); if (!drawPortrait(this.look, 30, y + 18, 84, 94)) ctx.drawImage(s, 18, y + 2, 108, 132); ctx.restore(); }
         tx = 132;
       }
       if (this.name) { win(tx - 12, y - 30, txtW(this.name, 18) + 32, 38, { bg: 'rgba(60,24,20,0.96)' }); txt(this.name, tx + 4, y - 20, '#ffd08a', 18); }
@@ -110,6 +110,7 @@ const NPC_LOOK = {
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
 function drawNPC(e, cx, cy) {
   const L = NPC_LOOK[e.look];
+  if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(Math.round(e.x - cx), Math.round(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
   if (!L) { const s = charSprite(e.look || 'tom', e.face > 0 ? 2 : 1, 0); ctx.drawImage(s, Math.round(e.x - 18 - cx), Math.round(e.y - 44 - cy), 36, 44); return; }
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
@@ -124,7 +125,7 @@ const World = {
   load(id, sp) {
     const m = MAPS[id]; if (!m) { console.error('no map', id); return; }
     const prev = this.hero;
-    this.id = id; this.m = m; P.map = id;
+    this.id = id; this.m = m; P.map = id; if (P.flags.ember1) P.flags.igni = 1;
     const w = Math.max(...m.rows.map(r => r.length)); this.w = w; this.h = m.rows.length;
     this.grid = m.rows.map(r => (r + '.'.repeat(w)).slice(0, w).split(''));
     this.ents = []; this.mons = []; this.hits = []; this.haz = []; this.warns = []; this.drops = []; this.wt = []; this.fight = null; this.arena = null; this.shout = null;
@@ -295,6 +296,7 @@ const World = {
       else if (e.type === 'save') { drawProp(e.prop || 'campfire', e.x, e.y, cx, cy); if (Math.random() < 0.5) emit(e.x + rnd(-8, 8), e.y - 8, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, grav: -60, size: 5, lmax: 0.5 }); }
       else if (e.type === 'portal') { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { ctx.fillStyle = `rgba(${e.col || '255,140,60'},${0.18 - i * 0.04})`; ctx.beginPath(); ctx.ellipse(X, Y - 40, 22 + i * 8 + Math.sin(gameTime * 4 + i) * 3, 40 + i * 8, 0, 0, Math.PI * 2); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; }
       else if (e.prop) drawProp(e.prop, e.x, e.y, cx, cy, { flip: e.flip });
+      if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
       if (e.type === 'npc' && e.name && Math.abs(e.x - (this.hero.x + 11)) < 140 && !this.busy) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
@@ -351,6 +353,17 @@ function drawLighting(dark, lights, col = '6,4,14') {
   ctx.globalCompositeOperation = 'source-over';
 }
 
+// dialog portrait from the asset sprite: head and shoulders, scaled to fit the box
+function drawPortrait(look, x, y, w, h) {
+  const L = NPC_LOOK[look] || (HERO_LOOKS[look] ? { hero: look } : null); if (!L) return false;
+  let src, sx, sy, sw, sh, flip = false;
+  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; sx = 10; sy = 0; sw = 28; sh = 30; }
+  else { const key = npcAnimKey(look, false), man = ASSET_MAN[key]; if (!man) return false; src = recolor(key, L.mode); const bb = animBBox(key); const side = Math.max(bb.w, Math.round(bb.h * 0.6)); sx = Math.round(bb.x + bb.w / 2 - side / 2); sy = bb.y - 2; sw = side; sh = Math.round(side * h / w); flip = !!L.fl; }
+  const k = Math.min(w / sw, h / sh) | 0 || 1, dw = sw * k, dh = sh * k, dx = x + (w - dw) / 2, dy = y + 4;
+  if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, sx, sy, sw, sh, 0, 0, dw, dh); ctx.restore(); }
+  else ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+  return true;
+}
 const WorldMode = { opaque: true, update(dt) { World.update(dt); }, draw() { World.draw(); } };
 function basicSkill() { return 'firebolt'; }
 
@@ -400,6 +413,7 @@ async function battle(ids, o = {}) {
   const h = World.hero, list = [];
   const base = o.x ?? (h.x + h.w / 2 + h.face * 220);
   [].concat(ids).forEach((id, i) => { const x = base + (i - (ids.length - 1) / 2) * 70; const y = floorY(x, h.y - 40); list.push(spawnMon(id, x, y, { respawn: false, angry: 30, spawnT: 0.6 })); });
+  if (o.arena) { World.arenaFloor = floorY((o.arena[0] + o.arena[1]) / 2, h.y); for (const m of World.mons) if (m.alive && !list.includes(m) && m.x + m.w > o.arena[0] - 40 && m.x < o.arena[1] + 40) { m.alive = false; m.deadT = 9; m.respawnT = 0; } }
   const r = await fight(list, o);
   if (r === 'lose' && !o.canLose) return 'lose';
   if (!o.music) Snd.music(typeof World.m.music === 'function' ? World.m.music() : World.m.music);

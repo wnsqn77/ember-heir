@@ -219,3 +219,110 @@ MAPS.shop = {
     }),
   },
 };
+
+// ======================= LEVEL BUILDER =======================
+function level(w, h, f) {
+  const g = Array.from({ length: h }, () => Array(w).fill('.'));
+  const inb = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
+  const A = {
+    w, h,
+    ground(x0, x1, top, ch = '#') { for (let x = x0; x <= x1; x++) for (let y = top; y < h; y++) if (inb(x, y)) g[y][x] = ch; },
+    fill(x0, y0, x1, y1, ch) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) g[y][x] = ch; },
+    plat(x0, x1, y) { for (let x = x0; x <= x1; x++) if (inb(x, y)) g[y][x] = '='; },
+    ladder(x, y0, y1) { for (let y = y0; y <= y1; y++) if (inb(x, y)) g[y][x] = 'H'; },
+    put(x, y, ch) { if (inb(x, y)) g[y][x] = ch; },
+    top(x) { for (let y = 0; y < h; y++) if (g[y][x] === '#') return y; return h; },
+    on(x, ch) { A.put(x, A.top(x) - 1, ch); }, // place on the ground surface
+  };
+  f(A);
+  return g.map(r => r.join(''));
+}
+
+// ======================= EMBER PLAINS =======================
+async function meltGate(flag, line) {
+  if (P.flags.igni) await say('이그니', line);
+  Snd.sfx('melt');
+  const g = World.ents.filter(e => e.gate === flag);
+  for (let i = 0; i < 50; i++) { for (const e of g) emit(e.x + rnd(-20, 20), e.y - rnd(0, 90), 2, { cols: [...FIRE.slice(0, 4), ...ICE.slice(1, 3)], smax: 90, layer: 1 }); await frame(); }
+  P.flags[flag] = 1; flash('#ffb02e', 0.5);
+  await say('', '얼음 장벽이 녹아내렸다!');
+}
+const iceDoor = (flag, need, msgNo, line, to, sp) => ({ e: { type: 'door', gate: flag, to: [to, sp], r: 44,
+  lock: () => !!P.flags[flag],
+  locked: async () => { if (!P.flags[need]) { await say('', msgNo); return; } await meltGate(flag, line); },
+  prop: to === 'mines1' ? 'mine' : 'gate' } });
+MAPS.plains = {
+  name: '엠버 평원', theme: 'plains', bg: 'plains', music: 'field', warpOk: 1,
+  cold: () => P.flags.stolen && !P.flags.ending,
+  left: ['village', 'R'], right: ['forest', 'L'],
+  rows: level(132, 16, A => {
+    A.ground(0, 22, 12); A.ground(23, 24, 11); A.ground(25, 33, 10); A.ground(34, 35, 11);
+    A.ground(36, 41, 13); A.fill(36, 12, 41, 12, '~'); A.plat(37, 40, 9);
+    A.ground(42, 64, 12); A.plat(46, 50, 9); A.plat(53, 56, 6); A.ground(58, 64, 11);
+    A.ground(65, 72, 12); A.ground(73, 90, 11); A.plat(80, 84, 8); A.ladder(86, 8, 10); A.plat(85, 89, 7);
+    A.ground(91, 96, 13); A.fill(92, 12, 95, 12, '^'); A.plat(92, 95, 9);
+    A.ground(97, 131, 12); A.ground(110, 116, 10); A.plat(104, 108, 9);
+    A.put(1, 11, '<'); A.put(130, 11, '>');
+    A.on(8, 'N'); A.on(14, 's'); A.on(28, 'd'); A.on(45, 'c'); A.on(55, 'M'); A.put(54, 5, 'C');
+    A.on(48, 's'); A.on(62, 'd'); A.on(69, 'S'); A.on(77, 's'); A.on(88, 'K'); A.put(87, 6, 'D');
+    A.on(100, 'd'); A.on(113, 's'); A.on(122, 'd'); A.on(127, '!');
+  }),
+  mons: { s: 'slime', d: 'dog' },
+  props: [['gbush', 5, 11], ['gbush2', 18, 11], ['deadtree1', 30, 9], ['gbush', 44, 11], ['grave1', 60, 10], ['gbush2', 67, 11], ['deadtree2', 76, 10], ['gstatue', 99, 11], ['gbush', 119, 11], ['deadtree3', 124, 11]],
+  legend: {
+    'N': NPC('hermit', 'farmer', '은둔자', async () => {
+      await say('은둔자', '허허, 화로지기 견습생이로구나. 늙은이의 잔소리 하나 들어보겠나?');
+      await say('은둔자', '불꽃은 「열기」를 먹고 자란다. 불을 쓰고, 맞고, 버틸수록 열기가 쌓이지. 가득 찬 열기는 위대한 기술의 연료가 된다네.');
+      await say('은둔자', '높은 곳은 X나 Space로 뛰어오르고, 발판 위에서 ↓+점프면 아래로 내려설 수 있지. 사다리는 ↑↓로 오르내리게.');
+      await say('은둔자', '그리고 불에 강한 놈을 만나면 무작정 태우려 하지 말게. 열점을 노리든, 다른 불을 쓰든, 칼을 들든… 길은 여럿이야.');
+    }),
+    'c': SAVE({ prop: 'campfire' }),
+    'C': CHEST('pl2', 'potion', 3),
+    'D': CHEST('pl1', 'ether', 2),
+    'M': iceDoor('gateMine', 'ember1', '두꺼운 얼음이 갱도 입구를 막고 있다. 평범한 불꽃으로는 녹지 않을 것 같다…', '이 정도 얼음쯤이야! 리안, 잠깐 비켜 봐!', 'mines1', 'L'),
+    'K': iceDoor('gateSnow', 'ember2', '고갯길을 거대한 빙벽이 막고 있다. 바람의 불씨 하나로는 어림도 없어 보인다.', '대지의 힘까지 얻었으니까… 이번엔 더 크게 간다아아!', 'snow1', 'L'),
+    'S': SIGN('← 하르벤 마을    ↑ 잿불 광산 (갱도)    ↑ 북쪽 고갯길 · 서리 설원    → 속삭임 숲'),
+    '!': SIGN('이 앞 속삭임 숲. 밤에는 나무들이 속삭인다는 소문이 있다.'),
+  },
+};
+
+// ======================= WHISPERING FOREST =======================
+MAPS.forest = {
+  name: '속삭임 숲', theme: 'forest', bg: 'forest', music: 'forest', warpOk: 1,
+  left: ['plains', 'R'],
+  rows: level(150, 18, A => {
+    A.ground(0, 18, 14); A.ground(19, 23, 12); A.plat(24, 28, 10); A.ground(29, 40, 14); A.plat(31, 35, 11); A.plat(36, 40, 8);
+    A.ground(41, 44, 11); A.ground(45, 58, 14); A.fill(47, 13, 52, 13, '^'); A.plat(46, 53, 10);
+    A.ground(59, 70, 12); A.ladder(66, 6, 11); A.plat(60, 65, 6); A.plat(67, 72, 6);
+    A.ground(71, 88, 14); A.plat(74, 78, 11); A.plat(80, 85, 9); A.ground(89, 96, 12);
+    A.ground(97, 104, 15); A.fill(97, 14, 104, 14, '~'); A.plat(98, 103, 11);
+    A.ground(105, 118, 13); A.plat(108, 112, 10); A.ground(119, 121, 12);
+    A.ground(122, 149, 14); A.fill(0, 0, 149, 0, '.');
+    A.put(1, 13, '<');
+    A.on(10, 'W'); A.on(16, 'm'); A.on(26, 'x'); A.on(33, 's'); A.put(38, 7, 'C');
+    A.on(43, 'w'); A.on(56, 'x'); A.on(63, 'm'); A.put(62, 5, 'm'); A.put(70, 5, 'D');
+    A.on(76, 'w'); A.on(84, 'x'); A.on(92, 'c'); A.on(101, 'm'); A.on(107, 'w'); A.on(114, 'x');
+    A.on(117, 'n'); A.on(120, '!'); A.on(126, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
+  }),
+  mons: { m: 'moth', x: 'shroom', w: 'wolf', s: 'slime' },
+  props: [['deadtree1', 6, 13], ['gbush', 14, 13], ['deadtree3', 34, 13], ['gbush2', 50, 13], ['deadtree2', 77, 13], ['gbush', 86, 13], ['deadtree1', 112, 12], ['gstatue', 136, 13], ['grave2', 132, 13], ['grave3', 145, 13]],
+  dark: 0.25, darkCol: '4,12,10',
+  legend: {
+    'W': NPC('woodcutter', 'farmer', '나무꾼', async () => {
+      if (!P.flags.ember1) await say('나무꾼', '이봐, 조심해! 숲 끝 오래된 돌 사당 근처에서 검은 말이 날뛰는 걸 봤어! 갈기에서 푸른 서리가 피어오르더라고.');
+      else await say('나무꾼', '숲의 공기가 한결 따뜻해졌어. 네가 그 괴물 말을 달래준 거지? 고맙다!');
+    }, { w: 1 }),
+    'n': NPC('nabi', null, null, async () => {
+      Snd.sfx('talk');
+      await say('', '덤불 속에서 작은 회색 고양이가 떨고 있다. 목에 달린 방울에 「나비」라고 적혀 있다.');
+      await say('', '손바닥에 작은 불꽃을 피워 고양이를 감싸 주었다. 나비는 골골거리며 품에 안겼다.');
+      P.flags.catFound = 1; P.flags.catQ = 1; Snd.sfx('item'); toast('나비를 찾았다! 미나에게 데려다주자.');
+    }, { cond: () => !P.flags.catFound, cat: 1 }),
+    'c': SAVE({ prop: 'campfire' }),
+    'C': CHEST('f1', 'staff1'), 'D': CHEST('f2', 'potion', 3), 'E': CHEST('f3', 'ether', 2),
+    '!': SIGN('바람의 사당 — 옛 화로지기들이 세운 첫 번째 사당'),
+    'Q': TRIG(() => treantScene(), { w: 1, cond: () => !P.flags.ember1 }),
+    'A': { e: { type: 'obj', id: 'altar1', prop: 'altar', fire: () => !P.flags.ember1, fireY: 40, fireS: 1.3, fireCols: () => ICE.concat(['#fff']), talk: async () => say('', P.flags.ember1 ? '바람의 사당. 이제 고요하다.' : '사당 위에서 얼어붙은 불씨가 희미하게 깜빡인다.') } },
+    'B': { e: { type: 'sp', id: 'arena' } },
+  },
+};

@@ -75,7 +75,7 @@ Source fragments needed for the rewrite are in `wip/`.
 
 ## Remaining code work
 - [x] `08_core.js`: new side-scroller World (map format: rows with `#=H^~I.`, `<`/`>` spawn points, lowercase letters via m.mons, legend entities npc/door/portal/chest/sign/save/trig/sp/prop, m.props [[name,tx,tyBottom,flip,cond]], m.left/m.right edge exits [map, sp], m.dark, m.weather). Helpers: npcWalk/heroWalk/warpTo(map,sp)/battle(ids,o)/restSave/autoSave.
-- [~] `10_maps.js`: home, village, temple, inn and shop are done. Still to do: levels (village, home, temple, plains, forest1/2, mines1/2, lair, snow1/2, citadel1/2, throne). Reuse the old NPC dialogs and quests.
+- [~] `10_maps.js`: home, village, temple, inn, shop, plains and forest are done (`level()` builder). Still to do: levels (village, home, temple, plains, forest1/2, mines1/2, lair, snow1/2, citadel1/2, throne). Reuse the old NPC dialogs and quests.
 - [~] `03_stage.js`: switch the renderer to the Gothicvania assets. Done: `02b_assets.js` loader and recolour, plus ground and platform tiles for all 10 themes, verified with `tools/test_tiles.js` (needs `python3 -m http.server 8123` in dist/). To do: parallax drawBG from assets, image props such as houses and trees.
 - [x] `04_sprites.js`/`07_action.js`: asset-based monsters (ENEMIES[].sp), NPC_LOOK in 08_core, hero recoloured per class (HERO_LOOKS).
 - [x] `06_player.js`: P.keys hotkeys + autoKey, SAVE_KEY v2. Skill-tree binding with A/S/D/F is in 09_menus.
@@ -97,3 +97,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - Fixed: the test skip helper waits for fades.
   - TODO: dialog portraits still use the old procedural faces; switch them to NPC asset frames.
   - TODO: plains and later maps; story scenes after the temple.
+- 2nd run: the plains and forest maps play with asset parallax. The forest boss (nightmare) fight runs with 0 errors.
+  - Fixed: drawBG read map.h, so the backgrounds were invisible; it now reads World.h.
+  - Fixed: the frost recolour washed out the mountains.
+  - Fixed: monsters wandered into the boss arena.
+  - Dialog portraits now use the asset sprites.
