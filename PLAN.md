@@ -120,3 +120,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - Fixed: the lair stone door was out of reach from its spawn point.
   - Touch controls rebuilt for action play and checked on an iPhone 13 viewport (fits at 390px). The in-game help and page help now describe the action controls.
   - Indoor ceilings (temple, home, citadel, throne) draw as a dark band with a molding instead of ground tiles. The temple is 4 rows taller, so its background fills the screen.
+- 6th run (`tools/scenario_balance.js` with the in-page autoplay bot `tools/bot.js`): a fresh Lv 1 run through village → plains → forest with no stat boosts.
+  - Finding: the early game was too stingy. Lv 1 HP (42) drained fast, and 19 kills only reached Lv 3.
+  - Tuned: base HP 60 / MP 24, def 6. The XP curve is gentler (6·lv^1.5+4). Early monster EXP is up about 1.5x (spider 5, dog 6, ghost 7, swamp 11, wolf 14). Out-of-combat regen is 3% every 2 s.
+  - Checked: death → game over works. Poison never kills (it stops at 1 HP), which is by design.
+  - The forest's top sky band now fades from a dark canopy into the far layer (BG_SPEC.canopy).
+  - The bot is crude: it doesn't dodge well and gets stuck under platforms. Use it for rough numbers only.

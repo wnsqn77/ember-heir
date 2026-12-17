@@ -3,13 +3,13 @@ let P = null;
 function newPlayer() {
   return {
     name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice',
-    base: { hp: 42, mp: 20, atk: 6, mag: 10, def: 5, res: 6, spd: 7, luk: 5 },
-    hp: 42, mp: 20, sp: 0, skills: { firebolt: 1 },
+    base: { hp: 60, mp: 24, atk: 6, mag: 10, def: 6, res: 6, spd: 7, luk: 5 },
+    hp: 60, mp: 24, sp: 0, skills: { firebolt: 1 },
     inv: { potion: 2 }, eq: { wpn: 'staff0', arm: 'robe0', acc: null }, owned: {},
     flags: {}, kills: {}, keys: [null, null, null, null], map: 'home', x: null, y: null, dir: 0, steps: 0, time: 0, lastSave: 0,
   };
 }
-function expNext(lv) { return Math.floor(8 * Math.pow(lv, 1.6)) + 4; }
+function expNext(lv) { return Math.floor(6 * Math.pow(lv, 1.5)) + 4; }
 function passives() {
   const o = {};
   for (const id in P.skills) {

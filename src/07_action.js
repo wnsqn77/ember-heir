@@ -55,7 +55,7 @@ function heroUpdate(h, dt, control) {
   if (h.regenT >= 2) {
     h.regenT = 0;
     P.mp = Math.min(s.mp, P.mp + 1 + (p.mpRegen || 0) + Math.floor(s.mp * 0.02));
-    let hr = (p.regenPct || 0) * s.hp + (World.m.safe ? s.hp * 0.05 : 0) + (h.combatT > 5 ? s.hp * 0.01 : 0);
+    let hr = (p.regenPct || 0) * s.hp + (World.m.safe ? s.hp * 0.05 : 0) + (h.combatT > 5 ? s.hp * 0.03 : 0);
     if (hr > 0 && P.hp > 0) P.hp = Math.min(s.hp, P.hp + Math.max(1, Math.round(hr)));
   }
   h.combatT += dt; if (h.combatT > 8) h.heat = Math.max(0, h.heat - dt * 3);

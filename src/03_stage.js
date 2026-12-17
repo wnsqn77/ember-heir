@@ -99,7 +99,7 @@ const BG_SPEC = {
   town: { sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
   plains: { sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
   dusk: { sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
-  forest: { sky: '#1e2a2a', layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
+  forest: { sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
   graveyard: { sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
   cave: { sky: '#1a1626', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
   lair: { sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
@@ -125,6 +125,9 @@ function drawBG(m, cx, cy) {
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
     ctx.globalCompositeOperation = 'source-over';
+    if (key === S.layers[0][0] && S.canopy && yb - h > 0) { // dark canopy fading into the far layer's sky
+      const g = ctx.createLinearGradient(0, 0, 0, yb - h + 2); g.addColorStop(0, S.sky); g.addColorStop(0.55, S.sky); g.addColorStop(1, layerTop(key, mode) || S.sky); ctx.fillStyle = g; ctx.fillRect(0, 0, W, yb - h + 2);
+    }
     if (key === S.layers[0][0] && yb < VIEW_H) { // extend the far layer's bottom colour downward
       ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
     }
