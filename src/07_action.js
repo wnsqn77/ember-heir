@@ -410,9 +410,10 @@ function dropsUpdate(dt) {
 // ---------- Monsters ----------
 function spawnMon(id, x, y, o = {}) {
   const d = ENEMIES[id];
-  const spr = d.look ? charMon(d.look) : monSprite(d.art, d.pal);
-  const sc = d.scale || 2;
-  const w = Math.round(spr.n.width * sc * (d.look ? 0.6 : 0.72)), h = Math.round(spr.n.height * sc * (d.look ? 0.88 : 0.82));
+  let spr = null, sc = d.scale || 2, w, h;
+  if (d.sp && ASSET_MAN[d.sp.key]) { sc = d.sp.scale || 2; const bb = animBBox(d.sp.key); w = Math.round(bb.w * sc * 0.7); h = Math.round(bb.h * sc * 0.88); }
+  else if (d.sp && d.sp.hero) { sc = 2; w = 24; h = 70; }
+  else { spr = d.look ? charMon(d.look) : monSprite(d.art, d.pal); w = Math.round(spr.n.width * sc * (d.look ? 0.6 : 0.72)); h = Math.round(spr.n.height * sc * (d.look ? 0.88 : 0.82)); }
   const m = Object.assign({ id, d, spr, sc, w, h, x: x - w / 2, y: y - h, vx: 0, vy: 0, face: Math.random() < 0.5 ? -1 : 1, hp: d.hp, max: d.hp, alive: true, t: rnd(0, 5), aiT: rnd(0.5, 2), shotT: rnd(1, 3), hurtT: 0, stun: 0, angry: 0, respawn: true, sx: x, sy: y, inv: 0, deadT: 0, st: 'move' }, o);
   m.fly = d.ai === 'fly' || d.ai === 'float';
   m.ghost = !!d.ghost;
@@ -715,8 +716,33 @@ function monSpr(m) {
   const s = m.spr; if (m.face < 0) { if (!s.nf) { s.nf = flipH(s.n); s.wf = flipH(s.w); } return [s.nf, s.wf]; }
   return [s.n, s.w];
 }
+const whiteCache = new Map();
+function whiteOf(c) { let t = whiteCache.get(c); if (!t) { t = silhouette(c, '#ffffff'); whiteCache.set(c, t); } return t; }
+function drawMonAsset(m, cx, cy) {
+  const sp = m.d.sp, attacking = sp.atk && (m.st === 'wind' || m.st === 'cast' || m.atkAnim > 0);
+  const running = sp.run && Math.abs(m.vx) > 60;
+  const key = attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = m.sc;
+  const fi = Math.floor((attacking ? (m.atkT || m.t) : m.t) * (sp.fps || 8)) % man.n;
+  const flip = sp.fl ? m.face > 0 : m.face < 0;
+  const bx = m.x + m.w / 2 - cx, by = m.y + m.h - cy;
+  const ox = (man.fw / 2 - (bb.x + bb.w / 2)) * s * (flip ? -1 : 1) * (key === sp.key ? 1 : 0);
+  const oy = (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
+  let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
+  if (m.st === 'wind' || m.shake) x += rnd(-2, 2);
+  const a = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
+  if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(bx - m.w / 2 + 4), Math.round(by - 3), m.w - 8, 4); }
+  const flash = m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
+  if (flash) {
+    const fr = animFrame(key, fi, sp.mode); const w = man.fw * s, h = man.fh * s;
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(Math.round(x - w / 2) + (flip ? w : 0), Math.round(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
+  } else drawAnim(key, fi, x, y, { scale: s, flip, mode: sp.mode, alpha: a });
+  if (m.burn && m.alive) { const fr = animFrame(key, fi, sp.mode), w = man.fw * s, h = man.fh * s; ctx.globalAlpha = a * 0.3; ctx.save(); ctx.translate(Math.round(x - w / 2) + (flip ? w : 0), Math.round(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(tintFire(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1; }
+  if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
+}
 function drawMon(m, cx, cy) {
   if (!m.alive && (m.boss ? m.deadT > 2.2 : m.deadT > 0.4)) return;
+  if (m.d.sp && m.d.sp.key && ASSET_MAN[m.d.sp.key]) return drawMonAsset(m, cx, cy);
+  if (m.d.sp && m.d.sp.hero) { drawHeroSprite(m, cx, cy, m.d.sp.hero); if (!m.boss && m.alive && m.hp < m.max) { const bw2 = 40; bar(m.x + m.w / 2 - 20 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); } return; }
   const [n, wh] = monSpr(m);
   const sw = n.width * m.sc, sh = n.height * m.sc;
   let x = m.x + m.w / 2 - sw / 2 - cx, y = m.y + m.h - sh - cy + (m.fly ? sh * 0.1 : 0);

@@ -496,3 +496,53 @@ function icon(name, col) {
   const k = name + col; if (iconCache[k]) return iconCache[k];
   return iconCache[k] = strSprite(ICON_ART[name] || ICON_ART.star, { o: shade(col, -0.45), y: col, w: shade(col, 0.6) }, { outline: false });
 }
+
+// ---------- Hero (asset sheet assets/game/hero.png, drawn by tools/make_hero.py) ----------
+// key colours of the sheet -> per-look replacements
+const HERO_KEY = { hat0: '3a1422', hat1: '6e202c', hat2: 'a03634', band: 'd8a040', band2: 'fad678', rb0: '541822', rb1: '8a282c', rb2: 'ba463a', tr0: 'b07830', tr1: 'e8be60', cp0: '22162c', cp1: '3a2446', cp2: '543660', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
+const HERO_LOOKS = {
+  hero0: {},
+  heroA1: { hat0: '1e0e12', hat1: '3a1418', hat2: '5a2024', rb0: '4a0e10', rb1: '7a1a18', rb2: 'a82e1e', cp0: '160a0c', cp1: '2a1214', cp2: '421a1c', band: 'ffb030', band2: 'fff080' },
+  heroA2: { hat0: '120608', hat1: '2a0a0c', hat2: '481012', rb0: '3a0606', rb1: '6a0e08', rb2: 'a8200c', tr0: 'e8a020', tr1: 'fff070', cp0: '2a0a04', cp1: '5a1606', cp2: '8a2a0a', gm0: 'ff5010', gm1: 'ffd040', band: 'ffe060', band2: 'ffffff' },
+  heroB1: { hat0: '8a7a6a', hat1: 'c8bca8', hat2: 'f0e8d8', rb0: 'a89888', rb1: 'dcd2c2', rb2: 'f8f2e8', tr0: 'c89030', tr1: 'f8d060', cp0: 'a83a1a', cp1: 'd8602a', cp2: 'f08a3a' },
+  heroB2: { hat0: 'a88a4a', hat1: 'e8c870', hat2: 'fff0b0', rb0: 'c8b8a0', rb1: 'f0e8d8', rb2: 'ffffff', tr0: 'e8a020', tr1: 'fff070', cp0: 'd84a1a', cp1: 'ff8a2a', cp2: 'ffc050', gm1: 'ffffff' },
+  heroC1: { hat0: '2a2a34', hat1: '4a4a58', hat2: '7a7a8a', rb0: '2e2e3a', rb1: '4e4e5e', rb2: '7a7a8a', tr0: 'c86020', tr1: 'f0a040', cp0: '5a1a10', cp1: '8a2a14', cp2: 'b8401c' },
+  heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030' },
+  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '0a0e1a', cp1: '161e30', cp2: '243048', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
+};
+const heroSheetCache = {};
+function heroSheet(look) {
+  if (heroSheetCache[look]) return heroSheetCache[look];
+  const im = IMG.hero; if (!im) return null;
+  const rep = HERO_LOOKS[look] || {}; const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  if (Object.keys(rep).length) {
+    const map = {}; for (const k in rep) map[HERO_KEY[k]] = hexRgb('#' + rep[k]);
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const hx = ((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]).toString(16).padStart(6, '0'); const r = map[hx]; if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; } }
+    g.putImageData(d, 0, 0);
+  }
+  return heroSheetCache[look] = c;
+}
+// frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT}
+function heroFrame(h) {
+  if (h.poseT > 0 && h.pose === 'ult') return 19;
+  if (h.climb) return 16 + (Math.floor((h.anim || 0) * 6) % 2);
+  if (h.dash) return 18;
+  if (h.castT > 0) return h.castT > 0.2 ? 12 : h.castT > 0.1 ? 13 : 14;
+  if (h.hurtT > 0 || h.inv > 0.75) return 15;
+  if (!h.onGround) return h.vy < 0 ? 10 : 11;
+  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * 12) % 6;
+  return Math.floor((h.anim || 0) * 5) % 4;
+}
+const heroWhite = {};
+function drawHeroSprite(h, cx, cy, look, o = {}) {
+  const sh = heroSheet(look); if (!sh) return;
+  const fi = o.frame != null ? o.frame : heroFrame(h), flip = h.face < 0;
+  const w = 96, hh = 96, x = Math.round(h.x + h.w / 2 - cx - w / 2), y = Math.round(h.y + h.h - cy - hh + 4);
+  let src = sh;
+  if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
+  if (o.alpha != null) ctx.globalAlpha = o.alpha;
+  if (flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * 48, 0, 48, 48, 0, 0, w, hh); ctx.restore(); }
+  else ctx.drawImage(src, fi * 48, 0, 48, 48, x, y, w, hh);
+  ctx.globalAlpha = 1;
+}
