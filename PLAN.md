@@ -126,3 +126,7 @@ Source fragments needed for the rewrite are in `wip/`.
   - Checked: death → game over works. Poison never kills (it stops at 1 HP), which is by design.
   - The forest's top sky band now fades from a dark canopy into the far layer (BG_SPEC.canopy).
   - The bot is crude: it doesn't dodge well and gets stuck under platforms. Use it for rough numbers only.
+- 7th run (`tools/scenario_skills.js`, `tools/scenario_ascend.js`): all 15 active skills cast from a hotkey at max rank with the matching tier-2 class. Each deals damage (or heals or buffs), sets its cooldown and spends heat on the ultimates, with 0 errors. Class advancement at the temple brazier works for all three branches: apprentice → inferno/phoenix/blade at Lv 7, then → pyrelord/phoenixsage/dragonknight at Lv 15 + ember2, giving +2 SP each.
+  - The class picker, the class info cards and the menu hero card use the new hero sprite (they were still on the old procedural sprites).
+  - Fixed: the ascension flame effect used turn-based offsets.
+  - Fixed: the quest log and dialog directions described the old top-down map. They now match the side-view route (village → plains (mine door, north pass) → forest).

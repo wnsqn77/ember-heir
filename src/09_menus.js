@@ -2,7 +2,7 @@
 function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 function drawHeroCard(x, y, big) {
   const s = stats();
-  ctx.drawImage(charSprite(heroLook(), 0, 0), x, y, big ? 72 : 54, big ? 88 : 66);
+  { const bw = big ? 72 : 54, bh = big ? 88 : 66; ctx.save(); ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.clip(); if (!drawPortrait(heroLook(), x, y, bw, bh)) ctx.drawImage(charSprite(heroLook(), 0, 0), x, y, bw, bh); ctx.restore(); }
   const tx = x + (big ? 90 : 70);
   txt(P.name, tx, y + 2, '#ffe0a0', 22); txt(`Lv ${P.lv}  ${CLASSES[P.cls].name}`, tx, y + 30, '#d8c8e8', 18);
   txt('HP', tx, y + 56, '#ff9a9a', 16); bar(tx + 34, y + 58, 150, 10, P.hp, s.hp, '#e8504a'); txt(`${P.hp}/${s.hp}`, tx + 196, y + 53, '#fff', 16);
@@ -114,7 +114,7 @@ function makeSkillTree() {
         ['A', 'B', 'C'].forEach((b, i) => {
           const cid = { A: 'inferno', B: 'phoenix', C: 'blade' }[b], c = CLASSES[cid], x = 40 + i * 192;
           win(x, 112, 180, 340);
-          ctx.drawImage(charSprite(c.look, 0, Math.floor(gameTime * 2) % 3), x + 54, 130, 72, 88);
+          drawHeroSprite({ x: x + 90 - 11, y: 214 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: Math.floor(gameTime * 6) % 4 });
           txt(c.name, x + 90, 228, '#ffd08a', 18, 'center'); txt(c.role, x + 90, 252, '#ffb02e', 14, 'center');
           wrap(c.desc, 150, 14).slice(0, 5).forEach((l, k) => txt(l, x + 16, 278 + k * 18, '#c8b8d8', 14));
           nodes(b).filter(id => SKILLS[id].act).slice(0, 4).forEach((id, k) => { ctx.drawImage(icon(SKILLS[id].icon, SKILLS[id].col), x + 18, 376 + k * 18, 14, 14); txt(SKILLS[id].name, x + 38, 374 + k * 18, '#a898b8', 14); });
@@ -262,10 +262,10 @@ function questList() {
   const f = P.flags, q = [];
   let main;
   if (!f.stolen) main = '사원에 가서 성화 앞에서 견습의 의식을 치르자.';
-  else if (!f.ember1) main = '서쪽 「속삭임 숲」의 바람 사당에서 첫 번째 불씨를 찾자. (마을 남쪽 → 평원 서쪽)';
-  else if (!f.ember2) main = '평원 동쪽 산의 「잿불 광산」에서 대지의 불씨를 찾자. 길을 막은 얼음은 이그니가 녹일 수 있다.';
-  else if (!f.ember3) main = '평원 북동쪽 고개 너머 「서리 설원」의 서리 사당에서 마지막 불씨를 찾자.';
-  else if (!f.kaelDone) main = '설원 북쪽 「얼음 성채」로 가서 카엘을 막자.';
+  else if (!f.ember1) main = '「속삭임 숲」의 바람 사당에서 첫 번째 불씨를 찾자. (마을 동쪽 길 → 엠버 평원 → 평원 끝의 숲)';
+  else if (!f.ember2) main = '엠버 평원 중간의 갱도 입구로 「잿불 광산」에 들어가 대지의 불씨를 찾자. 입구의 얼음은 이그니가 녹일 수 있다.';
+  else if (!f.ember3) main = '엠버 평원 동쪽의 북쪽 고갯길을 넘어 「서리 설원」의 서리 사당에서 마지막 불씨를 찾자.';
+  else if (!f.kaelDone) main = '서리의 사당 너머 「얼음 성채」로 가서 카엘을 막자. 왕좌는 성채 가장 안쪽에 있다.';
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);
@@ -383,7 +383,7 @@ function pickClass() {
   return new Promise(res => {
     const ids = ['inferno', 'phoenix', 'blade'];
     const m = {
-      i: 0,
+      i: 0, pickClass: 1,
       update() {
         if (nav('left')) { this.i = (this.i + 2) % 3; Snd.sfx('cur'); }
         if (nav('right')) { this.i = (this.i + 1) % 3; Snd.sfx('cur'); }
@@ -396,7 +396,7 @@ function pickClass() {
         ids.forEach((id, i) => {
           const c = CLASSES[id], x = 20 + i * 204, sel = i === this.i;
           win(x, 60, 192, 400, { border: sel ? '#ffe066' : '#8a5a3a', bg: sel ? 'rgba(70,26,16,0.96)' : 'rgba(24,14,34,0.94)' });
-          ctx.drawImage(charSprite(c.look, 0, sel ? Math.floor(gameTime * 4) % 3 : 0), x + 60, 78, 72, 88);
+          drawHeroSprite({ x: x + 96 - 11, y: 168 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: sel ? Math.floor(gameTime * 6) % 4 : 0 });
           if (sel && Math.random() < 0.4) emit(x + 96 + rnd(-40, 40), 170, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 80, layer: 3 });
           txt(c.name, x + 96, 176, sel ? '#ffe066' : '#fff', 20, 'center');
           txt(c.role, x + 96, 204, '#ffb02e', 14, 'center');
@@ -438,7 +438,7 @@ async function ascension() {
 async function ascendFx() {
   Snd.sfx('quake'); shake(6);
   const [hx, hy] = World.heroPos();
-  for (let i = 0; i < 60; i++) { emit(hx + 16 + rnd(-20, 20), hy + 30, 6, { ang: -Math.PI / 2, spread: 0.2, smin: 150, smax: 400, lmax: 0.8, size: 10, layer: 1, grav: 0 }); await frame(); }
+  for (let i = 0; i < 60; i++) { emit(hx + rnd(-20, 20), hy - 4, 6, { ang: -Math.PI / 2, spread: 0.2, smin: 150, smax: 400, lmax: 0.8, size: 10, layer: 1, grav: 0 }); await frame(); }
   Snd.sfx('learn'); flash('#ffffff', 1); Snd.sfx('bigboom');
   await wait(0.6);
 }

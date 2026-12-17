@@ -159,7 +159,7 @@ MAPS.temple = {
 };
 async function eldaTalk() {
   const f = P.flags;
-  if (!f.ember1) await say('엘다', '서쪽… 아니, 동쪽 평원 너머 속삭임 숲이다. 마을 동쪽 길로 나가 평원을 따라 가거라.');
+  if (!f.ember1) await say('엘다', '첫 불씨는 평원 너머 속삭임 숲에 있다. 마을 동쪽 길로 나가 평원을 따라 쭉 가거라.');
   else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음도 녹일 수 있겠지.'); }
   else if (!f.ember3) await say('엘다', '북쪽 설원으로 가거라. 평원 끝 고갯길을 넘으면 된다. …나도 곧 뒤따르마.');
   if (CLASSES[P.cls].tier === 0 && P.lv >= 7) await say('엘다', '네 불꽃이 갈림길에 섰구나. 옆의 「전직의 화로」에 손을 얹어 보거라.');
