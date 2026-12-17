@@ -85,6 +85,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - [ ] `template.html`: meta description.
 - [ ] `build.py`: copy the used assets into dist.
 - [ ] HP balance tweaks. See the ENEMIES notes.
-- [ ] `CREDITS.md`
+- [x] `CREDITS.md`
+- [x] `tools/prep_assets.py` → `assets/game` (100 files + manifest.json)
 - [ ] Playwright run with screenshots. Fix any console errors.
 - [ ] Publish the artifact '잿불의 계승자' with icon "game".
