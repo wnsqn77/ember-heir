@@ -3188,7 +3188,7 @@ async function useFieldItem(id, menu) {
   if (it.kind === 'cure') { await say('', '지금은 아픈 곳이 없다.'); return; }
   if (it.kind === 'warp') {
     if (!World.m.warpOk) { await say('', '이곳에서는 귀환석이 반응하지 않는다.'); return; }
-    P.inv[id]--; Game.stack = Game.stack.filter(m => m === WorldMode); Snd.sfx('learn'); flash('#ffb02e', 0.6); await warpTo('village', 15, 21, 3); return;
+    P.inv[id]--; Game.stack = Game.stack.filter(m => m === WorldMode); Snd.sfx('learn'); flash('#ffb02e', 0.6); await warpTo('village', 'inn'); return;
   }
   if (it.kind === 'forget') {
     await say('', '망각의 물약을 마시면 배운 스킬을 모두 잊고 포인트를 돌려받는다. 마실까?');
@@ -4484,7 +4484,7 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, ascension, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, ascension, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
 
 
 }

@@ -130,3 +130,6 @@ Source fragments needed for the rewrite are in `wip/`.
   - The class picker, the class info cards and the menu hero card use the new hero sprite (they were still on the old procedural sprites).
   - Fixed: the ascension flame effect used turn-based offsets.
   - Fixed: the quest log and dialog directions described the old top-down map. They now match the side-view route (village → plains (mine door, north pass) → forest).
+- 8th run (`tools/scenario_saves.js`): save → reload page → title 「이어하기」 round-trip on all 15 maps. Each lands on the same map and position with 0 errors. (An earlier mismatch on mines2/snow2 was the test waiting too long next to a monster: knock-back or death, not a save bug.)
+  - Fixed: the return stone (귀환석) called `warpTo('village', 15, 21, 3)`, which is top-down-era coordinates. It now warps to the village inn spawn (`warpTo('village','inn')`). Verified from the forest.
+  - Regression scenarios intro/forest/mines/north/dragon/skills/ascend all pass with 0 errors.

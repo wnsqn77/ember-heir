@@ -199,7 +199,7 @@ async function useFieldItem(id, menu) {
   if (it.kind === 'cure') { await say('', '지금은 아픈 곳이 없다.'); return; }
   if (it.kind === 'warp') {
     if (!World.m.warpOk) { await say('', '이곳에서는 귀환석이 반응하지 않는다.'); return; }
-    P.inv[id]--; Game.stack = Game.stack.filter(m => m === WorldMode); Snd.sfx('learn'); flash('#ffb02e', 0.6); await warpTo('village', 15, 21, 3); return;
+    P.inv[id]--; Game.stack = Game.stack.filter(m => m === WorldMode); Snd.sfx('learn'); flash('#ffb02e', 0.6); await warpTo('village', 'inn'); return;
   }
   if (it.kind === 'forget') {
     await say('', '망각의 물약을 마시면 배운 스킬을 모두 잊고 포인트를 돌려받는다. 마실까?');
