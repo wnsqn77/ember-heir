@@ -201,12 +201,15 @@ async function giantScene() {
   Snd.sfx('learn'); flash('#bfe8ff', 0.7);
   await say('이그니', '다 모였어…! 바람, 대지, 그리고 서리. 성화의 세 조각이 전부!');
   await say('이그니', '봐, 리안! 나 엄청 멋있어졌지? 꼬리 끝이 파래!');
-  const s = stats(); P.hp = s.hp; P.mp = s.mp;
+  { const s = stats(); P.hp = s.hp; P.mp = s.mp; }
+  if (!P.flags.kaelRival) { await say('', '…갑자기 공기가 얼어붙는다. 제단 반대편에서 서리가 사람의 형체로 뭉친다.'); if (!await kaelRivalFight([89 * TS, 109 * TS], heroCX() + 240)) return; }
+  { const s = stats(); P.hp = s.hp; P.mp = s.mp; }
   await say('', '…등 뒤에서 눈 밟는 소리가 들린다.');
   const eS = { type: 'npc', id: 'eldaCome', look: 'elda', name: '엘다', x: World.hero.x - 400, y: World.hero.y + World.hero.h, face: 1, t: 0, vx: 0 };
   World.ents.push(eS); heroFace(-1);
   await npcWalk(eS, World.hero.x - 60, 90);
-  await say('엘다', '역시 여기 있었구나.');
+  await say('엘다', '역시 여기 있었구나. …이 냉기, 카엘이 다녀갔구나.');
+  await say(R_(), '네. 싸웠어요. 그런데… 누군가의 목소리가 카엘을 끌고 갔어요.');
   await say(R_(), '스승님! 마을은요? 결계는…');
   await say('엘다', '마을 사람들이 화로마다 장작을 넣으며 결계를 지키고 있다. 이 늙은이 하나 빠진다고 무너지진 않아.');
   await say('엘다', '카엘은 북쪽의 얼음 성채에 있다. 성채를 감싼 장벽은 세 불씨의 힘이라면 녹일 수 있을 게다.');
@@ -224,15 +227,23 @@ async function sirinScene() {
   await say('시린', '나는 서리골에서 가족을 잃었다. 카엘님은 그런 우리에게 처음으로 「다시는 불타지 않아도 된다」고 말해준 분이다.');
   await say(R_(), '하지만 이 눈보라 때문에 북쪽 사람들도 얼어 죽어 가고 있어요!');
   await say('시린', '…알고 있다. 그래도 나는, 카엘님을 믿는다!');
+  if (P.flags.kaelAlly) {
+    await say('카엘', '시린. 이제 그만해라.');
+    await say('시린', '카엘님…? 왜 그 화로지기 곁에…');
+    await say('카엘', '심장의 목소리를 듣지 마라. 놈이 원하는 건 구원이 아니라 우리의 슬픔이다.');
+    await say('시린', '…이미 늦었습니다. 심장이… 저를 놓아주지 않아요…! 피하세요, 카엘님!');
+  }
   si.cond = () => false;
   const r = await battle(['sirin'], { x: si.x, arena: [50 * TS, 70 * TS], music: 'boss' });
   if (r !== 'win') si.cond = null;
   if (r !== 'win') return;
   P.flags.sirinDone = 1;
-  await say('시린', '…부탁이다. 카엘님은 요즘 그분이 아니야. 저 심장이… 카엘님을…');
+  if (P.flags.kaelAlly) { await say('카엘', '…쉬어라, 시린. 끝나면 데리러 오마.'); await say('시린', '카엘님… 부디…'); }
+  else await say('시린', '…부탁이다. 카엘님은 요즘 그분이 아니야. 저 심장이… 카엘님을…');
   await say('', '시린은 쓰러진 채 왕좌로 향하는 계단을 가리켰다.');
 }
 async function kaelScene() {
+  if (P.flags.kaelAlly) return kaelThroneAlly();
   P.flags.kScene = 1;
   const k = ev('kaelK'), hrt = ev('heartE');
   const el = { type: 'npc', id: 'eldaK', look: 'elda', name: '엘다', x: World.hero.x - 40, y: World.hero.y + World.hero.h, face: 1, t: 0, vx: 0 };

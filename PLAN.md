@@ -174,3 +174,10 @@ Source fragments needed for the rewrite are in `wip/`.
   - Old saves with the removed phoenix skills get those points refunded on load, with a toast. Their hotkeys clear and the path stays B.
   - Elda's line, the quest log and the brazier text now name the four paths.
   - `scenario_skills.js` (all 6 new actives deal damage + go on cooldown), `scenario_path.js` (+ phoenix-save migration), and the full regression set all pass with 0 errors. The elite test's kill step was made deterministic.
+- 17th run (user request: rival mid-boss who later joins as a helper NPC). The arc is described in `STORY_KAEL.md` and lives in `src/11c_kael.js`.
+  - Rival fight on the snow summit right after 하르둔 (`kaelR`, HP 4600, reduced patterns).
+  - Kael is recruited at the citadel gate, where Elda delivers her withheld apology.
+  - Kael as an ally (`World.allies` kind 'kael', citadel maps only): ice lance every 2.2 s that freezes non-bosses, and a frost ward when Rian is under 30% HP.
+  - Sirin and throne scenes have ally variants; the heart is fought together.
+  - Legacy saves: past 하르둔 → rival + recruit on citadel entry; already inside the citadel → original throne fight.
+  - `scenario_kael.js` (new route to the ending), `scenario_north.js` (legacy route) and `scenario_saves.js`: 0 errors.

@@ -544,6 +544,7 @@ MAPS.citadel1 = {
       if (!P.flags.defGift) { P.flags.defGift = 1; await say('교단원', '이거라도 가져가. 카엘님을… 부디 데려와 줘.'); await give('hipotion', 2); }
     }, { face: -1 }),
   },
+  onEnter: async () => { await kaelGateScene(); },
 };
 MAPS.citadel2 = {
   name: '얼음 성채 · 내성', theme: 'ice', bg: 'citadel', music: 'citadel', warpOk: 1, dark: 0.35, darkCol: '4,8,24',
@@ -578,7 +579,7 @@ MAPS.throne = {
   legend: {
     'D': DOOR('citadel2', 'V'),
     'J': { e: { type: 'obj', id: 'heartE', prop: 'altar', fire: () => !P.flags.kaelDone, fireY: 46, fireS: 2.2, light: 160, fireCols: () => ['#ffffff', '#cfeaff', '#7ab8f0', '#3a70c0', '#20408a'], talk: async () => say('', P.flags.kaelDone ? '심장이 있던 자리에 녹은 물이 고여 있다.' : '푸르게 고동치는 거대한 얼음 심장. 보고만 있어도 손끝이 얼어붙는다.') } },
-    'K': NPC('kaelK', 'kael', '카엘', async () => {}, { cond: () => !P.flags.kaelDone, face: -1 }),
+    'K': NPC('kaelK', 'kael', '카엘', async () => {}, { cond: () => !P.flags.kaelDone && !P.flags.kaelAlly, face: -1 }),
   },
   onEnter: async () => { if (!P.flags.kaelDone) await kaelScene(); },
 };

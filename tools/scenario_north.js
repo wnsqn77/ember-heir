@@ -1,4 +1,4 @@
-// snow field -> giant -> citadel -> sirin -> throne (kael, heart) -> ending
+// Legacy route: a save already inside the citadel from before Kael's companion arc (no kaelRival/kaelAlly) keeps the original throne (Kael boss, then heart) -> ending
 module.exports = async (t) => {
   const D = f => t.ev(f);
   const aim = async () => { const d = await D(() => { const b = __dbg.World.mons.find(m => m.boss && m.alive); const h = __dbg.World.hero; return b ? Math.sign(b.x + b.w / 2 - h.x - h.w / 2) : 0; }); if (d) await t.key(d > 0 ? 'right' : 'left', 30); };
@@ -14,13 +14,7 @@ module.exports = async (t) => {
   await t.wait(500); await D(() => localStorage.clear());
   await t.key('ok'); await t.wait(300); await t.key('ok'); await t.wait(300); await t.skip(400);
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, ember2: 1, confess: 1, gateMine: 1, gateSnow: 1 }); Object.assign(d.P.base, { hp: 900, mag: 90, def: 40, res: 40 }); d.P.lv = 16; d.P.hp = 900; d.World.hero = null; d.World.load('plains', 'K'); });
-  await t.wait(600); await t.key('up'); await t.skip(100); await t.wait(1200); await t.shot('snow1_camp'); await stat('enter');
-  await D(() => { __dbg.World.hero.x = 30 * 32; }); await t.wait(500); await t.shot('snow1_brazier');
-  await D(() => { __dbg.World.hero = null; __dbg.World.load('snow2', 'L'); }); await t.wait(1000); await t.shot('snow2');
-  await D(() => { __dbg.World.hero.x = 82 * 32; }); await t.wait(300); await t.hold('right', 700); await t.skip(80); await t.wait(600);
-  await stat('giant'); await fightOut('giant'); await t.skip(300); await stat('after giant'); await t.shot('snow2_after');
-  await D(() => { __dbg.World.hero.x = 124 * 32 - 11; }); await t.wait(300); await t.key('up'); await t.skip(200); await t.wait(300); await t.key('up'); await t.skip(100); await t.wait(1200); await stat('gate'); await t.shot('citadel1');
-  await D(() => { __dbg.World.hero.x = 9 * 32; }); await t.wait(300); await t.key('up'); await t.skip(60); await t.key('cancel'); await t.skip(60);
+  await t.wait(600); await D(() => { __dbg.P.flags.ember3 = 1; });
   await D(() => { __dbg.World.hero = null; __dbg.World.load('citadel2', 'L'); }); await t.wait(1000); await t.shot('citadel2');
   await D(() => { __dbg.World.hero.x = 41 * 32; }); await t.wait(300); await t.hold('right', 700); await t.skip(80); await t.wait(600);
   await stat('sirin'); await fightOut('sirin'); await t.skip(200); await stat('after sirin');
