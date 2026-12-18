@@ -135,13 +135,13 @@ const isBlade = () => CLASSES[P.cls].branch === 'C';
 function tryCast(id) {
   const h = World.hero; if (!id || h.dead || h.dash || h.climb) return;
   const sk = SKILLS[id], r = skillRank(id); if (!sk || !r) return;
-  if (h.cd[id] > 0) return;
+  if (h.cd[id] > 0) { if (!sk.basic) SLOT.busy[id] = gameTime; return; } // UI: shake the slot
   if (sk.basic) { if (h.castT > 0.08) return; }
   else if (h.castT > 0.12) return;
   const mp = sk.mp(r);
   if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
-  P.mp -= mp; h.cd[id] = sk.cd(r) * (sk.basic ? 1 : 1 - (stats().p.cdr || 0)); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
+  SLOT.press[id] = gameTime; P.mp -= mp; h.cd[id] = sk.cd(r) * (sk.basic ? 1 : 1 - (stats().p.cdr || 0)); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   skillPrep(id); // visual: gather → release ring (no delay added)
@@ -150,8 +150,9 @@ function tryCast(id) {
 function quickPotion(kind) {
   const s = stats(), order = kind === 'hp' ? ['potion', 'hipotion', 'megapotion', 'elixir'] : ['ether', 'hiether', 'elixir'];
   const full = kind === 'hp' ? P.hp >= s.hp : P.mp >= s.mp;
+  SLOT.press['pot_' + kind] = gameTime;
   if (full) { floatW(heroCX(), World.hero.y - 14, kind === 'hp' ? 'HP 가득' : 'MP 가득', '#ccc', 16); return; }
-  const id = order.find(k => P.inv[k] > 0); if (!id) { floatW(heroCX(), World.hero.y - 14, '물약 없음', '#ccc', 16); Snd.sfx('bad'); return; }
+  const id = order.find(k => P.inv[k] > 0); if (!id) { SLOT.busy['pot_' + kind] = gameTime; floatW(heroCX(), World.hero.y - 14, '물약 없음', '#ccc', 16); Snd.sfx('bad'); return; }
   useItemNow(id);
 }
 function useItemNow(id) {
@@ -938,25 +939,20 @@ function drawHUD() {
   for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawPixIcon(ic, [col], bx, Y + 56); bx += 16; }
   if (h.st.slow) { drawPixIcon('flake', ['#82b6e2'], bx, Y + 56); bx += 16; }
   if (h.st.poison) { drawPixIcon('drop', ['#8cae52'], bx, Y + 56); bx += 16; }
-  // skills + potions, bottom-right
-  const sz = 36, by = H - sz - 12, x0 = W - 12 - (4 * (sz + 4) + 2 * (28 + 4)) + 4;
+  // skills + potions, bottom-right: [E] | A S D F | Q W  (SKILL_UI_LOG.md §1)
+  const sz = SLOT_SZ, by = H - sz - 12, gap = 4, grp = 12;
+  const xQ = W - 12 - 2 * sz - gap, x0 = xQ - grp - (4 * sz + 3 * gap);
   let hover = null;
   const inSlot = x => Input.mx >= x && Input.mx < x + sz && Input.my >= by && Input.my < by + sz;
   for (let i = 0; i < 4; i++) {
-    const x = x0 + i * (sz + 4);
+    const x = x0 + i * (sz + gap);
     drawSkillSlot(i, x, by);
     if (inSlot(x)) hover = P.keys[i];
   }
   const ws = weaponSkill();
-  if (ws) { const x = x0 - sz - 10; drawSkillSlot(-1, x, by, { id: ws, key: 'E', wpn: 1 }); if (inSlot(x)) hover = ws; }
+  if (ws) { const x = x0 - grp - sz; drawSkillSlot(-1, x, by, { id: ws, key: 'E', wpn: 1 }); if (inSlot(x)) hover = ws; }
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
-  [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => { // potion slots: same frame + key tab as the skills
-    const x = x0 + 4 * (sz + 4) + i * 32, yy = by + 8;
-    nine('dim', x, yy, 28, 28);
-    ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 8, yy + 8); ctx.globalAlpha = 1;
-    ctx.fillStyle = UI.ink; ctx.fillRect(x, yy, 12, 14); mini(k, x + 3, yy + 2, id ? UI.text : UI.dim, { shadow: false });
-    mini(id ? P.inv[id] : 0, x + 26, yy + 18, id ? UI.text : '#c63a34', { align: 'right' });
-  });
+  [[hp, 'Q', '#c63a34', 'hp'], [mpi, 'W', '#4a7eb6', 'mp']].forEach(([id, k, col, kind], i) => drawPotionSlot(xQ + i * (sz + gap), by, id, k, col, kind));
   drawUltBanner();
   if (hover && !World.busy) drawSkillTip(hover, W - 12, by - 8);
 }
@@ -971,10 +967,11 @@ function drawUltBanner() {
   for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? u.col : UI.panel; ctx.fillRect(R2((t * 900 + i * 120) % (W + 80) - 80), yy + 8 + (i % 3) * 12, 40, 2); } // speed lines
   txt(u.name, tx, yy + 6, t < 0.1 ? UI.text : UI.accent, 36, 'center', true, true);
 }
-// ---------- skill slot: clockwise cooldown sweep, seconds, ready flash, red tint/shake when short of MP or heat ----------
-const SLOT = { prev: {}, ready: {}, deny: {}, cast: {}, cdPrev: {} };
-const SWEEP = (() => { const a = []; for (let cy = 0; cy < 12; cy++) for (let cx = 0; cx < 12; cx++) { let ang = Math.atan2(cx - 5.5, -(cy - 5.5)); if (ang < 0) ang += Math.PI * 2; a.push([cx, cy, ang / (Math.PI * 2)]); } return a; })();
-const redIcon = {}, whiteIcon = {};
+// ---------- skill slots (SKILL_UI_LOG.md §1): bevel frame, dark well, corner key, sweep, 0.1-0.2 s feedback ----------
+const SLOT_SZ = 38;
+const SLOT = { prev: {}, ready: {}, deny: {}, busy: {}, press: {} };
+// 17x17 sweep cells (2px each) over the 34px icon: angle from 12 o'clock, clockwise, 0..1
+const SWEEP = (() => { const a = []; for (let cy = 0; cy < 17; cy++) for (let cx = 0; cx < 17; cx++) { let ang = Math.atan2(cx - 8, -(cy - 8)); if (ang < 0) ang += Math.PI * 2; a.push([cx, cy, ang / (Math.PI * 2)]); } return a; })();
 function slotState(id) {
   const h = World.hero, sk = SKILLS[id], r = skillRank(id);
   const cd = h.cd[id] || 0, tot = sk.cd(r) || 1, lackMp = P.mp < sk.mp(r), lackHeat = !!sk.ult && h.heat < 100;
@@ -982,55 +979,69 @@ function slotState(id) {
   const pv = SLOT.prev[id] || 0; if (pv > 0 && cd <= 0 && pv <= tot + 0.01 && tot >= 0.8 && !(SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.7)) SLOT.ready[id] = gameTime; SLOT.prev[id] = cd;
   return { sk, r, cd, tot, lack: lackMp || lackHeat, lackHeat };
 }
+// centred text with a full 2px ink outline (readable over a bright icon)
+function txtInk(str, cx, y, col, size) {
+  setFont(size); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; const x = R2(cx - ctx.measureText(str).width / 2);
+  ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2], [-2, 2], [2, -2]]) ctx.fillText(str, x + dx, y + dy);
+  ctx.fillStyle = col; ctx.fillText(str, x, y);
+}
+const since = t => t != null ? gameTime - t : 9;
+// frame: dark well, 1 art-px bevel (light top/left, ink bottom/right); `edge` overrides the light edge (ready flash)
+function slotFrame(x, y, sz, edge, bottom) {
+  ctx.fillStyle = UI.panel; ctx.fillRect(x, y, sz, sz);
+  ctx.fillStyle = edge || UI.frame; ctx.fillRect(x, y, sz, 2); ctx.fillRect(x, y, 2, sz);
+  ctx.fillStyle = bottom || UI.ink; ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x + sz - 2, y, 2, sz);
+  if (edge) { ctx.fillStyle = edge; ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x + sz - 2, y, 2, sz); }
+}
+function slotKey(x, y, key, col) { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 10, 14); mini(key, x + 2, y + 2, col, { shadow: false }); }
+// 90% press squash (0.12 s) + left/right shake on a blocked press (0.18 s)
+function slotXform(x, y, sz, pressT, blockT, draw) {
+  if (blockT < 0.18) x += [2, -2, 2, -2, 0][Math.floor(blockT / 0.04)] || 0;
+  if (pressT < 0.12) { ctx.save(); ctx.translate(x + sz / 2, y + sz / 2); ctx.scale(0.9, 0.9); draw(-sz / 2, -sz / 2); ctx.restore(); }
+  else draw(x, y);
+}
 function drawSkillSlot(i, x, y, o = {}) {
-  const sz = 36, id = o.id || P.keys[i], key = o.key || 'ASDF'[i];
-  const den = id && SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.25;
-  if (den) x += Math.floor(gameTime * 40) % 2 ? 2 : -2; // shake when pressed without enough MP/heat
-  nine(o.sel ? 'sel' : 'dim', x, y, sz, sz);
-  if (id && skillRank(id)) {
-    const st = slotState(id), ic = skillIcon(id), ix = x + 6;
-    if (st.cd > 0 && (SLOT.cdPrev[id] || 0) <= 0) SLOT.cast[id] = gameTime; SLOT.cdPrev[id] = st.cd; // fired just now
-    const ct = SLOT.cast[id] != null ? gameTime - SLOT.cast[id] : 9, iy = y + 6 + (ct < 0.1 ? 2 : 0);
-    ctx.drawImage(ic, ix, iy, 24, 24);
-    if (st.lack) { // red wash over the icon: can't afford it right now
-      if (!redIcon[id]) redIcon[id] = silhouette(ic, '#8e2230');
-      ctx.globalAlpha = 0.66; ctx.drawImage(redIcon[id], ix, iy, 24, 24); ctx.globalAlpha = 1;
-    }
-    if (st.cd > 0 && st.tot >= 0.8) { // dark sector that shrinks clockwise from 12 o'clock
-      const done = 1 - st.cd / st.tot; ctx.fillStyle = 'rgba(13,10,20,0.72)';
+  const sz = SLOT_SZ, id = o.id || P.keys[i], key = o.key || 'ASDF'[i];
+  const has = id && skillRank(id);
+  const blockT = has ? Math.min(since(SLOT.deny[id]), since(SLOT.busy[id])) : 9, pressT = has ? since(SLOT.press[id]) : 9;
+  slotXform(x, y, sz, pressT, blockT, (x, y) => {
+    if (!has) { slotFrame(x, y, sz); slotKey(x, y, key, '#4e4264'); return; }
+    const st = slotState(id), readyT = since(SLOT.ready[id]);
+    slotFrame(x, y, sz, readyT < 0.15 ? UI.accent : blockT < 0.18 ? '#c63a34' : null, o.wpn ? rarOf(P.eq.wpn).col : null);
+    const ix = x + 2, iy = y + 2;
+    drawSkillIcon(id, ix, iy);
+    if (st.cd > 0 && st.tot >= 0.8) { // ink cover that clears clockwise from 12 o'clock
+      const done = 1 - st.cd / st.tot; ctx.fillStyle = 'rgba(13,10,20,0.66)';
       for (const [cx, cy, a] of SWEEP) if (a >= done) ctx.fillRect(ix + cx * 2, iy + cy * 2, 2, 2);
-      // the hand: a bright cell on the sweep edge
-      const ang = done * Math.PI * 2, hx = Math.round(5.5 + Math.sin(ang) * 5), hy = Math.round(5.5 - Math.cos(ang) * 5);
-      ctx.fillStyle = UI.accent; ctx.fillRect(ix + hx * 2, iy + hy * 2, 2, 2);
-      if (st.cd >= 1) txt(String(Math.ceil(st.cd)), x + sz / 2, y + 6, UI.text, 20, 'center');
+      if (st.cd <= 3) txtInk(String(Math.ceil(st.cd)), x + sz / 2, y + 9, UI.text, 20);
+    } else if (st.lack) { // can't afford: dimmed icon + one red corner dot
+      ctx.fillStyle = 'rgba(13,10,20,0.66)'; ctx.fillRect(ix, iy, 34, 34);
+      ctx.fillStyle = '#c63a34'; ctx.fillRect(x + sz - 8, y + sz - 8, 4, 4);
     }
-    const rt = SLOT.ready[id] != null ? gameTime - SLOT.ready[id] : 9;
-    if (rt < 0.3) { // ready: white pop, then a frame blink and a corner glint
-      if (rt < 0.1) { if (!whiteIcon[id]) whiteIcon[id] = silhouette(ic, UI.text); ctx.drawImage(whiteIcon[id], ix, iy, 24, 24); }
-      nine('sel', x, y, sz, sz); ctx.drawImage(ic, ix, iy, 24, 24);
-      pxStar(x + sz - 6, y + 6, rt < 0.15 ? 6 : 4, UI.text);
-    }
-    if (st.sk.ult && !st.lackHeat && st.cd <= 0 && Math.floor(gameTime * 4) % 2) { nine('sel', x, y, sz, sz); ctx.drawImage(ic, ix, iy, 24, 24); }
-    if (ct < 0.08) { nine('sel', x, y, sz, sz); if (!whiteIcon[id]) whiteIcon[id] = silhouette(ic, UI.text); ctx.drawImage(whiteIcon[id], ix, iy, 24, 24); }
-    if (st.sk.act && !st.sk.basic && st.sk.mp(st.r) > 0) mini(st.sk.mp(st.r), x + sz - 3, y + sz - 9, P.mp < st.sk.mp(st.r) ? '#ef6a3a' : '#82b6e2', { align: 'right' }); // MP cost tag
-    if (den) { ctx.fillStyle = '#c63a34'; ctx.fillRect(x, y, sz, 2); ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x, y, 2, sz); ctx.fillRect(x + sz - 2, y, 2, sz); }
-  }
-  // hotkey tab in the top-left corner
-  ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 12, 14); mini(key, x + 3, y + 2, id ? (o.wpn ? rarOf(P.eq.wpn).col : UI.text) : UI.dim, { shadow: false });
-  if (o.wpn) { ctx.fillStyle = rarOf(P.eq.wpn).col; ctx.fillRect(x + 4, y + sz - 4, sz - 8, 2); } // weapon-skill slot: rarity stripe along the bottom
+    slotKey(x, y, key, o.wpn ? rarOf(P.eq.wpn).col : UI.text);
+  });
+}
+function drawPotionSlot(x, y, id, key, col, kind) {
+  const sz = SLOT_SZ;
+  slotXform(x, y, sz, since(SLOT.press['pot_' + kind]), since(SLOT.busy['pot_' + kind]), (x, y) => {
+    slotFrame(x, y, sz);
+    drawSkillIcon('pot_' + kind, x + 2, y + 2, id ? 1 : 0.33);
+    mini(id ? P.inv[id] : 0, x + sz - 4, y + sz - 12, id ? UI.text : '#c63a34', { align: 'right' });
+    slotKey(x, y, key, id ? UI.text : '#4e4264');
+  });
 }
 // tooltip box anchored at its bottom-right corner (ax, ay)
 function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
   const sk = SKILLS[id], r = Math.max(1, skillRank(id));
   const lines = wrap(sk.desc(r), w - 24, 20).slice(0, maxL);
-  const hh = 16 + 24 + 24 + lines.length * 24 + 8, x = R4(ax - w), y = R4(ay - hh);
+  const hh = 56 + lines.length * 24 + 8, x = R4(ax - w), y = R4(ay - hh);
   win(x, y, w, hh);
-  ctx.drawImage(skillIcon(id), x + 12, y + 12, 24, 24);
-  txt(sk.name, x + 44, y + 12, UI.accent, 20);
-  if (sk.wsk) txt('무기 기술', x + w - 12, y + 12, rarOf(P.eq.wpn).col, 20, 'right'); else txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 12, UI.dim, 20, 'right');
+  drawSkillIcon(id, x + 10, y + 8);
+  txt(sk.name, x + 52, y + 8, UI.accent, 20);
+  if (sk.wsk) txt('무기 기술', x + w - 12, y + 8, rarOf(P.eq.wpn).col, 20, 'right'); else txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 8, UI.dim, 20, 'right');
   const meta = sk.act ? `MP ${sk.mp(r)}  ·  대기 ${(+sk.cd(r).toFixed(1))}초${sk.ult ? '  ·  열기 100' : ''}` : '지속 효과';
-  txt(meta, x + 12, y + 40, UI.dim, 20);
-  lines.forEach((L, k) => txt(L, x + 12, y + 64 + k * 24, UI.text, 20));
+  txt(meta, x + 52, y + 30, UI.dim, 20);
+  lines.forEach((L, k) => txt(L, x + 12, y + 56 + k * 24, UI.text, 20));
 }
 function drawBossBar() {
   const F = World.fight; if (!F || !F.boss) return; const m = F.boss; if (!m.alive && m.deadT > 1) return;

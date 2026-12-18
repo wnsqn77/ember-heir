@@ -12,17 +12,18 @@ OUT = 'assets/game/skill_icons.png'
 INK = (13, 10, 20, 255)
 # skill id -> pack icon (chosen for name + effect; see SKILL_UI_LOG.md §2)
 MAP = {
-    'firebolt': 'S_Fire01', 'mana': 'S_Magic02', 'ignite': 'S_Fire03', 'focus': 'S_Light01',
-    'fireball': 'S_Axe01', 'flamewall': 'S_Fire02', 'absorb': 'S_Magic04', 'surge': 'S_Buff08',
-    'scorch': 'S_Fire04', 'amp': 'S_Fire08', 'storm': 'S_Thunder07', 'hotspot': 'S_Thunder03',
+    'firebolt': 'S_Fire03', 'mana': 'S_Magic02', 'ignite': 'S_Fire08', 'focus': 'S_Light01',
+    'fireball': 'S_Fire01', 'flamewall': 'S_Fire02', 'absorb': 'S_Magic04', 'surge': 'S_Buff08',
+    'scorch': 'S_Fire04', 'amp': 'S_Thunder03', 'storm': 'S_Thunder07', 'hotspot': 'S_Axe01',
     'meteor': 'S_Fire05', 'overload': 'S_Thunder02', 'sunfall': 'S_Light02',
     'rekindle': 'S_Holy03', 'purify': 'S_Holy02', 'holyfire': 'S_Holy08', 'feather': 'S_Fire07',
     'grace': 'S_Holy09', 'blessing': 'S_Holy04', 'descent': 'S_Shadow07',
     'flameblade': 'S_Sword01', 'ashguard': 'S_Buff14', 'breath': 'S_Dagger04', 'counter': 'S_Sword06',
     'dance': 'S_Magic08', 'scales': 'S_Sword08', 'release': 'S_Sword16',
-    'w_lava': 'S_Fire06', 'w_volcano': 'S_Earth05', 'w_dragoncut': 'S_Sword10', 'w_backdraft': 'S_Physic01',
+    'w_lava': 'S_Thunder06', 'w_volcano': 'S_Earth04', 'w_dragoncut': 'S_Sword10', 'w_backdraft': 'S_Physic01',
     'w_wing': 'S_Holy05', 'w_fangrush': 'S_Dagger02', 'w_ignar': 'S_Light04', 'w_claw': 'S_Dagger03',
     'w_oath': 'S_Sword05', 'w_rush': 'S_Magic10',
+    'pot_hp': 'P_Red01', 'pot_mp': 'P_Blue01',   # quick-potion slots share the frame and the pack
 }
 lum = lambda c: c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
 def half(im):

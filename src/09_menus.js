@@ -175,11 +175,11 @@ function makeSkillTree() {
         const can = canLearn(id).ok, sel = id === this.sel, locked = !can && r === 0;
         const pulse = can && Math.floor(gameTime * 3) % 2;
         nine(r >= s.max ? 'sel' : r > 0 || pulse ? 'panel' : 'dim', x, y, 40, 40);
-        if (r > 0 && r < s.max) { ctx.fillStyle = UI.accent; ctx.fillRect(x + 4, y + 34, R2(32 * r / s.max), 2); } // rank bar along the bottom edge
+        if (r > 0 && r < s.max) { ctx.fillStyle = UI.accent; ctx.fillRect(x + 4, y + 40, R2(32 * r / s.max), 2); } // rank bar along the bottom edge
         if (pulse && r === 0) { ctx.fillStyle = UI.accent; ctx.fillRect(x, y, 40, 2); ctx.fillRect(x, y + 38, 40, 2); ctx.fillRect(x, y, 2, 40); ctx.fillRect(x + 38, y, 2, 40); }
-        ctx.globalAlpha = locked ? 0.35 : 1; ctx.drawImage(skillIcon(id), x + 8, y + 8, 24, 24); ctx.globalAlpha = 1;
-        if (!s.act) { ctx.fillStyle = UI.dim; ctx.fillRect(x + 4, y + 4, 4, 4); } // passive marker
-        if (this.learnId === id && gameTime - this.learnT < 0.2) { ctx.drawImage(silhouette(skillIcon(id), UI.text), x + 8, y + 8, 24, 24); }
+        drawSkillIcon(id, x + 3, y + 3, locked ? 0.33 : 1);
+        if (!s.act) { ctx.fillStyle = UI.ink; ctx.fillRect(x + 30, y + 30, 8, 8); ctx.fillStyle = UI.dim; ctx.fillRect(x + 32, y + 32, 4, 4); } // passive marker
+        if (this.learnId === id && gameTime - this.learnT < 0.2) { { const ic = skillIcon(id); ctx.drawImage(silhouette(ic, UI.text), x + 3, y + 3, ic.width * 2, ic.height * 2); } }
         mini(`${r}/${s.max}`, x + 20, y + 48, r > 0 ? UI.accent : UI.dim, { align: 'center' });
         if (sealedWhy(id)) { // sealed forever: dark wash + red cross (it shatters in when it happens)
           const k = this.sealId === id ? Math.min(1, (gameTime - this.sealT) / 0.25) : 1;
@@ -196,8 +196,8 @@ function makeSkillTree() {
       // detail panel
       const s = SKILLS[this.sel], r = skillRank(this.sel), y0 = 316;
       win(16, y0, W - 32, H - y0 - 16);
-      ctx.drawImage(skillIcon(this.sel), 32, y0 + 14, 24, 24);
-      txt(s.name, 64, y0 + 12, UI.accent, 24);
+      drawSkillIcon(this.sel, 28, y0 + 10);
+      txt(s.name, 72, y0 + 12, UI.accent, 24);
       const c = canLearn(this.sel);
       if (this.errT) txt(this.err, W - 32, y0 + 16, Math.floor(this.errT * 8) % 2 || this.errT < 1 ? '#ef6a3a' : UI.text, 20, 'right'); // feedback lives in the panel, never over the nodes
       else txt(c.ok ? (sealsOnLearn(this.sel) ? 'Z 배우기 · 택1' : 'Z 배우기 (SP 1)') : c.why, W - 32, y0 + 16, c.ok ? UI.accent : '#ef6a3a', 20, 'right');
@@ -210,7 +210,7 @@ function makeSkillTree() {
         const cs = SKILLS[this.confirm], lost = sealsOnLearn(this.confirm) || [];
         ctx.fillStyle = 'rgba(13,10,20,0.7)'; ctx.fillRect(0, 0, W, H);
         win(80, 140, W - 160, 168, { border: 'sel' });
-        ctx.drawImage(skillIcon(this.confirm), 100, 160, 24, 24); txt(`${jo(cs.name, '을', '를')} 배우면`, 132, 160, UI.accent, 24);
+        drawSkillIcon(this.confirm, 96, 154); txt(`${jo(cs.name, '을', '를')} 배우면`, 140, 160, UI.accent, 24);
         txt(jo(lost.join(', '), '이', '가'), W / 2, 200, '#ef6a3a', 20, 'center');
         txt('영원히 닫힌다. 되돌릴 수 없다.', W / 2, 228, UI.text, 20, 'center');
         txt('Z 배운다   ·   X 그만둔다', W / 2, 268, UI.dim, 20, 'center');
@@ -295,7 +295,7 @@ function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (
   } else if (e.slot === 'wpn') { txt('고유 효과 없음', x + 14, yy + 2, '#4e4264', 20); yy += 28; }
   if (e.ws) {
     const sk = SKILLS[e.ws];
-    ctx.drawImage(skillIcon(e.ws), x + 14, yy + 2, 24, 24); txt(`E · ${sk.name}`, x + 46, yy + 2, UI.accent, 20);
+    drawSkillIcon(e.ws, x + 12, yy - 4); txt(`E · ${sk.name}`, x + 54, yy + 2, UI.accent, 20);
     mini(`MP${sk.mp(1)} ${sk.cd(1)}S`, x + w - 14, yy + 8, UI.dim, { align: 'right' });
     const room = Math.max(1, Math.floor((y + hh - 8 - (yy + 30)) / 22));
     wrap(sk.desc(1), w - 28, 20).slice(0, room).forEach((L, i) => txt(L, x + 14, yy + 30 + i * 22, UI.text, 20));

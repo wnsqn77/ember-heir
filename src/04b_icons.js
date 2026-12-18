@@ -79,7 +79,21 @@ const SKILL_RAMP = {
   w_ignar: ['#fffaf0', '#ffe070', '#ffa630', '#8e2230'], w_rush: ['#ffe070', '#ef6a3a', '#bf9058', '#4e4264'],
 };
 const skIconCache = {};
-function skillIcon(id) { return skIconCache[id] || (skIconCache[id] = iconFrom(SKILL_ICON[id], SKILL_RAMP[id])); }
+// skill icons: 17x17 art-px cells from assets/game/skill_icons.png (7Soul1 CC0 pack, built by tools/make_skill_icons.py);
+// the old 10x10 string icons stay as a fallback if the sheet is missing
+const SKICON_IDS = ['firebolt', 'mana', 'ignite', 'focus', 'fireball', 'flamewall', 'absorb', 'surge', 'scorch', 'amp', 'storm', 'hotspot', 'meteor', 'overload', 'sunfall', 'rekindle', 'purify', 'holyfire', 'feather', 'grace', 'blessing', 'descent', 'flameblade', 'ashguard', 'breath', 'counter', 'dance', 'scales', 'release', 'w_lava', 'w_volcano', 'w_dragoncut', 'w_backdraft', 'w_wing', 'w_fangrush', 'w_ignar', 'w_claw', 'w_oath', 'w_rush', 'pot_hp', 'pot_mp'];
+function skillIcon(id) {
+  if (skIconCache[id]) return skIconCache[id];
+  const i = SKICON_IDS.indexOf(id), sh = typeof IMG !== 'undefined' && IMG.skicons;
+  if (i < 0 || !sh) return iconFrom(SKILL_ICON[id] || SKILL_ICON.firebolt, SKILL_RAMP[id] || SKILL_RAMP.firebolt); // not cached: sheet may load later
+  const c = mk(17, 17); c.getContext('2d').drawImage(sh, i * 17, 0, 17, 17, 0, 0, 17, 17);
+  return skIconCache[id] = c;
+}
+// every skill icon is drawn at the 2x art grid: 17 art px -> 34 screen px (old fallback icons 10/12 px -> 20/24)
+function drawSkillIcon(id, x, y, alpha = 1) {
+  const ic = skillIcon(id); if (alpha !== 1) ctx.globalAlpha = alpha;
+  ctx.drawImage(ic, R2(x), R2(y), ic.width * 2, ic.height * 2); if (alpha !== 1) ctx.globalAlpha = 1;
+}
 // ---------- Weapon icons: one silhouette per weapon kind, coloured per weapon ----------
 const WPN_SHAPE = {
   staff: [".......00.", "......0110", "......0110", ".......00.", "......2...", ".....2....", "....2.....", "...2......", "..3.......", ".3........"],
