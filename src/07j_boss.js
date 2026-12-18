@@ -147,7 +147,7 @@ function goalLine() {
     hud0();
     if (World.busy || (World.fight && World.fight.boss) || !World.hero || Game.top() !== WorldMode) return;
     let s = goalLine(); if (!s) return;
-    while (s.length > 4 && txtW(s, 20) > 520) s = s.slice(0, -2) + '…';
+    while (s.length > 4 && txtW(s, 20) > 440) s = s.slice(0, -2) + '…';
     const tw = txtW(s, 20); ctx.fillStyle = UI.ink; ctx.fillRect(12, 60, tw + 32, 28);
     ctx.fillStyle = UI.accent; ctx.fillRect(18, 70, 6, 8); txt(s, 30, 64, UI.text, 20);
   };

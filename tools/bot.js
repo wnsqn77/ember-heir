@@ -26,7 +26,10 @@ module.exports = function install() {
       if (d.World.haz && d.World.haz.some(o => Math.abs(o.x + o.w / 2 - hx) < 90 && Math.abs(o.y - h.y) < 120) && Math.random() < 0.3) tap('jump');
     } else {
       press('left', false); press('right', true);
-      if (Math.abs(h.x - B.lastX) < 3) { B.stuck += 0.1; if (B.stuck > 0.4) { d.pressKey('jump'); setTimeout(() => d.releaseKey('jump'), 300); B.stuck = 0; } } else B.stuck = 0;
+      // ladders: once on one, climb up and off (the tunnels under the fields return to the surface by ladder)
+      press('up', !!h.climb || (B.longStuck > 1.5 && B.longStuck < 4));
+      if (Math.abs(h.x - B.lastX) < 3) { B.stuck += 0.1; B.longStuck = (B.longStuck || 0) + 0.1; if (B.stuck > 0.4) { d.pressKey('jump'); setTimeout(() => d.releaseKey('jump'), 300); B.stuck = 0; } } else { B.stuck = 0; B.longStuck = 0; }
+      if (B.longStuck > 12) { B.rescues = (B.rescues || 0) + 1; B.log.push('stuck at ' + W.id + ' x' + Math.round(h.x / 32)); h.y = 2 * 32; h.vy = 0; B.longStuck = 0; } // logged, so a real dead end shows up in the run
       B.lastX = h.x;
     }
   }, 100);

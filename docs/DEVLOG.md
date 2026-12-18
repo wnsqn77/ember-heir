@@ -290,3 +290,10 @@ Source fragments needed for the rewrite are in `wip/`.
   - Regression: explore, char, skillui, newskills, saves, boss, fxv2, quests2, pacing, path, mines, north, bounty, content, kaelrun, layers, dragon, worldmap, trial, forest, skills all ran with 0 console errors.
   - Balance bot from a fresh save: Lv5 after about 4 minutes and 22 kills. The bot then got stuck on the plains tunnel ladder (x 84): it climbs up and down forever. This is a gap in `tools/bot.js`, which knows nothing about ladders; it is not a game bug. Fix the bot next.
   - Boss scenario: groggy after about 30 hits, the phase change clears hazards, and the record is saved (`P.bossRec`).
+- 26th run (2026-12-18 night): main quests M1–M4 (`src/10h_mainq.js`), goal line capped at 440 px, bot ladder handling.
+  - M1 「갱도 인장」: the plains mine gate also needs the seal from the ash path's lower tunnel (fight 3). M2 「세 봉화」: the pass ice wall needs three beacons (plains, forest, ash path).
+  - M3 「교단 집행자」: the citadel wall needs the executor's sigil. New map `execvault` (32×14) behind a door at snow2 (110,13); boss `executor` uses Sirin's patterns, HP 3200.
+  - M4 「감옥의 서리골 사람들」: after Sirin, free three prisoners in citadel1's lower jail (x 32, 78, 108) before the throne door opens. Two more fixed elites there.
+  - Old saves that already opened a gate skip that step.
+  - Regression: mainq, mainq2, mines, north, path, explore, saves, layers, worldmap, quests2, kaelrun all ran with 0 console errors.
+  - The balance bot was not re-run this hour.
