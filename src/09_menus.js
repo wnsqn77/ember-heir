@@ -89,7 +89,7 @@ function makeStatus() {
 }
 // ---------- Skill tree ----------
 function makeSkillTree() {
-  const tabs = () => ['base', 'A', 'B', 'C'];
+  const tabs = () => ['base', ...TREE_ORDER];
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
   const NX = c => 60 + c * 120, NY = r => 76 + r * 56; // 40px nodes on a 4px grid; rank/pips sit to the right so links stay clean
   // orthogonal 2px-grid link segments with ink casing so connectors never cross node labels
@@ -125,7 +125,7 @@ function makeSkillTree() {
     },
     update(dt) {
       const tb = tabs();
-      const switchTab = (d = 1) => { this.tab = (this.tab + 4 + d) % 4; Snd.sfx('cur'); const ns = nodes(tb[this.tab]); if (ns.length) this.sel = ns[0]; };
+      const switchTab = (d = 1) => { this.tab = (this.tab + tb.length + d) % tb.length; Snd.sfx('cur'); const ns = nodes(tb[this.tab]); if (ns.length) this.sel = ns[0]; };
       if (this.confirm) { // "this closes something forever" prompt
         if (pr('ok')) { consume('ok'); const id = this.confirm; this.confirm = null; this.doLearn(id); }
         else if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); this.confirm = null; Snd.sfx('cancel'); }
@@ -163,12 +163,12 @@ function makeSkillTree() {
       ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (H - ((gameTime * (10 + i % 5 * 6) + i * 53) % H)); ctx.fillStyle = i % 3 ? '#5a1424' : '#8e2230'; ctx.fillRect(R2(x), R2(y), 2, 2); }
       // tabs
-      const tName = t => ({ base: '기초', A: '업화', B: '불사조', C: '화염검' })[t];
+      const tName = t => t === 'base' ? '기초' : BRANCH_NAME[t];
       tb.forEach((t, i) => {
-        const x = 16 + i * 124, on = i === this.tab, closed = t !== 'base' && P.path && P.path !== t;
-        win(x, 8, 116, 40, { border: on ? 'sel' : 'dim' });
-        txt(tName(t), x + 58, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
-        if (closed) pxLine(x + 18, 28, x + 98, 28, '#8e2230', 2); // struck through: sealed path
+        const x = 16 + i * 106, on = i === this.tab, closed = t !== 'base' && P.path && P.path !== t;
+        win(x, 8, 100, 40, { border: on ? 'sel' : 'dim' });
+        txt(tName(t), x + 50, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
+        if (closed) pxLine(x + 12, 28, x + 88, 28, '#8e2230', 2); // struck through: sealed path
       });
       txt(`SP ${P.sp}`, W - 18, 16, P.sp ? UI.accent : UI.dim, 24, 'right');
       const t = tb[this.tab];
@@ -188,7 +188,7 @@ function makeSkillTree() {
         txt('기본 화염술 (Lv 7부터 길 선택)', 20, 52, UI.dim, 20);
       } else {
         const closed = P.path && P.path !== t;
-        txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 두 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
+        txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
       }
       txt('C 탭 · X 닫기', W - 20, 52, '#6e6284', 20, 'right');
       // prerequisite links: crisp orthogonal pixel conduits
@@ -476,7 +476,7 @@ function questList() {
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);
-  if (f.stolen && !P.path) q.push(['불꽃의 길', P.lv >= PATH_LV ? '스킬 트리에서 업화·불사조·화염검 중 하나의 길을 고를 수 있다. 한 번 고르면 되돌릴 수 없다.' : `Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있다.`]);
+  if (f.stolen && !P.path) q.push(['불꽃의 길', P.lv >= PATH_LV ? '스킬 트리에서 소환사·마검사·대마법사·용암법사 중 하나의 길을 고를 수 있다. 한 번 고르면 되돌릴 수 없다.' : `Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있다.`]);
   if (P.path && CLASSES[P.cls].tier === 1) q.push(['각성', `Lv ${DEEP_LV}이 되면 불꽃이 각성하고 깊은 기술이 열린다.`]);
   if (f.catQ) q.push(['잃어버린 나비', f.catDone ? '완료' : f.catFound ? '나비를 미나에게 데려다주자.' : '미나의 고양이 「나비」를 속삭임 숲에서 찾자.', !!f.catDone]);
   if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
@@ -615,5 +615,5 @@ function openShop(stock, title = '상점') {
 async function brazierTalk() {
   if (!P.flags.stolen) { await say('', '오래된 화로다. 지금은 차갑게 식어 있다.'); return; }
   if (P.path) { await say('', `화로의 불꽃이 ${CLASSES[P.cls].name}의 불꽃에 화답하듯 일렁인다.`); return; }
-  await say('', P.lv >= PATH_LV ? '화로에 손을 얹자 몸 안의 불꽃이 세 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (Lv ${PATH_LV})`);
+  await say('', P.lv >= PATH_LV ? '화로에 손을 얹자 몸 안의 불꽃이 네 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (Lv ${PATH_LV})`);
 }

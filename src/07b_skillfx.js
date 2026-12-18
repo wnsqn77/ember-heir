@@ -62,6 +62,12 @@ const SFXID = {
   breath: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#8e2230'], shape: '불꽃 원뿔' },
   dance: { c: ['#fffaf0', '#ffe070', '#bf9058'], shape: 'X자 베기 + 잔상' },
   release: { c: ['#ffe070', '#c63a34', '#8e2230', '#5a1424'], shape: '용 이빨 대참격' },
+  spirit: { c: ['#fffaf0', '#ffe070', '#ffa630', '#ef6a3a'], shape: '떠다니는 불씨' },
+  golem: { c: ['#ffe070', '#ef6a3a', '#bf9058', '#6e4630'], shape: '바위 충격 고리' },
+  spikes: { c: ['#e6c48e', '#bf9058', '#6e4630', '#2a1a18'], shape: '바위 송곳' },
+  magma: { c: ['#ffa630', '#c63a34', '#5a1424', '#2a1a18'], shape: '끓는 웅덩이' },
+  quake: { c: ['#e6c48e', '#bf9058', '#6e4630'], shape: '땅 울림 고리' },
+  volcano: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '용암 기둥' },
 };
 const fxCols = id => (SFXID[id] || SFXID.firebolt).c;
 
@@ -135,6 +141,14 @@ function fxDraw(cx, cy, back) {
         const s = 18 - 8 * k, col = Math.floor(now * 16) % 2 ? c[0] : c[1];
         for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { pxRect(x + sx * s - (sx < 0 ? 0 : 6), y - 8 + sy * s * 0.5 - (sy < 0 ? 0 : 2), 8, 2, col); pxRect(x + sx * s - (sx < 0 ? 0 : 2), y - 8 + sy * s * 0.5 - (sy < 0 ? 0 : 6), 2, 8, col); }
         pxRect(x - 2, y - 10, 4, 4, col); break;
+      }
+      case 'rockspike': { // 대지 가시: a stone fang pushes up, holds, sinks back (3 steps)
+        const s = m.s || 1, hh = R2(56 * s * (k < 0.25 ? k / 0.25 : k > 0.7 ? (1 - k) / 0.3 : 1)), w = R2(18 * s);
+        if (hh < 2) break;
+        pxPoly([[x - w, y], [x - 2, y - hh], [x + 2, y - hh], [x + w, y]], '#6e4630');
+        pxPoly([[x - w + 6, y], [x, y - hh + 6], [x + w - 8, y]], '#bf9058');
+        pxRect(x - 2, y - hh + 4, 4, R2(hh * 0.4), '#e6c48e');
+        break;
       }
       case 'crater': { ctx.globalAlpha = qa(1 - k); pxPoly([[x - 36, y], [x - 20, y - 6], [x + 20, y - 6], [x + 36, y], [x + 20, y + 2], [x - 20, y + 2]], '#2a1a18'); for (let i = -28; i <= 28; i += 14) pxLine(x + i * 0.4, y - 3, x + i, y - 3 - Math.abs(i) * 0.25, c[1], 2); ctx.globalAlpha = 1; break; }
       case 'column': { // purify light column
@@ -267,6 +281,13 @@ const HITDRAW = {
     pxArc(cx0, y, R + 4, a0, a1, th + 4, c[3]); pxArc(cx0, y, R, a0 + 0.05, a1 - 0.05, th, c[1]); pxArc(cx0, y, R - th / 2, a0 + 0.2, a1 - 0.2, 4, c[0]);
     for (let i = 1; i < 8; i++) { const a = a0 + (a1 - a0) * i / 8, rx = cx0 + Math.cos(a) * (R - th), ry = y + Math.sin(a) * (R - th); pxPoly([[rx, ry - 6], [rx - d * 18, ry], [rx, ry + 6]], c[2]); }
     ctx.globalAlpha = 1;
+  },
+  lavapool(o, x, y, k) { // 용암 웅덩이: flat bubbling pool, blinks out in its last second
+    if (o.life - o.t < 1 && Math.floor(o.t * 8) % 2) return;
+    const w = o.w, y0 = y + o.h / 2 - 6, f = Math.floor(o.t * 6) % 2;
+    pxRect(x - w / 2, y0, w, 6, '#5a1424'); pxRect(x - w / 2 + 6, y0 - 2, w - 12, 4, '#c63a34');
+    for (let i = 0; i < w - 16; i += 20) pxRect(x - w / 2 + 8 + i + (f ? 4 : 0), y0 - 2, 8, 2, '#ffa630');
+    if (Math.random() < 0.3) emit(o.x + rnd(-w / 2, w / 2), o.y + o.h / 2 - 8, 1, { cols: ['#ffe070', '#ef6a3a'], ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 70, grav: 200, size: 2, lmax: 0.4, layer: 1 });
   },
   xslash(o, x, y, k) { const c = fxCols('dance'), th = k < 0.4 ? 6 : 2; pxLine(x - 40, y - 24, x + 40, y + 24, c[k < 0.5 ? 0 : 1], th); pxLine(x - 40, y + 24, x + 40, y - 24, c[k < 0.5 ? 0 : 1], th); },
 };

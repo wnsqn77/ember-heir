@@ -7,7 +7,7 @@ module.exports = async (t) => {
   await t.wait(600);
   const sets = [
     ['pyrelord', 'staff5', ['fireball', 'scorch', 'storm', 'meteor'], { firebolt: 5, fireball: 5, scorch: 5, storm: 5, meteor: 3 }],
-    ['phoenixsage', 'staff4', ['fireball', 'rekindle', 'holyfire', 'purify'], { firebolt: 5, fireball: 5, rekindle: 5, holyfire: 5, purify: 3 }],
+    ['phoenixsage', 'staff4', ['fireball', 'spirit', 'golem'], { firebolt: 5, fireball: 5, spirit: 5, golem: 5, pact: 3 }],
     ['dragonknight', 'sword4', ['flameblade', 'breath', 'dance', 'fireball'], { firebolt: 5, fireball: 5, flameblade: 5, breath: 5, dance: 3 }],
   ];
   for (const [cls, wpn, keys, skills] of sets) {

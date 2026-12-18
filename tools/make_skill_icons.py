@@ -24,6 +24,9 @@ MAP = {
     'w_wing': 'S_Holy05', 'w_fangrush': 'S_Dagger02', 'w_ignar': 'S_Light04', 'w_claw': 'S_Dagger03',
     'w_oath': 'S_Sword05', 'w_rush': 'S_Magic10',
     'pot_hp': 'P_Red01', 'pot_mp': 'P_Blue01',   # quick-potion slots share the frame and the pack
+    # 4-path tree (summoner B, lava D) — appended so earlier indices stay put
+    'spirit': 'S_Buff02', 'pact': 'S_Magic09', 'golem': 'S_Earth02', 'legion': 'S_Buff09', 'bond': 'S_Holy01',
+    'spikes': 'S_Earth03', 'ashfall': 'S_Shadow01', 'magma': 'S_Earth01', 'earthheart': 'S_Buff04', 'quake': 'S_Earth07', 'obsidian': 'S_Buff12', 'volcano': 'S_Fire06',
 }
 lum = lambda c: c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
 def half(im):

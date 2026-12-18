@@ -82,7 +82,7 @@ function canLearn(id) {
 // what learning this would close forever (for the confirm prompt); null if nothing
 function sealsOnLearn(id) {
   const s = SKILLS[id], out = [];
-  if (s.tree !== 'base' && !P.path) out.push(...['A', 'B', 'C'].filter(t => t !== s.tree).map(t => TREE_TITLE[t]));
+  if (s.tree !== 'base' && !P.path) out.push(...TREE_ORDER.filter(t => t !== s.tree).map(t => TREE_TITLE[t]));
   const x = exclOf(id); if (x && !skillRank(id) && !skillRank(x) && !(P.locked && P.locked[x])) out.push(SKILLS[x].name);
   return out.length ? out : null;
 }
@@ -117,7 +117,14 @@ const SAVE_KEY = 'ember_heir_save_v2';
 function saveData() { return JSON.parse(JSON.stringify(P)); }
 function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); return true; } catch (e) { return false; } }
 function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; awakenCheck(); clampHP(); }
+function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; migrateSkills(); awakenCheck(); clampHP(); }
+// skills that no longer exist (the old 불사조 사제 path became 소환사): refund their points, clear their hotkeys
+function migrateSkills() {
+  let back = 0; for (const id in P.skills) if (!SKILLS[id]) { back += P.skills[id]; delete P.skills[id]; }
+  for (const id in P.locked) if (!SKILLS[id]) delete P.locked[id];
+  P.keys = P.keys.map(k => k && SKILLS[k] ? k : null);
+  if (back) { P.sp += back; P.flags.spRefund = back; }
+}
 
 // hotkeys A S D F: put a newly learned active skill in the first free slot
 function autoKey(id) {

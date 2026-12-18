@@ -1,20 +1,24 @@
 // ===================== GAME DATA =====================
 const CLASSES = {
   apprentice: { name: '견습 화염술사', tier: 0, look: 'hero0', growth: { hp: 7, mp: 4, atk: 1.2, mag: 2.4, def: 1.1, res: 1.4, spd: 1, luk: 0.5 }, desc: '불꽃을 막 다루기 시작한 화로지기의 견습생.' },
-  inferno: { name: '업화술사', tier: 1, branch: 'A', look: 'heroA1', growth: { hp: 7, mp: 5, atk: 1, mag: 3.4, def: 1, res: 1.5, spd: 1.2, luk: 0.6 }, bonus: { mag: 6, mp: 15 }, next: 'pyrelord',
-    desc: '모든 것을 태우는 순수한 화력. 강력한 광역 마법과 화상 피해에 특화된다.', role: '공격 마법 · 화상 · 광역' },
-  pyrelord: { name: '종말의 화염군주', tier: 2, branch: 'A', look: 'heroA2', growth: { hp: 8, mp: 6, atk: 1, mag: 4.2, def: 1.2, res: 1.8, spd: 1.3, luk: 0.7 }, bonus: { mag: 14, mp: 30, spd: 4 },
+  inferno: { name: '대마법사', tier: 1, branch: 'A', look: 'heroA1', growth: { hp: 7, mp: 5, atk: 1, mag: 3.4, def: 1, res: 1.5, spd: 1.2, luk: 0.6 }, bonus: { mag: 6, mp: 15 }, next: 'pyrelord',
+    desc: '불꽃의 이치를 끝까지 파고든 마법사. 강력한 광역 마법과 화상 피해에 특화된다.', role: '공격 마법 · 화상 · 광역' },
+  pyrelord: { name: '원초의 대마법사', tier: 2, branch: 'A', look: 'heroA2', growth: { hp: 8, mp: 6, atk: 1, mag: 4.2, def: 1.2, res: 1.8, spd: 1.3, luk: 0.7 }, bonus: { mag: 14, mp: 30, spd: 4 },
     desc: '태양마저 무너뜨린다는 전설의 경지.' },
-  phoenix: { name: '불사조 사제', tier: 1, branch: 'B', look: 'heroB1', growth: { hp: 10, mp: 5, atk: 1, mag: 2.8, def: 1.5, res: 2.4, spd: 1, luk: 0.8 }, bonus: { hp: 30, res: 6 }, next: 'phoenixsage',
-    desc: '태우는 불이 아닌 살리는 불. 회복과 부활, 성스러운 불꽃으로 끈질기게 싸운다.', role: '회복 · 생존 · 성화' },
-  phoenixsage: { name: '불사조 현자', tier: 2, branch: 'B', look: 'heroB2', growth: { hp: 12, mp: 6, atk: 1, mag: 3.4, def: 1.8, res: 2.8, spd: 1.1, luk: 0.9 }, bonus: { hp: 60, res: 12, mag: 8 },
-    desc: '재 속에서 다시 일어서는 불멸의 현자.' },
-  blade: { name: '화염 검사', tier: 1, branch: 'C', look: 'heroC1', growth: { hp: 11, mp: 3, atk: 3, mag: 1.8, def: 2.2, res: 1.3, spd: 1.3, luk: 0.7 }, bonus: { hp: 30, atk: 10, def: 6 }, next: 'dragonknight',
-    desc: '검에 불꽃을 두른 전사. 높은 체력과 방어, 물리와 화염을 섞은 일격.', role: '근접 · 방어 · 반격' },
-  dragonknight: { name: '용염 기사', tier: 2, branch: 'C', look: 'heroC2', growth: { hp: 14, mp: 4, atk: 3.8, mag: 2.2, def: 2.8, res: 1.7, spd: 1.4, luk: 0.8 }, bonus: { hp: 60, atk: 16, def: 10 },
-    desc: '용의 불길을 갑주처럼 두른 기사.' },
+  phoenix: { name: '소환사', tier: 1, branch: 'B', look: 'heroB1', growth: { hp: 10, mp: 5, atk: 1, mag: 2.8, def: 1.5, res: 2.4, spd: 1, luk: 0.8 }, bonus: { hp: 30, res: 6 }, next: 'phoenixsage',
+    desc: '불의 정령과 계약한 소환사. 불씨 정령과 화염 골렘을 불러 함께 싸운다.', role: '소환 · 지속 피해 · 생존' },
+  phoenixsage: { name: '불사조 소환사', tier: 2, branch: 'B', look: 'heroB2', growth: { hp: 12, mp: 6, atk: 1, mag: 3.4, def: 1.8, res: 2.8, spd: 1.1, luk: 0.9 }, bonus: { hp: 60, res: 12, mag: 8 },
+    desc: '불사조마저 부르는 경지의 소환사.' },
+  blade: { name: '마검사', tier: 1, branch: 'C', look: 'heroC1', growth: { hp: 11, mp: 3, atk: 3, mag: 1.8, def: 2.2, res: 1.3, spd: 1.3, luk: 0.7 }, bonus: { hp: 30, atk: 10, def: 6 }, next: 'dragonknight',
+    desc: '검에 마력을 실어 싸우는 마검사. 높은 체력과 방어, 물리와 화염을 섞은 일격.', role: '근접 · 방어 · 반격' },
+  dragonknight: { name: '용염 마검사', tier: 2, branch: 'C', look: 'heroC2', growth: { hp: 14, mp: 4, atk: 3.8, mag: 2.2, def: 2.8, res: 1.7, spd: 1.4, luk: 0.8 }, bonus: { hp: 60, atk: 16, def: 10 },
+    desc: '용의 불길을 갑주처럼 두른 마검사.' },
+  lavamage: { name: '용암법사', tier: 1, branch: 'D', look: 'heroD1', growth: { hp: 9, mp: 5, atk: 1.2, mag: 3, def: 1.8, res: 1.6, spd: 1, luk: 0.6 }, bonus: { hp: 20, mag: 6, def: 4 }, next: 'volcanosage',
+    desc: '땅속의 불과 대지를 함께 다루는 자연의 법사. 바위 가시와 용암으로 전장을 바꾼다.', role: '지형 · 광역 · 단단함' },
+  volcanosage: { name: '화산의 현자', tier: 2, branch: 'D', look: 'heroD2', growth: { hp: 11, mp: 6, atk: 1.3, mag: 3.6, def: 2.3, res: 2, spd: 1.1, luk: 0.7 }, bonus: { hp: 50, mag: 12, def: 10 },
+    desc: '화산 그 자체를 부르는 대지의 현자.' },
 };
-const BRANCH_NAME = { A: '업화', B: '불사조', C: '화염검' };
+const BRANCH_NAME = { A: '대마법사', B: '소환사', C: '마검사', D: '용암법사' };
 
 // ---- Skills (tree nodes, real-time) ----
 // cast(r) runs when the hotkey is pressed. A = action API (07_action.js)
@@ -66,26 +70,24 @@ const SKILLS = {
     mp: r => 30, cd: r => 3, pw: r => 9,
     desc: r => `[궁극기 · 열기 100 소모] 작은 태양을 떨어뜨려 화면의 모든 적에게 방어 무시 피해 (위력 900%)`,
     cast: r => A.sunfall(r) },
-  // ----- B: Phoenix -----
-  rekindle: { name: '재생의 불꽃', tree: 'B', x: 1, y: 0, max: 5, act: 1, icon: 'heart', col: '#ffb040', heat: 0,
-    mp: r => 6 + r, cd: r => 4, pw: r => 0.8,
-    desc: r => `HP를 (마력×${(1.6 + 0.35 * (r - 1)).toFixed(2)} + 20) 회복하고, 주변 적을 불꽃으로 밀어낸다`,
-    cast: r => A.rekindle(r) },
-  purify: { name: '정화의 불', tree: 'B', x: 3, y: 0, max: 3, act: 1, icon: 'drop', col: '#fff0a0', heat: 0,
-    mp: r => 8 + r, cd: r => 14,
-    desc: r => `상태이상을 모두 해제하고 8초간 매초 최대 HP의 ${2 + r}% 회복`,
-    cast: r => A.purify(r) },
-  holyfire: { name: '성화', tree: 'B', x: 1, y: 1, max: 5, act: 1, icon: 'star', col: '#fff3b0', heat: 3, req: [['rekindle', 1]],
-    mp: r => 6 + r, cd: r => 0.9, pw: r => 1.9 + 0.3 * (r - 1),
-    desc: r => `앞으로 성스러운 불꽃 광선을 뿜어 일직선의 적을 모두 꿰뚫는다 (위력 ${pct(SKILLS.holyfire.pw(r))}). 피해의 15% 회복, 언데드·냉기 계열에 강함`,
-    cast: r => A.holyfire(r) },
-  feather: { name: '불사조 깃털', tree: 'B', x: 3, y: 1, max: 1, icon: 'wing', col: '#ff8a3a', req: [['purify', 1]],
+  // ----- B: Summoner (소환사) -----
+  spirit: { name: '불씨 정령', tree: 'B', x: 1, y: 0, max: 5, act: 1, icon: 'spirit', col: '#ffa630', heat: 2,
+    mp: r => 10 + r, cd: r => 8, pw: r => 0.45 + 0.08 * (r - 1),
+    desc: r => `불씨 정령을 불러낸다 (${Math.round(16 * (1 + (passives().sumDur || 0)))}초). 가까운 적에게 불꽃을 쏜다 (위력 ${pct(SKILLS.spirit.pw(r))})`,
+    cast: r => A.spirit(r) },
+  pact: { name: '불꽃 계약', tree: 'B', x: 3, y: 0, max: 3, icon: 'pact', col: '#e6c48e',
+    pass: r => ({ sumDmg: 0.15 * r, sumDur: 0.15 * r }), desc: r => `소환수 피해 +${15 * r}%, 소환 시간 +${15 * r}%` },
+  golem: { name: '화염 골렘', tree: 'B', x: 1, y: 1, max: 5, act: 1, icon: 'golem', col: '#c63a34', heat: 3, req: [['spirit', 1]],
+    mp: r => 18 + r, cd: r => 14, pw: r => 1.6 + 0.25 * (r - 1),
+    desc: r => `화염 골렘을 소환한다 (${Math.round(12 * (1 + (passives().sumDur || 0)))}초). 골렘은 적에게 걸어가 땅을 내리찍는다 (위력 ${pct(SKILLS.golem.pw(r))}), 적의 공격을 대신 맞아 준다`,
+    cast: r => A.golem(r) },
+  feather: { name: '불사조 깃털', tree: 'B', x: 3, y: 1, max: 1, icon: 'wing', col: '#ff8a3a', req: [['pact', 1]],
     pass: r => ({ revive: 0.4 }), desc: r => `쓰러지면 HP 40%로 부활 (재사용 대기 3분)` },
-  grace: { name: '불꽃 가호', tree: 'B', x: 1, y: 2, max: 3, icon: 'shield', col: '#ffd060', tier: 2,
-    pass: r => ({ hpPct: 0.1 * r, resPct: 0.1 * r }), desc: r => `최대 HP +${10 * r}%, 마법방어 +${10 * r}%` },
-  blessing: { name: '열기의 은총', tree: 'B', x: 3, y: 2, max: 3, icon: 'heart', col: '#ffa040', tier: 2,
-    pass: r => ({ regenPct: 0.01 * r, mpRegen: r }), desc: r => `2초마다 최대 HP ${r}%와 MP ${r} 추가 회복` },
-  descent: { name: '불사조 강림', tree: 'B', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'wing', col: '#fffbe0', tier: 2, req: [['holyfire', 2]],
+  legion: { name: '정령 군단', tree: 'B', x: 1, y: 2, max: 3, icon: 'legion', col: '#ffa630', tier: 2,
+    pass: r => ({ sumCount: 1, sumRate: 0.15 * r }), desc: r => `불씨 정령이 둘씩 나온다. 정령의 공격 속도 +${15 * r}%` },
+  bond: { name: '영혼의 끈', tree: 'B', x: 3, y: 2, max: 3, icon: 'bond', col: '#ff6a6a', tier: 2,
+    pass: r => ({ sumHeal: 0.004 * r, sumDmg: 0.1 * r }), desc: r => `소환수가 적을 맞힐 때마다 최대 HP ${(0.4 * r).toFixed(1)}% 회복, 소환수 피해 +${10 * r}%` },
+  descent: { name: '불사조 강림', tree: 'B', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'wing', col: '#fffbe0', tier: 2, req: [['golem', 2]],
     mp: r => 30, cd: r => 3, pw: r => 6,
     desc: r => `[궁극기 · 열기 100 소모] 불사조가 화면을 가로지르며 모든 적에게 성화 피해(위력 600%), HP 완전 회복, 15초간 마력·방어 +30%`,
     cast: r => A.descent(r) },
@@ -112,6 +114,29 @@ const SKILLS = {
     mp: r => 25, cd: r => 3, pw: r => 10,
     desc: r => `[궁극기 · 열기 100 소모] 용의 불꽃을 해방해 앞쪽을 거대하게 베어낸다 (위력 1000%), 15초간 공격력 +40%`,
     cast: r => A.release(r) },
+  // ----- D: Lava / nature (용암법사) -----
+  spikes: { name: '대지 가시', tree: 'D', x: 1, y: 0, max: 5, act: 1, icon: 'spikes', col: '#bf9058', heat: 3,
+    mp: r => 5 + r, cd: r => 1.4, pw: r => 1.3 + 0.2 * (r - 1),
+    desc: r => `앞쪽 땅에서 바위 가시가 네 번 차례로 솟아 적을 띄운다 (각 위력 ${pct(SKILLS.spikes.pw(r))}). 대지 속성이라 불에 강한 적에게도 그대로 들어간다`,
+    cast: r => A.spikes(r) },
+  ashfall: { name: '화산재', tree: 'D', x: 3, y: 0, max: 3, icon: 'ashfall', col: '#9a90aa',
+    pass: r => ({ burnCh: 0.08 * r, burnDmg: 0.2 * r }), desc: r => `화염 공격의 화상 확률 +${8 * r}%, 화상 피해 +${20 * r}%` },
+  magma: { name: '용암 웅덩이', tree: 'D', x: 1, y: 1, max: 5, act: 1, icon: 'magma', col: '#ef6a3a', heat: 2, req: [['spikes', 1]],
+    mp: r => 12 + r, cd: r => 7, pw: r => 0.5 + 0.08 * (r - 1),
+    desc: r => `앞에 용암 덩이를 던져 4초 동안 끓는 웅덩이를 만든다. 위에 있는 적은 0.4초마다 화염 피해 (위력 ${pct(SKILLS.magma.pw(r))})`,
+    cast: r => A.magma(r) },
+  earthheart: { name: '대지의 심장', tree: 'D', x: 3, y: 1, max: 3, icon: 'earthheart', col: '#8cae52', req: [['ashfall', 1]],
+    pass: r => ({ hpPct: 0.08 * r, defPct: 0.08 * r }), desc: r => `최대 HP +${8 * r}%, 방어 +${8 * r}%` },
+  quake: { name: '지진', tree: 'D', x: 1, y: 2, max: 3, act: 1, icon: 'quake', col: '#bf9058', heat: 4, tier: 2,
+    mp: r => 20 + r, cd: r => 9, pw: r => 2 + 0.3 * (r - 1),
+    desc: r => `땅을 내리쳐 좌우 넓은 범위의 땅 위 적 모두에게 피해 (위력 ${pct(SKILLS.quake.pw(r))})를 주고 0.8초 기절시킨다`,
+    cast: r => A.quake(r) },
+  obsidian: { name: '흑요석 피부', tree: 'D', x: 3, y: 2, max: 3, icon: 'obsidian', col: '#6e6284', tier: 2,
+    pass: r => ({ dmgRed: 0.05 * r, magPct: 0.06 * r }), desc: r => `받는 피해 -${5 * r}%, 마력 +${6 * r}%` },
+  volcano: { name: '화산 강림', tree: 'D', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'volcano', col: '#ef6a3a', tier: 2, req: [['magma', 3]],
+    mp: r => 30, cd: r => 3, pw: r => 1.4,
+    desc: r => `[궁극기 · 열기 100 소모] 화면 곳곳에서 용암 기둥 8개가 솟고 화산탄이 쏟아진다 (각 위력 140%)`,
+    cast: r => A.volcano(r) },
   // ---- weapon skills (무기 기술): no tree, usable while the weapon is equipped, key E ----
   w_lava: { name: '용암 분출', wsk: 1, max: 1, act: 1, mp: r => 10, cd: r => 12, pw: r => 1.5,
     desc: r => '앞쪽 땅에서 용암 기둥 3개가 차례로 솟는다 (공격+마력, 위력 150% ×3)', cast: r => WA.lava() },
@@ -135,13 +160,14 @@ const SKILLS = {
     desc: r => '6초 동안 다른 스킬의 재사용 대기 시간이 두 배 빨리 흐른다', cast: r => WA.rush() },
 };
 for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
-const TREE_TITLE = { base: '화염술 기초', A: '업화의 길', B: '불사조의 길', C: '화염검의 길' };
-// No class change: the first skill learned in a branch picks that path for good (the other two close forever).
+const TREE_TITLE = { base: '화염술 기초', A: '대마법사의 길', B: '소환사의 길', C: '마검사의 길', D: '용암법사의 길' };
+const TREE_ORDER = ['B', 'C', 'A', 'D']; // tab order: 소환사 / 마검사 / 대마법사 / 용암법사
+// No class change: the first skill learned in a branch picks that path for good (the other three close forever).
 // Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
-const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade' };
+const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade', D: 'lavamage' };
 const PATH_LV = 7, DEEP_LV = 15;
 // choice pairs: learning one seals the other forever
-const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['grace', 'blessing'], ['dance', 'scales']];
+const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
 const exclOf = id => { for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };

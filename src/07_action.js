@@ -361,7 +361,7 @@ function hitsUpdate(dt) {
     if (!o.noDmg || o.onHitAny) {
       const b = cbox(o);
       for (const m of World.mons) {
-        if (!m.alive || m.hidden || !ov(b, m)) continue;
+        if (!m.alive || m.hidden || !ov(b, m) || (o.grounded && m.fly)) continue;
         if (o.onHitAny) { endHit(o); break; }
         const last = o.hitSet.get(m); if (last != null && (!o.tick || o.t - last < o.tick)) continue;
         o.hitSet.set(m, o.t);

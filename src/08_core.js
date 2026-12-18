@@ -169,6 +169,8 @@ const World = {
     const fresh = [];
     for (const [mid, x, y] of (this.pendingMons || [])) { const mm = spawnMon(mid, x, y); if (mm.d.boss) { mm.alive = false; mm.respawn = false; } else fresh.push(mm); }
     rollElites(fresh, h);
+    alliesFollow();
+    if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}을 돌려받았다 (C → 스킬)`, UI.accent)); }
     this.pendingMons = null;
     this.mons = this.mons.filter(mm => mm.alive || mm.respawn);
     this.igni = { x: h.x - 30, y: h.y, t: 0 };
@@ -252,6 +254,7 @@ const World = {
     // combat simulation
     if (!this.busy || this.fight) {
       for (const m of this.mons) monUpdate(m, dt);
+      allyUpdate(dt);
       hitsUpdate(dt); hazUpdate(dt); dropsUpdate(dt); fightCheck(dt);
     }
     // triggers & edges
@@ -330,6 +333,7 @@ const World = {
     drawHits(cx, cy, true); fxDraw(cx, cy, true); drawWallAura(cx, cy, true); // big area effects + afterimages behind the actors
     for (const mm of this.mons) drawMon(mm, cx, cy);
     for (const mm of this.mons) drawEliteMark(mm, cx, cy);
+    drawAllies(cx, cy);
     // hero
     const h = this.hero;
     if (!(h.inv > 0 && !h.dead && Math.floor(gameTime * 20) % 2 && h.inv < 0.95)) {

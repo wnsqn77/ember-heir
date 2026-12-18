@@ -153,3 +153,24 @@ Source fragments needed for the rewrite are in `wip/`.
   - Antigravity's first UI commit (skill tree layout, HUD gauges) checked after rebase: skillui2 / skills / path / capture_ui all 0 errors.
 - 14th run (solo again — Antigravity out of quota, Claude owns UI too): **field elites** (`src/07d_elite.js`). On each map visit there is a 35% chance that one ordinary monster at least 320 px from the entry comes back as 「정예」 with one affix: 질풍 (HP ×2.2, speed ×1.6), 강철 (HP ×3.2, more defence, knock-back ×0.25), 광폭 (HP ×2.2, attack ×1.45), 재생 (HP ×2.6, heals 4%/s after 2 s without a hit). Elites give ×3 EXP and gold plus a guaranteed extra drop (own drop table at triple chance, else a potion), show an accent-framed affix tag and an always-on HP bar, and wear a 1-art-pixel outline in the affix colour. They don't respawn. Not before Lv 2, never in arenas. Their damage numbers start above the tag. `tools/scenario_elite.js`: every affix spawns, regen heals (0.50 → 0.54), each kill counts once and drops an item; the roll rate over 60 forest visits is ~0.35–0.47. The forest x≈24 "stuck" spot is just a pit jump the bot can't plan, not a level bug.
 - 15th run — IDEAS.md TOP 1, **불씨 구르기** (dodge roll): Shift / V (pad: stick click, touch: 구르기). It rolls about 3 tiles (94 px), is invulnerable for the first 0.22 s and waits 0.7 s between rolls. It works once per air time and blocks casting while rolling. A hit inside the window (not spikes or lava) is a perfect dodge: 0.14 s slow-mo, 「잔불!」, and the next basic attack within 3 s hits ×1.5 and pierces (bigger dart with a trail, buff chip on the HUD). The controls list and the intro tip mention it. `tools/scenario_roll.js` passes; impact / path / weapons / spam / pad / skills / skillui2 / elite / trial / forest / dragon and mobile_check: 0 errors.
+- 16th run (user decision: four paths **소환사 / 마검사 / 대마법사 / 용암법사**). The tree now has five tabs, ordered 기초 · 소환사 · 마검사 · 대마법사 · 용암법사. The first path skill learned seals the other three.
+  - 대마법사 (A) is the old 업화 path, with renamed classes 대마법사 → 원초의 대마법사. 마검사 (C) is the old 화염검 path: 마검사 → 용염 마검사.
+  - 소환사 (B) replaces the old 불사조 사제 support path (classes 소환사 → 불사조 소환사, violet robes):
+    - 불씨 정령: hovering ember diamonds that shoot the nearest enemy.
+    - 불꽃 계약: summon damage and duration.
+    - 화염 골렘: walks to enemies, slams, and soaks enemy shots.
+    - 불사조 깃털 (kept).
+    - Choice pair: 정령 군단 (two spirits, faster) / 영혼의 끈 (summon hits heal).
+    - Ultimate: 불사조 강림 (kept).
+    - Summons follow the hero across maps (`src/07e_paths.js`, `World.allies`).
+  - 용암법사 (D) is new (classes 용암법사 → 화산의 현자, earth/olive robes with lava trims):
+    - 대지 가시: 4 rock fangs along the ground, earth damage so fire-resistant enemies take it fully.
+    - 화산재: burn chance/damage.
+    - 용암 웅덩이: thrown magma that leaves a 4 s pool ticking every 0.4 s.
+    - 대지의 심장: HP/defence.
+    - Choice pair: 지진 (ground-only shockwave + 0.8 s stun) / 흑요석 피부.
+    - Ultimate: 화산 강림 (8 lava pillars).
+  - 12 new 7Soul1 CC0 icons were appended to the skill sheet; earlier indices are unchanged.
+  - Old saves with the removed phoenix skills get those points refunded on load, with a toast. Their hotkeys clear and the path stays B.
+  - Elda's line, the quest log and the brazier text now name the four paths.
+  - `scenario_skills.js` (all 6 new actives deal damage + go on cooldown), `scenario_path.js` (+ phoenix-save migration), and the full regression set all pass with 0 errors. The elite test's kill step was made deterministic.

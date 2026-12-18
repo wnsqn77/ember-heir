@@ -6,8 +6,8 @@ module.exports = async (t) => {
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1 }); d.P.lv = 30; Object.assign(d.P.base, { hp: 2000, mp: 900, mag: 120 }); d.World.hero = null; d.World.load('plains', 'L'); });
   await t.wait(600);
   const ids = await D(() => Object.keys(__dbg.SKILLS).filter(k => __dbg.SKILLS[k].act && !__dbg.SKILLS[k].wsk));
-  const cls = { base: 'apprentice', A: 'pyrelord', B: 'phoenixsage', C: 'dragonknight' };
-  for (const id of ids) {
+  const cls = { base: 'apprentice', A: 'pyrelord', B: 'phoenixsage', C: 'dragonknight', D: 'volcanosage' };
+  for (const id of ids.filter(k => !process.env.ONLY || process.env.ONLY.split(',').includes(k))) {
     const r = await D(([id, cls]) => {
       const d = __dbg, S = d.SKILLS[id], h = d.World.hero;
       d.P.cls = cls[S.tree] || 'apprentice'; d.P.skills = { firebolt: 5 }; d.P.skills[id] = S.max; d.P.keys = [id, null, null, null];

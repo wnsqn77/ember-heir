@@ -81,7 +81,7 @@ const SKILL_RAMP = {
 const skIconCache = {};
 // skill icons: 17x17 art-px cells from assets/game/skill_icons.png (7Soul1 CC0 pack, built by tools/make_skill_icons.py);
 // the old 10x10 string icons stay as a fallback if the sheet is missing
-const SKICON_IDS = ['firebolt', 'mana', 'ignite', 'focus', 'fireball', 'flamewall', 'absorb', 'surge', 'scorch', 'amp', 'storm', 'hotspot', 'meteor', 'overload', 'sunfall', 'rekindle', 'purify', 'holyfire', 'feather', 'grace', 'blessing', 'descent', 'flameblade', 'ashguard', 'breath', 'counter', 'dance', 'scales', 'release', 'w_lava', 'w_volcano', 'w_dragoncut', 'w_backdraft', 'w_wing', 'w_fangrush', 'w_ignar', 'w_claw', 'w_oath', 'w_rush', 'pot_hp', 'pot_mp'];
+const SKICON_IDS = ['firebolt', 'mana', 'ignite', 'focus', 'fireball', 'flamewall', 'absorb', 'surge', 'scorch', 'amp', 'storm', 'hotspot', 'meteor', 'overload', 'sunfall', 'rekindle', 'purify', 'holyfire', 'feather', 'grace', 'blessing', 'descent', 'flameblade', 'ashguard', 'breath', 'counter', 'dance', 'scales', 'release', 'w_lava', 'w_volcano', 'w_dragoncut', 'w_backdraft', 'w_wing', 'w_fangrush', 'w_ignar', 'w_claw', 'w_oath', 'w_rush', 'pot_hp', 'pot_mp', 'spirit', 'pact', 'golem', 'legion', 'bond', 'spikes', 'ashfall', 'magma', 'earthheart', 'quake', 'obsidian', 'volcano'];
 function skillIcon(id) {
   if (skIconCache[id]) return skIconCache[id];
   const i = SKICON_IDS.indexOf(id), sh = typeof IMG !== 'undefined' && IMG.skicons;
