@@ -11,7 +11,7 @@ module.exports = function install() {
     if (W.busy > 0 && !W.fight) { for (const k in held) press(k, false); return; }
     if (d.P.hp <= 0) return;
     const hx = h.x + h.w / 2, hy = h.y + h.h / 2;
-    const mons = W.mons.filter(m => m.alive && m.spawnT <= 0 && Math.abs(m.x + m.w / 2 - hx) < 360 && Math.abs(m.y + m.h / 2 - hy) < 200);
+    const mons = W.mons.filter(m => m.alive && !(m.spawnT > 0) && Math.abs(m.x + m.w / 2 - hx) < 360 && Math.abs(m.y + m.h / 2 - hy) < 200);
     mons.sort((a, b) => Math.abs(a.x - hx) - Math.abs(b.x - hx));
     const s = d.stats ? d.stats() : null;
     if (s && d.P.hp < s.hp * 0.35 && (d.P.inv.potion || d.P.inv.hipotion) && B.t - (B.lastPot || 0) > 2) { tap('hp'); B.lastPot = B.t; B.potions++; }
