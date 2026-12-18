@@ -51,7 +51,7 @@ function silhouette(c, col) { const o = mk(c.width, c.height), g = o.getContext(
 function tint(c, col, a) { const o = mk(c.width, c.height), g = o.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return o; }
 
 // ---------- Input ----------
-const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false };
+const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1 };
 const KEYMAP = { ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'],
   KeyZ: ['atk', 'ok'], KeyX: ['jump', 'cancel'], Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Escape: ['cancel', 'menu'], Backspace: ['cancel'],
   KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyQ: ['hp'], KeyW: ['mpot'] };

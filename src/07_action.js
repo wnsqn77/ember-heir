@@ -138,8 +138,8 @@ function tryCast(id) {
   if (sk.basic) { if (h.castT > 0.08) return; }
   else if (h.castT > 0.12) return;
   const mp = sk.mp(r);
-  if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; return; }
-  if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; return; }
+  if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
+  if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   P.mp -= mp; h.cd[id] = sk.cd(r); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
@@ -904,18 +904,12 @@ function drawHUD() {
   if (h.st.slow) { drawPixIcon('flake', ['#82b6e2'], bx, Y + 56); bx += 16; }
   if (h.st.poison) { drawPixIcon('drop', ['#8cae52'], bx, Y + 56); bx += 16; }
   // skills + potions, bottom-right
-  const keys = ['A', 'S', 'D', 'F'], sz = 36, by = H - sz - 12, x0 = W - 12 - (4 * (sz + 4) + 2 * (28 + 4)) + 4;
+  const sz = 36, by = H - sz - 12, x0 = W - 12 - (4 * (sz + 4) + 2 * (28 + 4)) + 4;
+  let hover = -1;
   for (let i = 0; i < 4; i++) {
-    const x = x0 + i * (sz + 4), id = P.keys[i];
-    nine('dim', x, by, sz, sz);
-    if (id && skillRank(id)) {
-      const sk = SKILLS[id], r = skillRank(id), lack = P.mp < sk.mp(r) || (sk.ult && h.heat < 100);
-      ctx.globalAlpha = lack ? 0.35 : 1; ctx.drawImage(icon(sk.icon, sk.col), x + 6, by + 6, 24, 24); ctx.globalAlpha = 1;
-      const cd = h.cd[id] || 0, tot = sk.cd(r);
-      if (cd > 0) { ctx.fillStyle = 'rgba(13,10,20,0.7)'; const hh = R2(24 * cd / tot); ctx.fillRect(x + 6, by + 30 - hh, 24, hh); if (cd > 1) mini(Math.ceil(cd), x + sz / 2, by + 13, UI.text, { align: 'center' }); }
-      if (sk.ult && h.heat >= 100 && Math.floor(gameTime * 5) % 2) nine('sel', x, by, sz, sz), ctx.drawImage(icon(sk.icon, sk.col), x + 6, by + 6, 24, 24);
-    }
-    mini(keys[i], x + 4, by - 6, UI.dim);
+    const x = x0 + i * (sz + 4);
+    drawSkillSlot(i, x, by);
+    if (Input.mx >= x && Input.mx < x + sz && Input.my >= by && Input.my < by + sz) hover = i;
   }
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
   [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => {
@@ -923,6 +917,63 @@ function drawHUD() {
     ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 4, yy + 4); ctx.globalAlpha = 1;
     mini(k, x + 2, by - 6, UI.dim); if (id) mini(P.inv[id], x + 26, yy + 18, UI.text, { align: 'right' });
   });
+  if (hover >= 0 && P.keys[hover] && !World.busy) drawSkillTip(P.keys[hover], W - 12, by - 8);
+}
+// ---------- skill slot: clockwise cooldown sweep, seconds, ready flash, red tint/shake when short of MP or heat ----------
+const SLOT = { prev: {}, ready: {}, deny: {} };
+const SWEEP = (() => { const a = []; for (let cy = 0; cy < 12; cy++) for (let cx = 0; cx < 12; cx++) { let ang = Math.atan2(cx - 5.5, -(cy - 5.5)); if (ang < 0) ang += Math.PI * 2; a.push([cx, cy, ang / (Math.PI * 2)]); } return a; })();
+const redIcon = {}, whiteIcon = {};
+function slotState(id) {
+  const h = World.hero, sk = SKILLS[id], r = skillRank(id);
+  const cd = h.cd[id] || 0, tot = sk.cd(r) || 1, lackMp = P.mp < sk.mp(r), lackHeat = !!sk.ult && h.heat < 100;
+  // cooldown just finished → remember when, for the ready flash (ignore the 0.5s retry lock after a failed press)
+  const pv = SLOT.prev[id] || 0; if (pv > 0 && cd <= 0 && pv <= tot + 0.01 && tot >= 0.8 && !(SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.7)) SLOT.ready[id] = gameTime; SLOT.prev[id] = cd;
+  return { sk, r, cd, tot, lack: lackMp || lackHeat, lackHeat };
+}
+function drawSkillSlot(i, x, y, o = {}) {
+  const sz = 36, id = P.keys[i], key = 'ASDF'[i];
+  const den = id && SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.25;
+  if (den) x += Math.floor(gameTime * 40) % 2 ? 2 : -2; // shake when pressed without enough MP/heat
+  nine(o.sel ? 'sel' : 'dim', x, y, sz, sz);
+  if (id && skillRank(id)) {
+    const st = slotState(id), ic = skillIcon(id), ix = x + 6, iy = y + 6;
+    ctx.drawImage(ic, ix, iy, 24, 24);
+    if (st.lack) { // red wash over the icon: can't afford it right now
+      if (!redIcon[id]) redIcon[id] = silhouette(ic, '#8e2230');
+      ctx.globalAlpha = 0.66; ctx.drawImage(redIcon[id], ix, iy, 24, 24); ctx.globalAlpha = 1;
+    }
+    if (st.cd > 0 && st.tot >= 0.8) { // dark sector that shrinks clockwise from 12 o'clock
+      const done = 1 - st.cd / st.tot; ctx.fillStyle = 'rgba(13,10,20,0.72)';
+      for (const [cx, cy, a] of SWEEP) if (a >= done) ctx.fillRect(ix + cx * 2, iy + cy * 2, 2, 2);
+      // the hand: a bright cell on the sweep edge
+      const ang = done * Math.PI * 2, hx = Math.round(5.5 + Math.sin(ang) * 5), hy = Math.round(5.5 - Math.cos(ang) * 5);
+      ctx.fillStyle = UI.accent; ctx.fillRect(ix + hx * 2, iy + hy * 2, 2, 2);
+      if (st.cd >= 1) mini(Math.ceil(st.cd), x + sz / 2, y + 13, UI.text, { align: 'center' });
+    }
+    const rt = SLOT.ready[id] != null ? gameTime - SLOT.ready[id] : 9;
+    if (rt < 0.3) { // ready: white pop, then a frame blink and a corner glint
+      if (rt < 0.1) { if (!whiteIcon[id]) whiteIcon[id] = silhouette(ic, UI.text); ctx.drawImage(whiteIcon[id], ix, iy, 24, 24); }
+      nine('sel', x, y, sz, sz); ctx.drawImage(ic, ix, iy, 24, 24);
+      pxStar(x + sz - 6, y + 6, rt < 0.15 ? 6 : 4, UI.text);
+    }
+    if (st.sk.ult && !st.lackHeat && st.cd <= 0 && Math.floor(gameTime * 4) % 2) { nine('sel', x, y, sz, sz); ctx.drawImage(ic, ix, iy, 24, 24); }
+    if (den) { ctx.fillStyle = '#c63a34'; ctx.fillRect(x, y, sz, 2); ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x, y, 2, sz); ctx.fillRect(x + sz - 2, y, 2, sz); }
+  }
+  // hotkey tab in the top-left corner
+  ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 12, 14); mini(key, x + 3, y + 2, id ? UI.text : UI.dim, { shadow: false });
+}
+// tooltip box anchored at its bottom-right corner (ax, ay)
+function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
+  const sk = SKILLS[id], r = Math.max(1, skillRank(id));
+  const lines = wrap(sk.desc(r), w - 24, 20).slice(0, maxL);
+  const hh = 16 + 24 + 24 + lines.length * 24 + 8, x = R4(ax - w), y = R4(ay - hh);
+  win(x, y, w, hh);
+  ctx.drawImage(skillIcon(id), x + 12, y + 12, 24, 24);
+  txt(sk.name, x + 44, y + 12, UI.accent, 20);
+  txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 12, UI.dim, 20, 'right');
+  const meta = sk.act ? `MP ${sk.mp(r)}  ·  대기 ${(+sk.cd(r).toFixed(1))}초${sk.ult ? '  ·  열기 100' : ''}` : '지속 효과';
+  txt(meta, x + 12, y + 40, UI.dim, 20);
+  lines.forEach((L, k) => txt(L, x + 12, y + 64 + k * 24, UI.text, 20));
 }
 function drawBossBar() {
   const F = World.fight; if (!F || !F.boss) return; const m = F.boss; if (!m.alive && m.deadT > 1) return;

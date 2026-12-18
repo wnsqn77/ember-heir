@@ -493,6 +493,7 @@ const ICON_ART = {
 };
 const iconCache = {};
 function icon(name, col) {
+  if (typeof SKILL_ICON !== 'undefined' && SKILL_ICON[name]) return skillIcon(name);
   const k = name + col; if (iconCache[k]) return iconCache[k];
   return iconCache[k] = strSprite(ICON_ART[name] || ICON_ART.star, { o: shade(col, -0.45), y: col, w: shade(col, 0.6) }, { outline: false });
 }

@@ -113,6 +113,7 @@ const SKILLS = {
     desc: r => `[궁극기 · 열기 100 소모] 용의 불꽃을 해방해 앞쪽을 거대하게 베어낸다 (위력 1000%), 15초간 공격력 +40%`,
     cast: r => A.release(r) },
 };
+for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
 const TREE_TITLE = { base: '화염술 기초', A: '업화의 길', B: '불사조의 길', C: '화염검의 길' };
 
 

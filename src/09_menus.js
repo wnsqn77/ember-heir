@@ -12,10 +12,12 @@ function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
   const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '저장', '설정', '닫기'];
   return {
-    i: 0,
+    i: 0, s: 0,
     update() {
       if (nav('up')) { this.i = (this.i + opts.length - 1) % opts.length; Snd.sfx('cur'); }
       if (nav('down')) { this.i = (this.i + 1) % opts.length; Snd.sfx('cur'); }
+      if (nav('left')) { this.s = (this.s + 3) % 4; Snd.sfx('cur'); } // skill slot under inspection (tooltip)
+      if (nav('right')) { this.s = (this.s + 1) % 4; Snd.sfx('cur'); }
       if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
       if (pr('ok')) {
         consume('ok'); Snd.sfx('ok');
@@ -40,6 +42,13 @@ function makeMainMenu() {
       txt(`골드  ${P.gold} G`, 36, 186, '#ffd34d', 18); txt(`플레이 ${fmtTime(P.time)}`, 416, 186, '#c8b8d8', 18, 'right');
       txt(`스킬 포인트 ${P.sp}`, 36, 214, P.sp ? '#ffb02e' : '#c8b8d8', 18); txt(World.m ? World.m.name : '', 416, 214, '#c8b8d8', 18, 'right');
       if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt('!', W - 40, 32 + 34, '#ffb02e', 20);
+      // skill bar with a tooltip for the slot picked by ←/→
+      win(16, H - 80, 184, 64);
+      for (let k = 0; k < 4; k++) drawSkillSlot(k, 28 + k * 40, H - 66, { sel: k === this.s });
+      const id = P.keys[this.s];
+      if (id) drawSkillTip(id, W - 16, H - 16, 408, 3);
+      else { win(216, H - 80, W - 232, 64); txt('빈 칸 — 스킬 트리에서 익힌 기술을 걸 수 있다', 232, H - 60, UI.dim, 20); }
+      txt('←→', 108, H - 104, UI.dim, 20, 'center');
     }
   };
 }
@@ -64,7 +73,7 @@ function makeStatus() {
 function makeSkillTree() {
   const tabs = () => { const c = CLASSES[P.cls]; return ['base', c.branch || 'X']; };
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
-  const NX = c => 70 + c * 125, NY = r => 96 + r * 66;
+  const NX = c => 64 + c * 120, NY = r => 72 + r * 58; // 40px nodes on a 4px grid; 4 rows fit above the detail panel
   return {
     tab: 0, sel: 'firebolt', fx: 0,
     update(dt) {
@@ -89,7 +98,7 @@ function makeSkillTree() {
         if (!c.ok) { Snd.sfx('bad'); this.err = c.why; this.errT = 1.5; return; }
         P.sp--; P.skills[this.sel] = (P.skills[this.sel] || 0) + 1; clampHP(); autoKey(this.sel);
         Snd.sfx('learn'); const s = SKILLS[this.sel];
-        emit(NX(s.x) + 24, NY(s.y) + 24, 30, { cols: [s.col, '#fff', ...FIRE.slice(1, 4)], smax: 140, layer: 3 });
+        emit(NX(s.x) + 20, NY(s.y) + 20, 16, { cols: [...(SKILL_RAMP[this.sel] || FIRE)], smax: 120, size: 4, layer: 3 }); this.learnT = gameTime; this.learnId = this.sel;
       }
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) {
         consume('s' + (i + 1)); const sk = SKILLS[this.sel];
@@ -100,13 +109,13 @@ function makeSkillTree() {
     },
     draw() {
       const tb = tabs();
-      ctx.fillStyle = '#100a16'; ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (H - ((gameTime * (10 + i % 5 * 6) + i * 53) % H)); ctx.fillStyle = i % 3 ? '#3a1a14' : '#5a2418'; ctx.fillRect(x, Math.round(y), 2, 2); }
+      ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (H - ((gameTime * (10 + i % 5 * 6) + i * 53) % H)); ctx.fillStyle = i % 3 ? '#5a1424' : '#8e2230'; ctx.fillRect(R2(x), R2(y), 2, 2); }
       // tabs
       const tName = t => t === 'X' ? '전직의 길 (잠김)' : TREE_TITLE[t];
-      tb.forEach((t, i) => { const x = 16 + i * 230; win(x, 8, 220, 44, { bg: i === this.tab ? 'rgba(90,36,20,0.95)' : 'rgba(24,14,34,0.9)' }); txt(tName(t), x + 110, 20, i === this.tab ? '#ffe066' : '#a898b8', 18, 'center'); });
-      txt(`SP ${P.sp}`, W - 24, 20, P.sp ? '#ffb02e' : '#a898b8', 22, 'right');
-      txt('C: 탭 전환', W - 110, 24, '#6a5a7a', 14, 'right');
+      tb.forEach((t, i) => { const x = 16 + i * 192; win(x, 8, 184, 40, { border: i === this.tab ? 'sel' : 'dim' }); txt(tName(t), x + 92, 18, i === this.tab ? UI.accent : UI.dim, 20, 'center'); });
+      txt('C 탭', 412, 18, UI.dim, 20);
+      txt(`SP ${P.sp}`, W - 20, 14, P.sp ? UI.accent : UI.dim, 24, 'right');
       const t = tb[this.tab];
       if (t === 'X') {
         win(16, 60, W - 32, H - 76);
@@ -117,48 +126,49 @@ function makeSkillTree() {
           drawHeroSprite({ x: x + 90 - 11, y: 214 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: Math.floor(gameTime * 6) % 4 });
           txt(c.name, x + 90, 228, '#ffd08a', 18, 'center'); txt(c.role, x + 90, 252, '#ffb02e', 14, 'center');
           wrap(c.desc, 150, 14).slice(0, 5).forEach((l, k) => txt(l, x + 16, 278 + k * 18, '#c8b8d8', 14));
-          nodes(b).filter(id => SKILLS[id].act).slice(0, 4).forEach((id, k) => { ctx.drawImage(icon(SKILLS[id].icon, SKILLS[id].col), x + 18, 376 + k * 18, 14, 14); txt(SKILLS[id].name, x + 38, 374 + k * 18, '#a898b8', 14); });
+          nodes(b).filter(id => SKILLS[id].act).slice(0, 3).forEach((id, k) => { ctx.drawImage(icon(SKILLS[id].icon, SKILLS[id].col), x + 16, 372 + k * 26, 24, 24); txt(SKILLS[id].name, x + 46, 374 + k * 26, UI.dim, 20); });
         });
         partsDraw(3); return;
       }
       const ns = nodes(t);
       // tier line
-      if (t !== 'base') { ctx.fillStyle = '#5a2a1a'; ctx.fillRect(40, NY(2) - 12, W - 80, 2); txt(CLASSES[P.cls].tier >= 2 ? '2차 전직 개방' : '2차 전직 필요 (Lv 15)', W - 40, NY(2) - 32, CLASSES[P.cls].tier >= 2 ? '#ffb02e' : '#7a6a8a', 14, 'right'); }
-      // lines
+      if (t !== 'base') { ctx.fillStyle = '#342a48'; ctx.fillRect(32, NY(2) - 10, W - 64, 2); txt(CLASSES[P.cls].tier >= 2 ? '2차 전직 개방' : '2차 전직 필요 (Lv 15)', W - 24, NY(2) - 34, CLASSES[P.cls].tier >= 2 ? UI.accent : UI.dim, 20, 'right'); }
+      // prerequisite links: 4px pixel lines, lit once the parent is learned
       for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
-        const a = SKILLS[id], b = SKILLS[rid]; const lit = skillRank(rid) > 0;
-        ctx.strokeStyle = lit ? '#ffb02e' : '#4a3a5a'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(NX(b.x) + 24, NY(b.y) + 24); ctx.lineTo(NX(a.x) + 24, NY(a.y) + 24); ctx.stroke();
+        const A2 = SKILLS[id], B2 = SKILLS[rid];
+        pxLine(NX(B2.x) + 20, NY(B2.y) + 20, NX(A2.x) + 20, NY(A2.y) + 20, skillRank(rid) > 0 ? '#bf9058' : '#342a48', 4);
       }
       for (const id of ns) {
         const s = SKILLS[id], r = skillRank(id), x = NX(s.x), y = NY(s.y);
-        const can = canLearn(id).ok, sel = id === this.sel;
-        const locked = !can && r === 0;
-        ctx.fillStyle = '#0b0610'; ctx.fillRect(x - 4, y - 4, 56, 56);
-        ctx.fillStyle = r > 0 ? (r >= s.max ? '#ffd34d' : '#e8a44a') : can ? (Math.floor(gameTime * 3) % 2 ? '#ff8a3a' : '#c86a2a') : '#3a2a4a';
-        ctx.fillRect(x - 2, y - 2, 52, 52);
-        ctx.fillStyle = s.ult ? '#3a1410' : s.act ? '#24142e' : '#1a1a2a'; ctx.fillRect(x + 2, y + 2, 44, 44);
-        ctx.globalAlpha = locked ? 0.35 : 1;
-        ctx.drawImage(icon(s.icon, s.col), x + 8, y + 8, 32, 32);
-        ctx.globalAlpha = 1;
-        if (!s.act) { ctx.fillStyle = '#6ab0ff'; ctx.fillRect(x + 2, y + 2, 6, 6); }
-        txt(`${r}/${s.max}`, x + 24, y + 50, r > 0 ? '#ffe066' : '#7a6a8a', 14, 'center');
-        if (sel) { const o = Math.round(Math.sin(gameTime * 8)) * 2; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(x - 7 - o, y - 7 - o, 62 + o * 2, 62 + o * 2); }
+        const can = canLearn(id).ok, sel = id === this.sel, locked = !can && r === 0;
+        const pulse = can && Math.floor(gameTime * 3) % 2;
+        nine(r >= s.max ? 'sel' : r > 0 || pulse ? 'panel' : 'dim', x, y, 40, 40);
+        if (r > 0 && r < s.max) { ctx.fillStyle = UI.accent; ctx.fillRect(x + 4, y + 34, R2(32 * r / s.max), 2); } // rank bar along the bottom edge
+        if (pulse && r === 0) { ctx.fillStyle = UI.accent; ctx.fillRect(x, y, 40, 2); ctx.fillRect(x, y + 38, 40, 2); ctx.fillRect(x, y, 2, 40); ctx.fillRect(x + 38, y, 2, 40); }
+        ctx.globalAlpha = locked ? 0.35 : 1; ctx.drawImage(skillIcon(id), x + 8, y + 8, 24, 24); ctx.globalAlpha = 1;
+        if (!s.act) { ctx.fillStyle = UI.dim; ctx.fillRect(x + 4, y + 4, 4, 4); } // passive marker
+        if (this.learnId === id && gameTime - this.learnT < 0.2) { ctx.drawImage(silhouette(skillIcon(id), UI.text), x + 8, y + 8, 24, 24); }
+        mini(`${r}/${s.max}`, x + 20, y + 48, r > 0 ? UI.accent : UI.dim, { align: 'center' });
+        if (sel) { // pulsing corner brackets
+          const o = Math.floor(gameTime * 4) % 2 * 2, L = 8, X0 = x - 4 - o, Y0 = y - 4 - o, S = 48 + o * 2;
+          ctx.fillStyle = UI.text;
+          for (const [cx, cy, dx, dy] of [[X0, Y0, 1, 1], [X0 + S, Y0, -1, 1], [X0, Y0 + S, 1, -1], [X0 + S, Y0 + S, -1, -1]]) { ctx.fillRect(dx > 0 ? cx : cx - L, dy > 0 ? cy : cy - 2, L, 2); ctx.fillRect(dx > 0 ? cx : cx - 2, dy > 0 ? cy : cy - L, 2, L); }
+        }
       }
       partsDraw(3);
-      // detail
-      const s = SKILLS[this.sel], r = skillRank(this.sel);
-      win(16, 348, W - 32, 124);
-      ctx.drawImage(icon(s.icon, s.col), 34, 366, 32, 32);
-      txt(s.name, 78, 362, '#ffe0a0', 20);
-      const type = s.ult ? '궁극기' : s.act ? '액티브' : '패시브';
-      txt(`${type}  Lv ${r}/${s.max}${s.act ? `   MP ${s.mp(Math.max(1, r))}` : ''}`, 78, 388, '#c8b8d8', 14);
-      const dl = wrap((r ? '현재: ' + s.desc(r) : s.desc(1)), 560, 16);
-      dl.slice(0, 2).forEach((l, i) => txt(l, 34, 410 + i * 20, '#fff', 16));
-      if (r && r < s.max) txt('다음: ' + wrap(s.desc(r + 1), 520, 14)[0], 34, 450, '#a8e8a0', 14);
+      // detail panel
+      const s = SKILLS[this.sel], r = skillRank(this.sel), y0 = 316;
+      win(16, y0, W - 32, H - y0 - 16);
+      ctx.drawImage(skillIcon(this.sel), 32, y0 + 14, 24, 24);
+      txt(s.name, 64, y0 + 12, UI.accent, 24);
       const c = canLearn(this.sel);
-      txt(c.ok ? 'Z: 배우기 (SP 1)' : c.why, W - 34, 364, c.ok ? '#ffb02e' : '#ff8a8a', 16, 'right');
-      if (this.errT) txt(this.err, W / 2, 316, '#ff8a8a', 18, 'center');
+      txt(c.ok ? 'Z 배우기 (SP 1)' : c.why, W - 32, y0 + 16, c.ok ? UI.accent : '#ef6a3a', 20, 'right');
+      const type = s.ult ? '궁극기' : s.act ? '액티브' : '패시브';
+      txt(`${type} · Lv ${r}/${s.max}${s.act ? ` · MP ${s.mp(Math.max(1, r))} · 대기 ${+s.cd(Math.max(1, r)).toFixed(1)}초` : ''}`, 32, y0 + 44, UI.dim, 20);
+      const dl = wrap(r ? s.desc(r) : s.desc(1), W - 64, 20);
+      dl.slice(0, 2).forEach((l, i) => txt(i === 1 && dl.length > 2 ? l.slice(0, -1) + '…' : l, 32, y0 + 70 + i * 24, UI.text, 20));
+      if (r && r < s.max) { const nl = wrap('다음 ▸ ' + s.desc(r + 1), W - 64, 20); txt(nl.length > 1 ? nl[0].slice(0, -1) + '…' : nl[0], 32, y0 + 118, '#8cae52', 20); }
+      if (this.errT) txt(this.err, W / 2, y0 - 26, '#ef6a3a', 20, 'center');
     }
   };
 }
@@ -384,29 +394,36 @@ function pickClass() {
   return new Promise(res => {
     const ids = ['inferno', 'phoenix', 'blade'];
     const m = {
-      i: 0, pickClass: 1,
+      i: 0, pickClass: 1, selT: gameTime,
       update() {
-        if (nav('left')) { this.i = (this.i + 2) % 3; Snd.sfx('cur'); }
-        if (nav('right')) { this.i = (this.i + 1) % 3; Snd.sfx('cur'); }
+        if (nav('left')) { this.i = (this.i + 2) % 3; this.selT = gameTime; Snd.sfx('cur'); }
+        if (nav('right')) { this.i = (this.i + 1) % 3; this.selT = gameTime; Snd.sfx('cur'); }
         if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); res(null); }
         if (pr('ok')) { consume('ok'); Snd.sfx('ok'); Game.pop(this); res(ids[this.i]); }
       },
       draw() {
-        ctx.fillStyle = 'rgba(10,4,8,0.85)'; ctx.fillRect(0, 0, W, H);
-        txt('불꽃의 길을 선택하라', W / 2, 20, '#ffe0a0', 22, 'center');
+        ctx.fillStyle = 'rgba(13,10,20,0.9)'; ctx.fillRect(0, 0, W, H);
+        txt('불꽃의 길을 선택하라', W / 2, 12, UI.accent, 24, 'center');
         ids.forEach((id, i) => {
-          const c = CLASSES[id], x = 20 + i * 204, sel = i === this.i;
-          win(x, 60, 192, 400, { border: sel ? '#ffe066' : '#8a5a3a', bg: sel ? 'rgba(70,26,16,0.96)' : 'rgba(24,14,34,0.94)' });
-          drawHeroSprite({ x: x + 96 - 11, y: 168 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: sel ? Math.floor(gameTime * 6) % 4 : 0 });
-          if (sel && Math.random() < 0.4) emit(x + 96 + rnd(-40, 40), 170, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 80, layer: 3 });
-          txt(c.name, x + 96, 176, sel ? '#ffe066' : '#fff', 20, 'center');
-          txt(c.role, x + 96, 204, '#ffb02e', 14, 'center');
-          wrap(c.desc, 160, 16).forEach((l, k) => txt(l, x + 16, 232 + k * 22, '#d8c8e8', 16));
-          txt('주요 스킬', x + 16, 346, '#a898b8', 14);
-          Object.keys(SKILLS).filter(s => SKILLS[s].tree === c.branch && SKILLS[s].act).slice(0, 3).forEach((s, k) => { ctx.drawImage(icon(SKILLS[s].icon, SKILLS[s].col), x + 16, 368 + k * 24, 16, 16); txt(SKILLS[s].name, x + 38, 366 + k * 24, '#fff', 16); });
+          const c = CLASSES[id], x = 16 + i * 204, y = 52, sel = i === this.i;
+          win(x, y, 196, 388, { border: sel ? 'sel' : 'dim' });
+          // the picked path acts: crouch → windup → cast → hold → idle, looping every 2.2s; the others stand dimmed
+          const k = (gameTime - this.selT) % 2.2;
+          const fr = !sel ? 0 : k < 0.12 ? 20 : k < 0.24 ? 25 : k < 0.36 ? 12 : k < 0.62 ? 13 : k < 0.8 ? 14 : Math.floor(gameTime * 4) % 4;
+          pxRect(x + 64, y + 120, 68, 4, UI.ink);
+          ctx.globalAlpha = sel ? 1 : 0.5; drawHeroSprite({ x: x + 98 - 11, y: y + 120 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: fr }); ctx.globalAlpha = 1;
+          if (sel && k >= 0.24 && k < 0.8) { // signature skill, drawn with the in-game pixel renderers
+            const hx = x + 98 + 22, hy = y + 120 - 64 + 30, kk = (k - 0.24) / 0.56;
+            if (c.branch === 'A') HITDRAW.ball({ t: gameTime }, hx + 8 + kk * 24, hy, kk);
+            else if (c.branch === 'B') { pxStar(hx + 6, hy, 10 - Math.floor(kk * 3) * 2, fxCols('holyfire')[kk < 0.5 ? 0 : 2]); pxRect(hx + 12, hy - 2, R2(40 * Math.min(1, kk * 3)), 4, fxCols('holyfire')[1]); }
+            else HITDRAW.slash({ dir: 1, big: 0 }, hx + 4, hy, kk);
+          }
+          txt(c.name, x + 98, y + 136, sel ? UI.accent : UI.text, 24, 'center');
+          txt(c.role.replace(/ · /g, '·'), x + 98, y + 168, UI.dim, 20, 'center');
+          wrap(c.desc, 168, 20).slice(0, 4).forEach((l, n) => txt(l, x + 14, y + 200 + n * 24, sel ? UI.text : UI.dim, 20));
+          Object.keys(SKILLS).filter(q => SKILLS[q].tree === c.branch && SKILLS[q].act).slice(0, 3).forEach((q, n) => { ctx.drawImage(skillIcon(q), x + 14, y + 300 + n * 28, 24, 24); txt(SKILLS[q].name, x + 46, y + 302 + n * 28, sel ? UI.text : UI.dim, 20); });
         });
-        partsDraw(3);
-        txt('◀ ▶ 선택   Z 결정   X 취소', W / 2, H - 16, '#8a7a9a', 14, 'center');
+        txt('←→ 고르기 · Z 정하기 · X 물러서기', W / 2, H - 32, UI.dim, 20, 'center');
       }
     };
     Game.push(m);

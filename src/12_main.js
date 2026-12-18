@@ -94,6 +94,8 @@ function loop(t) {
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); pressKey(k); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('on'); releaseKey(k); });
   });
+  cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); Input.mx = (e.clientX - r.left) * W / r.width; Input.my = (e.clientY - r.top) * H / r.height; });
+  cv.addEventListener('pointerleave', () => { Input.mx = Input.my = -1; });
   cv.addEventListener('pointerdown', () => { Input.any = true; Snd.unlock(); if (Game.top() === TitleMode && !TitleMode.ready) pressKey('ok'), setTimeout(() => releaseKey('ok'), 50); });
 })();
 
