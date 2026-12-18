@@ -125,7 +125,7 @@ async function treantScene() {
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
-  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv ${PATH_LV}부터는 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
+  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. 기초 화염술을 모두 익히고 Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
 }
 async function golemScene() {
   if (P.flags.ember2) return;

@@ -9,7 +9,8 @@ function newPlayer() {
     flags: {}, kills: {}, keys: [null, null, null, null], map: 'home', x: null, y: null, dir: 0, steps: 0, time: 0, lastSave: 0,
   };
 }
-function expNext(lv) { return Math.floor(6 * Math.pow(lv, 1.5)) + 4; }
+// 2026-12-18 user: 경험치가 너무 빨리 오른다 -> same early levels, steeper from Lv5 (x4 cap)
+function expNext(lv) { const b = Math.floor(6 * Math.pow(lv, 1.5)) + 4; return Math.round(b * (lv <= 4 ? 1 : Math.min(4, 1 + 0.12 * (lv - 4)))); }
 function passives() {
   const o = {};
   for (const id in P.skills) {
@@ -71,7 +72,11 @@ function sealedWhy(id) {
   return null;
 }
 // level gates (2026-12-18 user: "레벨을 좀 더 높아야지 스킬트리를 늘릴 수 있게"): each row opens at a level, each rank costs more levels
-const ROW_LV = { base: [1, 3, 5, 9, 13], path: [7, 10, 15, 20], K: [8, 10, 15, 20] };
+const ROW_LV = { base: [1, 2, 4, 6, 8], path: [10, 13, 17, 21], K: [8, 11, 16, 21] };
+// path opens only once every base skill is learned (absorb/surge count as one; firebolt not counted)
+const BASE_NEED = 13;
+function baseDone() { let n = 0; const seen = {}; for (const id in SKILLS) { const s = SKILLS[id]; if (s.tree !== 'base' || id === 'firebolt' || seen[id]) continue; const x = exclOf(id); if (x) seen[x] = 1; if (skillRank(id) > 0 || (x && skillRank(x) > 0)) n++; } return n; }
+function pathReady() { return P.lv >= PATH_LV && baseDone() >= BASE_NEED; }
 function rowLv(s) { return s.lv ?? (ROW_LV[s.tree === 'base' ? 'base' : s.tree === 'K' ? 'K' : 'path'][s.y] || 1); }
 function needLv(id, rank) { const s = SKILLS[id], st = s.max >= 5 ? 2 : s.max >= 3 ? 3 : s.max >= 2 ? 4 : 0; return rowLv(s) + st * Math.max(0, rank - 1); }
 const SP_MILE = [5, 10, 15, 20, 25, 30, 35, 40];
@@ -81,6 +86,7 @@ function canLearn(id) {
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
   const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
   const nl = needLv(id, r + 1); if (P.lv < nl) return { ok: false, why: `Lv ${nl} 필요` };
+  if (s.tree !== 'base' && s.tree !== 'K' && !P.path) { const n = baseDone(); if (n < BASE_NEED) return { ok: false, why: `기초 화염술을 모두 익혀야 한다 (${n}/${BASE_NEED})` }; }
   for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };

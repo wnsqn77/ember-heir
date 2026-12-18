@@ -1960,7 +1960,7 @@ const TREE_ORDER = ['B', 'C', 'A', 'D']; // tab order: 소환사 / 마검사 / �
 // No class change: the first skill learned in a branch picks that path for good (the other three close forever).
 // Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
 const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade', D: 'lavamage', K: 'icemage' };
-const PATH_LV = 7, DEEP_LV = 15;
+const PATH_LV = 10, DEEP_LV = 17; // 2026-12-18 user: 기본스킬을 다 찍고 전직 (was 7/15)
 // choice pairs: learning one seals the other forever
 const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales'], ['shatter', 'permafrost']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'
@@ -2115,7 +2115,8 @@ function newPlayer() {
     flags: {}, kills: {}, keys: [null, null, null, null], map: 'home', x: null, y: null, dir: 0, steps: 0, time: 0, lastSave: 0,
   };
 }
-function expNext(lv) { return Math.floor(6 * Math.pow(lv, 1.5)) + 4; }
+// 2026-12-18 user: 경험치가 너무 빨리 오른다 -> same early levels, steeper from Lv5 (x4 cap)
+function expNext(lv) { const b = Math.floor(6 * Math.pow(lv, 1.5)) + 4; return Math.round(b * (lv <= 4 ? 1 : Math.min(4, 1 + 0.12 * (lv - 4)))); }
 function passives() {
   const o = {};
   for (const id in P.skills) {
@@ -2177,7 +2178,11 @@ function sealedWhy(id) {
   return null;
 }
 // level gates (2026-12-18 user: "레벨을 좀 더 높아야지 스킬트리를 늘릴 수 있게"): each row opens at a level, each rank costs more levels
-const ROW_LV = { base: [1, 3, 5, 9, 13], path: [7, 10, 15, 20], K: [8, 10, 15, 20] };
+const ROW_LV = { base: [1, 2, 4, 6, 8], path: [10, 13, 17, 21], K: [8, 11, 16, 21] };
+// path opens only once every base skill is learned (absorb/surge count as one; firebolt not counted)
+const BASE_NEED = 13;
+function baseDone() { let n = 0; const seen = {}; for (const id in SKILLS) { const s = SKILLS[id]; if (s.tree !== 'base' || id === 'firebolt' || seen[id]) continue; const x = exclOf(id); if (x) seen[x] = 1; if (skillRank(id) > 0 || (x && skillRank(x) > 0)) n++; } return n; }
+function pathReady() { return P.lv >= PATH_LV && baseDone() >= BASE_NEED; }
 function rowLv(s) { return s.lv ?? (ROW_LV[s.tree === 'base' ? 'base' : s.tree === 'K' ? 'K' : 'path'][s.y] || 1); }
 function needLv(id, rank) { const s = SKILLS[id], st = s.max >= 5 ? 2 : s.max >= 3 ? 3 : s.max >= 2 ? 4 : 0; return rowLv(s) + st * Math.max(0, rank - 1); }
 const SP_MILE = [5, 10, 15, 20, 25, 30, 35, 40];
@@ -2187,6 +2192,7 @@ function canLearn(id) {
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
   const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
   const nl = needLv(id, r + 1); if (P.lv < nl) return { ok: false, why: `Lv ${nl} 필요` };
+  if (s.tree !== 'base' && s.tree !== 'K' && !P.path) { const n = baseDone(); if (n < BASE_NEED) return { ok: false, why: `기초 화염술을 모두 익혀야 한다 (${n}/${BASE_NEED})` }; }
   for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };
@@ -2728,7 +2734,7 @@ function gainExpW(n) {
     floatW(heroCX(), h.y - 50, 'LEVEL UP!', '#ffe066', 30, 1);
     for (let i = 0; i < 50; i++) emit(heroCX() + rnd(-20, 20), h.y + h.h, 1, { cols: [...HOLY, '#ffb02e'], ang: -Math.PI / 2, spread: 0.15, smin: 120, smax: 320, size: 6, lmax: 0.9, grav: 0, layer: 1 });
     toast(`Lv ${u.lv} 달성!  스킬 포인트 +1  (C → 스킬 트리)`, '#ffe066');
-    if (u.lv === PATH_LV && !P.path) setTimeoutW(1.5, () => toast('스킬 트리에서 불꽃의 길을 고를 수 있다!', '#ffa630'));
+    if (u.lv >= PATH_LV && !P.path && pathReady() && !P.flags.pathToast && (P.flags.pathToast = 1)) setTimeoutW(1.5, () => toast('스킬 트리에서 불꽃의 길을 고를 수 있다!', '#ffa630'));
   }
 }
 function dropGold(x, y, g) {
@@ -4339,7 +4345,7 @@ const isLate = () => P && LATE_MAPS.includes(P.map);
     const k = MAP_DIFF[P.map]; if (!k) return m;
     const zone = World.m && World.m.under != null && y >= World.m.under * TS ? 1 : 0; // underground layer: tougher
     const hp = k.hp * (zone ? 1.15 : 1), atk = k.atk * (zone ? 1.1 : 1);
-    m.d = Object.assign({}, d, { hp: Math.round(d.hp * hp), atk: Math.round(d.atk * atk), def: Math.round((d.def || 0) * k.def), exp: Math.round(d.exp * k.exp), aggro: (d.aggro || 180) * (isLate() ? 1.15 : 1) });
+    m.d = Object.assign({}, d, { hp: Math.round(d.hp * hp), atk: Math.round(d.atk * atk), def: Math.round((d.def || 0) * k.def), exp: Math.round(d.exp * EXP_SCALE), aggro: (d.aggro || 180) * (isLate() ? 1.15 : 1) });
     m.hp = m.max = m.d.hp;
     return m;
   };
@@ -5169,7 +5175,7 @@ function makeSkillTree() {
       } else {
         const closed = P.path && P.path !== t;
         if (t === 'K') txt(`${TREE_TITLE.K} — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
-        txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
+        txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : !pathReady() ? `기초 ${baseDone()}/${BASE_NEED} · Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
       }
       txt(tb.length > 1 ? 'C 탭 · X 닫기' : 'X 닫기', W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint
       // prerequisite links: crisp orthogonal pixel conduits
@@ -5458,7 +5464,7 @@ function questList() {
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);
-  if (f.stolen && !P.path) q.push(['불꽃의 길', P.lv >= PATH_LV ? '스킬 트리에서 소환사·마검사·대마법사·용암법사 중 하나의 길을 고를 수 있다. 한 번 고르면 되돌릴 수 없다.' : `Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있다.`]);
+  if (f.stolen && !P.path) q.push(['불꽃의 길', pathReady() ? '스킬 트리에서 소환사·마검사·대마법사·용암법사 중 하나의 길을 고를 수 있다. 한 번 고르면 되돌릴 수 없다.' : `기초 화염술을 모두 익히고(${baseDone()}/${BASE_NEED}) Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있다.`]);
   if (P.path && CLASSES[P.cls].tier === 1) q.push(['각성', `Lv ${DEEP_LV}이 되면 불꽃이 각성하고 깊은 기술이 열린다.`]);
   if (f.catQ) q.push(['잃어버린 나비', f.catDone ? '완료' : f.catFound ? '나비를 미나에게 데려다주자.' : '미나의 고양이 「나비」를 속삭임 숲에서 찾자.', !!f.catDone]);
   if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
@@ -5602,7 +5608,7 @@ function openShop(stock, title = '상점') {
 async function brazierTalk() {
   if (!P.flags.stolen) { await say('', '오래된 화로다. 지금은 차갑게 식어 있다.'); return; }
   if (P.path) { await say('', `화로의 불꽃이 ${CLASSES[P.cls].name}의 불꽃에 화답하듯 일렁인다.`); return; }
-  await say('', P.lv >= PATH_LV ? '화로에 손을 얹자 몸 안의 불꽃이 네 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (Lv ${PATH_LV})`);
+  await say('', pathReady() ? '화로에 손을 얹자 몸 안의 불꽃이 네 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (기초 화염술 ${baseDone()}/${BASE_NEED}, Lv ${PATH_LV})`);
 }
 
 // ===================== 세계 지도 + 맵 정보 (사용자 지시: 맵별 정보와 지도) =====================
@@ -5863,7 +5869,7 @@ MAPS.temple = {
     'A': { e: { type: 'obj', id: 'altar', prop: 'altar', fire: () => !P.flags.stolen || P.flags.ending, fireY: 40, fireS: 2, light: 140,
       talk: async () => { if (!P.flags.stolen) await say('', '성화가 고요히 타오르고 있다.'); else if (!P.flags.ending) await say('', '성화가 있던 자리는 차갑게 식어 있다. 희미한 잿불 냄새만이 남아 있다.'); else await say('', '성화가 그 어느 때보다 밝게 타오르고 있다. 이그니의 웃음소리가 들리는 것 같다.'); } } },
     '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => brazierTalk(),
-      fireCols: () => (!P.path && P.lv >= PATH_LV) ? HOLY.concat(['#8e2230']) : FIRE } },
+      fireCols: () => (!P.path && pathReady()) ? HOLY.concat(['#8e2230']) : FIRE } },
     'T': { e: { type: 'obj', id: 'trialFire', prop: 'brazier', spId: 'trialsp', light: 120, fire: () => !!P.flags.ember1, fireY: 40, fireS: 1.1, fireCols: () => TRIAL_FIRE, talk: () => trialTalk() } },
     'P': NPC('eldaPost', 'eldaWeak', '엘다', async () => { const l = ['성화가 참 따뜻하구나. 손끝의 불은 잃었지만… 이상하게 마음은 더 따뜻해.', '카엘에게서 편지가 왔단다. 서리골에 첫 화로를 세웠다더구나.', '화로지기의 일은 불을 지키는 게 아니다. 불 곁에 사람이 모이게 하는 거지.']; await say('엘다', pick(l)); }, { cond: () => !!P.flags.ending, face: -1 }),
     'E': NPC('eldaT', 'elda', '엘다', async () => eldaTalk(), { cond: () => P.flags.stolen && !P.flags.ending && !P.flags.eldaLeft && P.flags.tScene !== 1 && P.flags.tScene !== 2, face: -1 }),
@@ -5875,7 +5881,7 @@ async function eldaTalk() {
   if (!f.ember1) await say('엘다', '첫 불씨는 평원 너머 속삭임 숲에 있다. 마을 동쪽 길로 나가 평원을 따라 쭉 가거라.');
   else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음도 녹일 수 있겠지.'); }
   else if (!f.ember3) await say('엘다', '북쪽 설원으로 가거라. 평원 끝 고갯길을 넘으면 된다. …나도 곧 뒤따르마.');
-  if (!P.path && P.lv >= PATH_LV) await say('엘다', '네 불꽃이 갈림길에 섰구나. 스킬 트리에서 길을 고르거라. 한 번 고른 불꽃은 되돌릴 수 없다.');
+  if (!P.path && pathReady()) await say('엘다', '네 불꽃이 갈림길에 섰구나. 스킬 트리에서 길을 고르거라. 한 번 고른 불꽃은 되돌릴 수 없다.');
   else if (P.path && CLASSES[P.cls].tier === 2) await say('엘다', `${CLASSES[P.cls].name}… 불꽃이 끝내 각성했구나.`);
   await say('엘다', '잠시 쉬어 가거라. 내 남은 불로 데워주마.');
   const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복');
@@ -6511,8 +6517,8 @@ const BOUNTY_RANK = [[0, '무명'], [3, '견습 사냥꾼'], [8, '사냥꾼'], [
 const BOUNTY_BONUS = ['hipotion', 'hiether', 'heatgem', 'megapotion', 'elixir'];
 function bountyRank(n = P.flags.bountyN || 0) { let r = BOUNTY_RANK[0][1]; for (const [k, t] of BOUNTY_RANK) if (n >= k) r = t; return r; }
 function bountyOffer(mon, n, where) {
-  const d = ENEMIES[mon], lvl = 1 + (P.flags.bountyN || 0) * 0.04;
-  return { mon, n, where, exp: Math.round(d.exp * n * 1.8 * lvl), gold: Math.round(d.gold * n * 2.5 * lvl) };
+  const d = ENEMIES[mon], lvl = 1 + (P.flags.bountyN || 0) * 0.02;
+  return { mon, n, where, exp: Math.round(d.exp * n * 1.2 * lvl), gold: Math.round(d.gold * n * 2.5 * lvl) };
 }
 function bountyLeft(b) { return Math.max(0, b.n - ((P.kills[b.mon] || 0) - b.base)); }
 async function bountyBoard() {
@@ -6770,6 +6776,19 @@ wrapTalk('forest', 'W', async () => {
   };
 }
 
+// 2026-12-18 user: "경험치가 너무 빨리 오른다" -- pacing pass (planner spec A).
+// Target: end of main story around Lv 24-26. EXP_SCALE is the one calibration knob.
+const EXP_SCALE = 1.0;
+Object.assign(ENEMIES.treant, { exp: 250 });
+Object.assign(ENEMIES.crystal, { exp: 900 });
+Object.assign(ENEMIES.forgekeeper, { exp: 800 });
+Object.assign(ENEMIES.giant, { exp: 1900 });
+Object.assign(ENEMIES.sirin, { exp: 2600 });
+Object.assign(ENEMIES.kael, { exp: 1500 });
+Object.assign(ENEMIES.heart, { exp: 1500 });
+Object.assign(MAP_LV, { plains: [1, 4], forest: [4, 7], ashpath: [8, 10], mines1: [7, 10], mines2: [10, 13], forge1: [12, 15], forge2: [12, 15],
+  snow1: [13, 16], snow2: [16, 19], citadel1: [19, 21], citadel2: [21, 23], throne: [23, 25], frostvale: [25, 28], lair: [30, 34] });
+
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;
 async function introScene() {
@@ -6897,7 +6916,7 @@ async function treantScene() {
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
-  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv ${PATH_LV}부터는 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
+  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. 기초 화염술을 모두 익히고 Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
 }
 async function golemScene() {
   if (P.flags.ember2) return;
@@ -7787,7 +7806,7 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, canLearn: id => canLearn(id), bountyBoard: () => bountyBoard(), questList: () => questList(), forgeScene: () => forgeScene(), give, killMon: m => killMon(m), pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };
+window.__dbg = { get P() { return P; }, TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, canLearn: id => canLearn(id), expNext: l => expNext(l), baseDone: () => baseDone(), bountyBoard: () => bountyBoard(), questList: () => questList(), forgeScene: () => forgeScene(), give, killMon: m => killMon(m), pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };
 
 
 }

@@ -197,7 +197,7 @@ const TREE_ORDER = ['B', 'C', 'A', 'D']; // tab order: 소환사 / 마검사 / �
 // No class change: the first skill learned in a branch picks that path for good (the other three close forever).
 // Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
 const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade', D: 'lavamage', K: 'icemage' };
-const PATH_LV = 7, DEEP_LV = 15;
+const PATH_LV = 10, DEEP_LV = 17; // 2026-12-18 user: 기본스킬을 다 찍고 전직 (was 7/15)
 // choice pairs: learning one seals the other forever
 const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales'], ['shatter', 'permafrost']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'

@@ -25,7 +25,7 @@ const isLate = () => P && LATE_MAPS.includes(P.map);
     const k = MAP_DIFF[P.map]; if (!k) return m;
     const zone = World.m && World.m.under != null && y >= World.m.under * TS ? 1 : 0; // underground layer: tougher
     const hp = k.hp * (zone ? 1.15 : 1), atk = k.atk * (zone ? 1.1 : 1);
-    m.d = Object.assign({}, d, { hp: Math.round(d.hp * hp), atk: Math.round(d.atk * atk), def: Math.round((d.def || 0) * k.def), exp: Math.round(d.exp * k.exp), aggro: (d.aggro || 180) * (isLate() ? 1.15 : 1) });
+    m.d = Object.assign({}, d, { hp: Math.round(d.hp * hp), atk: Math.round(d.atk * atk), def: Math.round((d.def || 0) * k.def), exp: Math.round(d.exp * EXP_SCALE), aggro: (d.aggro || 180) * (isLate() ? 1.15 : 1) });
     m.hp = m.max = m.d.hp;
     return m;
   };

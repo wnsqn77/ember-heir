@@ -14,8 +14,8 @@ const BOUNTY_RANK = [[0, '무명'], [3, '견습 사냥꾼'], [8, '사냥꾼'], [
 const BOUNTY_BONUS = ['hipotion', 'hiether', 'heatgem', 'megapotion', 'elixir'];
 function bountyRank(n = P.flags.bountyN || 0) { let r = BOUNTY_RANK[0][1]; for (const [k, t] of BOUNTY_RANK) if (n >= k) r = t; return r; }
 function bountyOffer(mon, n, where) {
-  const d = ENEMIES[mon], lvl = 1 + (P.flags.bountyN || 0) * 0.04;
-  return { mon, n, where, exp: Math.round(d.exp * n * 1.8 * lvl), gold: Math.round(d.gold * n * 2.5 * lvl) };
+  const d = ENEMIES[mon], lvl = 1 + (P.flags.bountyN || 0) * 0.02;
+  return { mon, n, where, exp: Math.round(d.exp * n * 1.2 * lvl), gold: Math.round(d.gold * n * 2.5 * lvl) };
 }
 function bountyLeft(b) { return Math.max(0, b.n - ((P.kills[b.mon] || 0) - b.base)); }
 async function bountyBoard() {
