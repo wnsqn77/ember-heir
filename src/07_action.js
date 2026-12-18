@@ -39,7 +39,7 @@ function groundAhead(b, dir) { const tx = Math.floor((dir > 0 ? b.x + b.w + 2 : 
 function floorY(x, y) { const tx = Math.floor(x / TS); for (let ty = Math.max(0, Math.floor(y / TS)); ty < World.h + 2; ty++) if (solidT(tx, ty) || platT(tx, ty)) return ty * TS; return World.h * TS; }
 
 // floating world text
-function floatW(x, y, text, col, size = 20, big) { floats.push({ x, y, text: String(text), col, size, t: 0, w: 1, big }); }
+function floatW(x, y, text, col, size = 20, big) { const f = { x, y, text: String(text), col, size, t: 0, w: 1, big }; floats.push(f); if (floats.length > 48) floats.shift(); return f; }
 
 // ---------- Hero ----------
 function makeHero(x, y) { return { x, y, w: 22, h: 64, vx: 0, vy: 0, face: 1, onGround: false, climb: false, inv: 0, cd: {}, castT: 0, kb: 0, drop: 0, coyote: 0, jumpBuf: 0, anim: 0, buffs: {}, st: {}, regenT: 0, safe: [x, y], heat: 0, combatT: 9, dash: null, auto: null, dead: false, featherT: 0, atkLock: true, poseT: 0 }; }
@@ -386,8 +386,21 @@ function dmgMon(m, o) {
 }
 function monTakeDmg(m, d, crit, col) {
   m.hp -= d; m.hurtT = 0.12; m.angry = 7;
-  m.stk = m.stkT > 0 ? Math.min(5, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
-  floatW(m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0), m.y - 8 - m.stk * 26, d, col || (crit ? '#ff5a3a' : '#ffc04a'), crit ? 26 : 21, 1);
+  // rapid hits on one monster add into the number already showing (for up to 0.5 s) instead of stacking a tower of numbers
+  const f = m.dmgF;
+  if (f && !col && f.t < 1 && gameTime - f.born < 0.5) {
+    f.v += d; f.text = String(Math.round(f.v)); f.t = Math.min(f.t, 0.06); f.pop = gameTime;
+    if (crit) { f.col = '#ff5a3a'; f.size = 24; }
+  } else {
+    m.stk = m.stkT > 0 ? Math.min(3, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
+    const fx0 = m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0); let fy0 = m.y - 8 - m.stk * 26;
+    for (let k = 0; k < 3; k++) { // neighbours in a pack: lift the new number above any young one it would cover
+      const hit = floats.find(o => o.big && o.w && o.t < 0.5 && Math.abs(o.x - fx0) < (o.text.length + String(d).length) * 6 + 8 && Math.abs((o.y - o.t * 26) - fy0) < 22);
+      if (!hit) break; fy0 = hit.y - hit.t * 26 - 24;
+    }
+    const nf = floatW(fx0, fy0, d, col || (crit ? '#ff5a3a' : '#ffc04a'), crit ? 24 : 20, 1);
+    if (!col) { nf.v = d; nf.born = gameTime; m.dmgF = nf; }
+  }
   if (!World.sfxT) { Snd.sfx(crit ? 'crit' : 'hit'); World.sfxT = 0.05; }
   hitStop(0.05, crit || m.hp <= 0);
   if (m.hp <= 0) killMon(m);
@@ -579,7 +592,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   d = Math.max(1, Math.round(d));
   P.hp = Math.max(0, P.hp - d); h.inv = 1.0; h.combatT = 0;
   h.heat = Math.min(100, h.heat + 4 * (1 + (p.heatGain || 0)));
-  floatW(heroCX(), h.y - 6, d, '#d08aff', 21, 1);
+  floatW(heroCX(), h.y - 6, d, '#d08aff', 20, 1);
   Snd.sfx('hurt'); hitStop(0.05, true); if (d >= s.hp * 0.15) shake(4); // shake only for heavy blows
   const sx = src ? (src.x + (src.w || 0) / 2) : heroCX() - h.face;
   const dir = Math.sign(heroCX() - sx) || -h.face;
