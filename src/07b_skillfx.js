@@ -152,7 +152,12 @@ function fxDraw(cx, cy, back) {
         pxLine(x - s, y - s * 0.6, x + s, y + s * 0.6, col, th); pxLine(x - s, y + s * 0.6, x + s, y - s * 0.6, col, th); break;
       }
       case 'pop': { // explosion core: white-hot disc that collapses in 3 steps, then a smoke puff
-        const r = m.r || 30; if (k < 0.5) { pxDisc(x, y, r * (1 - k), c[1]); pxDisc(x, y, r * 0.6 * (1 - k * 2), c[0]); }
+        const r = m.r || 30;
+        if (k < 0.12) { pxDisc(x, y, r * 1.1, '#fffaf0'); break; } // one white flash frame
+        if (k < 0.5) {
+          for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + (m.rot || 0.3), r0 = r * 0.5, r1 = r * (1.15 + (i % 2) * 0.35) * (1 - k * 0.6); pxLine(x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1, i % 2 ? c[2] : c[1], 4); }
+          pxDisc(x, y, r * (1 - k), c[1]); pxDisc(x, y, r * 0.6 * (1 - k * 2), c[0]);
+        }
         else { ctx.globalAlpha = 0.66; pxDisc(x, y - (k - 0.5) * 30, r * 0.5, '#4e4264'); pxDisc(x - 6, y - (k - 0.5) * 30 - 4, r * 0.3, '#6e6284'); ctx.globalAlpha = 1; }
         break;
       }
@@ -176,7 +181,7 @@ function skillPrep(id) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = 30; emit(hx + Math.cos(a) * r, hy + Math.sin(a) * r, 1, { cols: [c[1], c[0]], ang: a + Math.PI, spread: 0.05, smin: r / 0.1, smax: r / 0.1, lmin: 0.1, lmax: 0.1, grav: 0, drag: 1, size: 4, layer: 1 }); }
   fxMark('glint', hx, hy - 2, 0.14, { id, r: sk.ult ? 14 : 8 });
   fxMark('muzzle', hx, hy, 0.16, { id, t0: gameTime + 0.04 });
-  if (sk.ult) { heroGhost(c[1], 0.3); slowMo(0.22, 0.35, 1); fxMark('ring', heroCX(), h.y + 34, 0.3, { id, r0: 60, r1: 14, th: 6, ci: 1 }); } // ultimates: the ring collapses inward first
+  if (sk.ult) { HUD.ult = { name: sk.name, col: c[1], t0: gameTime }; heroGhost(c[1], 0.3); slowMo(0.22, 0.35, 1); fxMark('ring', heroCX(), h.y + 34, 0.3, { id, r0: 60, r1: 14, th: 6, ci: 1 }); } // ultimates: the ring collapses inward first
 }
 
 // ---------- per-hit renderers (replace the old vector shapes) ----------

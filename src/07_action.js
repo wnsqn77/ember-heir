@@ -195,7 +195,7 @@ const A = {
   },
   fireball(r) {
     const h = World.hero; Snd.sfx('fire');
-    const boom = o => { if (o.boomed) return; o.boomed = 1; Snd.sfx('boom'); emit(o.x, o.y, 16, { cols: FIRE.slice(0, 5), smin: 60, smax: 240, size: 6, lmax: 0.5, layer: 1 }); emit(o.x, o.y, 6, { cols: ['#6e6284', '#4e4264', '#342a48'], smin: 10, smax: 40, size: 6, grav: -40, lmin: 0.5, lmax: 0.9, layer: 0 }); addHit({ x: o.x, y: o.y, w: 150, h: 130, life: 0.12, pw: SKILLS.fireball.pw(r), el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'boom', fxid: 'fireball', light: 160 }); fxMark('pop', o.x, o.y, 0.45, { id: 'fireball', r: 34 }); fxMark('ring', o.x, o.y, 0.3, { id: 'fireball', r0: 30, r1: 84, th: 8, ci: 1 }); };
+    const boom = o => { if (o.boomed) return; o.boomed = 1; Snd.sfx('boom'); shake(3); kick(Math.sign(o.vx || 1) * 3, -2); emit(o.x, o.y, 16, { cols: FIRE.slice(0, 5), smin: 60, smax: 240, size: 6, lmax: 0.5, layer: 1 }); emit(o.x, o.y, 6, { cols: ['#6e6284', '#4e4264', '#342a48'], smin: 10, smax: 40, size: 6, grav: -40, lmin: 0.5, lmax: 0.9, layer: 0 }); addHit({ x: o.x, y: o.y, w: 150, h: 130, life: 0.12, pw: SKILLS.fireball.pw(r), el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'boom', fxid: 'fireball', light: 160 }); fxMark('pop', o.x, o.y, 0.45, { id: 'fireball', r: 34 }); fxMark('ring', o.x, o.y, 0.3, { id: 'fireball', r0: 30, r1: 84, th: 8, ci: 1 }); };
     addHit({ x: heroCX() + h.face * 16, y: h.y + 28, w: 26, h: 26, vx: h.face * 420, vy: -40, grav: 120, life: 1.0, pw: 0, el: 'fire', wall: 1, draw: 'ball', light: 90, noDmg: 1,
       fx: o => emit(o.x, o.y, 1, { smin: 10, smax: 40, lmax: 0.4, size: 4, grav: -60, layer: 0 }), onHitAny: boom, onEnd: boom });
   },
@@ -394,7 +394,7 @@ function monTakeDmg(m, d, crit, col) {
     if (crit) { f.col = '#ff5a3a'; f.size = 24; }
   } else {
     m.stk = m.stkT > 0 ? Math.min(3, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
-    const fx0 = m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0); let fy0 = m.y - 8 - m.stk * 26;
+    const fx0 = m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0); let fy0 = m.y - 24 - m.stk * 26;
     for (let k = 0; k < 3; k++) { // neighbours in a pack: lift the new number above any young one it would cover
       const hit = floats.find(o => o.big && o.w && o.t < 0.5 && Math.abs(o.x - fx0) < (o.text.length + String(d).length) * 6 + 8 && Math.abs((o.y - o.t * 26) - fy0) < 22);
       if (!hit) break; fy0 = hit.y - hit.t * 26 - 24;
@@ -950,15 +950,29 @@ function drawHUD() {
   const ws = weaponSkill();
   if (ws) { const x = x0 - sz - 10; drawSkillSlot(-1, x, by, { id: ws, key: 'E', wpn: 1 }); if (inSlot(x)) hover = ws; }
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
-  [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => {
-    const x = x0 + 4 * (sz + 4) + i * 32, yy = by + 4;
-    ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 4, yy + 4); ctx.globalAlpha = 1;
-    mini(k, x + 2, by - 6, UI.dim); if (id) mini(P.inv[id], x + 26, yy + 18, UI.text, { align: 'right' });
+  [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => { // potion slots: same frame + key tab as the skills
+    const x = x0 + 4 * (sz + 4) + i * 32, yy = by + 8;
+    nine('dim', x, yy, 28, 28);
+    ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 8, yy + 8); ctx.globalAlpha = 1;
+    ctx.fillStyle = UI.ink; ctx.fillRect(x, yy, 12, 14); mini(k, x + 3, yy + 2, id ? UI.text : UI.dim, { shadow: false });
+    mini(id ? P.inv[id] : 0, x + 26, yy + 18, id ? UI.text : '#c63a34', { align: 'right' });
   });
+  drawUltBanner();
   if (hover && !World.busy) drawSkillTip(hover, W - 12, by - 8);
 }
+// ultimate call-out: an ink band snaps across the upper screen with the skill name, holds, then wipes out (0.9 s)
+function drawUltBanner() {
+  const u = HUD.ult; if (!u) return; const t = gameTime - u.t0; if (t > 0.9) { HUD.ult = null; return; }
+  const y = 132, hh = t < 0.06 ? 8 : t > 0.8 ? 16 : 48, yy = y + (48 - hh) / 2;
+  ctx.fillStyle = UI.ink; ctx.fillRect(0, yy, W, hh);
+  ctx.fillStyle = u.col; ctx.fillRect(0, yy, W, 2); ctx.fillRect(0, yy + hh - 2, W, 2);
+  if (hh < 48) return;
+  const slide = t < 0.16 ? (1 - t / 0.16) : 0, tx = R2(W / 2 + slide * 200);
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? u.col : UI.panel; ctx.fillRect(R2((t * 900 + i * 120) % (W + 80) - 80), yy + 8 + (i % 3) * 12, 40, 2); } // speed lines
+  txt(u.name, tx, yy + 6, t < 0.1 ? UI.text : UI.accent, 36, 'center', true, true);
+}
 // ---------- skill slot: clockwise cooldown sweep, seconds, ready flash, red tint/shake when short of MP or heat ----------
-const SLOT = { prev: {}, ready: {}, deny: {} };
+const SLOT = { prev: {}, ready: {}, deny: {}, cast: {}, cdPrev: {} };
 const SWEEP = (() => { const a = []; for (let cy = 0; cy < 12; cy++) for (let cx = 0; cx < 12; cx++) { let ang = Math.atan2(cx - 5.5, -(cy - 5.5)); if (ang < 0) ang += Math.PI * 2; a.push([cx, cy, ang / (Math.PI * 2)]); } return a; })();
 const redIcon = {}, whiteIcon = {};
 function slotState(id) {
@@ -974,7 +988,9 @@ function drawSkillSlot(i, x, y, o = {}) {
   if (den) x += Math.floor(gameTime * 40) % 2 ? 2 : -2; // shake when pressed without enough MP/heat
   nine(o.sel ? 'sel' : 'dim', x, y, sz, sz);
   if (id && skillRank(id)) {
-    const st = slotState(id), ic = skillIcon(id), ix = x + 6, iy = y + 6;
+    const st = slotState(id), ic = skillIcon(id), ix = x + 6;
+    if (st.cd > 0 && (SLOT.cdPrev[id] || 0) <= 0) SLOT.cast[id] = gameTime; SLOT.cdPrev[id] = st.cd; // fired just now
+    const ct = SLOT.cast[id] != null ? gameTime - SLOT.cast[id] : 9, iy = y + 6 + (ct < 0.1 ? 2 : 0);
     ctx.drawImage(ic, ix, iy, 24, 24);
     if (st.lack) { // red wash over the icon: can't afford it right now
       if (!redIcon[id]) redIcon[id] = silhouette(ic, '#8e2230');
@@ -986,7 +1002,7 @@ function drawSkillSlot(i, x, y, o = {}) {
       // the hand: a bright cell on the sweep edge
       const ang = done * Math.PI * 2, hx = Math.round(5.5 + Math.sin(ang) * 5), hy = Math.round(5.5 - Math.cos(ang) * 5);
       ctx.fillStyle = UI.accent; ctx.fillRect(ix + hx * 2, iy + hy * 2, 2, 2);
-      if (st.cd >= 1) mini(Math.ceil(st.cd), x + sz / 2, y + 13, UI.text, { align: 'center' });
+      if (st.cd >= 1) txt(String(Math.ceil(st.cd)), x + sz / 2, y + 6, UI.text, 20, 'center');
     }
     const rt = SLOT.ready[id] != null ? gameTime - SLOT.ready[id] : 9;
     if (rt < 0.3) { // ready: white pop, then a frame blink and a corner glint
@@ -995,6 +1011,8 @@ function drawSkillSlot(i, x, y, o = {}) {
       pxStar(x + sz - 6, y + 6, rt < 0.15 ? 6 : 4, UI.text);
     }
     if (st.sk.ult && !st.lackHeat && st.cd <= 0 && Math.floor(gameTime * 4) % 2) { nine('sel', x, y, sz, sz); ctx.drawImage(ic, ix, iy, 24, 24); }
+    if (ct < 0.08) { nine('sel', x, y, sz, sz); if (!whiteIcon[id]) whiteIcon[id] = silhouette(ic, UI.text); ctx.drawImage(whiteIcon[id], ix, iy, 24, 24); }
+    if (st.sk.act && !st.sk.basic && st.sk.mp(st.r) > 0) mini(st.sk.mp(st.r), x + sz - 3, y + sz - 9, P.mp < st.sk.mp(st.r) ? '#ef6a3a' : '#82b6e2', { align: 'right' }); // MP cost tag
     if (den) { ctx.fillStyle = '#c63a34'; ctx.fillRect(x, y, sz, 2); ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x, y, 2, sz); ctx.fillRect(x + sz - 2, y, 2, sz); }
   }
   // hotkey tab in the top-left corner
