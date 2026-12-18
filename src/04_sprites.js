@@ -536,6 +536,7 @@ function heroFrame(h) {
   return Math.floor((h.anim || 0) * 5) % 4;
 }
 const heroWhite = {};
+const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
   const fi = o.frame != null ? o.frame : heroFrame(h), flip = h.face < 0;
@@ -543,7 +544,16 @@ function drawHeroSprite(h, cx, cy, look, o = {}) {
   let src = sh;
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
-  if (flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * 48, 0, 48, 48, 0, 0, w, hh); ctx.restore(); }
+  const sqx = h.sqx || 1, sqy = h.sqy || 1;
+  if (Math.abs(sqx - 1) > 0.03 || Math.abs(sqy - 1) > 0.03) {
+    // squash & stretch at art resolution (nearest), then the usual 2x: pixels stay on the 2x2 grid
+    const aw = Math.round(48 * sqx), ah = Math.round(48 * sqy);
+    if (sqCv.width < aw) sqCv.width = aw + 8; sqg.clearRect(0, 0, sqCv.width, sqCv.height); sqg.imageSmoothingEnabled = false;
+    sqg.drawImage(src, fi * 48, 0, 48, 48, 0, 0, aw, ah);
+    const dw = aw * 2, dh = ah * 2, dx = x + w / 2 - aw, dy = y + hh - dh;
+    if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(sqCv, 0, 0, aw, ah, 0, 0, dw, dh); ctx.restore(); }
+    else ctx.drawImage(sqCv, 0, 0, aw, ah, dx, dy, dw, dh);
+  } else if (flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * 48, 0, 48, 48, 0, 0, w, hh); ctx.restore(); }
   else ctx.drawImage(src, fi * 48, 0, 48, 48, x, y, w, hh);
   ctx.globalAlpha = 1;
 }

@@ -89,19 +89,22 @@ function heroUpdate(h, dt, control) {
     if (!h.climb) h.coyote = 0;
     return;
   }
-  if (!h.kb) h.vx = approach(h.vx, ax * spd, (h.onGround ? 2600 : 1500) * dt);
+  // run accel / decel: a short ramp-up, a firmer stop and turn (feel only; top speed unchanged)
+  if (!h.kb) h.vx = approach(h.vx, ax * spd, (h.onGround ? (!ax ? 2400 : Math.sign(h.vx) === ax ? 1900 : 3200) : 1400) * dt);
   if (ax && h.castT <= 0.05) h.face = ax;
   if (control && pr('jump')) h.jumpBuf = 0.13; else h.jumpBuf -= dt;
   if (h.onGround) h.coyote = 0.09; else h.coyote -= dt;
   if (h.jumpBuf > 0 && h.coyote > 0 && !h.kb) {
     if (down && onPlatformOnly(h)) { h.drop = 0.22; h.y += 2; }
-    else { h.vy = -JUMP_V * (h.st.slow ? 0.85 : 1); Snd.sfx('jump'); emit(heroCX(), h.y + h.h, 4, { cols: ['#fff', '#ddd', '#aaa'], smin: 20, smax: 60, grav: 0, size: 4, lmax: 0.3, layer: 1 }); }
+    else { h.vy = -JUMP_V * (h.st.slow ? 0.85 : 1); h.sqx = 0.84; h.sqy = 1.16; Snd.sfx('jump'); emit(heroCX(), h.y + h.h, 4, { cols: ['#fff', '#ddd', '#aaa'], smin: 20, smax: 60, grav: 0, size: 4, lmax: 0.3, layer: 1 }); }
     h.jumpBuf = 0; h.coyote = 0;
   }
   if (h.vy < 0 && !Input.held.jump && !h.kb && !h.auto) h.vy += GRAV * 1.3 * dt;
   h.vy = Math.min(MAXFALL, h.vy + GRAV * dt);
   const wasAir = !h.onGround, vy0 = h.vy;
   physStep(h, dt);
+  if (h.onGround && wasAir && vy0 > 250) { const k = clamp((vy0 - 250) / 600, 0.25, 1); h.sqx = 1 + 0.24 * k; h.sqy = 1 - 0.22 * k; }
+  h.sqx = h.sqx ? h.sqx + (1 - h.sqx) * Math.min(1, dt * 13) : 1; h.sqy = h.sqy ? h.sqy + (1 - h.sqy) * Math.min(1, dt * 13) : 1;
   if (h.onGround && wasAir && vy0 > 400) { Snd.sfx('step'); emit(heroCX(), h.y + h.h, 5, { cols: ['#fff', '#ccc'], ang: -Math.PI / 2, spread: 1.4, smin: 20, smax: 70, grav: 200, size: 4, lmax: 0.3, layer: 1 }); }
   if (h.onGround && !hazardUnder(h)) h.safe = [h.x, h.y];
 }

@@ -81,3 +81,16 @@
 - **결과:** the red hero and enemies pop against the muted backgrounds (`screenshots/before` vs the step captures).
   - intro, mines, forest and north scenarios: 0 errors.
   - A getImageData readback warning was removed by reading back on a `willReadFrequently` scratch canvas.
+
+## 5. 움직임 손맛 ✅
+- **이미 있던 것 (유지):** coyote time 0.09 s, jump input buffer 0.13 s, variable jump height (release early for a lower jump).
+- **스쿼시 & 스트레치 (픽셀 정확):**
+  - Jump start stretches the sprite to 0.84 x 1.16. Landing squashes it by up to 1.24 x 0.78, scaled by landing speed. It recovers in about 0.15 s.
+  - The frame is resized at art resolution (48 px, nearest) and then drawn at 2x, so it never breaks the 2x2 pixel grid.
+  - Visual only: the hitbox (22x64) is unchanged.
+- **가속/감속:**
+  - Ground acceleration from a standstill dropped from 2600 to 1900. Stopping (2400) and turning (3200) stay firm. Air control dropped from 1500 to 1400.
+  - Top speed and jump height are unchanged. Measured with Playwright:
+    - Time to full speed: 46 ms → 60 ms.
+    - Stopping distance: 4 px → 4 px.
+    - Jump height: same before and after.
