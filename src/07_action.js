@@ -46,6 +46,8 @@ function makeHero(x, y) { return { x, y, w: 22, h: 64, vx: 0, vy: 0, face: 1, on
 const heroCX = () => World.hero.x + World.hero.w / 2;
 function heroUpdate(h, dt, control) {
   const s = stats(), p = s.p;
+  if (h.dead) h.deadT = (h.deadT || 0) + dt;
+  h.turnT = Math.max(0, (h.turnT || 0) - dt); h.landT = Math.max(0, (h.landT || 0) - dt); h.launchT = Math.max(0, (h.launchT || 0) - dt);
   h.anim += dt; h.inv = Math.max(0, h.inv - dt); h.castT = Math.max(0, h.castT - dt); h.kb = Math.max(0, h.kb - dt); h.drop = Math.max(0, h.drop - dt); h.featherT = Math.max(0, h.featherT - dt); h.poseT = Math.max(0, h.poseT - dt);
   for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt);
   for (const k in h.buffs) { const b = h.buffs[k]; b.t -= dt; if (b.tick) b.tick(b, dt); if (b.t <= 0) delete h.buffs[k]; }
@@ -91,19 +93,19 @@ function heroUpdate(h, dt, control) {
   }
   // run accel / decel: a short ramp-up, a firmer stop and turn (feel only; top speed unchanged)
   if (!h.kb) h.vx = approach(h.vx, ax * spd, (h.onGround ? (!ax ? 2400 : Math.sign(h.vx) === ax ? 1900 : 3200) : 1400) * dt);
-  if (ax && h.castT <= 0.05) h.face = ax;
+  if (ax && h.castT <= 0.05) { if (h.face !== ax && h.onGround && Math.abs(h.vx) > 60) h.turnT = 0.07; h.face = ax; } // brake frame on a running turn
   if (control && pr('jump')) h.jumpBuf = 0.13; else h.jumpBuf -= dt;
   if (h.onGround) h.coyote = 0.09; else h.coyote -= dt;
   if (h.jumpBuf > 0 && h.coyote > 0 && !h.kb) {
     if (down && onPlatformOnly(h)) { h.drop = 0.22; h.y += 2; }
-    else { h.vy = -JUMP_V * (h.st.slow ? 0.85 : 1); h.sqx = 0.84; h.sqy = 1.16; Snd.sfx('jump'); emit(heroCX(), h.y + h.h, 4, { cols: ['#fff', '#ddd', '#aaa'], smin: 20, smax: 60, grav: 0, size: 4, lmax: 0.3, layer: 1 }); }
+    else { h.vy = -JUMP_V * (h.st.slow ? 0.85 : 1); h.sqx = 0.84; h.sqy = 1.16; h.launchT = 0.06; Snd.sfx('jump'); emit(heroCX(), h.y + h.h, 4, { cols: ['#fff', '#ddd', '#aaa'], smin: 20, smax: 60, grav: 0, size: 4, lmax: 0.3, layer: 1 }); }
     h.jumpBuf = 0; h.coyote = 0;
   }
   if (h.vy < 0 && !Input.held.jump && !h.kb && !h.auto) h.vy += GRAV * 1.3 * dt;
   h.vy = Math.min(MAXFALL, h.vy + GRAV * dt);
   const wasAir = !h.onGround, vy0 = h.vy;
   physStep(h, dt);
-  if (h.onGround && wasAir && vy0 > 250) { const k = clamp((vy0 - 250) / 600, 0.25, 1); h.sqx = 1 + 0.24 * k; h.sqy = 1 - 0.22 * k; }
+  if (h.onGround && wasAir && vy0 > 250) { h.landT = 0.09; const k = clamp((vy0 - 250) / 600, 0.25, 1); h.sqx = 1 + 0.24 * k; h.sqy = 1 - 0.22 * k; }
   h.sqx = h.sqx ? h.sqx + (1 - h.sqx) * Math.min(1, dt * 13) : 1; h.sqy = h.sqy ? h.sqy + (1 - h.sqy) * Math.min(1, dt * 13) : 1;
   if (h.onGround && wasAir && vy0 > 300) { Snd.sfx('step'); for (const dir of [-1, 1]) emit(heroCX() + dir * 8, h.y + h.h - 2, 4, { cols: ['#d4cede', '#9a90aa', '#6e6284'], ang: dir < 0 ? Math.PI : 0, spread: 0.35, smin: 40, smax: 110, grav: -30, drag: 0.9, size: 4, lmax: 0.35, layer: 1 }); }
   if (h.onGround && !hazardUnder(h)) h.safe = [h.x, h.y];
@@ -139,7 +141,7 @@ function tryCast(id) {
   if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; return; }
   if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; return; }
   P.mp -= mp; h.cd[id] = sk.cd(r); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
-  h.castT = sk.basic ? 0.2 : 0.32; h.poseT = 0.22; h.combatT = 0;
+  h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   sk.cast(r);
 }
@@ -547,7 +549,7 @@ function hazUpdate(dt) {
   World.warns = World.warns.filter(w => !w.dead);
 }
 function shatter(o) {
-  const cols = o.draw === 'spore' ? POISON : o.draw === 'rock' ? ['#c8b8a8', '#8a7a6a', '#5a4a3a'] : o.draw === 'fireball' || o.draw === 'flame' ? FIRE : ICE;
+  const cols = o.draw === 'spore' ? POISON : o.draw === 'rock' ? ['#c8b8a8', '#8a7a6a', '#5a4a3a'] : o.draw === 'fireball' || o.draw === 'flame' || o.draw === 'magma' ? CURSE : ICE;
   emit(o.x + o.w / 2, o.y + o.h / 2, 10, { cols, smin: 30, smax: 140, size: 4, lmax: 0.4, grav: 200, layer: 1 });
 }
 function hurtHero(atk, kind = 'phys', src, o = {}) {
@@ -818,22 +820,22 @@ function drawHaz(cx, cy) {
       case 'ice': case 'shard': { ctx.fillStyle = '#3a70c0'; ctx.fillRect(x, y + 2, o.w, o.h - 4); ctx.fillRect(x + 3, y, o.w - 6, o.h); ctx.fillStyle = '#bfe8ff'; ctx.fillRect(x + 4, y + 4, o.w - 8, o.h - 8); ctx.fillStyle = '#fff'; ctx.fillRect(x + 5, y + 5, 3, 3); break; }
       case 'spore': ctx.fillStyle = '#5a2a6a'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#b0f060'; ctx.fillRect(x + 3, y + 3, o.w - 6, o.h - 6); ctx.fillStyle = '#e8ffb0'; ctx.fillRect(x + 5, y + 5, 3, 3); break;
       case 'rock': ctx.fillStyle = '#4a3a30'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#8a7a6a'; ctx.fillRect(x + 2, y + 2, o.w - 6, o.h - 6); break;
-      case 'fireball': case 'firedrop': ctx.fillStyle = '#a82020'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x + 3, y + 3, o.w - 6, o.h - 6); ctx.fillStyle = '#ffe066'; ctx.fillRect(x + o.w / 2 - 3, y + o.h / 2 - 3, 6, 6); if (Math.random() < 0.5) emit(o.x + o.w / 2, o.y + o.h / 2, 1, { smin: 5, smax: 30, size: 6, lmax: 0.3, layer: 1 }); break;
+      case 'fireball': case 'firedrop': ctx.fillStyle = '#3a2a5a'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#8a6aa0'; ctx.fillRect(x + 3, y + 3, o.w - 6, o.h - 6); ctx.fillStyle = '#fffaf0'; ctx.fillRect(x + o.w / 2 - 3, y + o.h / 2 - 3, 6, 6); if (Math.random() < 0.5) emit(o.x + o.w / 2, o.y + o.h / 2, 1, { cols: CURSE, smin: 5, smax: 30, size: 4, lmax: 0.3, layer: 1 }); break;
       case 'icicle': { ctx.fillStyle = '#3a70c0'; for (let i = 0; i < o.h; i += 2) { const ww = Math.max(2, Math.round((1 - i / o.h) * o.w / 2) * 2); ctx.fillRect(x + o.w / 2 - ww / 2, y + i, ww, 2); } ctx.fillStyle = '#e8f8ff'; ctx.fillRect(x + o.w / 2 - 2, y, 3, o.h * 0.6); break; }
       case 'spike': {
         const t2 = Math.min(1, o.t / 0.08), hh = o.h * t2, root = o.look === 'root';
         for (let i = 0; i < o.w; i += 12) { const sh = hh * (0.7 + ((i * 7) % 5) / 12); const base = y + o.h; ctx.fillStyle = root ? '#5a3a24' : '#3a70c0'; for (let j = 0; j < sh; j += 4) { const ww = Math.max(2, Math.round((1 - j / sh) * 10 / 2) * 2); ctx.fillRect(x + i + 6 - ww / 2, base - j - 4, ww, 4); } ctx.fillStyle = root ? '#8a6a4a' : '#e8f8ff'; ctx.fillRect(x + i + 5, base - sh * 0.9, 2, sh * 0.7); }
         break;
       }
-      case 'lavabeam': { ctx.globalAlpha = 1 - k * 0.5; ctx.fillStyle = '#c8281a'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#ff9a2a'; ctx.fillRect(x, y + 5, o.w, o.h - 10); ctx.fillStyle = '#fff0a0'; ctx.fillRect(x, y + o.h / 2 - 3, o.w, 6); ctx.globalAlpha = 1; if (Math.random() < 0.6) emit(o.x + rnd(0, o.w), o.y + o.h / 2, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 1, smin: 40, smax: 120, layer: 1 }); break; }
-      case 'magma': { ctx.fillStyle = '#3a1a12'; ctx.fillRect(x, y + 4, o.w, o.h - 4); ctx.fillRect(x + 3, y, o.w - 6, o.h); ctx.fillStyle = '#e8401c'; ctx.fillRect(x + 4, y + 6, o.w - 8, o.h - 12); ctx.fillStyle = '#ffd040'; ctx.fillRect(x + 6, y + 9, 5, 5); if (Math.random() < 0.4) emit(o.x + o.w / 2, o.y, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.6, smin: 20, smax: 60, layer: 1 }); break; }
+      case 'lavabeam': { ctx.globalAlpha = 1 - k * 0.5; ctx.fillStyle = '#3a2a5a'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#8a6aa0'; ctx.fillRect(x, y + 5, o.w, o.h - 10); ctx.fillStyle = '#fffaf0'; ctx.fillRect(x, y + o.h / 2 - 3, o.w, 6); ctx.globalAlpha = 1; if (Math.random() < 0.6) emit(o.x + rnd(0, o.w), o.y + o.h / 2, 1, { cols: CURSE, ang: -Math.PI / 2, spread: 1, smin: 40, smax: 120, layer: 1 }); break; }
+      case 'magma': { ctx.fillStyle = '#1e1830'; ctx.fillRect(x, y + 4, o.w, o.h - 4); ctx.fillRect(x + 3, y, o.w - 6, o.h); ctx.fillStyle = '#8a6aa0'; ctx.fillRect(x + 4, y + 6, o.w - 8, o.h - 12); ctx.fillStyle = '#fffaf0'; ctx.fillRect(x + 6, y + 9, 5, 5); if (Math.random() < 0.4) emit(o.x + o.w / 2, o.y, 1, { cols: CURSE, ang: -Math.PI / 2, spread: 0.6, smin: 20, smax: 60, layer: 1 }); break; }
       case 'laser': { ctx.globalAlpha = 1 - k * 0.5; ctx.fillStyle = '#8a5af0'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = '#e8d8ff'; ctx.fillRect(x, y + 6, o.w, o.h - 12); ctx.fillStyle = '#fff'; ctx.fillRect(x, y + o.h / 2 - 2, o.w, 4); ctx.globalAlpha = 1; break; }
-      case 'wave': case 'crystalwave': case 'firewave': { const c = o.draw === 'firewave' ? ['#e8401c', '#ffb02e'] : o.draw === 'crystalwave' ? ['#6a4ad0', '#e8d8ff'] : ['#8ac0f0', '#ffffff']; ctx.fillStyle = c[0]; for (let i = 0; i < 5; i++) ctx.fillRect(x + i * 6, y + o.h - (8 + ((i * 3 + Math.floor(o.t * 30)) % 4) * 5) - (i === 2 ? 10 : 0), 6, 40); ctx.fillStyle = c[1]; ctx.fillRect(x + 10, y + 6, 10, o.h - 6); break; }
+      case 'wave': case 'crystalwave': case 'firewave': { const c = o.draw === 'firewave' ? ['#8a6aa0', '#d4cede'] : o.draw === 'crystalwave' ? ['#6a4ad0', '#e8d8ff'] : ['#8ac0f0', '#ffffff']; ctx.fillStyle = c[0]; for (let i = 0; i < 5; i++) ctx.fillRect(x + i * 6, y + o.h - (8 + ((i * 3 + Math.floor(o.t * 30)) % 4) * 5) - (i === 2 ? 10 : 0), 6, 40); ctx.fillStyle = c[1]; ctx.fillRect(x + 10, y + 6, 10, o.h - 6); break; }
       case 'smash': ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fff'; ctx.fillRect(x, y + o.h * 0.6, o.w, o.h * 0.4); ctx.globalAlpha = 1; break;
       case 'snowball': { const r = o.w / 2; ctx.save(); ctx.translate(x + r, y + r); ctx.rotate(o.rot || 0); ctx.fillStyle = '#9ab8d8'; ctx.fillRect(-r, -r + 6, r * 2, r * 2 - 12); ctx.fillRect(-r + 6, -r, r * 2 - 12, r * 2); ctx.fillStyle = '#f4faff'; ctx.fillRect(-r + 6, -r + 6, r * 2 - 14, r * 2 - 14); ctx.fillStyle = '#c8d8e8'; ctx.fillRect(-4, -12, 10, 6); ctx.fillRect(6, 6, 8, 6); ctx.restore(); break; }
       case 'frostpatch': ctx.globalAlpha = Math.min(1, (o.life - o.t) * 2); ctx.fillStyle = '#9ad8ff'; ctx.fillRect(x, y + 10, o.w, o.h - 10); ctx.fillStyle = '#e8f8ff'; for (let i = 0; i < o.w; i += 10) ctx.fillRect(x + i, y + 4 + (i % 3) * 3, 4, 10); ctx.globalAlpha = 1; break;
-      case 'frostfloor': case 'firefloor': { const fire = o.draw === 'firefloor'; ctx.globalAlpha = 1 - k * 0.7; ctx.fillStyle = fire ? '#e8401c' : '#7ab8f0'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = fire ? '#ffd040' : '#e8f8ff'; for (let i = 0; i < o.w; i += 16) ctx.fillRect(x + i, y + ((i * 13) % 20), 6, o.h - ((i * 13) % 20)); ctx.globalAlpha = 1; break; }
-      case 'flame': ctx.globalAlpha = 0.8 * (1 - k); ctx.fillStyle = '#e8401c'; ctx.fillRect(x, y + 10, o.w, o.h - 10); ctx.fillStyle = '#ffb02e'; ctx.fillRect(x + 10, y + 20, o.w - 20, o.h - 20); ctx.globalAlpha = 1; break;
+      case 'frostfloor': case 'firefloor': { const fire = o.draw === 'firefloor'; ctx.globalAlpha = 1 - k * 0.7; ctx.fillStyle = fire ? '#3a2a5a' : '#7ab8f0'; ctx.fillRect(x, y, o.w, o.h); ctx.fillStyle = fire ? '#8a6aa0' : '#e8f8ff'; for (let i = 0; i < o.w; i += 16) ctx.fillRect(x + i, y + ((i * 13) % 20), 6, o.h - ((i * 13) % 20)); ctx.globalAlpha = 1; break; }
+      case 'flame': ctx.globalAlpha = 0.8 * (1 - k); ctx.fillStyle = '#8a6aa0'; ctx.fillRect(x, y + 10, o.w, o.h - 10); ctx.fillStyle = '#d4cede'; ctx.fillRect(x + 10, y + 20, o.w - 20, o.h - 20); ctx.globalAlpha = 1; break;
     }
   }
   for (const w of World.warns) {

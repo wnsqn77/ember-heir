@@ -328,7 +328,7 @@ const World = {
     // hero
     const h = this.hero;
     if (!(h.inv > 0 && !h.dead && Math.floor(gameTime * 20) % 2 && h.inv < 0.95)) {
-      if (h.dead) { ctx.globalAlpha = Math.max(0, 1 - (h.deadT || 0)); drawHeroSprite(h, cx, cy, heroLook(), { frame: 15 }); ctx.globalAlpha = 1; }
+      if (h.dead) { ctx.globalAlpha = Math.max(0, Math.min(1, 1 - ((h.deadT || 0) - 1.1) * 2)); drawHeroSprite(h, cx, cy, heroLook()); ctx.globalAlpha = 1; } // knees → tip over → lie, then fade
       else drawHeroSprite(h, cx, cy, heroLook(), { white: h.inv > 0.9 && h.inv <= 1.0 && !h.dash });
     }
     if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }

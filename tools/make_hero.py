@@ -6,8 +6,8 @@ from PIL import Image
 CW, CH = 48, 48
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'game', 'hero.png')
 
-C = {  # key palette (recoloured per class in game)
-    'ol': (26, 16, 32), 'hat0': (58, 20, 34), 'hat1': (110, 32, 44), 'hat2': (160, 54, 52),
+C = {  # key palette (recoloured per class in game); 'ol' = palette/UI ink, one outline colour for every character
+    'ol': (13, 10, 20), 'hat0': (58, 20, 34), 'hat1': (110, 32, 44), 'hat2': (160, 54, 52),
     'band': (216, 160, 64), 'band2': (250, 214, 120),
     'sk0': (170, 108, 82), 'sk1': (232, 184, 144), 'hair0': (60, 28, 30), 'hair1': (104, 44, 36),
     'rb0': (84, 24, 34), 'rb1': (138, 40, 44), 'rb2': (186, 70, 58), 'tr0': (176, 120, 48), 'tr1': (232, 190, 96),
@@ -77,6 +77,12 @@ def figure(p):
     fl = p.get('cape', 0)
     cape = mask_poly([(cx - 3 + lean, sh), (cx + 2 + lean, sh), (cx - 1, 41 + bob * .5), (cx - 8 - fl, 43 - fl * .4), (cx - 7 - fl * .6, 34)])
     s.shade(cape, 'cp0', 'cp1', 'cp2', -1)
+    # ---- hair tail (behind the head): sways on idle, streams back on run/jump
+    hs, hl = p.get('hair', 0), p.get('hairlift', 0)
+    hx0, hy0 = cx + 1 + lean - 4, sh - 6
+    pts = [(hx0, hy0), (hx0 - 2 - hs * .4, hy0 + 3 - hl * .3), (hx0 - 3 - hs * .8, hy0 + 6 - hl * .7), (hx0 - 3 - hs * 1.2, hy0 + 8 - hl)]
+    for (a, b) in zip(pts, pts[1:]): s.line(a[0], a[1], b[0], b[1], 'hair0', 2)
+    s.line(pts[0][0] + 1, pts[0][1], pts[2][0] + 1, pts[2][1], 'hair1', 1)
     # ---- staff (back hand)
     sx = cx - 6 + lean + p.get('staffdx', 0); stop = 7 + bob + p.get('staffdy', 0)
     if p.get('staff', True):
@@ -107,7 +113,10 @@ def figure(p):
     for y in range(int(sh + 1), hemy):
         x = int(cx + 2 + lean * (1 - (y - sh) / 14) * .6 + (flare * .6 if y > hip else 0))
         if (x, y) in robe: s.put(x, y, 'tr1' if y < hip - 2 else 'tr0')
-    s.rect(cx - 4 + lean * .5, hip - 4, 9, 1, 'bt0'); s.put(cx + 2 + lean * .5, hip - 4, 'tr1')
+    s.rect(cx - 4 + lean * .5, hip - 4, 9, 2, 'band'); s.rect(cx - 4 + lean * .5, hip - 3, 9, 1, 'tr0'); s.put(cx + 2 + lean * .5, hip - 4, 'band2')
+    # sash knot + tail hanging behind the hip, sways with 'sash'
+    sw = p.get('sash', 0); bx0 = cx - 5 + lean * .5
+    s.rect(bx0, hip - 4, 2, 2, 'band2'); s.line(bx0, hip - 2, bx0 - 1 - sw * .5, hip + 1, 'band', 1); s.put(bx0 - 1 - sw * .7, hip + 2, 'tr0')
     # collar/shoulder pad
     s.rect(cx - 4 + lean, sh, 9, 2, 'rb2'); s.rect(cx - 4 + lean, sh + 1, 9, 1, 'rb1')
     # ---- back arm (to staff)
@@ -152,33 +161,57 @@ def figure(p):
 
 def frames():
     F = []
-    # idle x4 (breathing, cape sway)
+    # 0-3 idle (breathing: bob on 2 of 4, hair/sash/cape sway on a slower phase)
     for i in range(4):
-        b = [0, 0, 1, 1][i]
-        F.append(('idle', dict(bob=b, legB=(-2, 0, -1), legF=(3, 0, 1), cape=[0, 1, 1, 0][i], arm='down', hattip=[0, 0, 1, 1][i])))
-    # run x6
+        F.append(('idle', dict(bob=[0, 0, 1, 1][i], legB=(-2, 0, -1), legF=(3, 0, 1), cape=[0, 1, 2, 1][i], arm='down', hattip=[0, 0, 1, 1][i], hair=[0, 1, 2, 1][i], sash=[0, 1, 1, 0][i])))
+    # 4-9 run
     run = [((-7, -1, -4), (7, 0, 4), 0), ((-4, -3, -5), (5, 0, 3), -1), ((0, -5, -3), (1, 0, 1), -1),
            ((7, 0, 4), (-7, -1, -4), 0), ((5, 0, 3), (-4, -3, -5), -1), ((1, 0, 1), (0, -5, -3), -1)]
     for i, (lb, lf, b) in enumerate(run):
-        F.append(('run', dict(bob=b, lean=2, legB=lb, legF=lf, cape=5 + (i % 3), flare=-2, arm='swing', armdx=[5, 3, 0, -2, 0, 3][i], hattip=2, stafftilt=3)))
-    F.append(('jump', dict(bob=-1, lean=1, legB=(-4, -6, -2), legF=(4, -4, 4), cape=6, flare=1, arm='raise', hattip=3)))
-    F.append(('fall', dict(bob=0, lean=0, legB=(-3, -2, -1), legF=(4, -3, 2), cape=3, flare=2, arm='raise', hattip=-1, staffdy=-2)))
-    for i in range(3):
-        F.append(('cast', dict(bob=0, lean=1 + i, legB=(-5, 0, -2), legF=(5, 0, 2), cape=2 + i, arm='cast', flame=[2, 3, 2][i], hattip=1)))
-    F.append(('hurt', dict(bob=1, lean=-3, legB=(-4, 0, -2), legF=(2, 0, 1), cape=1, arm='raise', hattip=-2)))
+        F.append(('run', dict(bob=b, lean=2, legB=lb, legF=lf, cape=5 + (i % 3), flare=-2, arm='swing', armdx=[5, 3, 0, -2, 0, 3][i], hattip=2, stafftilt=3, hair=4 + (i % 3), hairlift=2 + (i % 2), sash=3 + (i % 2))))
+    F.append(('jump', dict(bob=-1, lean=1, legB=(-4, -6, -2), legF=(4, -4, 4), cape=6, flare=1, arm='raise', hattip=3, hair=3, hairlift=-2, sash=2)))   # 10 rise
+    F.append(('fall', dict(bob=0, lean=0, legB=(-3, -2, -1), legF=(4, -3, 2), cape=3, flare=2, arm='raise', hattip=-1, staffdy=-2, hair=1, hairlift=4, sash=-1)))  # 11 fall
+    for i in range(3):  # 12-14 cast: release, hold, follow-through
+        F.append(('cast', dict(bob=0, lean=1 + i, legB=(-5, 0, -2), legF=(5, 0, 2), cape=2 + i, arm='cast', flame=[2, 3, 2][i], hattip=1, hair=2 + i, sash=1 + i)))
+    F.append(('hurt', dict(bob=1, lean=-3, legB=(-4, 0, -2), legF=(2, 0, 1), cape=1, arm='raise', hattip=-2, hair=-2, hairlift=3, sash=-2)))  # 15
     for i in range(2):
-        F.append(('climb', dict(bob=0, legB=(-1, -3 * i, 0), legF=(2, -3 * (1 - i), 0), cape=0, arm='up', staff=False)))
-    F.append(('dash', dict(bob=1, lean=4, legB=(-8, 0, -4), legF=(7, -1, 4), cape=9, flare=-3, arm='swing', armdx=-3, hattip=4, stafftilt=5)))
-    F.append(('ult', dict(bob=-1, legB=(-4, 0, -1), legF=(4, 0, 1), cape=3, arm='up', flame=3, hattip=1)))
+        F.append(('climb', dict(bob=0, legB=(-1, -3 * i, 0), legF=(2, -3 * (1 - i), 0), cape=0, arm='up', staff=False, hair=i)))
+    F.append(('dash', dict(bob=1, lean=4, legB=(-8, 0, -4), legF=(7, -1, 4), cape=9, flare=-3, arm='swing', armdx=-3, hattip=4, stafftilt=5, hair=6, hairlift=3, sash=5)))  # 18
+    F.append(('ult', dict(bob=-1, legB=(-4, 0, -1), legF=(4, 0, 1), cape=3, arm='up', flame=3, hattip=1, hair=2, hairlift=2, sash=2)))  # 19
+    # ---- added frames (indices stay stable for the ones above)
+    F.append(('launch', dict(bob=2, lean=1, legB=(-3, 0, -2), legF=(4, 0, 3), cape=1, flare=1, arm='down', hattip=-1, hair=0, hairlift=-1, sash=0)))  # 20 jump anticipation / landing crouch
+    F.append(('apex', dict(bob=-1, lean=0, legB=(-3, -4, -1), legF=(3, -5, 3), cape=4, flare=2, arm='raise', hattip=1, hair=2, hairlift=1, sash=1)))  # 21
+    F.append(('fall2', dict(bob=0, lean=0, legB=(-2, -1, -1), legF=(4, -2, 2), cape=5, flare=3, arm='raise', hattip=-2, staffdy=-2, hair=2, hairlift=5, sash=-2)))  # 22
+    F.append(('land', dict(bob=3, lean=1, legB=(-5, 0, -3), legF=(5, 0, 3), cape=0, flare=3, arm='down', hattip=-2, hair=-1, hairlift=-2, sash=-1)))  # 23
+    F.append(('turn', dict(bob=1, lean=-2, legB=(-1, 0, 0), legF=(2, 0, 1), cape=-2, arm='down', hattip=-1, hair=-3, sash=-2)))  # 24 brake before facing the other way
+    F.append(('windup', dict(bob=1, lean=-2, legB=(-5, 0, -2), legF=(4, 0, 2), cape=1, arm='raise', flame=1, hattip=-1, hair=-1, sash=-1)))  # 25 cast anticipation
+    F.append(('hurt2', dict(bob=2, lean=-2, legB=(-3, 0, -2), legF=(3, 0, 1), cape=2, arm='down', hattip=-1, hair=-1, hairlift=1, sash=-1)))  # 26 recover
+    F.append(('dead0', dict(bob=5, lean=-1, legB=(-5, 0, -4), legF=(3, 0, 4), cape=1, arm='down', hattip=-2, hair=-1, sash=-1)))  # 27 knees give
+    F.append(('dead1', 'rot', 26))   # 28 tipping over (rotated hurt2)
+    F.append(('dead2', 'rot', 90))   # 29 lying
     return F
 
+def render(fr):
+    imgs = []
+    for n, *rest in fr:
+        if rest[0] == 'rot':
+            base = figure(dict(bob=3, lean=-2, legB=(-3, 0, -2), legF=(3, 0, 1), cape=2, arm='down', hattip=-1, staff=False))
+            ang = rest[1]
+            big = Image.new('RGBA', (96, 96), (0, 0, 0, 0)); big.alpha_composite(base, (24, 24))
+            im = big.rotate(ang, resample=Image.NEAREST, center=(48, 70))
+            bb = im.getbbox(); im = im.crop(bb)
+            im2 = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); im2.alpha_composite(im, (max(0, min(CW - im.width, 24 - im.width // 2 - (4 if ang == 90 else 0))), CH - 1 - im.height)); im = im2
+            imgs.append(im)
+        else: imgs.append(figure(rest[0]))
+    return imgs
+
 if __name__ == '__main__':
-    fr = frames()
+    fr = frames(); ims = render(fr)
     sheet = Image.new('RGBA', (CW * len(fr), CH), (0, 0, 0, 0))
-    for i, (n, p) in enumerate(fr): sheet.alpha_composite(figure(p), (i * CW, 0))
+    for i, im in enumerate(ims): sheet.alpha_composite(im, (i * CW, 0))
     os.makedirs(os.path.dirname(OUT), exist_ok=True); sheet.save(OUT)
     names = {}
-    for i, (n, _) in enumerate(fr): names.setdefault(n, []).append(i)
+    for i, (n, *_) in enumerate(fr): names.setdefault(n, []).append(i)
     print({k: (v[0], len(v)) for k, v in names.items()})
     if len(sys.argv) > 1:
         bg = Image.new('RGBA', sheet.size, (60, 70, 90, 255)); bg.alpha_composite(sheet)

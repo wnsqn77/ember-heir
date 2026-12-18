@@ -85,6 +85,8 @@ let parts = [];
 const FIRE = ['#fffbe0', '#ffe066', '#ffb02e', '#ff7a1a', '#e8401c', '#a82020', '#4a1010'];
 const ICE = ['#ffffff', '#dff4ff', '#a8dcff', '#6ab0f0', '#3a70c0', '#20408a'];
 const HOLY = ['#ffffff', '#fff8d0', '#ffe890', '#ffd050', '#f0a030'];
+// enemy fire is a cursed violet flame (palette violets) so it never reads as the hero's orange
+const CURSE = ['#fffaf0', '#d4cede', '#8a6aa0', '#3a2a5a', '#1e1830'];
 const POISON = ['#e8ffb0', '#b0f060', '#70c040', '#409030', '#205020'];
 function emit(x, y, n, o = {}) {
   for (let i = 0; i < n; i++) {
