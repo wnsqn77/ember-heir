@@ -13,9 +13,10 @@
 | 보고 싶은 것 | 파일 |
 |---|---|
 | 지금 어디까지 됐나, 다음엔 뭘 하나 | `PROGRESS.md` |
-| 디자인팀에 보낸 요청, **내가 정해야 할 것** | `handoff/dev_outbox.md` (맨 위 「사용자 확인 필요」) |
+| 작업 요청(REQ)과 진행 상태, 팀이 내린 결정 | `handoff/dev_outbox.md` |
 | 내가 내린 지시(1순위) | `handoff/PROJECT.md` (사용자가 작성) |
-| 디자인팀의 질문·결과물 | `handoff/design_outbox.md` (디자인팀이 작성) |
+| 그림 규칙과 사양 (주인공·몬스터·맵) | `assets/ART_GUIDE.md`, `assets/specs/` |
+| 끝난 디자인팀 세션의 기록 | `handoff/design_outbox.md` (보관용) |
 | 스토리 (1회차·카엘·2회차) | `docs/STORY.md` |
 | 아이디어 목록 | `docs/IDEAS.md` |
 | 회차별 작업 로그, 결정 근거 | `docs/DEVLOG.md` |
@@ -24,4 +25,5 @@
 | 에셋 출처·라이선스 | `CREDITS.md` |
 
 ## 팀
-- 개발팀: 메인 세션(대빵) · 기획팀: planner 하위 에이전트 · 디자인팀: 다른 세션 (`handoff/`로만 소통)
+- 개발 + 디자인: 메인 세션(대빵, 큰 그림 작업은 하위 에이전트에게 맡김) · 기획: planner 하위 에이전트
+- 디자인팀 세션은 2026-12-18에 끝났고, 그 일은 메인 세션이 이어받았다.
