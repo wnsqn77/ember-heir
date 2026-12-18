@@ -1,0 +1,37 @@
+{
+ "lian": {
+  "colors": 25,
+  "key_colors": 17,
+  "nonkey_colors": [
+   "#0d0a14",
+   "#121c38",
+   "#1e3458",
+   "#4a2e22",
+   "#6e4630",
+   "#94663e",
+   "#bf9058",
+   "#e6c48e"
+  ],
+  "nonkey_off_palette": [],
+  "semi_alpha": 0
+ },
+ "kael": {
+  "colors": 26,
+  "key_colors": 15,
+  "nonkey_colors": [
+   "#0d0a14",
+   "#121c38",
+   "#1e3458",
+   "#4a2e22",
+   "#6e4630",
+   "#6e6284",
+   "#94663e",
+   "#9a90aa",
+   "#bf9058",
+   "#d4cede",
+   "#e6c48e"
+  ],
+  "nonkey_off_palette": [],
+  "semi_alpha": 0
+ }
+}

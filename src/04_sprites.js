@@ -521,7 +521,7 @@ const HERO_LOOKS = { // 색표: 디자인팀 RES-DSN-009 (assets/specs/hero_look
 const heroSheetCache = {};
 function heroSheet(look) {
   if (heroSheetCache[look]) return heroSheetCache[look];
-  const im = IMG.hero; if (!im) return null;
+  const im = (/^kael/.test(look) && IMG.hero_kael) || IMG.hero; if (!im) return null;
   const rep = HERO_LOOKS[look] || {}; const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
   if (Object.keys(rep).length) {
     const map = {}; for (const k in rep) map[HERO_KEY[k]] = hexRgb('#' + rep[k]);

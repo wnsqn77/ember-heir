@@ -103,6 +103,9 @@ for line in open(os.path.join(FINE, 'manifest_entries.jsonl')):
         for k, v in json.loads(line).items():
             shutil.copy(os.path.join(FINE, v['file']), os.path.join(OUT, v['file'])); man[k] = v
 
+HV3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'design', 'out', 'hero_v3')
+shutil.copy(os.path.join(HV3, 'lian_sheet.png'), os.path.join(OUT, 'hero.png'))
+shutil.copy(os.path.join(HV3, 'kael_sheet.png'), os.path.join(OUT, 'hero_kael.png')); man['hero_kael'] = dict(file='hero_kael.png', fw=48, fh=48, n=30)
 hero = os.path.join(OUT, 'hero.png')
 if os.path.exists(hero): man['hero'] = dict(file='hero.png', fw=48, fh=48, n=Image.open(hero).width // 48)
 json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=0)

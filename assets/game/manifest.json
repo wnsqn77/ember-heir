@@ -597,7 +597,7 @@
   "file": "hero.png",
   "fw": 48,
   "fh": 48,
-  "n": 20
+  "n": 30
  },
  "skicons": {
   "file": "skill_icons.png",
@@ -838,5 +838,11 @@
   "fw": 202,
   "fh": 165,
   "n": 10
+ },
+ "hero_kael": {
+  "file": "hero_kael.png",
+  "fw": 48,
+  "fh": 48,
+  "n": 30
  }
 }
