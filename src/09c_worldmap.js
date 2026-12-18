@@ -23,7 +23,7 @@ function nodeSeen(n) {
   return !!past[n];
 }
 { const load0 = World.load; World.load = function (id, sp) { const r = load0.call(this, id, sp); if (this.id === id) markSeen(id); return r; }; }
-{ const kill0 = killMon; killMon = function (m) { if (m && m.alive && m.id) { P.kills = P.kills || {}; P.kills[m.id] = 1; } return kill0(m); }; }
+// 처치 기록은 기존 P.kills 카운터(07_action.js killMon)를 그대로 읽는다
 
 // ---- facts read straight from the map data ----
 function mapFacts(n) {
@@ -63,7 +63,7 @@ function makeWorldMap() {
       if (nav('right') || nav('down')) { this.i = (this.i + 1) % order.length; Snd.sfx('cur'); }
     },
     draw() {
-      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H); // 뒤 메뉴가 틈으로 비치지 않게 막는다
       win(16, 16, W - 32, 44); txt('세계 지도', 32, 26, UI.accent, 24); txt('←→ 고르기', W - 32, 30, UI.dim, 20, 'right');
       win(OX, OY, CW, CH);
       const sel = order[this.i];

@@ -184,6 +184,7 @@ Source fragments needed for the rewrite are in `wip/`.
   - Directive 3 (portals hard to see): doors never had art outside town and edge exits were invisible. `src/08b_exits.js` draws a flat stone arch per door (keystone orange / red when locked), a bobbing up-arrow within 260 px, a destination plate within 110 px, and two big triangles + a plate at map edges. The old 'portal' glow (rule violation) is gone. `tools/scenario_exits.js`.
   - Directive 1 (maps/monsters): new map 그을린 오솔길 (84x16, forest.right → ashpath → mine door → mines1; mines1.left edge comes back). The mine door stays shut until `gateMine`, so the story order holds. Monsters 잿늑대 150/18/6, 재 망령 140/21/7, 숯덩이 괴물 200/24/11 (between forest wolf and mine kobold), all ember recolours. `tools/scenario_ashpath.js`.
   - REQ-DEV-001..005 written for the design team (burnt tileset/bg, monster sprites, exit arches, map UI icons, density props).
+- 22nd run: world map + map info (pause menu 지도, `src/09c_worldmap.js`): visited nodes, ??? for linked unvisited ones, chests/save/monsters/boss/links read from map data, kills from the existing `P.kills` counter. Ground decor (`src/08c_decor.js`): hashed per-tile pixel decor by theme (flowers, ferns, mushrooms, rocks, crystals, bones, ice shards, embers), ink outline, palette only. Fixes from the planner's review: a `killMon` wrapper that would have reset `P.kills` (wolf quest) was removed before release; the locked door plate is clamped on screen; the map screen masks the menu behind it. `tools/scenario_worldmap.js`.
 
 ## 지난 개선 패스 요약 (원본 로그 4개를 합침)
 

@@ -36,7 +36,7 @@ function drawExits(cx, cy) {
       ctx.fillStyle = locked ? '#8e2230' : EXIT_ART.key; ctx.fillRect(ax + 22, ay + 2, 8, 6); // keystone: orange = open, red = locked
     }
     if (d < 260 && !World.busy) drawExitArrow(X, Y - 116, 'up');
-    if (d < 110 && !World.busy) { const nm = exitDest(e.to); if (nm) exitPlate((locked ? '잠김 · ' : '') + nm, X, Y - 156); }
+    if (d < 110 && !World.busy) { const nm = exitDest(e.to); if (nm) exitPlate((locked ? '잠김 · ' : '') + nm, clamp(X, txtW((locked ? '잠김 · ' : '') + nm, 20) / 2 + 20, W - txtW((locked ? '잠김 · ' : '') + nm, 20) / 2 - 20), Y - 156); }
   }
   // map-edge exits
   for (const [side, dir] of [['left', 'left'], ['right', 'right']]) {

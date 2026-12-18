@@ -312,6 +312,7 @@ const World = {
       else if (c === '~') ctx.drawImage(liquidTile(liqKind, this.tileAt(tx, ty - 1) !== '~', liqFr), X, Y, TS, TS);
       else if (c === 'I') ctx.drawImage(iceBlockTile((tx + ty) % 3), X, Y, TS, TS);
     }
+    drawDecor(cx, cy);
     // entities
     const near = !this.busy ? this.nearEnt() : null;
     for (const e of this.ents) {
