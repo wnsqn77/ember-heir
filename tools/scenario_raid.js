@@ -6,7 +6,7 @@ module.exports = async (t) => {
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, ember2: 1, gateMine: 1, gateSnow: 1, beaconQ: 1, beacon1: 1 }); d.P.lv = 18; Object.assign(d.P.base, { hp: 3000, mag: 300 }); d.P.hp = 3000; d.World.hero = null; d.World.load('plains', 'L'); });
   await t.wait(700);
   await D(() => { __dbg.startRaid('boss'); }); await t.wait(5000);
-  console.log('raid', await D(() => [__dbg.P.raid, __dbg.pathNodes().map(n => n[2]).join('/'), JSON.stringify(__dbg.questList()[1])].join(' | ')));
+  console.log('raid', await D(() => [__dbg.P.raid, __dbg.pathNodes().map(n => n[2]).join('/'), JSON.stringify(__dbg.questList()[0])].join(' | ')));
   await t.shot('toast');
   await D(() => { const d = __dbg, e = d.World.ents.find(o => o.id === 'beacon1'); d.World.hero.x = e.x - 40; d.World.hero.y = e.y - 64; });
   await t.wait(400); await t.shot('frozen');

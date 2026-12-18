@@ -7476,7 +7476,7 @@ RAID_MAPS.forEach((id, k) => {
   const ql = questList;
   questList = function () {
     const q = ql();
-    if (P.raid && !isKael()) q.splice(1, 0, ['서리 습격', `얼어붙은 ${MAPS[RAID_MAPS[P.raid - 1]].name.split(' · ')[0]} 봉화로 가서 교단을 몰아내자. (봉화 길로는 갈 수 없다)`]);
+    if (P.raid && !isKael()) q.splice(0, 0, ['서리 습격', `얼어붙은 ${MAPS[RAID_MAPS[P.raid - 1]].name.split(' · ')[0]} 봉화로 가서 교단을 몰아내자. (봉화 길로는 갈 수 없다)`]);
     return q;
   };
 }

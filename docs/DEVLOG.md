@@ -309,4 +309,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - Bot: a target that takes no damage for 8 s is skipped for 20 s, so the forest step stall is gone.
   - Balance bot (fresh save, 13 min): Lv4 at 1:40, Lv6 at 3:10. It reached the forest boss at about 4 min (Lv6) and lost. It then died a few more times (potions 7 → 0, gold halved each time) and ended at Lv9 without beating the boss. The bot only uses the basic attack and one skill, never shops and never dodges, so this is a floor, not proof the boss is too hard [확인필요: a human run at Lv6–8].
   - Regression: beaconpath, mainq, saves, explore, quests2, forge, char all ran with 0 console errors.
+- 29th run (2026-12-18 night): 「서리 습격」 (IDEAS 7차-1) in `src/10k_raid.js`, IDEAS batch 8.
+  - After the snow gate opens, a boss kill or 25 minutes of play without a raid freezes one lit beacon. The frozen beacon drops out of the beacon paths and its flame goes out. Talking to it starts 2 waves (3 after entering the citadel). Clearing them relights it and gives ore 3, pelts 2 and 250–300 gold.
+  - Lit beacons now draw a flame. While a raid is on, 「서리 습격」 is the first quest line, so the HUD goal line shows it.
+  - Known gap: wave monsters spawn on the floor under the high beacon platforms, not beside the beacon (`battle()` uses `floorY` from the hero). Planner 8차-1 「봉화 온기」 would fix this.
+  - Regression: raid, beaconpath, mainq, mainq2, boss, saves, explore, kaelrun, quests2 all ran with 0 console errors.
 
