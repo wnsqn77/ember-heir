@@ -50,7 +50,7 @@ canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:p
   <div class="btns">
     <button data-k="s1" aria-label="스킬 1">1</button><button data-k="s2" aria-label="스킬 2">2</button><button data-k="s3" aria-label="스킬 3">3</button><button data-k="s4" aria-label="스킬 4">4</button>
     <button class="big" data-k="jump cancel" aria-label="점프 · 취소">점프<br>B</button><button class="big" data-k="atk ok" aria-label="공격 · 결정">공격<br>A</button>
-    <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="cancel" aria-label="취소">취소</button>
+    <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="ws" aria-label="무기 기술">무기</button>
   </div>
 </div>
 <p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
@@ -115,7 +115,7 @@ function tint(c, col, a) { const o = mk(c.width, c.height), g = o.getContext('2d
 const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1 };
 const KEYMAP = { ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'],
   KeyZ: ['atk', 'ok'], KeyX: ['jump', 'cancel'], Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Escape: ['cancel', 'menu'], Backspace: ['cancel'],
-  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyQ: ['hp'], KeyW: ['mpot'] };
+  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'] };
 function pressKey(a) { for (const k of [].concat(a)) { if (!Input.held[k]) Input.q[k] = true; Input.held[k] = true; } Input.any = true; Snd.unlock(); }
 function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
 addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
@@ -294,7 +294,7 @@ const MINI = {
   'M': '101111111101101', 'N': '110101101101101', 'O': '010101101101010', 'P': '110101110100100', 'Q': '010101101110011',
   'R': '110101110101101', 'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010',
   'W': '101101111111101', 'X': '101101010101101', 'Y': '101101010010010', 'Z': '111001010100111',
-  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000',
+  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000', '>': '100010001010100', '%': '101001010100101',
 };
 // s: string, x/y: top-left (snapped), col; k = scale per art pixel (2 = one font pixel per art pixel)
 function mini(s, x, y, col = UI.text, o = {}) {
@@ -1629,6 +1629,16 @@ const SKILL_ICON = {
   scales: ["..222222..", ".2111112..", "2221112222", "2111112111", "2111112111", "2221112222", ".2111112..", ".2111112..", "..222222..", ".........."],
   release: ["0..0..0...", ".1..1..1..", "..1..1..1.", "..1..1..1.", "..1..1..1.", ".2..2..2..", "2..2..2...", "3..3..3...", "..........", ".........."],
 };
+Object.assign(SKILL_ICON, {
+  w_lava: ["....0.....", "..0.1..0..", "..1.1..1..", ".01.10.1..", ".11211.10.", ".12211211.", ".12221221.", "1222222221", "3333333333", ".33.33.33."],
+  w_volcano: ["..........", "...00.....", "..0110..0.", "..0110.010", "...00...0.", ".1....00..", "1.1..0110.", ".1...0110.", "3333..00..", "3223333333"],
+  w_dragoncut: ["......000.", "........00", "..2......0", "...2.....0", "22......01", "...2....01", "..2....01.", "......011.", "....0111..", "..111....."],
+  w_backdraft: ["1...0....1", ".1..1...1.", "...000....", "..00200...", "0102220101", "..00200...", "...000....", ".1..1...1.", "1...0....1", ".........."],
+  w_wing: ["0........0", "10......01", "210....012", "2210..0122", ".22111122.", "..221122..", "...2112...", "....22....", "...3..3...", ".........."],
+  w_fangrush: ["1........1", "01......10", "01......10", "001....100", ".01....10.", ".001..100.", "..01..10..", "..02..20..", "...2..2...", "...3..3..."],
+  w_ignar: ["3333333333", ".2..2..2..", ".1..1..1..", ".1..1..1..", ".0..0..0..", ".0..0..0..", "010010010.", "..........", "1111111111", ".........."],
+  w_rush: ["2222222222", ".2111112..", "..21112...", "...202....", "....0.....", "...2.2....", "..2.0.2...", ".2.000.2..", "2.00000.2.", "2222222222"],
+});
 const SKILL_RAMP = {
   firebolt: ['#fffaf0', '#ffe070', '#ffa630', '#ef6a3a'],
   fireball: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'],
@@ -1659,16 +1669,45 @@ const SKILL_RAMP = {
   ashguard: ['#fffaf0', '#d4cede', '#9a90aa', '#4e4264'],
   counter: ['#fffaf0', '#ffa630', '#ef6a3a', '#c63a34'],
   scales: ['#fffaf0', '#ef6a3a', '#c63a34', '#5a1424'],
+  w_lava: ['#ffe070', '#ef6a3a', '#c63a34', '#4a2e22'], w_volcano: ['#ffe070', '#ef6a3a', '#6e4630', '#2a1a18'],
+  w_dragoncut: ['#fffaf0', '#ffa630', '#9a90aa', '#4e4264'], w_backdraft: ['#fffaf0', '#ef6a3a', '#82b6e2', '#4e4264'],
+  w_wing: ['#fffaf0', '#ffe070', '#ef6a3a', '#c63a34'], w_fangrush: ['#fffaf0', '#d4cede', '#9a90aa', '#4e4264'],
+  w_ignar: ['#fffaf0', '#ffe070', '#ffa630', '#8e2230'], w_rush: ['#ffe070', '#ef6a3a', '#bf9058', '#4e4264'],
 };
 const skIconCache = {};
-function skillIcon(id) {
-  if (skIconCache[id]) return skIconCache[id];
-  const rows = SKILL_ICON[id], ramp = SKILL_RAMP[id], c = mk(12, 12), g = c.getContext("2d");
+function skillIcon(id) { return skIconCache[id] || (skIconCache[id] = iconFrom(SKILL_ICON[id], SKILL_RAMP[id])); }
+// ---------- Weapon icons: one silhouette per weapon kind, coloured per weapon ----------
+const WPN_SHAPE = {
+  staff: [".......00.", "......0110", "......0110", ".......00.", "......2...", ".....2....", "....2.....", "...2......", "..3.......", ".3........"],
+  staff2: ["......2..2", ".......00.", "......0110", "......0110", "......200.", ".....2....", "....2.....", "...2......", "..3.......", ".3........"],
+  staff3: [".....1.00.", "......0110", ".....10110", "......200.", ".....2..1.", "....2.....", "...2......", "..3.......", ".3........", "3........."],
+  sword: ["........00", ".......010", "......010.", ".....010..", "..2.010...", "...232....", "...32.....", "..3.2.....", ".3........", "3........."],
+  great: [".......000", "......0110", ".....0110.", "....0110..", "...0110...", ".2.110....", "..22......", ".3.2......", "3.........", ".........."],
+  dagger: ["..........", "..........", "......00..", ".....010..", "....010...", "..2.10....", "...22.....", "..3.2.....", ".3........", ".........."],
+};
+const WPN_RAMP = {
+  staff0: ['#e6c48e', '#bf9058', '#94663e', '#4a2e22'], staff1: ['#8cae52', '#52783a', '#94663e', '#4a2e22'],
+  nightstaff: ['#c4e8ff', '#4a7eb6', '#6e6284', '#1e1830'], staff2: ['#ffa630', '#c63a34', '#bf9058', '#4a2e22'],
+  staff3: ['#ffe070', '#ef6a3a', '#4e4264', '#1e1830'], frostheart: ['#c4e8ff', '#82b6e2', '#d4cede', '#4e4264'],
+  staff4: ['#fffaf0', '#ffa630', '#c63a34', '#5a1424'], staff5: ['#fffaf0', '#ffe070', '#ffa630', '#8e2230'],
+  trial20: ['#ffe070', '#c63a34', '#8e2230', '#2a1a18'], dagger: ['#d4cede', '#9a90aa', '#6e4630', '#2a1a18'],
+  fang: ['#fffaf0', '#d4cede', '#6e6284', '#2a1a18'], sword1: ['#fffaf0', '#9a90aa', '#bf9058', '#4a2e22'],
+  sword2: ['#ffe070', '#ef6a3a', '#6e6284', '#2a1a18'], ifritclaw: ['#ffe070', '#c63a34', '#4e4264', '#2a1a18'],
+  sword3: ['#fffaf0', '#ef6a3a', '#ffa630', '#5a1424'], sword4: ['#fffaf0', '#d4cede', '#ffa630', '#8e2230'],
+};
+const wpIconCache = {};
+function wpnIcon(id) {
+  if (wpIconCache[id]) return wpIconCache[id];
+  const e = EQUIP[id]; if (!e || e.slot !== 'wpn') return null;
+  return wpIconCache[id] = iconFrom(WPN_SHAPE[e.look || 'staff'], WPN_RAMP[id] || WPN_RAMP.staff0);
+}
+function iconFrom(rows, ramp) {
+  const c = mk(12, 12), g = c.getContext("2d");
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") { g.fillStyle = ramp[+ch]; g.fillRect(x + 1, y + 1, 1, 1); } }));
   const d = g.getImageData(0, 0, 12, 12).data, on = (x, y) => x >= 0 && y >= 0 && x < 12 && y < 12 && d[(y * 12 + x) * 4 + 3] > 0;
   g.fillStyle = UI.ink;
   for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) if (!on(x, y) && (on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1))) g.fillRect(x, y, 1, 1);
-  return skIconCache[id] = c;
+  return c;
 }
 
 // ===================== GAME DATA =====================
@@ -1785,6 +1824,23 @@ const SKILLS = {
     mp: r => 25, cd: r => 3, pw: r => 10,
     desc: r => `[궁극기 · 열기 100 소모] 용의 불꽃을 해방해 앞쪽을 거대하게 베어낸다 (위력 1000%), 15초간 공격력 +40%`,
     cast: r => A.release(r) },
+  // ---- weapon skills (무기 기술): no tree, usable while the weapon is equipped, key E ----
+  w_lava: { name: '용암 분출', wsk: 1, max: 1, act: 1, mp: r => 10, cd: r => 12, pw: r => 1.5,
+    desc: r => '앞쪽 땅에서 용암 기둥 3개가 차례로 솟는다 (공격+마력, 위력 150% ×3)', cast: r => WA.lava() },
+  w_volcano: { name: '화산탄', wsk: 1, max: 1, act: 1, mp: r => 12, cd: r => 12, pw: r => 1.6,
+    desc: r => '용암 덩어리 3개를 앞으로 흩뿌린다. 떨어진 곳이 폭발한다 (위력 160% ×3)', cast: r => WA.volcano() },
+  w_dragoncut: { name: '용염 베기', wsk: 1, max: 1, act: 1, mp: r => 10, cd: r => 10, pw: r => 2.4,
+    desc: r => '앞으로 짧게 돌진하며 크게 벤다 (공격+마력, 위력 240%), 돌진 중 무적', cast: r => WA.dragoncut() },
+  w_backdraft: { name: '역류하는 불', wsk: 1, max: 1, act: 1, mp: r => 14, cd: r => 15, pw: r => 2.2,
+    desc: r => '몸 안의 불을 한꺼번에 터뜨려 주변 적을 날려 보낸다 (위력 220%), 상태이상 해제', cast: r => WA.backdraft() },
+  w_wing: { name: '불사조 날개', wsk: 1, max: 1, act: 1, mp: r => 15, cd: r => 20, pw: r => 1.2,
+    desc: r => '날개를 펼쳐 주변 적을 밀쳐 내고 (위력 120%) HP 15% 회복, 1.5초 무적', cast: r => WA.wing() },
+  w_fangrush: { name: '용아 난무', wsk: 1, max: 1, act: 1, mp: r => 14, cd: r => 14, pw: r => 0.9,
+    desc: r => '앞쪽을 다섯 번 빠르게 벤다 (공격+마력, 위력 90% ×5)', cast: r => WA.fangrush() },
+  w_ignar: { name: '염천 강림', wsk: 1, max: 1, act: 1, mp: r => 30, cd: r => 25, pw: r => 3,
+    desc: r => '화면 안의 모든 적 머리 위로 불기둥이 내리꽂힌다 (위력 300%)', cast: r => WA.ignar() },
+  w_rush: { name: '홍염 폭주', wsk: 1, max: 1, act: 1, mp: r => 20, cd: r => 30, pw: r => 0,
+    desc: r => '6초 동안 다른 스킬의 재사용 대기 시간이 두 배 빨리 흐른다', cast: r => WA.rush() },
 };
 for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
 const TREE_TITLE = { base: '화염술 기초', A: '업화의 길', B: '불사조의 길', C: '화염검의 길' };
@@ -1817,17 +1873,34 @@ const ITEMS = {
   pelt: { name: '서리 늑대 가죽', desc: '두껍고 부드러운 가죽. 상점에 팔 수 있다.', price: 80, kind: 'none' },
 };
 const EQUIP = {
-  staff0: { slot: 'wpn', name: '견습 지팡이', mag: 3, price: 10 },
-  dagger: { slot: 'wpn', name: '낡은 단검', atk: 5, price: 40 },
-  staff1: { slot: 'wpn', name: '참나무 지팡이', mag: 8, price: 150 },
-  sword1: { slot: 'wpn', name: '강철 검', atk: 11, mag: 2, price: 180 },
-  staff2: { slot: 'wpn', name: '홍옥 지팡이', mag: 15, mp: 10, price: 520 },
-  sword2: { slot: 'wpn', name: '화염 대검', atk: 21, mag: 6, price: 700 },
-  staff3: { slot: 'wpn', name: '화산석 지팡이', mag: 25, price: 1400 },
-  sword3: { slot: 'wpn', name: '용염도', atk: 32, mag: 10, price: 1600 },
-  staff4: { slot: 'wpn', name: '불사조 지팡이', mag: 36, mp: 30, res: 6, price: 0 },
-  sword4: { slot: 'wpn', name: '용아검', atk: 46, mag: 14, price: 0 },
-  staff5: { slot: 'wpn', name: '이그나르의 지팡이', mag: 52, mp: 40, spd: 6, price: 0 },
+  // weapons: rar 0 일반 · 1 고급 · 2 희귀 · 3 전설. crit/cdr are percent. pass = passive keys (same as skill passives).
+  // uniq = 고유 효과 (the effect itself is in WPN_FX, 07c_weapons.js), ws = 무기 기술 (a SKILLS entry with wsk:1, key E)
+  staff0: { slot: 'wpn', name: '견습 지팡이', rar: 0, mag: 3, price: 10, look: 'staff' },
+  dagger: { slot: 'wpn', name: '낡은 단검', rar: 0, atk: 5, crit: 3, price: 40, look: 'dagger' },
+  staff1: { slot: 'wpn', name: '참나무 지팡이', rar: 0, mag: 8, mp: 5, price: 150, look: 'staff' },
+  nightstaff: { slot: 'wpn', name: '악몽갈기 지팡이', rar: 1, mag: 12, mp: 8, spd: 4, price: 220, look: 'staff2',
+    uniq: ['악몽', '적중한 적을 8% 확률로 1초간 공포에 빠뜨려 멈춘다 (보스 제외)'] },
+  sword1: { slot: 'wpn', name: '강철 검', rar: 0, atk: 11, mag: 2, def: 2, price: 180, look: 'sword' },
+  fang: { slot: 'wpn', name: '늑대 송곳니', rar: 1, atk: 14, mag: 4, crit: 10, price: 260, look: 'dagger',
+    pass: { critDmg: 0.25 }, uniq: ['약점 물기', '치명타 피해 +25%'] },
+  staff2: { slot: 'wpn', name: '홍옥 지팡이', rar: 1, mag: 15, mp: 10, crit: 3, price: 520, look: 'staff',
+    uniq: ['홍옥 공명', '치명타가 터지면 MP 3 회복'] },
+  sword2: { slot: 'wpn', name: '화염 대검', rar: 1, atk: 21, mag: 6, hp: 20, price: 700, look: 'great',
+    pass: { burnCh: 0.1 }, uniq: ['달군 칼날', '화상 확률 +10%'] },
+  ifritclaw: { slot: 'wpn', name: '이프리트의 발톱', rar: 2, atk: 26, mag: 10, hp: 30, crit: 4, price: 900, look: 'great',
+    uniq: ['용암 피', '피격당하면 주변 적에게 용암이 튄다 (마력 60%)'], ws: 'w_lava' },
+  staff3: { slot: 'wpn', name: '화산석 지팡이', rar: 2, mag: 25, mp: 5, crit: 5, price: 1400, look: 'staff2',
+    uniq: ['분화', '스킬 적중 시 12% 확률로 작은 폭발 (마력 50%)'], ws: 'w_volcano' },
+  sword3: { slot: 'wpn', name: '용염도', rar: 2, atk: 32, mag: 10, crit: 5, price: 1600, look: 'sword',
+    uniq: ['용의 기세', '적을 쓰러뜨리면 열기 +6'], ws: 'w_dragoncut' },
+  frostheart: { slot: 'wpn', name: '하르둔의 심장', rar: 2, mag: 30, mp: 20, res: 8, crit: 4, cdr: 5, price: 1800, look: 'staff2',
+    pass: { freezeImm: 1, burnDmg: 0.2 }, uniq: ['얼음 속 불씨', '빙결 면역, 화상 피해 +20%'], ws: 'w_backdraft' },
+  staff4: { slot: 'wpn', name: '불사조 지팡이', rar: 3, mag: 36, mp: 30, res: 6, cdr: 5, price: 0, look: 'staff3',
+    pass: { revive: 0.3 }, uniq: ['재의 부활', '쓰러지면 HP 30%로 되살아난다 (3분에 한 번)'], ws: 'w_wing' },
+  sword4: { slot: 'wpn', name: '용아검', rar: 3, atk: 46, mag: 14, crit: 8, price: 0, look: 'great',
+    pass: { pierce: 0.25, critDmg: 0.3 }, uniq: ['용의 송곳니', '적 방어 25% 무시, 치명타 피해 +30%'], ws: 'w_fangrush' },
+  staff5: { slot: 'wpn', name: '이그나르의 지팡이', rar: 3, mag: 52, mp: 40, spd: 6, cdr: 10, price: 0, look: 'staff3',
+    pass: { heatGain: 0.25 }, uniq: ['염천의 가호', '열기 획득 +25%'], ws: 'w_ignar' },
   robe0: { slot: 'arm', name: '견습 로브', def: 2, res: 3, price: 10 },
   armor1: { slot: 'arm', name: '가죽 갑옷', def: 8, res: 2, price: 120 },
   robe1: { slot: 'arm', name: '비단 로브', def: 5, res: 9, price: 140 },
@@ -1846,14 +1919,32 @@ const EQUIP = {
   trial5: { slot: 'acc', name: '시련의 증표', hp: 25, mag: 6, def: 4, price: 0 },
   trial10: { slot: 'acc', name: '잿불 왕관', mag: 14, atk: 8, heatGain: 15, price: 0 },
   trial15: { slot: 'acc', name: '불멸의 불꽃', hp: 70, mp: 30, mag: 20, res: 10, heatGain: 25, price: 0 },
-  trial20: { slot: 'wpn', name: '시련의 홍염장', mag: 58, mp: 30, atk: 12, price: 0 },
+  trial20: { slot: 'wpn', name: '시련의 홍염장', rar: 3, mag: 58, mp: 30, atk: 12, crit: 6, price: 0, look: 'staff3',
+    pass: { dmgHi: 0.1 }, uniq: ['시련의 불꽃', 'HP가 절반 이상이면 주는 피해 +10%'], ws: 'w_rush' },
   dheart: { slot: 'acc', name: '고룡의 심장', hp: 60, mp: 30, atk: 8, mag: 8, def: 8, res: 8, spd: 8, luk: 8, price: 0 },
 };
 const STAT_KO = { hp: '최대HP', mp: '최대MP', atk: '공격', mag: '마력', def: '방어', res: '마방', spd: '속도', luk: '행운' };
+const RARITY = [{ name: '일반', col: '#d4cede' }, { name: '고급', col: '#8cae52' }, { name: '희귀', col: '#82b6e2' }, { name: '전설', col: '#ffa630' }];
+const rarOf = id => RARITY[(EQUIP[id] && EQUIP[id].rar) || 0];
+// stat lines for the equipment screen: [label, value text]
+function equipSpec(id) {
+  const d = EQUIP[id]; if (!d) return [];
+  const o = [];
+  for (const k of ['atk', 'mag', 'hp', 'mp', 'def', 'res', 'spd', 'luk']) if (d[k]) o.push([STAT_KO[k], `+${d[k]}`]);
+  if (d.crit) o.push(['치명타', `+${d.crit}%`]);
+  if (d.cdr) o.push(['재사용', `-${d.cdr}%`]);
+  if (d.heatGain) o.push(['열기 획득', `+${d.heatGain}%`]);
+  if (d.freezeImm) o.push(['빙결', '면역']);
+  return o;
+}
+// bosses hand over their weapon the first time they fall
+const BOSS_WEAPON = { treant: 'nightstaff', crystal: 'ifritclaw', giant: 'frostheart' };
 function equipDesc(e) {
   const d = EQUIP[e]; if (!d) return '';
   const parts = [];
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd', 'luk']) if (d[k]) parts.push(`${STAT_KO[k]}+${d[k]}`);
+  if (d.crit) parts.push(`치명+${d.crit}%`);
+  if (d.cdr) parts.push(`재사용-${d.cdr}%`);
   if (d.heatGain) parts.push(`열기획득+${d.heatGain}%`);
   if (d.freezeImm) parts.push('빙결 면역');
   return parts.join(' ');
@@ -1869,7 +1960,7 @@ const ENEMIES = {
   moth: { name: '독 망령', sp: { key: 'm_sghost', fps: 8, mode: 'green' }, art: 'moth', pal: 'moth', ai: 'fly', hp: 40, atk: 8, def: 1, spd: 70, exp: 7, gold: 4, fire: 1.3, poison: 0.3, aggro: 260 },
   shroom: { name: '늪지 괴물', sp: { key: 'm_thing', fps: 6, fl: 1 }, art: 'shroom', pal: 'shroom', ai: 'walk', hp: 90, atk: 11, def: 4, spd: 35, exp: 11, gold: 6, fire: 1.5, drop: [['antidote', 0.1]],
     shot: { kind: 'spore', cd: 3, pw: 0.8, sp: 180, range: 240, arc: 1, poison: 0.5 } },
-  wolf: { name: '숲 늑대', sp: { key: 'm_wolfs', fps: 12 }, art: 'wolf', pal: 'wolf_g', ai: 'dash', hp: 110, atk: 14, def: 4, spd: 80, exp: 14, gold: 8, fire: 1, drop: [['potion', 0.08]], aggro: 260 },
+  wolf: { name: '숲 늑대', sp: { key: 'm_wolfs', fps: 12 }, art: 'wolf', pal: 'wolf_g', ai: 'dash', hp: 110, atk: 14, def: 4, spd: 80, exp: 14, gold: 8, fire: 1, drop: [['potion', 0.08], ['fang', 0.03]], aggro: 260 },
   treant: { name: '서리갈기 악몽마', sp: { key: 'm_night', run: 'm_nightrun', fps: 8, fl: 1 }, art: 'treant', pal: 'treant', boss: 'treant', scale: 4, hp: 2200, atk: 16, def: 6, exp: 160, gold: 200, fire: 1.5 },
   bat: { name: '불꽃 해골', sp: { key: 'm_skull', fps: 10, scale: 1, fl: 1, mode: 'violet' }, art: 'bat', pal: 'bat', ai: 'fly', hp: 110, atk: 20, def: 6, spd: 110, exp: 16, gold: 10, fire: 1.2, aggro: 300 },
   kobold: { name: '해골 광부', sp: { key: 'm_skelc', fps: 8, fl: 1 }, art: 'kobold', pal: 'kobold', ai: 'walk', hp: 170, atk: 22, def: 10, spd: 55, exp: 22, gold: 18, fire: 1, drop: [['ore', 0.2], ['potion', 0.08]], aggro: 280,
@@ -1912,7 +2003,13 @@ function passives() {
     if (!s || !s.pass || !r) continue;
     const p = s.pass(r); for (const k in p) o[k] = (o[k] || 0) + p[k];
   }
-  for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain / 100; if (e.freezeImm) o.freezeImm = 1; }
+  for (const sl of ['wpn', 'arm', 'acc']) {
+    const e = EQUIP[P.eq[sl]]; if (!e) continue;
+    if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain / 100; if (e.freezeImm) o.freezeImm = 1;
+    if (e.crit) o.crit = (o.crit || 0) + e.crit / 100; if (e.cdr) o.cdr = (o.cdr || 0) + e.cdr / 100;
+    if (e.pass) for (const k in e.pass) o[k] = (o[k] || 0) + e.pass[k];
+  }
+  if (o.revive) o.revive = Math.min(0.8, o.revive); if (o.cdr) o.cdr = Math.min(0.4, o.cdr); if (o.pierce) o.pierce = Math.min(1, o.pierce);
   return o;
 }
 function stats() {
@@ -1949,7 +2046,8 @@ function gainExp(n) {
   if (ups.length) awakenCheck();
   return ups;
 }
-function skillRank(id) { return P.skills[id] || 0; }
+function skillRank(id) { const sk = SKILLS[id]; if (sk && sk.wsk) return weaponSkill() === id ? 1 : 0; return P.skills[id] || 0; }
+function weaponSkill() { const e = EQUIP[P.eq.wpn]; return (e && e.ws) || null; }
 // why a skill can never be learned in this run (null = still open)
 function sealedWhy(id) {
   const s = SKILLS[id];
@@ -1986,7 +2084,7 @@ function awakenCheck() {
   if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`불꽃이 각성했다 — ${CLASSES[P.cls].name}`, '#ffa630'); return true; }
   return false;
 }
-function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && skillRank(id) > 0); }
+function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && !SKILLS[id].wsk && skillRank(id) > 0); }
 function resetSkills() {
   let n = 0; for (const id in P.skills) n += P.skills[id];
   n -= 1; // firebolt rank 1 free
@@ -2066,7 +2164,8 @@ function heroUpdate(h, dt, control) {
   if (h.dead) h.deadT = (h.deadT || 0) + dt;
   h.turnT = Math.max(0, (h.turnT || 0) - dt); h.landT = Math.max(0, (h.landT || 0) - dt); h.launchT = Math.max(0, (h.launchT || 0) - dt);
   h.anim += dt; h.inv = Math.max(0, h.inv - dt); h.castT = Math.max(0, h.castT - dt); h.kb = Math.max(0, h.kb - dt); h.drop = Math.max(0, h.drop - dt); h.featherT = Math.max(0, h.featherT - dt); h.poseT = Math.max(0, h.poseT - dt);
-  for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt);
+  const cdk = h.buffs.rush ? 2 : 1; // 홍염 폭주: other cooldowns run at double speed
+  for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt * (k === 'w_rush' ? 1 : cdk));
   for (const k in h.buffs) { const b = h.buffs[k]; b.t -= dt; if (b.tick) b.tick(b, dt); if (b.t <= 0) delete h.buffs[k]; }
   if (h.st.poison) { const q = h.st.poison; q.t -= dt; q.k += dt; if (q.k >= 1) { q.k = 0; const d = Math.max(1, Math.round(s.hp * 0.02)); if (P.hp > 1) { P.hp = Math.max(1, P.hp - d); floatW(heroCX(), h.y - 6, d, '#b0f060', 16); } } if (q.t <= 0) delete h.st.poison; }
   if (h.st.slow) { h.st.slow -= dt; if (Math.random() < 0.2) emit(heroCX() + rnd(-8, 8), h.y + rnd(0, 40), 1, { cols: ICE, smin: 5, smax: 20, grav: 30, size: 4, layer: 1 }); if (h.st.slow <= 0) delete h.st.slow; }
@@ -2157,7 +2256,7 @@ function tryCast(id) {
   const mp = sk.mp(r);
   if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
-  P.mp -= mp; h.cd[id] = sk.cd(r); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
+  P.mp -= mp; h.cd[id] = sk.cd(r) * (sk.basic ? 1 : 1 - (stats().p.cdr || 0)); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   skillPrep(id); // visual: gather → release ring (no delay added)
@@ -2185,7 +2284,7 @@ function useItemNow(id) {
 function healHero(n, quiet) {
   const s = stats(); n = Math.round(n); if (n <= 0 || P.hp <= 0) return;
   const was = P.hp; P.hp = Math.min(s.hp, P.hp + n);
-  if (!quiet || P.hp - was >= 5) floatW(heroCX(), World.hero.y - 10, '+' + (P.hp - was), '#7aff8a', quiet ? 14 : 18);
+  if (P.hp > was && (!quiet || P.hp - was >= 5)) floatW(heroCX(), World.hero.y - 10, '+' + (P.hp - was), '#7aff8a', quiet ? 14 : 18);
 }
 
 // ---------- Hero attacks ----------
@@ -2387,11 +2486,13 @@ function dmgMon(m, o) {
   if (o.el === 'fire') { let f = m.d.fire ?? 1; if (f < 1) f = lerp(f, 1, pierce); d *= f; }
   if (o.el === 'holy') d *= m.d.holy || (m.d.fire > 1 ? 1.3 : 1);
   if (m.burn && p.vsBurn) d *= 1 + p.vsBurn;
+  if (p.dmgHi && P.hp >= stats().hp * 0.5) d *= 1 + p.dmgHi;
   const crit = !o.fixed && Math.random() < s.crit;
   if (crit) d *= s.critDmg;
   d = Math.max(1, Math.round(d));
   monTakeDmg(m, d, crit);
   if (p.absorb && !o.fixed) healHero(d * p.absorb, true);
+  wpnOnHit(m, o, d, crit);
   if (o.el === 'fire' && m.alive && Math.random() < (p.burnCh || 0) + (o.burnBonus || 0)) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3 * (1 + (p.burnDmg || 0)))) };
   h.heat = Math.min(100, h.heat + (o.heat ?? 1) * (1 + (p.heatGain || 0)));
   h.combatT = 0;
@@ -2428,6 +2529,7 @@ function killMon(m) {
     for (const [id, ch] of (m.d.drop || [])) if (Math.random() < ch) dropItem(m.x + m.w / 2, m.y + m.h / 2, id);
     P.kills[m.id] = (P.kills[m.id] || 0) + 1;
   }
+  wpnOnKill(m);
   if (m.onDeath) m.onDeath(m);
 }
 function gainExpW(n) {
@@ -2455,7 +2557,7 @@ function dropsUpdate(dt) {
     if (d.t > 0.4 && !h.dead && ov(hb, d)) {
       d.dead = 1;
       if (d.kind === 'gold') { P.gold += d.v; Snd.sfx('coin'); floatW(heroCX(), h.y - 4, `+${d.v} G`, '#ffd34d', 14); }
-      else { addItem(d.id); Snd.sfx('item'); toast(`${itemName(d.id)} 획득`); }
+      else { addItem(d.id); Snd.sfx(EQUIP[d.id] && (EQUIP[d.id].rar || 0) >= 1 ? 'learn' : 'item'); toast(EQUIP[d.id] ? `[${rarOf(d.id).name}] ${itemName(d.id)} 획득` : `${itemName(d.id)} 획득`, EQUIP[d.id] ? rarOf(d.id).col : undefined); }
     }
     if (d.t > 60) d.dead = 1;
   }
@@ -2600,6 +2702,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   if (o.freeze && Math.random() < o.freeze && !p.freezeImm) { h.st.slow = 2.5; floatW(heroCX(), h.y - 26, '빙결', '#9ad8ff', 15); }
   if (o.poison && Math.random() < o.poison) { h.st.poison = { t: 5, k: 0 }; floatW(heroCX(), h.y - 26, '중독', '#b0f060', 15); }
   if (p.counter && Math.random() < p.counter) A.counter();
+  if (P.hp > 0) wpnOnHurt(src);
   if (P.hp <= 0) heroDown();
 }
 function heroDown() {
@@ -2654,6 +2757,7 @@ function bossDie(m) {
   for (let i = 0; i < 8; i++) setTimeoutW(i * 0.2, () => { Snd.sfx('boom'); emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 30, { cols: m.d.fire < 1 ? FIRE : [...ICE, '#fff'], smin: 60, smax: 260, size: 10, lmax: 0.8, layer: 1 }); });
   if (m.d.exp) setTimeoutW(1.6, () => { gainExpW(m.d.exp); dropGold(m.x + m.w / 2, m.y + m.h / 2, m.d.gold); });
   P.kills[m.id] = (P.kills[m.id] || 0) + 1;
+  bossWeapon(m);
 }
 // pattern helpers
 const alive = m => m.alive && !World.hero.dead;
@@ -2876,6 +2980,11 @@ function drawDrops(cx, cy) {
   for (const d of World.drops) {
     const x = Math.round(d.x - cx), y = Math.round(d.y - cy + Math.sin(d.t * 4) * (d.onGround ? 2 : 0));
     if (d.kind === 'gold') { const sw = Math.abs(Math.cos(d.t * 5)); const w = Math.max(2, Math.round(12 * sw)); ctx.fillStyle = '#7a5a10'; ctx.fillRect(x + 7 - w / 2 - 1, y, w + 2, 14); ctx.fillStyle = '#ffd34d'; ctx.fillRect(x + 7 - w / 2, y + 1, w, 12); ctx.fillStyle = '#fff3a0'; ctx.fillRect(x + 7 - w / 2, y + 2, Math.max(1, w / 3), 4); }
+    else if (EQUIP[d.id]) { // dropped gear: its own icon, a rarity-coloured beam for anything above common
+      const rr = rarOf(d.id), ic = wpnIcon(d.id);
+      if ((EQUIP[d.id].rar || 0) >= 1) { ctx.globalAlpha = qa(0.35 + 0.15 * Math.sin(d.t * 6)); pxRect(x + 6, y - 40, 4, 44, rr.col); ctx.globalAlpha = 1; if (Math.floor(d.t * 3) % 2) pxStar(x + 8, y - 4, 4, rr.col); }
+      if (ic) ctx.drawImage(ic, x - 4, y - 4, 24, 24); else drawPixIcon(EQUIP[d.id].slot === 'arm' ? 'shield' : 'star', [rr.col, '#4e4264'], x - 4, y - 4, 4);
+    }
     else { const it = ITEMS[d.id]; const col = it && it.kind === 'mp' ? '#4a8af0' : it && it.kind === 'heal' ? '#e8504a' : '#c8a060'; ctx.fillStyle = '#1a1222'; ctx.fillRect(x + 3, y, 10, 16); ctx.fillRect(x + 1, y + 5, 14, 11); ctx.fillStyle = col; ctx.fillRect(x + 2, y + 6, 12, 9); ctx.fillStyle = '#e8e0d0'; ctx.fillRect(x + 5, y + 1, 6, 5); ctx.fillStyle = '#fff'; ctx.fillRect(x + 4, y + 7, 2, 3); }
   }
 }
@@ -2920,25 +3029,28 @@ function drawHUD() {
   ctx.fillStyle = UI.ink; ctx.fillRect(X, Y + 46, 208, 4); ctx.fillStyle = UI.dim; ctx.fillRect(X, Y + 46, R2(208 * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
   // status icons under the exp line
   let bx = X;
-  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'] };
+  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'] };
   for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawPixIcon(ic, [col], bx, Y + 56); bx += 16; }
   if (h.st.slow) { drawPixIcon('flake', ['#82b6e2'], bx, Y + 56); bx += 16; }
   if (h.st.poison) { drawPixIcon('drop', ['#8cae52'], bx, Y + 56); bx += 16; }
   // skills + potions, bottom-right
   const sz = 36, by = H - sz - 12, x0 = W - 12 - (4 * (sz + 4) + 2 * (28 + 4)) + 4;
-  let hover = -1;
+  let hover = null;
+  const inSlot = x => Input.mx >= x && Input.mx < x + sz && Input.my >= by && Input.my < by + sz;
   for (let i = 0; i < 4; i++) {
     const x = x0 + i * (sz + 4);
     drawSkillSlot(i, x, by);
-    if (Input.mx >= x && Input.mx < x + sz && Input.my >= by && Input.my < by + sz) hover = i;
+    if (inSlot(x)) hover = P.keys[i];
   }
+  const ws = weaponSkill();
+  if (ws) { const x = x0 - sz - 10; drawSkillSlot(-1, x, by, { id: ws, key: 'E', wpn: 1 }); if (inSlot(x)) hover = ws; }
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
   [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => {
     const x = x0 + 4 * (sz + 4) + i * 32, yy = by + 4;
     ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 4, yy + 4); ctx.globalAlpha = 1;
     mini(k, x + 2, by - 6, UI.dim); if (id) mini(P.inv[id], x + 26, yy + 18, UI.text, { align: 'right' });
   });
-  if (hover >= 0 && P.keys[hover] && !World.busy) drawSkillTip(P.keys[hover], W - 12, by - 8);
+  if (hover && !World.busy) drawSkillTip(hover, W - 12, by - 8);
 }
 // ---------- skill slot: clockwise cooldown sweep, seconds, ready flash, red tint/shake when short of MP or heat ----------
 const SLOT = { prev: {}, ready: {}, deny: {} };
@@ -2952,7 +3064,7 @@ function slotState(id) {
   return { sk, r, cd, tot, lack: lackMp || lackHeat, lackHeat };
 }
 function drawSkillSlot(i, x, y, o = {}) {
-  const sz = 36, id = P.keys[i], key = 'ASDF'[i];
+  const sz = 36, id = o.id || P.keys[i], key = o.key || 'ASDF'[i];
   const den = id && SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.25;
   if (den) x += Math.floor(gameTime * 40) % 2 ? 2 : -2; // shake when pressed without enough MP/heat
   nine(o.sel ? 'sel' : 'dim', x, y, sz, sz);
@@ -2981,7 +3093,8 @@ function drawSkillSlot(i, x, y, o = {}) {
     if (den) { ctx.fillStyle = '#c63a34'; ctx.fillRect(x, y, sz, 2); ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x, y, 2, sz); ctx.fillRect(x + sz - 2, y, 2, sz); }
   }
   // hotkey tab in the top-left corner
-  ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 12, 14); mini(key, x + 3, y + 2, id ? UI.text : UI.dim, { shadow: false });
+  ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 12, 14); mini(key, x + 3, y + 2, id ? (o.wpn ? rarOf(P.eq.wpn).col : UI.text) : UI.dim, { shadow: false });
+  if (o.wpn) { ctx.fillStyle = rarOf(P.eq.wpn).col; ctx.fillRect(x + 4, y + sz - 4, sz - 8, 2); } // weapon-skill slot: rarity stripe along the bottom
 }
 // tooltip box anchored at its bottom-right corner (ax, ay)
 function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
@@ -2991,7 +3104,7 @@ function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
   win(x, y, w, hh);
   ctx.drawImage(skillIcon(id), x + 12, y + 12, 24, 24);
   txt(sk.name, x + 44, y + 12, UI.accent, 20);
-  txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 12, UI.dim, 20, 'right');
+  if (sk.wsk) txt('무기 기술', x + w - 12, y + 12, rarOf(P.eq.wpn).col, 20, 'right'); else txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 12, UI.dim, 20, 'right');
   const meta = sk.act ? `MP ${sk.mp(r)}  ·  대기 ${(+sk.cd(r).toFixed(1))}초${sk.ult ? '  ·  열기 100' : ''}` : '지속 효과';
   txt(meta, x + 12, y + 40, UI.dim, 20);
   lines.forEach((L, k) => txt(L, x + 12, y + 64 + k * 24, UI.text, 20));
@@ -3183,7 +3296,7 @@ const HITDRAW = {
     pxDisc(x, y, 14, c[3]); pxDisc(x - ux * 2, y - uy * 2, 10, c[2]); pxDisc(x + ux * 6, y + uy * 6, 6, c[1]); pxRect(x + ux * 8 - 2, y + uy * 8 - 2, 4, 4, c[0]);
   },
   pillar(o, x, y, k) { // scorch: a sawtooth column (drawn behind the actors)
-    const c = fxCols('scorch'), t2 = (o.t - (o.delay || 0)) / o.life, top = y - o.h / 2, bot = y + o.h / 2, rise = Math.min(1, t2 * 4), yt = bot - (bot - top) * rise;
+    const c = fxCols(o.fxid || 'scorch'), t2 = (o.t - (o.delay || 0)) / o.life, top = y - o.h / 2, bot = y + o.h / 2, rise = Math.min(1, t2 * 4), yt = bot - (bot - top) * rise;
     ctx.globalAlpha = qa(1 - t2 * 0.6);
     for (let yy = R2(yt); yy < bot; yy += 4) {
       const j = ((yy / 4 + Math.floor(o.t * 30)) % 3) * 2, w = 26 + j;
@@ -3213,7 +3326,7 @@ const HITDRAW = {
     pxPoly([[x - 30, y - 2], [x - 56, y + wy * 48 - 10], [x - 34, y + wy * 36], [x - 6, y + 2]], c[0]);
   },
   slash(o, x, y, k) { // basic blade / flame blade: a crescent arc that sweeps and thins in steps
-    const c = fxCols('flameblade'), d = o.dir || 1, R = o.big ? 52 : 40, th = k < 0.35 ? 12 : k < 0.7 ? 8 : 4, sw = k * 0.5;
+    const c = fxCols(o.fxid || 'flameblade'), d = o.dir || 1, R = o.big ? 52 : 40, th = k < 0.35 ? 12 : k < 0.7 ? 8 : 4, sw = k * 0.5;
     const c0 = x - d * 22, a0 = d > 0 ? -1.15 + sw : Math.PI - 1.15 - sw, a1 = d > 0 ? 1.15 + sw : Math.PI + 1.15 - sw;
     pxArc(c0, y, R, a0, a1, th, c[2]); pxArc(c0, y, R - 2, a0 + 0.15 * d, a1 - 0.15 * d, Math.max(2, th - 6), c[0]);
   },
@@ -3253,6 +3366,126 @@ function drawWallAura(cx, cy, back) {
     const f = Math.floor(gameTime * 12 + i) % 2 * 2;
     pxPoly([[fx - 4, fy + 4], [fx, fy - 8 - f], [fx + 4, fy + 4]], c[2]); pxRect(fx - 2, fy - 2, 4, 4, c[1]);
   }
+}
+
+// ===================== WEAPONS: unique effects (고유 효과) and weapon skills (무기 기술) =====================
+// Stats and passive keys live on EQUIP (05_data.js); passives() merges e.pass. Here: the event hooks and the skill casts.
+Object.assign(SFXID, {
+  w_lava: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#4a2e22'], shape: '용암 기둥 셋' },
+  w_volcano: { c: ['#ffe070', '#ef6a3a', '#6e4630', '#2a1a18'], shape: '포물선 용암탄 → 폭발' },
+  w_dragoncut: { c: ['#fffaf0', '#ffa630', '#ef6a3a', '#8e2230'], shape: '돌진 + 큰 초승달' },
+  w_backdraft: { c: ['#fffaf0', '#82b6e2', '#ef6a3a', '#4a7eb6'], shape: '서리 섞인 고리 폭발' },
+  w_wing: { c: ['#fffaf0', '#ffe070', '#ef6a3a', '#c63a34'], shape: '날개 고리' },
+  w_fangrush: { c: ['#fffaf0', '#d4cede', '#ffa630', '#8e2230'], shape: 'X 베기 다섯' },
+  w_ignar: { c: ['#fffaf0', '#ffe070', '#ffa630', '#ef6a3a'], shape: '하늘에서 불기둥' },
+  w_rush: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '붉은 잔상' },
+  wfx: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '무기 효과' },
+});
+
+const wpnId = () => P.eq.wpn;
+// called from hitMon after damage lands (o = the hit, d = damage, crit)
+function wpnOnHit(m, o, d, crit) {
+  const w = wpnId(); if (o.wfx) return; // effects never chain off themselves
+  if (w === 'staff2' && crit) { const s = stats(); if (P.mp < s.mp) { P.mp = Math.min(s.mp, P.mp + 3); floatW(heroCX(), World.hero.y - 14, '+3', '#82b6e2', 14); } }
+  if (w === 'nightstaff' && m.alive && !m.boss && Math.random() < 0.08) {
+    m.stun = Math.max(m.stun || 0, 1); m.vx = 0;
+    floatW(m.x + m.w / 2, m.y - 20, '공포', '#8a6aa0', 15);
+    fxMark('ring', m.x + m.w / 2, m.y + m.h / 2, 0.3, { cols: ['#c4e8ff', '#8a6aa0', '#3a2a5a', '#1e1830'], r0: 8, r1: 30, th: 4, ci: 1 });
+  }
+  if (w === 'staff3' && !o.kind && Math.random() < 0.12) {
+    const x = m.x + m.w / 2, y = m.y + m.h / 2;
+    setTimeoutW(0.08, () => {
+      Snd.sfx('boom');
+      addHit({ x, y, w: 90, h: 80, life: 0.1, pw: 0.5, el: 'fire', pierce: 99, heat: 0, kb: 80, draw: 'boom', fxid: 'w_volcano', light: 90, wfx: 1 });
+      emit(x, y, 8, { cols: fxCols('w_volcano'), smin: 60, smax: 200, size: 4, lmax: 0.4, grav: 500, layer: 1 });
+    });
+  }
+}
+function wpnOnKill(m) {
+  if (wpnId() === 'sword3') { const h = World.hero; h.heat = Math.min(100, h.heat + 6); }
+}
+function wpnOnHurt(src) {
+  if (wpnId() !== 'ifritclaw') return;
+  const h = World.hero;
+  addHit({ x: heroCX(), y: h.y + 34, w: 170, h: 100, life: 0.1, pw: 0.6, el: 'fire', pierce: 99, heat: 0, kb: 160, wfx: 1 });
+  for (let i = 0; i < 10; i++) emit(heroCX(), h.y + 40, 1, { cols: fxCols('w_lava'), ang: -Math.PI / 2, spread: 1.3, smin: 120, smax: 300, size: 4, grav: 900, lmax: 0.6, solid: 1, layer: 1 });
+}
+
+// ---- weapon skills ----
+const WA = {
+  lava() { // three columns marching forward
+    const h = World.hero, f = h.face, x0 = heroCX();
+    for (let i = 0; i < 3; i++) setTimeoutW(i * 0.14, () => {
+      const x = x0 + f * (70 + i * 80), fy = floorY(x, h.y + 32);
+      fxMark('rune', x, fy - 2, 0.15, { id: 'w_lava', w: 48 });
+      addHit({ x, y: fy - 70, w: 54, h: 150, delay: 0.1, life: 0.22, pw: SKILLS.w_lava.pw(1), kind: 'hyb', el: 'fire', pierce: 99, heat: 3, kb: 140, draw: 'pillar', fxid: 'w_lava', light: 140,
+        onStart: () => { Snd.sfx('boom'); fxMark('scar', x, fy - 2, 1, { id: 'w_lava', w: 56 }); for (let k = 0; k < 8; k++) emit(x + rnd(-18, 18), fy, 1, { cols: fxCols('w_lava'), ang: -Math.PI / 2, spread: 0.3, smin: 200, smax: 420, size: 4, lmax: 0.5, grav: 700, layer: 0 }); } });
+    });
+  },
+  volcano() { // three lava bombs in a fan, each bursts where it lands
+    const h = World.hero; Snd.sfx('fire');
+    [[300, -380], [420, -300], [200, -440]].forEach(([vx, vy], i) => setTimeoutW(i * 0.07, () => {
+      const boom = o => { if (o.boomed) return; o.boomed = 1; Snd.sfx('boom'); addHit({ x: o.x, y: o.y, w: 120, h: 100, life: 0.12, pw: SKILLS.w_volcano.pw(1), el: 'fire', pierce: 99, heat: 3, kb: 180, draw: 'boom', fxid: 'w_volcano', light: 140 }); fxMark('pop', o.x, o.y, 0.4, { id: 'w_volcano', r: 26 }); emit(o.x, o.y, 10, { cols: fxCols('w_volcano'), smin: 60, smax: 240, size: 4, lmax: 0.5, grav: 700, solid: 1, layer: 1 }); };
+      addHit({ x: heroCX() + h.face * 14, y: h.y + 20, w: 22, h: 22, vx: h.face * vx, vy, grav: 900, life: 1.4, pw: 0, noDmg: 1, el: 'fire', wall: 1, draw: 'ball', light: 80,
+        fx: o => { if (Math.random() < 0.5) emit(o.x, o.y, 1, { cols: ['#6e4630', '#4a2e22', '#2a1a18'], smin: 5, smax: 30, size: 4, lmax: 0.4, grav: -40, layer: 0 }); }, ground: 1, onHitAny: boom, onEnd: boom });
+    }));
+  },
+  dragoncut() { // short invulnerable dash, then one big crescent
+    const h = World.hero; Snd.sfx('slash'); heroGhost('#ffa630', 0.25);
+    h.dash = { t: 0, dur: 0.18, dir: h.face, sp: 760 }; h.inv = Math.max(h.inv, 0.3);
+    setTimeoutW(0.16, () => {
+      Snd.sfx('slash'); Snd.sfx('fire'); shake(3);
+      addHit({ x: heroCX() + h.face * 46, y: h.y + 30, w: 130, h: 90, life: 0.14, pw: SKILLS.w_dragoncut.pw(1), kind: 'hyb', el: 'fire', pierce: 99, heat: 5, kb: 260, draw: 'slash', fxid: 'w_dragoncut', dir: h.face, big: 1, light: 120 });
+      for (let i = 0; i < 12; i++) emit(heroCX() + h.face * rnd(10, 110), h.y + rnd(0, 60), 1, { cols: fxCols('w_dragoncut'), smin: 20, smax: 120, size: 4, lmax: 0.35, layer: 1 });
+    });
+  },
+  backdraft() { // frost-laced burst around the hero; clears status effects
+    const h = World.hero; Snd.sfx('bigboom'); shake(5); h.st = {};
+    addHit({ x: heroCX(), y: h.y + 32, w: 240, h: 170, life: 0.14, pw: SKILLS.w_backdraft.pw(1), el: 'fire', pierce: 99, heat: 4, kb: 320, draw: 'boom', fxid: 'w_backdraft', light: 200 });
+    fxMark('ring', heroCX(), h.y + 32, 0.35, { id: 'w_backdraft', r0: 20, r1: 120, th: 8, ci: 1 });
+    fxMark('ring', heroCX(), h.y + 32, 0.35, { id: 'w_backdraft', r0: 10, r1: 90, th: 4, ci: 3, t0: gameTime + 0.06 });
+    for (let i = 0; i < 18; i++) emit(heroCX(), h.y + 32, 1, { cols: fxCols('w_backdraft'), smin: 120, smax: 320, size: 4, lmax: 0.45, layer: 1 });
+  },
+  wing() { // knockback ring + heal + brief invulnerability
+    const h = World.hero, s = stats(); Snd.sfx('holy'); Snd.sfx('heal');
+    addHit({ x: heroCX(), y: h.y + 32, w: 200, h: 130, life: 0.14, pw: SKILLS.w_wing.pw(1), el: 'fire', pierce: 99, heat: 2, kb: 380, light: 200 });
+    healHero(s.hp * 0.15); h.inv = Math.max(h.inv, 1.5);
+    for (const d of [-1, 1]) for (let i = 0; i < 4; i++) fxMark('ember', heroCX() + d * (12 + i * 10), h.y + 20 - i * 6, 0.5, { id: 'w_wing', t0: gameTime + i * 0.04, rise: 30 + i * 8 });
+    fxMark('ring', heroCX(), h.y + 32, 0.4, { id: 'w_wing', r0: 16, r1: 100, th: 6, ci: 1 });
+    heroGhost('#ffe070', 0.4);
+  },
+  fangrush() { // five quick X-slashes in front
+    const h = World.hero;
+    for (let i = 0; i < 5; i++) setTimeoutW(i * 0.09, () => {
+      if (h.dead) return; Snd.sfx('slash');
+      addHit({ x: heroCX() + h.face * 50, y: h.y + 32, w: 110, h: 80, life: 0.08, pw: SKILLS.w_fangrush.pw(1), kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: i === 4 ? 220 : 30, dir: i % 2 ? -h.face : h.face });
+      fxMark('xslash', heroCX() + h.face * (40 + i * 6), h.y + 30 + (i % 2 ? -6 : 6), 0.18, { id: 'w_fangrush', s: 26 + i * 4 });
+    });
+    h.castT = 0.5;
+  },
+  ignar() { // a column of fire on every monster on screen
+    const h = World.hero; Snd.sfx('quake'); flash('#ffe070', 0.4); shake(4);
+    const cx = World.cam.x, cy = World.cam.y;
+    const targets = World.mons.filter(m => m.alive && !m.hidden && m.x + m.w > cx && m.x < cx + W && m.y + m.h > cy && m.y < cy + VIEW_H).slice(0, 10);
+    if (!targets.length) for (let i = 0; i < 3; i++) targets.push({ x: heroCX() + h.face * (80 + i * 90) - 10, y: h.y, w: 20, h: 64, fake: 1 });
+    targets.forEach((m, i) => setTimeoutW(0.1 + i * 0.06, () => {
+      const x = m.x + m.w / 2, fy = m.fake ? floorY(x, h.y + 32) : m.y + m.h;
+      addHit({ x, y: fy - 100, w: 60, h: 200, delay: 0.12, life: 0.25, pw: SKILLS.w_ignar.pw(1), el: 'fire', pierce: 99, heat: 0, kb: 120, draw: 'pillar', fxid: 'w_ignar', light: 200,
+        onStart: () => { Snd.sfx('boom'); for (let k = 0; k < 8; k++) emit(x + rnd(-20, 20), fy - rnd(0, 160), 1, { cols: fxCols('w_ignar'), ang: Math.PI / 2, spread: 0.2, smin: 200, smax: 420, size: 4, lmax: 0.35, grav: 0, layer: 1 }); } });
+    }));
+  },
+  rush() { // other skills' cooldowns run twice as fast for 6 s
+    const h = World.hero; Snd.sfx('buff'); heroGhost('#c63a34', 0.4);
+    h.buffs.rush = { t: 6, tick: (b, dt) => { if (Math.random() < dt * 14) emit(heroCX() + rnd(-12, 12), h.y + rnd(10, 60), 1, { cols: fxCols('w_rush'), ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 90, size: 2, lmax: 0.5, grav: -20, layer: 1 }); } };
+    fxMark('ring', heroCX(), h.y + 34, 0.3, { id: 'w_rush', r0: 70, r1: 30, th: 4, ci: 1 });
+  },
+};
+
+// first-time weapon from a boss
+function bossWeapon(m) {
+  const w = BOSS_WEAPON[m.id]; if (!w || P.flags['bw_' + m.id]) return;
+  P.flags['bw_' + m.id] = 1; addItem(w);
+  setTimeoutW(2.2, () => { Snd.sfx('learn'); toast(`[${rarOf(w).name}] ${EQUIP[w].name} 획득!  (C → 장비)`, rarOf(w).col); });
 }
 
 // ===================== CORE: modes, dialog, world =====================
@@ -3488,6 +3721,7 @@ const World = {
     if (control) {
       if (Input.held.atk && !h.atkLock) tryCast(basicSkill());
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) tryCast(P.keys[i]);
+      if (pr('ws')) { const w = weaponSkill(); if (w) tryCast(w); else { floatW(heroCX(), World.hero.y - 14, '무기 기술 없음', '#9a90aa', 16); Snd.sfx('bad'); } }
       if (pr('hp')) quickPotion('hp'); if (pr('mpot')) quickPotion('mp');
       if (pr('up') && !h.climb) { const e = this.nearEnt(); if (e) { consume('up'); this.interact(e); } }
     }
@@ -3685,7 +3919,8 @@ async function warpTo(map, sp) {
 function autoSave() { try { saveGame(); } catch (e) { } }
 async function give(id, n = 1, silent) {
   addItem(id, n); Snd.sfx('item');
-  if (!silent) await say('', `${itemName(id)}${n > 1 ? ' ×' + n : ''}을(를) 손에 넣었다!`);
+  const e = EQUIP[id], tag = e && e.slot === 'wpn' ? `[${rarOf(id).name}] ` : '';
+  if (!silent) await say('', `${tag}${n > 1 ? itemName(id) + ' ×' + n + '을' : jo(itemName(id), '을', '를')} 손에 넣었다!${e && e.ws ? ` (무기 기술: ${SKILLS[e.ws].name} — E키)` : ''}`);
 }
 async function restSave(e) {
   const c = await choose(['쉬면서 기록한다', '그만둔다'], { cancel: 1 }); if (c) return;
@@ -3982,50 +4217,108 @@ async function useFieldItem(id, menu) {
   toast(`${it.name} 사용`);
 }
 // ---------- Equip ----------
+function drawEqIcon(id, x, y) { // 24px icon: weapons have their own art, armour/accessories a coloured pixel glyph
+  if (!id) return;
+  const w = wpnIcon(id); if (w) { ctx.drawImage(w, x, y, 24, 24); return; }
+  const e = EQUIP[id], col = rarOf(id).col;
+  drawPixIcon(e.slot === 'arm' ? 'shield' : 'star', [col, '#4e4264'], x, y, 4);
+}
+function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (with change vs the equipped one), unique effect, weapon skill
+  win(x, y, w, hh);
+  if (!id) { txt(cur === undefined ? '' : '장비 해제', x + 16, y + 16, UI.dim, 20); return; }
+  const e = EQUIP[id], rr = rarOf(id);
+  drawEqIcon(id, x + 14, y + 14); const big = txtW(e.name, 24) <= w - 150; txt(e.name, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
+  txt(`${rr.name} ${{ wpn: '무기', arm: '방어구', acc: '장신구' }[e.slot]}`, x + w - 14, y + 16, UI.dim, 20, 'right');
+  const sp = equipSpec(id), cw = (w - 28) / 2;
+  sp.slice(0, 6).forEach(([k, v], i) => { const cx = x + 14 + (i % 2) * cw, cy = y + 48 + Math.floor(i / 2) * 24; txt(k, cx, cy, UI.dim, 20); txt(v, cx + cw - 12, cy, UI.text, 20, 'right'); });
+  let yy = y + 48 + Math.ceil(Math.min(6, sp.length) / 2) * 24 + 8;
+  ctx.fillStyle = '#342a48'; ctx.fillRect(x + 14, yy - 4, w - 28, 2);
+  if (e.uniq) {
+    drawPixIcon('star', [rr.col], x + 14, yy + 6); txt(`고유 · ${e.uniq[0]}`, x + 32, yy + 2, rr.col, 20);
+    wrap(e.uniq[1], w - 28, 20).slice(0, 2).forEach((L, i) => txt(L, x + 14, yy + 26 + i * 22, UI.text, 20)); yy += 26 + Math.min(2, wrap(e.uniq[1], w - 28, 20).length) * 22 + 6;
+  } else if (e.slot === 'wpn') { txt('고유 효과 없음', x + 14, yy + 2, '#4e4264', 20); yy += 28; }
+  if (e.ws) {
+    const sk = SKILLS[e.ws];
+    ctx.drawImage(skillIcon(e.ws), x + 14, yy + 2, 24, 24); txt(`E · ${sk.name}`, x + 46, yy + 2, UI.accent, 20);
+    mini(`MP${sk.mp(1)} ${sk.cd(1)}S`, x + w - 14, yy + 8, UI.dim, { align: 'right' });
+    const room = Math.max(1, Math.floor((y + hh - 8 - (yy + 30)) / 22));
+    wrap(sk.desc(1), w - 28, 20).slice(0, room).forEach((L, i) => txt(L, x + 14, yy + 30 + i * 22, UI.text, 20));
+  }
+}
 function makeEquip() {
   const slots = [['wpn', '무기'], ['arm', '방어구'], ['acc', '장신구']];
+  const SHOW = [['hp', 'HP'], ['mp', 'MP'], ['atk', '공격'], ['mag', '마력'], ['def', '방어'], ['res', '마방'], ['spd', '속도'], ['crit', '치명'], ['cdr', '쿨감']];
+  const val = (s, k) => k === 'crit' ? Math.round(s.crit * 100) : k === 'cdr' ? Math.round((s.p.cdr || 0) * 100) : s[k];
+  const rarSort = (a, b) => ((EQUIP[b].rar || 0) - (EQUIP[a].rar || 0)) || ((EQUIP[b].price || 9999) - (EQUIP[a].price || 9999));
   return {
-    i: 0, pick: null, j: 0,
-    opts(sl) { return [null, ...Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].slot === sl)]; },
-    update() {
+    i: 0, pick: null, j: 0, top: 0, popT: 0,
+    opts(sl) { const L = Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].slot === sl).sort(rarSort); return sl === 'wpn' ? L : [null, ...L]; },
+    update(dt = 1 / 60) {
       if (this.pick == null) {
         if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
         if (nav('up')) { this.i = (this.i + 2) % 3; Snd.sfx('cur'); }
         if (nav('down')) { this.i = (this.i + 1) % 3; Snd.sfx('cur'); }
-        if (pr('ok')) { consume('ok'); Snd.sfx('ok'); this.pick = slots[this.i][0]; this.j = 0; }
+        if (pr('ok')) {
+          consume('ok'); const sl = slots[this.i][0];
+          if (!this.opts(sl).length) { Snd.sfx('bad'); this.msg = '바꿔 낄 장비가 없다'; this.msgT = 1.2; return; }
+          Snd.sfx('ok'); this.pick = sl; this.j = 0; this.top = 0;
+        }
       } else {
         const L = this.opts(this.pick);
         if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); this.pick = null; return; }
         if (nav('up')) { this.j = (this.j + L.length - 1) % L.length; Snd.sfx('cur'); }
         if (nav('down')) { this.j = (this.j + 1) % L.length; Snd.sfx('cur'); }
+        this.top = clamp(this.top, this.j - 4, this.j);
         if (pr('ok')) {
           consume('ok'); const nw = L[this.j], old = P.eq[this.pick];
-          if (this.pick === 'wpn' && !nw) { Snd.sfx('bad'); return; }
           if (old) P.owned[old] = (P.owned[old] || 0) + 1;
           if (nw) P.owned[nw]--;
-          P.eq[this.pick] = nw; clampHP(); Snd.sfx('ok'); this.pick = null;
+          P.eq[this.pick] = nw; clampHP(); Snd.sfx(nw && (EQUIP[nw].rar || 0) >= 2 ? 'learn' : 'ok'); this.popT = gameTime; this.popI = slots.findIndex(s => s[0] === this.pick); this.pick = null;
         }
       }
+      if (this.msgT) this.msgT = Math.max(0, this.msgT - dt);
     },
     draw() {
-      win(16, 16, W - 32, H - 32);
-      txt('장비', 40, 32, '#ffb02e', 20);
-      slots.forEach(([k, n], i) => { const y = 70 + i * 34; txt(n, 70, y, '#c8b8d8', 18); const e = P.eq[k]; txt(e ? EQUIP[e].name : '- 없음 -', 170, y, i === this.i && this.pick == null ? '#ffe066' : '#fff', 18); txt(e ? equipDesc(e) : '', W - 40, y + 2, '#a898b8', 14, 'right'); });
-      if (this.pick == null) cursorArrow(42, 72 + this.i * 34);
-      const s = stats();
-      const show = ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'];
-      let s2 = null;
-      if (this.pick) {
-        const L = this.opts(this.pick);
-        win(40, 180, 330, 270);
-        L.slice(0, 8).forEach((id, j) => txt(id ? `${EQUIP[id].name} ×${P.owned[id]}` : '(해제)', 80, 196 + j * 30, j === this.j ? '#ffe066' : '#fff', 18));
-        cursorArrow(56, 198 + this.j * 30);
-        const id = L[this.j]; const old = P.eq[this.pick];
-        P.eq[this.pick] = id; s2 = stats(); P.eq[this.pick] = old;
-        if (id) txt(equipDesc(id), 56, 418, '#a898b8', 14);
-      }
-      win(384, 180, 220, 270);
-      show.forEach((k, i) => { const y = 198 + i * 34; txt(STAT_KO[k], 404, y, '#c8b8d8', 16); txt(String(s[k]), 520, y, '#fff', 16, 'right'); if (s2 && s2[k] !== s[k]) txt(`→ ${s2[k]}`, 590, y, s2[k] > s[k] ? '#7aff8a' : '#ff8a8a', 16, 'right'); });
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44);
+      txt('장비', 32, 26, UI.accent, 24);
+      txt(this.pick ? 'Z 장착 · X 뒤로' : 'Z 바꾸기 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      // equipped slots (left)
+      win(16, 68, 272, 136);
+      slots.forEach(([k, n], i) => {
+        const y = 80 + i * 40, e = P.eq[k], on = i === this.i;
+        if (on) nine(this.pick ? 'dim' : 'sel', 24, y - 4, 256, 40);
+        const pop = this.popI === i && gameTime - this.popT < 0.2;
+        if (e) drawEqIcon(e, 34, y + 4 - (pop ? 2 : 0)); else { ctx.fillStyle = '#342a48'; ctx.fillRect(36, y + 6, 20, 20); }
+        txt(e ? EQUIP[e].name : `${n} 없음`, 66, y + 6, e ? rarOf(e).col : '#4e4264', 20);
+      });
+      // owned list when picking
+      const L = this.pick ? this.opts(this.pick) : null;
+      win(16, 212, 272, 140, { border: this.pick ? 'sel' : 'dim' });
+      if (L) {
+        L.slice(this.top, this.top + 5).forEach((id, k) => {
+          const j = this.top + k, y = 222 + k * 24;
+          if (j === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 256, 24); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 24); }
+          if (id) drawEqIcon(id, 34, y - 2);
+          txt(id ? EQUIP[id].name : '(해제)', 66, y, id ? rarOf(id).col : UI.dim, 20);
+          if (id && P.owned[id] > 1) mini(`x${P.owned[id]}`, 274, y + 6, UI.dim, { align: 'right' });
+        });
+        if (this.top > 0) pxRect(148, 214, 8, 2, UI.dim); if (this.top + 5 < L.length) pxRect(148, 344, 8, 2, UI.dim);
+      } else txt('Z — 가진 장비 보기', 152, 272, '#4e4264', 20, 'center');
+      // stats with change preview (left bottom)
+      const s = stats(); let s2 = null;
+      if (L) { const id = L[this.j], old = P.eq[this.pick]; P.eq[this.pick] = id; s2 = stats(); P.eq[this.pick] = old; }
+      win(16, 360, W - 32, 104);
+      SHOW.forEach(([k, n], i) => {
+        const cx = 32 + (i % 5) * 118, cy = 376 + Math.floor(i / 5) * 36, v = val(s, k);
+        txt(n, cx, cy, UI.dim, 20); const pct = k === 'crit' || k === 'cdr' ? '%' : '';
+        if (s2 && val(s2, k) !== v) { const v2 = val(s2, k); mini(`${v2}${pct}`, cx + 104, cy + 6, v2 > v ? '#8cae52' : '#c63a34', { align: 'right' }); pxRect(cx + 44, cy + (v2 > v ? 8 : 10), 4, 4, v2 > v ? '#8cae52' : '#c63a34'); }
+        else mini(`${v}${pct}`, cx + 104, cy + 6, UI.text, { align: 'right' });
+      });
+      // detail card (right)
+      const id = L ? L[this.j] : P.eq[slots[this.i][0]];
+      drawEqDetail(id, 296, 68, 328, 284, L ? null : undefined);
+      if (this.msgT) txt(this.msg, 152, 300, '#ef6a3a', 20, 'center');
     }
   };
 }
@@ -4126,26 +4419,38 @@ function openShop(stock, title = '상점') {
         }
       },
       draw() {
-        win(16, 16, W - 32, H - 32);
-        txt(title, 40, 32, '#ffb02e', 20); txt(`${P.gold} G`, W - 40, 32, '#ffd34d', 20, 'right');
-        if (this.mode === 0) { ['구입', '판매', '나가기'].forEach((o, i) => txt(o, 80, 80 + i * 36, i === this.i ? '#ffe066' : '#fff', 20)); cursorArrow(52, 84 + this.i * 36); txt(this.msg, 80, 220, '#a8e8a0', 18); return; }
+        ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+        win(16, 16, W - 32, 44);
+        txt(title, 32, 26, UI.accent, 24); txt(`${P.gold} G`, W - 32, 28, '#ffe070', 20, 'right');
+        if (this.mode === 0) {
+          win(16, 68, 200, 140);
+          ['구입', '판매', '나가기'].forEach((o, i) => { const y = 80 + i * 40; if (i === this.i) nine('sel', 24, y - 4, 184, 40); txt(o, 44, y + 6, i === this.i ? UI.accent : UI.text, 20); });
+          if (this.msg) txt(this.msg, 32, 224, '#8cae52', 20);
+          return;
+        }
         const L = this.mode === 1 ? stock : this.sellList();
-        if (!L.length) { txt('팔 수 있는 물건이 없다.', W / 2, 200, '#a898b8', 20, 'center'); return; }
+        win(16, 68, 312, 396);
+        txt(this.mode === 1 ? '구입' : '판매', 32, 78, UI.dim, 20);
+        if (!L.length) { txt('팔 수 있는 물건이 없다', 172, 220, UI.dim, 20, 'center'); return; }
         const rows = 9, top = Math.max(0, Math.min(this.j - 4, L.length - rows));
         L.slice(top, top + rows).forEach((id, k) => {
-          const i = top + k, y = 70 + k * 30, isEq = !!EQUIP[id];
-          const have = isEq ? (P.owned[id] || 0) + (Object.values(P.eq).includes(id) ? 1 : 0) : (P.inv[id] || 0);
-          txt(itemName(id), 70, y, i === this.j ? '#ffe066' : '#fff', 18);
-          txt(`보유 ${have}`, 430, y + 2, '#8a7a9a', 14, 'right');
-          txt(`${this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)} G`, W - 50, y, '#ffd34d', 18, 'right');
+          const i = top + k, y = 108 + k * 28, isEq = !!EQUIP[id];
+          if (i === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 296, 28); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 28); }
+          if (isEq) drawEqIcon(id, 34, y); else drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, ITEMS[id].kind === 'mp' ? '#4a7eb6' : ITEMS[id].kind === 'heal' ? '#c63a34' : '#bf9058'], 38, y + 4);
+          let nm = itemName(id); while (txtW(nm, 20) > 170 && nm.length > 2) nm = nm.slice(0, -2) + '…';
+          txt(nm, 66, y + 2, isEq ? rarOf(id).col : UI.text, 20);
+          mini(`${this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)}G`, 312, y + 8, '#ffe070', { align: 'right' });
         });
-        cursorArrow(42, 72 + (this.j - top) * 30);
-        const id = L[this.j];
-        win(28, H - 140, W - 56, 112);
-        const d = ITEMS[id] ? ITEMS[id].desc : equipDesc(id) + (EQUIP[id].slot === 'wpn' ? ' (무기)' : EQUIP[id].slot === 'arm' ? ' (방어구)' : ' (장신구)');
-        txt(d, 48, H - 124, '#d8c8e8', 16);
-        txt(`수량  ◀ ${this.qty} ▶   합계 ${(this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)) * this.qty} G`, 48, H - 96, '#fff', 18);
-        txt(this.msg, 48, H - 66, '#a8e8a0', 16);
+        if (top > 0) pxRect(168, 100, 8, 2, UI.dim); if (top + rows < L.length) pxRect(168, 362, 8, 2, UI.dim);
+        const id = L[this.j], isEq = !!EQUIP[id];
+        const have = isEq ? (P.owned[id] || 0) + (Object.values(P.eq).includes(id) ? 1 : 0) : (P.inv[id] || 0);
+        ctx.fillStyle = '#342a48'; ctx.fillRect(28, 370, 288, 2);
+        txt(`보유 ${have}`, 32, 380, UI.dim, 20);
+        txt(`◀ ${this.qty} ▶`, 172, 380, UI.text, 20, 'center');
+        txt(`${(this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)) * this.qty} G`, 312, 380, '#ffe070', 20, 'right');
+        if (this.msg) txt(this.msg, 32, 420, this.msg.includes('부족') ? '#ef6a3a' : '#8cae52', 20);
+        if (isEq) drawEqDetail(id, 336, 68, 288, 396);
+        else { win(336, 68, 288, 396); txt(itemName(id), 352, 80, UI.accent, 24); wrap(ITEMS[id].desc, 256, 20).slice(0, 8).forEach((l, k) => txt(l, 352, 120 + k * 24, UI.text, 20)); }
       }
     };
     Game.push(m);
@@ -5316,7 +5621,7 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
 
 
 }

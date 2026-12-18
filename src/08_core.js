@@ -231,6 +231,7 @@ const World = {
     if (control) {
       if (Input.held.atk && !h.atkLock) tryCast(basicSkill());
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) tryCast(P.keys[i]);
+      if (pr('ws')) { const w = weaponSkill(); if (w) tryCast(w); else { floatW(heroCX(), World.hero.y - 14, '무기 기술 없음', '#9a90aa', 16); Snd.sfx('bad'); } }
       if (pr('hp')) quickPotion('hp'); if (pr('mpot')) quickPotion('mp');
       if (pr('up') && !h.climb) { const e = this.nearEnt(); if (e) { consume('up'); this.interact(e); } }
     }
@@ -428,7 +429,8 @@ async function warpTo(map, sp) {
 function autoSave() { try { saveGame(); } catch (e) { } }
 async function give(id, n = 1, silent) {
   addItem(id, n); Snd.sfx('item');
-  if (!silent) await say('', `${itemName(id)}${n > 1 ? ' ×' + n : ''}을(를) 손에 넣었다!`);
+  const e = EQUIP[id], tag = e && e.slot === 'wpn' ? `[${rarOf(id).name}] ` : '';
+  if (!silent) await say('', `${tag}${n > 1 ? itemName(id) + ' ×' + n + '을' : jo(itemName(id), '을', '를')} 손에 넣었다!${e && e.ws ? ` (무기 기술: ${SKILLS[e.ws].name} — E키)` : ''}`);
 }
 async function restSave(e) {
   const c = await choose(['쉬면서 기록한다', '그만둔다'], { cancel: 1 }); if (c) return;

@@ -177,7 +177,7 @@ const HITDRAW = {
     pxDisc(x, y, 14, c[3]); pxDisc(x - ux * 2, y - uy * 2, 10, c[2]); pxDisc(x + ux * 6, y + uy * 6, 6, c[1]); pxRect(x + ux * 8 - 2, y + uy * 8 - 2, 4, 4, c[0]);
   },
   pillar(o, x, y, k) { // scorch: a sawtooth column (drawn behind the actors)
-    const c = fxCols('scorch'), t2 = (o.t - (o.delay || 0)) / o.life, top = y - o.h / 2, bot = y + o.h / 2, rise = Math.min(1, t2 * 4), yt = bot - (bot - top) * rise;
+    const c = fxCols(o.fxid || 'scorch'), t2 = (o.t - (o.delay || 0)) / o.life, top = y - o.h / 2, bot = y + o.h / 2, rise = Math.min(1, t2 * 4), yt = bot - (bot - top) * rise;
     ctx.globalAlpha = qa(1 - t2 * 0.6);
     for (let yy = R2(yt); yy < bot; yy += 4) {
       const j = ((yy / 4 + Math.floor(o.t * 30)) % 3) * 2, w = 26 + j;
@@ -207,7 +207,7 @@ const HITDRAW = {
     pxPoly([[x - 30, y - 2], [x - 56, y + wy * 48 - 10], [x - 34, y + wy * 36], [x - 6, y + 2]], c[0]);
   },
   slash(o, x, y, k) { // basic blade / flame blade: a crescent arc that sweeps and thins in steps
-    const c = fxCols('flameblade'), d = o.dir || 1, R = o.big ? 52 : 40, th = k < 0.35 ? 12 : k < 0.7 ? 8 : 4, sw = k * 0.5;
+    const c = fxCols(o.fxid || 'flameblade'), d = o.dir || 1, R = o.big ? 52 : 40, th = k < 0.35 ? 12 : k < 0.7 ? 8 : 4, sw = k * 0.5;
     const c0 = x - d * 22, a0 = d > 0 ? -1.15 + sw : Math.PI - 1.15 - sw, a1 = d > 0 ? 1.15 + sw : Math.PI + 1.15 - sw;
     pxArc(c0, y, R, a0, a1, th, c[2]); pxArc(c0, y, R - 2, a0 + 0.15 * d, a1 - 0.15 * d, Math.max(2, th - 6), c[0]);
   },

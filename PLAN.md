@@ -135,3 +135,13 @@ Source fragments needed for the rewrite are in `wip/`.
   - Regression scenarios intro/forest/mines/north/dragon/skills/ascend all pass with 0 errors.
 - 9th run: fixed the cave/ice stalactite fringe drawn along the map's bottom edge (the bottom edge counted as an open face). Fixed 열기의 펜던트: heatGain 8 was added as ×9 heat. Equipment heatGain is now a percentage (30%).
   - New content 「불씨의 시련」: the purple brazier in the temple (after ember1) opens an endless wave-survival arena (`src/11b_trial.js`). Every 5th wave has an elite. First clears of waves 5/10/15/20 give relics (시련의 증표, 잿불 왕관, 불멸의 불꽃, 시련의 홍염장). Losing costs nothing. The quest log shows the best record. `tools/scenario_trial.js`: waves 1–6, reward, lose and return, 0 errors.
+- 10th run (user request: no class change, skill-tree paths, pick-one pairs): see SKILL_CHAR_LOG.md §5-1. `tools/scenario_path.js` + all scenarios 0 errors.
+- 11th run (user request: weapon specs, unique effects, special skills):
+  - Weapons now have a rarity (일반/고급/희귀/전설, coloured light grey/green/blue/orange), new stats 치명타 % and 재사용 대기 감소 %, and passive keys (`pass`) that reuse the skill-passive hooks (pierce, critDmg, burnCh, burnDmg, revive, heatGain, freezeImm, dmgHi).
+  - 고유 효과 on every 고급+ weapon (`src/07c_weapons.js`: wpnOnHit/OnKill/OnHurt), e.g. 홍옥 공명 (crit → MP 3), 분화 (12% mini explosion), 용의 기세 (kill → heat 6), 용암 피 (hit back when hurt), 재의 부활 (revive 30%).
+  - 무기 기술 on 희귀+ weapons, key **E** (touch: 무기 button, replaces the redundant 취소): 용암 분출, 화산탄, 용염 베기, 역류하는 불, 불사조 날개, 용아 난무, 염천 강림, 홍염 폭주. Each has its own 10x10 icon, MP and cooldown, and shows as a 5th HUD slot left of A with a rarity stripe.
+  - New weapons: 늑대 송곳니 (forest wolf 3% drop), 악몽갈기 지팡이 / 이프리트의 발톱 / 하르둔의 심장 (first kill of the treant / crystal / giant boss). Existing weapon numbers kept; only crit/cdr/small extras added.
+  - Weapon icons (6 silhouettes × per-weapon colours), drop beams in rarity colour, rarity tags in pickup/chest messages.
+  - Equipment and shop screens rebuilt in the UI style (20/24px text, 9-slice, item card with spec, unique effect, weapon skill; stat preview in green/red).
+  - Fixed: heals at full HP floated "+0".
+  - `tools/scenario_weapons.js`: all 8 weapon skills hit dummies and go on cooldown, unique effects checked, boss gift once only, equip + shop flows. 0 errors. Screenshots: screenshots/weapons/.

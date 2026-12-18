@@ -17,7 +17,13 @@ function passives() {
     if (!s || !s.pass || !r) continue;
     const p = s.pass(r); for (const k in p) o[k] = (o[k] || 0) + p[k];
   }
-  for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain / 100; if (e.freezeImm) o.freezeImm = 1; }
+  for (const sl of ['wpn', 'arm', 'acc']) {
+    const e = EQUIP[P.eq[sl]]; if (!e) continue;
+    if (e.heatGain) o.heatGain = (o.heatGain || 0) + e.heatGain / 100; if (e.freezeImm) o.freezeImm = 1;
+    if (e.crit) o.crit = (o.crit || 0) + e.crit / 100; if (e.cdr) o.cdr = (o.cdr || 0) + e.cdr / 100;
+    if (e.pass) for (const k in e.pass) o[k] = (o[k] || 0) + e.pass[k];
+  }
+  if (o.revive) o.revive = Math.min(0.8, o.revive); if (o.cdr) o.cdr = Math.min(0.4, o.cdr); if (o.pierce) o.pierce = Math.min(1, o.pierce);
   return o;
 }
 function stats() {
@@ -54,7 +60,8 @@ function gainExp(n) {
   if (ups.length) awakenCheck();
   return ups;
 }
-function skillRank(id) { return P.skills[id] || 0; }
+function skillRank(id) { const sk = SKILLS[id]; if (sk && sk.wsk) return weaponSkill() === id ? 1 : 0; return P.skills[id] || 0; }
+function weaponSkill() { const e = EQUIP[P.eq.wpn]; return (e && e.ws) || null; }
 // why a skill can never be learned in this run (null = still open)
 function sealedWhy(id) {
   const s = SKILLS[id];
@@ -91,7 +98,7 @@ function awakenCheck() {
   if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`불꽃이 각성했다 — ${CLASSES[P.cls].name}`, '#ffa630'); return true; }
   return false;
 }
-function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && skillRank(id) > 0); }
+function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && !SKILLS[id].wsk && skillRank(id) > 0); }
 function resetSkills() {
   let n = 0; for (const id in P.skills) n += P.skills[id];
   n -= 1; // firebolt rank 1 free

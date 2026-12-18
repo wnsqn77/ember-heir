@@ -54,7 +54,7 @@ function tint(c, col, a) { const o = mk(c.width, c.height), g = o.getContext('2d
 const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1 };
 const KEYMAP = { ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'],
   KeyZ: ['atk', 'ok'], KeyX: ['jump', 'cancel'], Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Escape: ['cancel', 'menu'], Backspace: ['cancel'],
-  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyQ: ['hp'], KeyW: ['mpot'] };
+  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'] };
 function pressKey(a) { for (const k of [].concat(a)) { if (!Input.held[k]) Input.q[k] = true; Input.held[k] = true; } Input.any = true; Snd.unlock(); }
 function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
 addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
@@ -233,7 +233,7 @@ const MINI = {
   'M': '101111111101101', 'N': '110101101101101', 'O': '010101101101010', 'P': '110101110100100', 'Q': '010101101110011',
   'R': '110101110101101', 'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010',
   'W': '101101111111101', 'X': '101101010101101', 'Y': '101101010010010', 'Z': '111001010100111',
-  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000',
+  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000', '>': '100010001010100', '%': '101001010100101',
 };
 // s: string, x/y: top-left (snapped), col; k = scale per art pixel (2 = one font pixel per art pixel)
 function mini(s, x, y, col = UI.text, o = {}) {

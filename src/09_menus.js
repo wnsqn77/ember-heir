@@ -261,50 +261,108 @@ async function useFieldItem(id, menu) {
   toast(`${it.name} 사용`);
 }
 // ---------- Equip ----------
+function drawEqIcon(id, x, y) { // 24px icon: weapons have their own art, armour/accessories a coloured pixel glyph
+  if (!id) return;
+  const w = wpnIcon(id); if (w) { ctx.drawImage(w, x, y, 24, 24); return; }
+  const e = EQUIP[id], col = rarOf(id).col;
+  drawPixIcon(e.slot === 'arm' ? 'shield' : 'star', [col, '#4e4264'], x, y, 4);
+}
+function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (with change vs the equipped one), unique effect, weapon skill
+  win(x, y, w, hh);
+  if (!id) { txt(cur === undefined ? '' : '장비 해제', x + 16, y + 16, UI.dim, 20); return; }
+  const e = EQUIP[id], rr = rarOf(id);
+  drawEqIcon(id, x + 14, y + 14); const big = txtW(e.name, 24) <= w - 150; txt(e.name, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
+  txt(`${rr.name} ${{ wpn: '무기', arm: '방어구', acc: '장신구' }[e.slot]}`, x + w - 14, y + 16, UI.dim, 20, 'right');
+  const sp = equipSpec(id), cw = (w - 28) / 2;
+  sp.slice(0, 6).forEach(([k, v], i) => { const cx = x + 14 + (i % 2) * cw, cy = y + 48 + Math.floor(i / 2) * 24; txt(k, cx, cy, UI.dim, 20); txt(v, cx + cw - 12, cy, UI.text, 20, 'right'); });
+  let yy = y + 48 + Math.ceil(Math.min(6, sp.length) / 2) * 24 + 8;
+  ctx.fillStyle = '#342a48'; ctx.fillRect(x + 14, yy - 4, w - 28, 2);
+  if (e.uniq) {
+    drawPixIcon('star', [rr.col], x + 14, yy + 6); txt(`고유 · ${e.uniq[0]}`, x + 32, yy + 2, rr.col, 20);
+    wrap(e.uniq[1], w - 28, 20).slice(0, 2).forEach((L, i) => txt(L, x + 14, yy + 26 + i * 22, UI.text, 20)); yy += 26 + Math.min(2, wrap(e.uniq[1], w - 28, 20).length) * 22 + 6;
+  } else if (e.slot === 'wpn') { txt('고유 효과 없음', x + 14, yy + 2, '#4e4264', 20); yy += 28; }
+  if (e.ws) {
+    const sk = SKILLS[e.ws];
+    ctx.drawImage(skillIcon(e.ws), x + 14, yy + 2, 24, 24); txt(`E · ${sk.name}`, x + 46, yy + 2, UI.accent, 20);
+    mini(`MP${sk.mp(1)} ${sk.cd(1)}S`, x + w - 14, yy + 8, UI.dim, { align: 'right' });
+    const room = Math.max(1, Math.floor((y + hh - 8 - (yy + 30)) / 22));
+    wrap(sk.desc(1), w - 28, 20).slice(0, room).forEach((L, i) => txt(L, x + 14, yy + 30 + i * 22, UI.text, 20));
+  }
+}
 function makeEquip() {
   const slots = [['wpn', '무기'], ['arm', '방어구'], ['acc', '장신구']];
+  const SHOW = [['hp', 'HP'], ['mp', 'MP'], ['atk', '공격'], ['mag', '마력'], ['def', '방어'], ['res', '마방'], ['spd', '속도'], ['crit', '치명'], ['cdr', '쿨감']];
+  const val = (s, k) => k === 'crit' ? Math.round(s.crit * 100) : k === 'cdr' ? Math.round((s.p.cdr || 0) * 100) : s[k];
+  const rarSort = (a, b) => ((EQUIP[b].rar || 0) - (EQUIP[a].rar || 0)) || ((EQUIP[b].price || 9999) - (EQUIP[a].price || 9999));
   return {
-    i: 0, pick: null, j: 0,
-    opts(sl) { return [null, ...Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].slot === sl)]; },
-    update() {
+    i: 0, pick: null, j: 0, top: 0, popT: 0,
+    opts(sl) { const L = Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].slot === sl).sort(rarSort); return sl === 'wpn' ? L : [null, ...L]; },
+    update(dt = 1 / 60) {
       if (this.pick == null) {
         if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
         if (nav('up')) { this.i = (this.i + 2) % 3; Snd.sfx('cur'); }
         if (nav('down')) { this.i = (this.i + 1) % 3; Snd.sfx('cur'); }
-        if (pr('ok')) { consume('ok'); Snd.sfx('ok'); this.pick = slots[this.i][0]; this.j = 0; }
+        if (pr('ok')) {
+          consume('ok'); const sl = slots[this.i][0];
+          if (!this.opts(sl).length) { Snd.sfx('bad'); this.msg = '바꿔 낄 장비가 없다'; this.msgT = 1.2; return; }
+          Snd.sfx('ok'); this.pick = sl; this.j = 0; this.top = 0;
+        }
       } else {
         const L = this.opts(this.pick);
         if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); this.pick = null; return; }
         if (nav('up')) { this.j = (this.j + L.length - 1) % L.length; Snd.sfx('cur'); }
         if (nav('down')) { this.j = (this.j + 1) % L.length; Snd.sfx('cur'); }
+        this.top = clamp(this.top, this.j - 4, this.j);
         if (pr('ok')) {
           consume('ok'); const nw = L[this.j], old = P.eq[this.pick];
-          if (this.pick === 'wpn' && !nw) { Snd.sfx('bad'); return; }
           if (old) P.owned[old] = (P.owned[old] || 0) + 1;
           if (nw) P.owned[nw]--;
-          P.eq[this.pick] = nw; clampHP(); Snd.sfx('ok'); this.pick = null;
+          P.eq[this.pick] = nw; clampHP(); Snd.sfx(nw && (EQUIP[nw].rar || 0) >= 2 ? 'learn' : 'ok'); this.popT = gameTime; this.popI = slots.findIndex(s => s[0] === this.pick); this.pick = null;
         }
       }
+      if (this.msgT) this.msgT = Math.max(0, this.msgT - dt);
     },
     draw() {
-      win(16, 16, W - 32, H - 32);
-      txt('장비', 40, 32, '#ffb02e', 20);
-      slots.forEach(([k, n], i) => { const y = 70 + i * 34; txt(n, 70, y, '#c8b8d8', 18); const e = P.eq[k]; txt(e ? EQUIP[e].name : '- 없음 -', 170, y, i === this.i && this.pick == null ? '#ffe066' : '#fff', 18); txt(e ? equipDesc(e) : '', W - 40, y + 2, '#a898b8', 14, 'right'); });
-      if (this.pick == null) cursorArrow(42, 72 + this.i * 34);
-      const s = stats();
-      const show = ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'];
-      let s2 = null;
-      if (this.pick) {
-        const L = this.opts(this.pick);
-        win(40, 180, 330, 270);
-        L.slice(0, 8).forEach((id, j) => txt(id ? `${EQUIP[id].name} ×${P.owned[id]}` : '(해제)', 80, 196 + j * 30, j === this.j ? '#ffe066' : '#fff', 18));
-        cursorArrow(56, 198 + this.j * 30);
-        const id = L[this.j]; const old = P.eq[this.pick];
-        P.eq[this.pick] = id; s2 = stats(); P.eq[this.pick] = old;
-        if (id) txt(equipDesc(id), 56, 418, '#a898b8', 14);
-      }
-      win(384, 180, 220, 270);
-      show.forEach((k, i) => { const y = 198 + i * 34; txt(STAT_KO[k], 404, y, '#c8b8d8', 16); txt(String(s[k]), 520, y, '#fff', 16, 'right'); if (s2 && s2[k] !== s[k]) txt(`→ ${s2[k]}`, 590, y, s2[k] > s[k] ? '#7aff8a' : '#ff8a8a', 16, 'right'); });
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44);
+      txt('장비', 32, 26, UI.accent, 24);
+      txt(this.pick ? 'Z 장착 · X 뒤로' : 'Z 바꾸기 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      // equipped slots (left)
+      win(16, 68, 272, 136);
+      slots.forEach(([k, n], i) => {
+        const y = 80 + i * 40, e = P.eq[k], on = i === this.i;
+        if (on) nine(this.pick ? 'dim' : 'sel', 24, y - 4, 256, 40);
+        const pop = this.popI === i && gameTime - this.popT < 0.2;
+        if (e) drawEqIcon(e, 34, y + 4 - (pop ? 2 : 0)); else { ctx.fillStyle = '#342a48'; ctx.fillRect(36, y + 6, 20, 20); }
+        txt(e ? EQUIP[e].name : `${n} 없음`, 66, y + 6, e ? rarOf(e).col : '#4e4264', 20);
+      });
+      // owned list when picking
+      const L = this.pick ? this.opts(this.pick) : null;
+      win(16, 212, 272, 140, { border: this.pick ? 'sel' : 'dim' });
+      if (L) {
+        L.slice(this.top, this.top + 5).forEach((id, k) => {
+          const j = this.top + k, y = 222 + k * 24;
+          if (j === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 256, 24); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 24); }
+          if (id) drawEqIcon(id, 34, y - 2);
+          txt(id ? EQUIP[id].name : '(해제)', 66, y, id ? rarOf(id).col : UI.dim, 20);
+          if (id && P.owned[id] > 1) mini(`x${P.owned[id]}`, 274, y + 6, UI.dim, { align: 'right' });
+        });
+        if (this.top > 0) pxRect(148, 214, 8, 2, UI.dim); if (this.top + 5 < L.length) pxRect(148, 344, 8, 2, UI.dim);
+      } else txt('Z — 가진 장비 보기', 152, 272, '#4e4264', 20, 'center');
+      // stats with change preview (left bottom)
+      const s = stats(); let s2 = null;
+      if (L) { const id = L[this.j], old = P.eq[this.pick]; P.eq[this.pick] = id; s2 = stats(); P.eq[this.pick] = old; }
+      win(16, 360, W - 32, 104);
+      SHOW.forEach(([k, n], i) => {
+        const cx = 32 + (i % 5) * 118, cy = 376 + Math.floor(i / 5) * 36, v = val(s, k);
+        txt(n, cx, cy, UI.dim, 20); const pct = k === 'crit' || k === 'cdr' ? '%' : '';
+        if (s2 && val(s2, k) !== v) { const v2 = val(s2, k); mini(`${v2}${pct}`, cx + 104, cy + 6, v2 > v ? '#8cae52' : '#c63a34', { align: 'right' }); pxRect(cx + 44, cy + (v2 > v ? 8 : 10), 4, 4, v2 > v ? '#8cae52' : '#c63a34'); }
+        else mini(`${v}${pct}`, cx + 104, cy + 6, UI.text, { align: 'right' });
+      });
+      // detail card (right)
+      const id = L ? L[this.j] : P.eq[slots[this.i][0]];
+      drawEqDetail(id, 296, 68, 328, 284, L ? null : undefined);
+      if (this.msgT) txt(this.msg, 152, 300, '#ef6a3a', 20, 'center');
     }
   };
 }
@@ -405,26 +463,38 @@ function openShop(stock, title = '상점') {
         }
       },
       draw() {
-        win(16, 16, W - 32, H - 32);
-        txt(title, 40, 32, '#ffb02e', 20); txt(`${P.gold} G`, W - 40, 32, '#ffd34d', 20, 'right');
-        if (this.mode === 0) { ['구입', '판매', '나가기'].forEach((o, i) => txt(o, 80, 80 + i * 36, i === this.i ? '#ffe066' : '#fff', 20)); cursorArrow(52, 84 + this.i * 36); txt(this.msg, 80, 220, '#a8e8a0', 18); return; }
+        ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+        win(16, 16, W - 32, 44);
+        txt(title, 32, 26, UI.accent, 24); txt(`${P.gold} G`, W - 32, 28, '#ffe070', 20, 'right');
+        if (this.mode === 0) {
+          win(16, 68, 200, 140);
+          ['구입', '판매', '나가기'].forEach((o, i) => { const y = 80 + i * 40; if (i === this.i) nine('sel', 24, y - 4, 184, 40); txt(o, 44, y + 6, i === this.i ? UI.accent : UI.text, 20); });
+          if (this.msg) txt(this.msg, 32, 224, '#8cae52', 20);
+          return;
+        }
         const L = this.mode === 1 ? stock : this.sellList();
-        if (!L.length) { txt('팔 수 있는 물건이 없다.', W / 2, 200, '#a898b8', 20, 'center'); return; }
+        win(16, 68, 312, 396);
+        txt(this.mode === 1 ? '구입' : '판매', 32, 78, UI.dim, 20);
+        if (!L.length) { txt('팔 수 있는 물건이 없다', 172, 220, UI.dim, 20, 'center'); return; }
         const rows = 9, top = Math.max(0, Math.min(this.j - 4, L.length - rows));
         L.slice(top, top + rows).forEach((id, k) => {
-          const i = top + k, y = 70 + k * 30, isEq = !!EQUIP[id];
-          const have = isEq ? (P.owned[id] || 0) + (Object.values(P.eq).includes(id) ? 1 : 0) : (P.inv[id] || 0);
-          txt(itemName(id), 70, y, i === this.j ? '#ffe066' : '#fff', 18);
-          txt(`보유 ${have}`, 430, y + 2, '#8a7a9a', 14, 'right');
-          txt(`${this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)} G`, W - 50, y, '#ffd34d', 18, 'right');
+          const i = top + k, y = 108 + k * 28, isEq = !!EQUIP[id];
+          if (i === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 296, 28); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 28); }
+          if (isEq) drawEqIcon(id, 34, y); else drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, ITEMS[id].kind === 'mp' ? '#4a7eb6' : ITEMS[id].kind === 'heal' ? '#c63a34' : '#bf9058'], 38, y + 4);
+          let nm = itemName(id); while (txtW(nm, 20) > 170 && nm.length > 2) nm = nm.slice(0, -2) + '…';
+          txt(nm, 66, y + 2, isEq ? rarOf(id).col : UI.text, 20);
+          mini(`${this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)}G`, 312, y + 8, '#ffe070', { align: 'right' });
         });
-        cursorArrow(42, 72 + (this.j - top) * 30);
-        const id = L[this.j];
-        win(28, H - 140, W - 56, 112);
-        const d = ITEMS[id] ? ITEMS[id].desc : equipDesc(id) + (EQUIP[id].slot === 'wpn' ? ' (무기)' : EQUIP[id].slot === 'arm' ? ' (방어구)' : ' (장신구)');
-        txt(d, 48, H - 124, '#d8c8e8', 16);
-        txt(`수량  ◀ ${this.qty} ▶   합계 ${(this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)) * this.qty} G`, 48, H - 96, '#fff', 18);
-        txt(this.msg, 48, H - 66, '#a8e8a0', 16);
+        if (top > 0) pxRect(168, 100, 8, 2, UI.dim); if (top + rows < L.length) pxRect(168, 362, 8, 2, UI.dim);
+        const id = L[this.j], isEq = !!EQUIP[id];
+        const have = isEq ? (P.owned[id] || 0) + (Object.values(P.eq).includes(id) ? 1 : 0) : (P.inv[id] || 0);
+        ctx.fillStyle = '#342a48'; ctx.fillRect(28, 370, 288, 2);
+        txt(`보유 ${have}`, 32, 380, UI.dim, 20);
+        txt(`◀ ${this.qty} ▶`, 172, 380, UI.text, 20, 'center');
+        txt(`${(this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)) * this.qty} G`, 312, 380, '#ffe070', 20, 'right');
+        if (this.msg) txt(this.msg, 32, 420, this.msg.includes('부족') ? '#ef6a3a' : '#8cae52', 20);
+        if (isEq) drawEqDetail(id, 336, 68, 288, 396);
+        else { win(336, 68, 288, 396); txt(itemName(id), 352, 80, UI.accent, 24); wrap(ITEMS[id].desc, 256, 20).slice(0, 8).forEach((l, k) => txt(l, 352, 120 + k * 24, UI.text, 20)); }
       }
     };
     Game.push(m);

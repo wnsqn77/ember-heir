@@ -49,7 +49,8 @@ function heroUpdate(h, dt, control) {
   if (h.dead) h.deadT = (h.deadT || 0) + dt;
   h.turnT = Math.max(0, (h.turnT || 0) - dt); h.landT = Math.max(0, (h.landT || 0) - dt); h.launchT = Math.max(0, (h.launchT || 0) - dt);
   h.anim += dt; h.inv = Math.max(0, h.inv - dt); h.castT = Math.max(0, h.castT - dt); h.kb = Math.max(0, h.kb - dt); h.drop = Math.max(0, h.drop - dt); h.featherT = Math.max(0, h.featherT - dt); h.poseT = Math.max(0, h.poseT - dt);
-  for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt);
+  const cdk = h.buffs.rush ? 2 : 1; // 홍염 폭주: other cooldowns run at double speed
+  for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt * (k === 'w_rush' ? 1 : cdk));
   for (const k in h.buffs) { const b = h.buffs[k]; b.t -= dt; if (b.tick) b.tick(b, dt); if (b.t <= 0) delete h.buffs[k]; }
   if (h.st.poison) { const q = h.st.poison; q.t -= dt; q.k += dt; if (q.k >= 1) { q.k = 0; const d = Math.max(1, Math.round(s.hp * 0.02)); if (P.hp > 1) { P.hp = Math.max(1, P.hp - d); floatW(heroCX(), h.y - 6, d, '#b0f060', 16); } } if (q.t <= 0) delete h.st.poison; }
   if (h.st.slow) { h.st.slow -= dt; if (Math.random() < 0.2) emit(heroCX() + rnd(-8, 8), h.y + rnd(0, 40), 1, { cols: ICE, smin: 5, smax: 20, grav: 30, size: 4, layer: 1 }); if (h.st.slow <= 0) delete h.st.slow; }
@@ -140,7 +141,7 @@ function tryCast(id) {
   const mp = sk.mp(r);
   if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
-  P.mp -= mp; h.cd[id] = sk.cd(r); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
+  P.mp -= mp; h.cd[id] = sk.cd(r) * (sk.basic ? 1 : 1 - (stats().p.cdr || 0)); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   skillPrep(id); // visual: gather → release ring (no delay added)
@@ -168,7 +169,7 @@ function useItemNow(id) {
 function healHero(n, quiet) {
   const s = stats(); n = Math.round(n); if (n <= 0 || P.hp <= 0) return;
   const was = P.hp; P.hp = Math.min(s.hp, P.hp + n);
-  if (!quiet || P.hp - was >= 5) floatW(heroCX(), World.hero.y - 10, '+' + (P.hp - was), '#7aff8a', quiet ? 14 : 18);
+  if (P.hp > was && (!quiet || P.hp - was >= 5)) floatW(heroCX(), World.hero.y - 10, '+' + (P.hp - was), '#7aff8a', quiet ? 14 : 18);
 }
 
 // ---------- Hero attacks ----------
@@ -370,11 +371,13 @@ function dmgMon(m, o) {
   if (o.el === 'fire') { let f = m.d.fire ?? 1; if (f < 1) f = lerp(f, 1, pierce); d *= f; }
   if (o.el === 'holy') d *= m.d.holy || (m.d.fire > 1 ? 1.3 : 1);
   if (m.burn && p.vsBurn) d *= 1 + p.vsBurn;
+  if (p.dmgHi && P.hp >= stats().hp * 0.5) d *= 1 + p.dmgHi;
   const crit = !o.fixed && Math.random() < s.crit;
   if (crit) d *= s.critDmg;
   d = Math.max(1, Math.round(d));
   monTakeDmg(m, d, crit);
   if (p.absorb && !o.fixed) healHero(d * p.absorb, true);
+  wpnOnHit(m, o, d, crit);
   if (o.el === 'fire' && m.alive && Math.random() < (p.burnCh || 0) + (o.burnBonus || 0)) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3 * (1 + (p.burnDmg || 0)))) };
   h.heat = Math.min(100, h.heat + (o.heat ?? 1) * (1 + (p.heatGain || 0)));
   h.combatT = 0;
@@ -411,6 +414,7 @@ function killMon(m) {
     for (const [id, ch] of (m.d.drop || [])) if (Math.random() < ch) dropItem(m.x + m.w / 2, m.y + m.h / 2, id);
     P.kills[m.id] = (P.kills[m.id] || 0) + 1;
   }
+  wpnOnKill(m);
   if (m.onDeath) m.onDeath(m);
 }
 function gainExpW(n) {
@@ -438,7 +442,7 @@ function dropsUpdate(dt) {
     if (d.t > 0.4 && !h.dead && ov(hb, d)) {
       d.dead = 1;
       if (d.kind === 'gold') { P.gold += d.v; Snd.sfx('coin'); floatW(heroCX(), h.y - 4, `+${d.v} G`, '#ffd34d', 14); }
-      else { addItem(d.id); Snd.sfx('item'); toast(`${itemName(d.id)} 획득`); }
+      else { addItem(d.id); Snd.sfx(EQUIP[d.id] && (EQUIP[d.id].rar || 0) >= 1 ? 'learn' : 'item'); toast(EQUIP[d.id] ? `[${rarOf(d.id).name}] ${itemName(d.id)} 획득` : `${itemName(d.id)} 획득`, EQUIP[d.id] ? rarOf(d.id).col : undefined); }
     }
     if (d.t > 60) d.dead = 1;
   }
@@ -583,6 +587,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   if (o.freeze && Math.random() < o.freeze && !p.freezeImm) { h.st.slow = 2.5; floatW(heroCX(), h.y - 26, '빙결', '#9ad8ff', 15); }
   if (o.poison && Math.random() < o.poison) { h.st.poison = { t: 5, k: 0 }; floatW(heroCX(), h.y - 26, '중독', '#b0f060', 15); }
   if (p.counter && Math.random() < p.counter) A.counter();
+  if (P.hp > 0) wpnOnHurt(src);
   if (P.hp <= 0) heroDown();
 }
 function heroDown() {
@@ -637,6 +642,7 @@ function bossDie(m) {
   for (let i = 0; i < 8; i++) setTimeoutW(i * 0.2, () => { Snd.sfx('boom'); emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 30, { cols: m.d.fire < 1 ? FIRE : [...ICE, '#fff'], smin: 60, smax: 260, size: 10, lmax: 0.8, layer: 1 }); });
   if (m.d.exp) setTimeoutW(1.6, () => { gainExpW(m.d.exp); dropGold(m.x + m.w / 2, m.y + m.h / 2, m.d.gold); });
   P.kills[m.id] = (P.kills[m.id] || 0) + 1;
+  bossWeapon(m);
 }
 // pattern helpers
 const alive = m => m.alive && !World.hero.dead;
@@ -859,6 +865,11 @@ function drawDrops(cx, cy) {
   for (const d of World.drops) {
     const x = Math.round(d.x - cx), y = Math.round(d.y - cy + Math.sin(d.t * 4) * (d.onGround ? 2 : 0));
     if (d.kind === 'gold') { const sw = Math.abs(Math.cos(d.t * 5)); const w = Math.max(2, Math.round(12 * sw)); ctx.fillStyle = '#7a5a10'; ctx.fillRect(x + 7 - w / 2 - 1, y, w + 2, 14); ctx.fillStyle = '#ffd34d'; ctx.fillRect(x + 7 - w / 2, y + 1, w, 12); ctx.fillStyle = '#fff3a0'; ctx.fillRect(x + 7 - w / 2, y + 2, Math.max(1, w / 3), 4); }
+    else if (EQUIP[d.id]) { // dropped gear: its own icon, a rarity-coloured beam for anything above common
+      const rr = rarOf(d.id), ic = wpnIcon(d.id);
+      if ((EQUIP[d.id].rar || 0) >= 1) { ctx.globalAlpha = qa(0.35 + 0.15 * Math.sin(d.t * 6)); pxRect(x + 6, y - 40, 4, 44, rr.col); ctx.globalAlpha = 1; if (Math.floor(d.t * 3) % 2) pxStar(x + 8, y - 4, 4, rr.col); }
+      if (ic) ctx.drawImage(ic, x - 4, y - 4, 24, 24); else drawPixIcon(EQUIP[d.id].slot === 'arm' ? 'shield' : 'star', [rr.col, '#4e4264'], x - 4, y - 4, 4);
+    }
     else { const it = ITEMS[d.id]; const col = it && it.kind === 'mp' ? '#4a8af0' : it && it.kind === 'heal' ? '#e8504a' : '#c8a060'; ctx.fillStyle = '#1a1222'; ctx.fillRect(x + 3, y, 10, 16); ctx.fillRect(x + 1, y + 5, 14, 11); ctx.fillStyle = col; ctx.fillRect(x + 2, y + 6, 12, 9); ctx.fillStyle = '#e8e0d0'; ctx.fillRect(x + 5, y + 1, 6, 5); ctx.fillStyle = '#fff'; ctx.fillRect(x + 4, y + 7, 2, 3); }
   }
 }
@@ -903,25 +914,28 @@ function drawHUD() {
   ctx.fillStyle = UI.ink; ctx.fillRect(X, Y + 46, 208, 4); ctx.fillStyle = UI.dim; ctx.fillRect(X, Y + 46, R2(208 * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
   // status icons under the exp line
   let bx = X;
-  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'] };
+  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'] };
   for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawPixIcon(ic, [col], bx, Y + 56); bx += 16; }
   if (h.st.slow) { drawPixIcon('flake', ['#82b6e2'], bx, Y + 56); bx += 16; }
   if (h.st.poison) { drawPixIcon('drop', ['#8cae52'], bx, Y + 56); bx += 16; }
   // skills + potions, bottom-right
   const sz = 36, by = H - sz - 12, x0 = W - 12 - (4 * (sz + 4) + 2 * (28 + 4)) + 4;
-  let hover = -1;
+  let hover = null;
+  const inSlot = x => Input.mx >= x && Input.mx < x + sz && Input.my >= by && Input.my < by + sz;
   for (let i = 0; i < 4; i++) {
     const x = x0 + i * (sz + 4);
     drawSkillSlot(i, x, by);
-    if (Input.mx >= x && Input.mx < x + sz && Input.my >= by && Input.my < by + sz) hover = i;
+    if (inSlot(x)) hover = P.keys[i];
   }
+  const ws = weaponSkill();
+  if (ws) { const x = x0 - sz - 10; drawSkillSlot(-1, x, by, { id: ws, key: 'E', wpn: 1 }); if (inSlot(x)) hover = ws; }
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
   [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => {
     const x = x0 + 4 * (sz + 4) + i * 32, yy = by + 4;
     ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 4, yy + 4); ctx.globalAlpha = 1;
     mini(k, x + 2, by - 6, UI.dim); if (id) mini(P.inv[id], x + 26, yy + 18, UI.text, { align: 'right' });
   });
-  if (hover >= 0 && P.keys[hover] && !World.busy) drawSkillTip(P.keys[hover], W - 12, by - 8);
+  if (hover && !World.busy) drawSkillTip(hover, W - 12, by - 8);
 }
 // ---------- skill slot: clockwise cooldown sweep, seconds, ready flash, red tint/shake when short of MP or heat ----------
 const SLOT = { prev: {}, ready: {}, deny: {} };
@@ -935,7 +949,7 @@ function slotState(id) {
   return { sk, r, cd, tot, lack: lackMp || lackHeat, lackHeat };
 }
 function drawSkillSlot(i, x, y, o = {}) {
-  const sz = 36, id = P.keys[i], key = 'ASDF'[i];
+  const sz = 36, id = o.id || P.keys[i], key = o.key || 'ASDF'[i];
   const den = id && SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.25;
   if (den) x += Math.floor(gameTime * 40) % 2 ? 2 : -2; // shake when pressed without enough MP/heat
   nine(o.sel ? 'sel' : 'dim', x, y, sz, sz);
@@ -964,7 +978,8 @@ function drawSkillSlot(i, x, y, o = {}) {
     if (den) { ctx.fillStyle = '#c63a34'; ctx.fillRect(x, y, sz, 2); ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x, y, 2, sz); ctx.fillRect(x + sz - 2, y, 2, sz); }
   }
   // hotkey tab in the top-left corner
-  ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 12, 14); mini(key, x + 3, y + 2, id ? UI.text : UI.dim, { shadow: false });
+  ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 12, 14); mini(key, x + 3, y + 2, id ? (o.wpn ? rarOf(P.eq.wpn).col : UI.text) : UI.dim, { shadow: false });
+  if (o.wpn) { ctx.fillStyle = rarOf(P.eq.wpn).col; ctx.fillRect(x + 4, y + sz - 4, sz - 8, 2); } // weapon-skill slot: rarity stripe along the bottom
 }
 // tooltip box anchored at its bottom-right corner (ax, ay)
 function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
@@ -974,7 +989,7 @@ function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
   win(x, y, w, hh);
   ctx.drawImage(skillIcon(id), x + 12, y + 12, 24, 24);
   txt(sk.name, x + 44, y + 12, UI.accent, 20);
-  txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 12, UI.dim, 20, 'right');
+  if (sk.wsk) txt('무기 기술', x + w - 12, y + 12, rarOf(P.eq.wpn).col, 20, 'right'); else txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 12, UI.dim, 20, 'right');
   const meta = sk.act ? `MP ${sk.mp(r)}  ·  대기 ${(+sk.cd(r).toFixed(1))}초${sk.ult ? '  ·  열기 100' : ''}` : '지속 효과';
   txt(meta, x + 12, y + 40, UI.dim, 20);
   lines.forEach((L, k) => txt(L, x + 12, y + 64 + k * 24, UI.text, 20));

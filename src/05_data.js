@@ -112,6 +112,23 @@ const SKILLS = {
     mp: r => 25, cd: r => 3, pw: r => 10,
     desc: r => `[궁극기 · 열기 100 소모] 용의 불꽃을 해방해 앞쪽을 거대하게 베어낸다 (위력 1000%), 15초간 공격력 +40%`,
     cast: r => A.release(r) },
+  // ---- weapon skills (무기 기술): no tree, usable while the weapon is equipped, key E ----
+  w_lava: { name: '용암 분출', wsk: 1, max: 1, act: 1, mp: r => 10, cd: r => 12, pw: r => 1.5,
+    desc: r => '앞쪽 땅에서 용암 기둥 3개가 차례로 솟는다 (공격+마력, 위력 150% ×3)', cast: r => WA.lava() },
+  w_volcano: { name: '화산탄', wsk: 1, max: 1, act: 1, mp: r => 12, cd: r => 12, pw: r => 1.6,
+    desc: r => '용암 덩어리 3개를 앞으로 흩뿌린다. 떨어진 곳이 폭발한다 (위력 160% ×3)', cast: r => WA.volcano() },
+  w_dragoncut: { name: '용염 베기', wsk: 1, max: 1, act: 1, mp: r => 10, cd: r => 10, pw: r => 2.4,
+    desc: r => '앞으로 짧게 돌진하며 크게 벤다 (공격+마력, 위력 240%), 돌진 중 무적', cast: r => WA.dragoncut() },
+  w_backdraft: { name: '역류하는 불', wsk: 1, max: 1, act: 1, mp: r => 14, cd: r => 15, pw: r => 2.2,
+    desc: r => '몸 안의 불을 한꺼번에 터뜨려 주변 적을 날려 보낸다 (위력 220%), 상태이상 해제', cast: r => WA.backdraft() },
+  w_wing: { name: '불사조 날개', wsk: 1, max: 1, act: 1, mp: r => 15, cd: r => 20, pw: r => 1.2,
+    desc: r => '날개를 펼쳐 주변 적을 밀쳐 내고 (위력 120%) HP 15% 회복, 1.5초 무적', cast: r => WA.wing() },
+  w_fangrush: { name: '용아 난무', wsk: 1, max: 1, act: 1, mp: r => 14, cd: r => 14, pw: r => 0.9,
+    desc: r => '앞쪽을 다섯 번 빠르게 벤다 (공격+마력, 위력 90% ×5)', cast: r => WA.fangrush() },
+  w_ignar: { name: '염천 강림', wsk: 1, max: 1, act: 1, mp: r => 30, cd: r => 25, pw: r => 3,
+    desc: r => '화면 안의 모든 적 머리 위로 불기둥이 내리꽂힌다 (위력 300%)', cast: r => WA.ignar() },
+  w_rush: { name: '홍염 폭주', wsk: 1, max: 1, act: 1, mp: r => 20, cd: r => 30, pw: r => 0,
+    desc: r => '6초 동안 다른 스킬의 재사용 대기 시간이 두 배 빨리 흐른다', cast: r => WA.rush() },
 };
 for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
 const TREE_TITLE = { base: '화염술 기초', A: '업화의 길', B: '불사조의 길', C: '화염검의 길' };
@@ -144,17 +161,34 @@ const ITEMS = {
   pelt: { name: '서리 늑대 가죽', desc: '두껍고 부드러운 가죽. 상점에 팔 수 있다.', price: 80, kind: 'none' },
 };
 const EQUIP = {
-  staff0: { slot: 'wpn', name: '견습 지팡이', mag: 3, price: 10 },
-  dagger: { slot: 'wpn', name: '낡은 단검', atk: 5, price: 40 },
-  staff1: { slot: 'wpn', name: '참나무 지팡이', mag: 8, price: 150 },
-  sword1: { slot: 'wpn', name: '강철 검', atk: 11, mag: 2, price: 180 },
-  staff2: { slot: 'wpn', name: '홍옥 지팡이', mag: 15, mp: 10, price: 520 },
-  sword2: { slot: 'wpn', name: '화염 대검', atk: 21, mag: 6, price: 700 },
-  staff3: { slot: 'wpn', name: '화산석 지팡이', mag: 25, price: 1400 },
-  sword3: { slot: 'wpn', name: '용염도', atk: 32, mag: 10, price: 1600 },
-  staff4: { slot: 'wpn', name: '불사조 지팡이', mag: 36, mp: 30, res: 6, price: 0 },
-  sword4: { slot: 'wpn', name: '용아검', atk: 46, mag: 14, price: 0 },
-  staff5: { slot: 'wpn', name: '이그나르의 지팡이', mag: 52, mp: 40, spd: 6, price: 0 },
+  // weapons: rar 0 일반 · 1 고급 · 2 희귀 · 3 전설. crit/cdr are percent. pass = passive keys (same as skill passives).
+  // uniq = 고유 효과 (the effect itself is in WPN_FX, 07c_weapons.js), ws = 무기 기술 (a SKILLS entry with wsk:1, key E)
+  staff0: { slot: 'wpn', name: '견습 지팡이', rar: 0, mag: 3, price: 10, look: 'staff' },
+  dagger: { slot: 'wpn', name: '낡은 단검', rar: 0, atk: 5, crit: 3, price: 40, look: 'dagger' },
+  staff1: { slot: 'wpn', name: '참나무 지팡이', rar: 0, mag: 8, mp: 5, price: 150, look: 'staff' },
+  nightstaff: { slot: 'wpn', name: '악몽갈기 지팡이', rar: 1, mag: 12, mp: 8, spd: 4, price: 220, look: 'staff2',
+    uniq: ['악몽', '적중한 적을 8% 확률로 1초간 공포에 빠뜨려 멈춘다 (보스 제외)'] },
+  sword1: { slot: 'wpn', name: '강철 검', rar: 0, atk: 11, mag: 2, def: 2, price: 180, look: 'sword' },
+  fang: { slot: 'wpn', name: '늑대 송곳니', rar: 1, atk: 14, mag: 4, crit: 10, price: 260, look: 'dagger',
+    pass: { critDmg: 0.25 }, uniq: ['약점 물기', '치명타 피해 +25%'] },
+  staff2: { slot: 'wpn', name: '홍옥 지팡이', rar: 1, mag: 15, mp: 10, crit: 3, price: 520, look: 'staff',
+    uniq: ['홍옥 공명', '치명타가 터지면 MP 3 회복'] },
+  sword2: { slot: 'wpn', name: '화염 대검', rar: 1, atk: 21, mag: 6, hp: 20, price: 700, look: 'great',
+    pass: { burnCh: 0.1 }, uniq: ['달군 칼날', '화상 확률 +10%'] },
+  ifritclaw: { slot: 'wpn', name: '이프리트의 발톱', rar: 2, atk: 26, mag: 10, hp: 30, crit: 4, price: 900, look: 'great',
+    uniq: ['용암 피', '피격당하면 주변 적에게 용암이 튄다 (마력 60%)'], ws: 'w_lava' },
+  staff3: { slot: 'wpn', name: '화산석 지팡이', rar: 2, mag: 25, mp: 5, crit: 5, price: 1400, look: 'staff2',
+    uniq: ['분화', '스킬 적중 시 12% 확률로 작은 폭발 (마력 50%)'], ws: 'w_volcano' },
+  sword3: { slot: 'wpn', name: '용염도', rar: 2, atk: 32, mag: 10, crit: 5, price: 1600, look: 'sword',
+    uniq: ['용의 기세', '적을 쓰러뜨리면 열기 +6'], ws: 'w_dragoncut' },
+  frostheart: { slot: 'wpn', name: '하르둔의 심장', rar: 2, mag: 30, mp: 20, res: 8, crit: 4, cdr: 5, price: 1800, look: 'staff2',
+    pass: { freezeImm: 1, burnDmg: 0.2 }, uniq: ['얼음 속 불씨', '빙결 면역, 화상 피해 +20%'], ws: 'w_backdraft' },
+  staff4: { slot: 'wpn', name: '불사조 지팡이', rar: 3, mag: 36, mp: 30, res: 6, cdr: 5, price: 0, look: 'staff3',
+    pass: { revive: 0.3 }, uniq: ['재의 부활', '쓰러지면 HP 30%로 되살아난다 (3분에 한 번)'], ws: 'w_wing' },
+  sword4: { slot: 'wpn', name: '용아검', rar: 3, atk: 46, mag: 14, crit: 8, price: 0, look: 'great',
+    pass: { pierce: 0.25, critDmg: 0.3 }, uniq: ['용의 송곳니', '적 방어 25% 무시, 치명타 피해 +30%'], ws: 'w_fangrush' },
+  staff5: { slot: 'wpn', name: '이그나르의 지팡이', rar: 3, mag: 52, mp: 40, spd: 6, cdr: 10, price: 0, look: 'staff3',
+    pass: { heatGain: 0.25 }, uniq: ['염천의 가호', '열기 획득 +25%'], ws: 'w_ignar' },
   robe0: { slot: 'arm', name: '견습 로브', def: 2, res: 3, price: 10 },
   armor1: { slot: 'arm', name: '가죽 갑옷', def: 8, res: 2, price: 120 },
   robe1: { slot: 'arm', name: '비단 로브', def: 5, res: 9, price: 140 },
@@ -173,14 +207,32 @@ const EQUIP = {
   trial5: { slot: 'acc', name: '시련의 증표', hp: 25, mag: 6, def: 4, price: 0 },
   trial10: { slot: 'acc', name: '잿불 왕관', mag: 14, atk: 8, heatGain: 15, price: 0 },
   trial15: { slot: 'acc', name: '불멸의 불꽃', hp: 70, mp: 30, mag: 20, res: 10, heatGain: 25, price: 0 },
-  trial20: { slot: 'wpn', name: '시련의 홍염장', mag: 58, mp: 30, atk: 12, price: 0 },
+  trial20: { slot: 'wpn', name: '시련의 홍염장', rar: 3, mag: 58, mp: 30, atk: 12, crit: 6, price: 0, look: 'staff3',
+    pass: { dmgHi: 0.1 }, uniq: ['시련의 불꽃', 'HP가 절반 이상이면 주는 피해 +10%'], ws: 'w_rush' },
   dheart: { slot: 'acc', name: '고룡의 심장', hp: 60, mp: 30, atk: 8, mag: 8, def: 8, res: 8, spd: 8, luk: 8, price: 0 },
 };
 const STAT_KO = { hp: '최대HP', mp: '최대MP', atk: '공격', mag: '마력', def: '방어', res: '마방', spd: '속도', luk: '행운' };
+const RARITY = [{ name: '일반', col: '#d4cede' }, { name: '고급', col: '#8cae52' }, { name: '희귀', col: '#82b6e2' }, { name: '전설', col: '#ffa630' }];
+const rarOf = id => RARITY[(EQUIP[id] && EQUIP[id].rar) || 0];
+// stat lines for the equipment screen: [label, value text]
+function equipSpec(id) {
+  const d = EQUIP[id]; if (!d) return [];
+  const o = [];
+  for (const k of ['atk', 'mag', 'hp', 'mp', 'def', 'res', 'spd', 'luk']) if (d[k]) o.push([STAT_KO[k], `+${d[k]}`]);
+  if (d.crit) o.push(['치명타', `+${d.crit}%`]);
+  if (d.cdr) o.push(['재사용', `-${d.cdr}%`]);
+  if (d.heatGain) o.push(['열기 획득', `+${d.heatGain}%`]);
+  if (d.freezeImm) o.push(['빙결', '면역']);
+  return o;
+}
+// bosses hand over their weapon the first time they fall
+const BOSS_WEAPON = { treant: 'nightstaff', crystal: 'ifritclaw', giant: 'frostheart' };
 function equipDesc(e) {
   const d = EQUIP[e]; if (!d) return '';
   const parts = [];
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd', 'luk']) if (d[k]) parts.push(`${STAT_KO[k]}+${d[k]}`);
+  if (d.crit) parts.push(`치명+${d.crit}%`);
+  if (d.cdr) parts.push(`재사용-${d.cdr}%`);
   if (d.heatGain) parts.push(`열기획득+${d.heatGain}%`);
   if (d.freezeImm) parts.push('빙결 면역');
   return parts.join(' ');
@@ -196,7 +248,7 @@ const ENEMIES = {
   moth: { name: '독 망령', sp: { key: 'm_sghost', fps: 8, mode: 'green' }, art: 'moth', pal: 'moth', ai: 'fly', hp: 40, atk: 8, def: 1, spd: 70, exp: 7, gold: 4, fire: 1.3, poison: 0.3, aggro: 260 },
   shroom: { name: '늪지 괴물', sp: { key: 'm_thing', fps: 6, fl: 1 }, art: 'shroom', pal: 'shroom', ai: 'walk', hp: 90, atk: 11, def: 4, spd: 35, exp: 11, gold: 6, fire: 1.5, drop: [['antidote', 0.1]],
     shot: { kind: 'spore', cd: 3, pw: 0.8, sp: 180, range: 240, arc: 1, poison: 0.5 } },
-  wolf: { name: '숲 늑대', sp: { key: 'm_wolfs', fps: 12 }, art: 'wolf', pal: 'wolf_g', ai: 'dash', hp: 110, atk: 14, def: 4, spd: 80, exp: 14, gold: 8, fire: 1, drop: [['potion', 0.08]], aggro: 260 },
+  wolf: { name: '숲 늑대', sp: { key: 'm_wolfs', fps: 12 }, art: 'wolf', pal: 'wolf_g', ai: 'dash', hp: 110, atk: 14, def: 4, spd: 80, exp: 14, gold: 8, fire: 1, drop: [['potion', 0.08], ['fang', 0.03]], aggro: 260 },
   treant: { name: '서리갈기 악몽마', sp: { key: 'm_night', run: 'm_nightrun', fps: 8, fl: 1 }, art: 'treant', pal: 'treant', boss: 'treant', scale: 4, hp: 2200, atk: 16, def: 6, exp: 160, gold: 200, fire: 1.5 },
   bat: { name: '불꽃 해골', sp: { key: 'm_skull', fps: 10, scale: 1, fl: 1, mode: 'violet' }, art: 'bat', pal: 'bat', ai: 'fly', hp: 110, atk: 20, def: 6, spd: 110, exp: 16, gold: 10, fire: 1.2, aggro: 300 },
   kobold: { name: '해골 광부', sp: { key: 'm_skelc', fps: 8, fl: 1 }, art: 'kobold', pal: 'kobold', ai: 'walk', hp: 170, atk: 22, def: 10, spd: 55, exp: 22, gold: 18, fire: 1, drop: [['ore', 0.2], ['potion', 0.08]], aggro: 280,
