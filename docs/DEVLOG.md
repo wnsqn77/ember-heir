@@ -179,6 +179,11 @@ Source fragments needed for the rewrite are in `wip/`.
   - The cooldown is per monster.
   - Works in both runs: Kael's freeze + Rian's bolts, and Rian + ally Kael.
   - `tools/scenario_reso.js`.
+- 21st run: team change + user directives (handoff).
+  - Team: dev = main session, planning = `planner` sub-agent (replaces idea), design = another session via `handoff/` only. ui-ux agent removed.
+  - Directive 3 (portals hard to see): doors never had art outside town and edge exits were invisible. `src/08b_exits.js` draws a flat stone arch per door (keystone orange / red when locked), a bobbing up-arrow within 260 px, a destination plate within 110 px, and two big triangles + a plate at map edges. The old 'portal' glow (rule violation) is gone. `tools/scenario_exits.js`.
+  - Directive 1 (maps/monsters): new map 그을린 오솔길 (84x16, forest.right → ashpath → mine door → mines1; mines1.left edge comes back). The mine door stays shut until `gateMine`, so the story order holds. Monsters 잿늑대 150/18/6, 재 망령 140/21/7, 숯덩이 괴물 200/24/11 (between forest wolf and mine kobold), all ember recolours. `tools/scenario_ashpath.js`.
+  - REQ-DEV-001..005 written for the design team (burnt tileset/bg, monster sprites, exit arches, map UI icons, density props).
 
 ## 지난 개선 패스 요약 (원본 로그 4개를 합침)
 

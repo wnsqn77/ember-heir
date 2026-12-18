@@ -4474,12 +4474,13 @@ const World = {
       else if (e.type === 'chest') drawProp(P.flags['chest_' + e.id] ? 'chestO' : 'chest', e.x, e.y, cx, cy);
       else if (e.type === 'sign') drawProp('gsign', e.x, e.y, cx, cy);
       else if (e.type === 'save') { drawProp(e.prop || 'campfire', e.x, e.y, cx, cy); if (Math.random() < 0.5) emit(e.x + rnd(-8, 8), e.y - 8, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, grav: -60, size: 5, lmax: 0.5 }); }
-      else if (e.type === 'portal') { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { ctx.fillStyle = `rgba(${e.col || '255,140,60'},${0.18 - i * 0.04})`; ctx.beginPath(); ctx.ellipse(X, Y - 40, 22 + i * 8 + Math.sin(gameTime * 4 + i) * 3, 40 + i * 8, 0, 0, Math.PI * 2); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; }
+      else if (e.type === 'portal') { /* drawn by drawExits (flat arch, no glow) */ }
       else if (e.prop) drawProp(e.prop, e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
       if (e.type === 'npc' && e.name && Math.abs(e.x - (this.hero.x + 11)) < 140 && !this.busy) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
+    drawExits(cx, cy);
     partsDraw(0, cx, cy);
     entFlames(cx, cy);
     drawDrops(cx, cy);
@@ -4634,6 +4635,57 @@ async function gameOver() {
 }
 function flagOn(f) { return !!P.flags[f]; }
 function setF(f, v = true) { P.flags[f] = v; }
+
+// ===================== EXIT MARKERS (사용자 지시: 포탈이 잘 안 보임 → 눈에 띄게) =====================
+// doors had no drawing of their own outside town art, and map-edge exits were invisible.
+// Every exit now shows a flat pixel marker (no glow): a stone arch for doors, chevrons for edges,
+// a bobbing arrow when close, and the destination's name on a small plate.
+const EXIT_ART = { stone: '#4e4264', stoneL: '#6e6284', stoneD: '#342a48', key: '#ffa630', keyL: '#ffe070' };
+function exitDest(to) { const m = to && MAPS[to[0]]; return m ? m.name : null; }
+function exitPlate(label, x, y) {
+  setFont(20); const w = R2(txtW(label, 20) + 20);
+  win(R2(x - w / 2), R2(y), w, 32, { border: 'dim' });
+  txt(label, R2(x), R2(y + 6), UI.text, 20, 'center');
+}
+function drawExitArrow(x, y, dir) { // dir: 'up' | 'left' | 'right'; two-step bob on the 2 px grid
+  const b = Math.floor(gameTime * 4) % 2 ? 2 : 0, c = Math.floor(gameTime * 2) % 2 ? EXIT_ART.keyL : EXIT_ART.key;
+  ctx.fillStyle = UI.ink;
+  if (dir === 'up') { const yy = R2(y - b); for (let i = 0; i < 5; i++) ctx.fillRect(R2(x - i * 2 - 2), yy + i * 2 - 2, i * 4 + 4, 4); ctx.fillStyle = c; for (let i = 0; i < 4; i++) ctx.fillRect(R2(x - i * 2), yy + i * 2, i * 4, 2); ctx.fillRect(R2(x - 2), yy + 8, 4, 6); }
+  else { // a solid 14x24 pixel triangle, ink outline, pointing out of the map
+    const sg = dir === 'left' ? -1 : 1, xx = R2(x + sg * b), yy = R2(y);
+    for (let pass = 0; pass < 2; pass++) { ctx.fillStyle = pass ? c : UI.ink; const o = pass ? 0 : 2;
+      for (let r = 0; r < 12; r++) { const len = (12 - Math.abs(r - 5.5) * 2 | 0) + 2; const x0 = sg > 0 ? xx : xx - len; ctx.fillRect(x0 - o, yy + r * 2 - o, len + o * 2, 2 + o * 2); } }
+  }
+}
+function drawExits(cx, cy) {
+  const h = World.hero, hx = h.x + h.w / 2, m = World.m;
+  // doors / portals
+  for (const e of World.ents) {
+    if (e.type !== 'door' && e.type !== 'portal') continue;
+    if (!World.vis(e) || e.hidden || e.noMark) continue;
+    const X = e.x - cx, Y = e.y - cy; if (X < -80 || X > W + 80) continue;
+    const locked = e.lock && !e.lock(), d = Math.abs(hx - e.x);
+    if (m.theme !== 'town' && !e.gate && !e.prop) { // a stone arch so the doorway reads as a way through
+      const ax = R2(X - 26), ay = R2(Y - 88);
+      ctx.fillStyle = UI.ink; ctx.fillRect(ax - 2, ay - 2, 56, 92);
+      ctx.fillStyle = EXIT_ART.stoneD; ctx.fillRect(ax + 8, ay + 10, 36, 78); // dark passage
+      ctx.fillStyle = EXIT_ART.stone; ctx.fillRect(ax, ay, 8, 88); ctx.fillRect(ax + 44, ay, 8, 88); ctx.fillRect(ax, ay, 52, 10);
+      ctx.fillStyle = EXIT_ART.stoneL; ctx.fillRect(ax, ay, 2, 88); ctx.fillRect(ax + 44, ay, 2, 88); ctx.fillRect(ax, ay, 52, 2);
+      ctx.fillStyle = locked ? '#8e2230' : EXIT_ART.key; ctx.fillRect(ax + 22, ay + 2, 8, 6); // keystone: orange = open, red = locked
+    }
+    if (d < 260 && !World.busy) drawExitArrow(X, Y - 116, 'up');
+    if (d < 110 && !World.busy) { const nm = exitDest(e.to); if (nm) exitPlate((locked ? '잠김 · ' : '') + nm, X, Y - 156); }
+  }
+  // map-edge exits
+  for (const [side, dir] of [['left', 'left'], ['right', 'right']]) {
+    const to = m[side]; if (!to) continue;
+    const ex = side === 'left' ? 0 : World.w * TS, X = ex - cx; if (X < -40 || X > W + 40) continue;
+    const ix = side === 'left' ? 4 : World.w * TS - 4, gy = floorY(ix, h.y) - cy;
+    const ax = side === 'left' ? X + 30 : X - 30;
+    for (let k = 0; k < 2; k++) drawExitArrow(ax, gy - 150 - k * 34, dir);
+    if (Math.abs(hx - ex) < 220 && !World.busy) { const nm = exitDest(to); if (nm) exitPlate(nm, clamp(side === 'left' ? X + 90 : X - 90, 90, W - 90), gy - 168); }
+  }
+}
 
 // ===================== MENUS =====================
 function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
@@ -5847,6 +5899,50 @@ MAPS.throne = {
   },
   onEnter: async () => { if (!P.flags.kaelDone) await kaelScene(); },
 };
+
+// ===================== 그을린 오솔길 (사용자 지시: 맵과 몬스터 추가) =====================
+// 속삭임 숲 오른쪽 끝 → 이 맵 → 잿불 광산 상층. 광산 입구(평원)의 얼음이 녹기 전에는 갱도 문이 막혀 있다.
+// 그림은 기존 숲 그림을 'ember' 색으로 바꿔 쓴다. 전용 그림은 handoff/dev_outbox.md REQ-DEV-001/002.
+THEMES.ashwood = { top: '#6a4a3a', topL: '#8a6a4a', topD: '#3a2418', dirt: '#3a2418', dirtL: '#52321e', dirtD: '#1e100a', plat: 'wood', bg: 'ashwood' };
+TS_SPEC.ashwood = Object.assign({}, TS_SPEC.forest, { mode: 'ember', plat: ['tw_top_wood', 0, 0, 'ember'] });
+BG_SPEC.ashwood = { mist: ['#5a1424', 0.45, 40], sky: '#1a0606', mode: 'ember', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_front', 0.35, 20]] };
+AMBIENT.ashwood = { n: 16, up: 1, w: 2, a: 0.8, cols: ['#ffa630', '#ef6a3a', '#9a90aa'] }; // 떠오르는 불씨와 재
+[['btree1', 'cem_tree_1'], ['btree2', 'cem_tree_2'], ['btree3', 'cem_tree_3'], ['bbush', 'cem_bush_large'], ['bbush2', 'cem_bush_small'], ['bstatue', 'cem_statue'], ['bgrave', 'cem_stone_2']].forEach(([n, k]) => defImgProp(n, k, { mode: 'ember' }));
+
+// 새 몬스터 3종 — 숲(늑대 110/14/4)과 광산(해골 광부 170/22/10) 사이 수치. fire < 1 = 화염 내성.
+ENEMIES.ashwolf = { name: '잿늑대', sp: { key: 'm_wolfs', fps: 12, mode: 'ember' }, art: 'wolf', pal: 'wolf_b', ai: 'dash', hp: 150, atk: 18, def: 6, spd: 85, exp: 18, gold: 10, fire: 0.8, drop: [['potion', 0.08], ['fang', 0.04]], aggro: 260 };
+ENEMIES.cinderwisp = { name: '재 망령', sp: { key: 'm_sghost', fps: 8, mode: 'ember' }, art: 'moth', pal: 'moth', ai: 'fly', hp: 140, atk: 21, def: 7, spd: 90, exp: 18, gold: 11, fire: 0.7, drop: [['ether', 0.08]], aggro: 300 };
+ENEMIES.charbrute = { name: '숯덩이 괴물', sp: { key: 'm_thing', fps: 6, fl: 1, mode: 'ember' }, art: 'shroom', pal: 'shroom', ai: 'walk', hp: 200, atk: 24, def: 11, spd: 40, exp: 24, gold: 20, fire: 0.6, drop: [['ore', 0.15], ['hipotion', 0.04]], aggro: 240 };
+
+MAPS.ashpath = {
+  name: '그을린 오솔길', theme: 'ashwood', bg: 'ashwood', music: 'forest', warpOk: 1, lv: [11, 13],
+  left: ['forest', 'R'],
+  dark: 0.3, darkCol: '20,6,4',
+  rows: level(84, 16, A => {
+    A.ground(0, 14, 13); A.ground(15, 20, 11); A.plat(16, 20, 8); A.ground(21, 30, 13); A.plat(23, 28, 9);
+    A.ground(31, 36, 14); A.fill(32, 13, 35, 13, '^'); A.plat(31, 36, 10);
+    A.ground(37, 50, 12); A.plat(40, 45, 8); A.plat(46, 50, 5); A.ladder(47, 6, 11);
+    A.ground(51, 58, 14); A.plat(52, 57, 10);
+    A.ground(59, 83, 13); A.plat(64, 69, 9); A.plat(72, 76, 7);
+    A.put(2, 12, '<');
+    A.on(5, '!'); A.on(11, 'c'); A.on(18, 'w'); A.put(18, 7, 'C'); A.on(26, 'g'); A.put(25, 6, 'b');
+    A.put(34, 8, 'b'); A.on(42, 'w'); A.put(48, 4, 'D'); A.on(54, 'g'); A.put(60, 7, 'b');
+    A.on(66, 'w'); A.on(70, 'g'); A.put(74, 6, 'E'); A.put(78, 9, 'b'); A.on(81, 'M');
+  }),
+  mons: { w: 'ashwolf', b: 'cinderwisp', g: 'charbrute' },
+  props: [['btree1', 3, 12], ['bbush', 9, 12], ['btree3', 22, 12], ['bgrave', 29, 12], ['btree2', 39, 11], ['bbush2', 44, 11], ['btree1', 56, 13], ['bstatue', 62, 12], ['btree3', 68, 12], ['bbush', 77, 12]],
+  legend: {
+    '!': SIGN('그을린 오솔길 — 숲과 광산을 잇던 나무꾼 길. 몇 해 전 산불에 모두 타 버렸다.'),
+    'c': SAVE({ prop: 'campfire' }),
+    'C': CHEST('a1', 'potion', 3), 'D': CHEST('a2', 'gold', 300), 'E': CHEST('a3', 'hiether', 1),
+    'M': DOOR('mines1', 'L', { prop: 'mine', sp: 'R', lock: () => !!P.flags.gateMine,
+      locked: async () => say('', '무너진 옛 갱도다. 안쪽이 얼음으로 꽉 막혀 있다. 평원 쪽 광산 입구가 열려야 지나갈 수 있을 것 같다.') }),
+  },
+};
+// 숲 오른쪽 끝에 출구를 내고, 광산 상층 왼쪽 끝을 이 맵으로 잇는다.
+MAPS.forest.right = ['ashpath', 'L'];
+MAPS.forest.rows = MAPS.forest.rows.map((r, y) => y === 13 ? r.slice(0, 148) + '>' + r.slice(149) : r);
+MAPS.mines1.left = ['ashpath', 'R'];
 
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;
