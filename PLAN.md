@@ -192,3 +192,10 @@ Source fragments needed for the rewrite are in `wip/`.
     - the ending takes place in the frost field in spring.
   - Map events: on Kael's run, `kOnEnter` and the swapped triggers run in place of the first-story ones.
   - Team setup: `.claude/agents/ui-ux.md`, `.claude/agents/idea.md`, `CLAUDE.md` (the main session is the lead) and `PROGRESS.md`.
+- 19th run (first run with the lead + sub-agent setup).
+  - ui-ux agent:
+    - title menu packs tighter at 5 items, so the brazier is no longer covered;
+    - frost gauge is light ice blue, which separates it from the MP bar, with a snowflake icon when full;
+    - K-tab subtitle fixed, and the useless 'C 탭' hint is hidden.
+  - Lead: the title sky gradient became flat bands with a dither, to follow the no-gradient rule.
+  - idea agent: four proposals added to IDEAS.md (top pick: 동결 공명).

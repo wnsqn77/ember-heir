@@ -188,10 +188,10 @@ function makeSkillTree() {
         txt('기본 화염술 (Lv 7부터 길 선택)', 20, 52, UI.dim, 20);
       } else {
         const closed = P.path && P.path !== t;
-        if (t === 'K') txt(`${CLASSES[P.cls].name}의 길 — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
+        if (t === 'K') txt(`${TREE_TITLE.K} — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
         txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
       }
-      txt('C 탭 · X 닫기', W - 20, 52, '#6e6284', 20, 'right');
+      txt(tb.length > 1 ? 'C 탭 · X 닫기' : 'X 닫기', W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint
       // prerequisite links: crisp orthogonal pixel conduits
       for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
         drawReqLink(SKILLS[id], SKILLS[rid], skillRank(rid) > 0);

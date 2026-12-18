@@ -3220,9 +3220,9 @@ function drawHUD() {
   const low = f < 0.3 && Math.floor(gameTime * 4) % 2;
   gauge(gx, Y + 4, gw, 10, f, low ? '#ef6a3a' : '#c63a34', { noFrame: true, bg: '#2a1a18', bottom: low ? '#c63a34' : '#8e2230', ghost: HUD.ghost, flash: HUD.flashT > 0, notches: 4 });
   gauge(gx, Y + 16, 112, 6, P.mp / s.mp, '#4a7eb6', { noFrame: true, bg: '#121c38', bottom: '#2e5284' });
-  const full = h.heat >= 100, kk = isKael(), hc = kk ? (full && Math.floor(gameTime * 6) % 2 ? '#fffaf0' : '#82b6e2') : full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
-  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: kk ? '#121c38' : '#2a1a18', bottom: kk ? '#4a7eb6' : full ? '#ef6a3a' : '#94663e' });
-  if (full) drawPixIcon('flame', kk ? [UI.ink, '#4a7eb6', '#c4e8ff'] : [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20);
+  const full = h.heat >= 100, kk = isKael(), hc = kk ? (full && Math.floor(gameTime * 6) % 2 ? '#fffaf0' : '#c4e8ff') : full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
+  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: kk ? '#121c38' : '#2a1a18', bottom: kk ? '#82b6e2' : full ? '#ef6a3a' : '#94663e' });
+  if (full) { if (kk) drawPixIcon('flake', ['#c4e8ff'], gx + 100, Y + 20); else drawPixIcon('flame', [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20); } // Kael: pale frost bar (MP above is mid blue) + snowflake when full
   // EXP hairline integrated cleanly inside bottom edge of gauge plate
   ctx.fillStyle = UI.ink; ctx.fillRect(gx, Y + 32, gw, 2);
   ctx.fillStyle = '#bf9058'; ctx.fillRect(gx, Y + 32, R2(gw * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
@@ -4806,10 +4806,10 @@ function makeSkillTree() {
         txt('기본 화염술 (Lv 7부터 길 선택)', 20, 52, UI.dim, 20);
       } else {
         const closed = P.path && P.path !== t;
-        if (t === 'K') txt(`${CLASSES[P.cls].name}의 길 — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
+        if (t === 'K') txt(`${TREE_TITLE.K} — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
         txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
       }
-      txt('C 탭 · X 닫기', W - 20, 52, '#6e6284', 20, 'right');
+      txt(tb.length > 1 ? 'C 탭 · X 닫기' : 'X 닫기', W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint
       // prerequisite links: crisp orthogonal pixel conduits
       for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
         drawReqLink(SKILLS[id], SKILLS[rid], skillRank(rid) > 0);
@@ -6730,8 +6730,10 @@ const TitleMode = {
     }
   },
   draw() {
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0614'); g.addColorStop(0.6, '#2a0e14'); g.addColorStop(1, '#4a1a10');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // flat sky bands joined by a 2px checker dither (no gradient)
+    const BANDS = [[0, '#0d0a14'], [150, '#1e1830'], [250, '#2a1a18'], [330, '#5a1424']];
+    BANDS.forEach(([y0, c], i) => { ctx.fillStyle = c; ctx.fillRect(0, y0, W, (BANDS[i + 1] ? BANDS[i + 1][0] : H) - y0); });
+    for (let i = 1; i < BANDS.length; i++) { const y0 = BANDS[i][0]; ctx.fillStyle = BANDS[i][1]; for (let y = y0 - 8; y < y0; y += 2) for (let x = ((y >> 1) & 1) * 2; x < W; x += 4) if ((y - y0 + 8) / 8 > ((x >> 2) % 2 ? 0.25 : 0.6)) ctx.fillRect(x, y, 2, 2); }
     for (let i = 0; i < 60; i++) { const x = (i * 131) % W, y = (i * 71) % 260; ctx.fillStyle = i % 4 ? '#5a4a6a' : '#c8b8e8'; ctx.fillRect(x, y, 2, 2); }
     ctx.fillStyle = '#1a0a10';
     for (let x = 0; x < W; x += 4) { const h = 300 + Math.sin(x * 0.012) * 40 + Math.sin(x * 0.031) * 20; ctx.fillRect(x, h, 4, H - h); }
@@ -6757,8 +6759,9 @@ const TitleMode = {
     if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 눌러 시작', cx, 300, UI.text, 20, 'center'); }
     else {
       const o = this.opts();
-      win(cx - 120, 196, 240, o.length * 36 + 20);
-      o.forEach((s, i) => { const y = 206 + i * 36; selRow(cx - 112, y - 2, 224, 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
+      const many = o.length > 4, pitch = many ? 32 : 36, top = many ? 172 : 196; // 5 rows: tighter + higher so the window clears the brazier (bowl at y 362)
+      win(cx - 120, top, 240, o.length * pitch + 20);
+      o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - 112, y - (many ? 0 : 2), 224, many ? 28 : 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
     txt('Z 결정 · X 취소 · 방향키 이동', cx, H - 30, '#6e6284', 20, 'center');
   }

@@ -26,8 +26,10 @@ const TitleMode = {
     }
   },
   draw() {
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0614'); g.addColorStop(0.6, '#2a0e14'); g.addColorStop(1, '#4a1a10');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // flat sky bands joined by a 2px checker dither (no gradient)
+    const BANDS = [[0, '#0d0a14'], [150, '#1e1830'], [250, '#2a1a18'], [330, '#5a1424']];
+    BANDS.forEach(([y0, c], i) => { ctx.fillStyle = c; ctx.fillRect(0, y0, W, (BANDS[i + 1] ? BANDS[i + 1][0] : H) - y0); });
+    for (let i = 1; i < BANDS.length; i++) { const y0 = BANDS[i][0]; ctx.fillStyle = BANDS[i][1]; for (let y = y0 - 8; y < y0; y += 2) for (let x = ((y >> 1) & 1) * 2; x < W; x += 4) if ((y - y0 + 8) / 8 > ((x >> 2) % 2 ? 0.25 : 0.6)) ctx.fillRect(x, y, 2, 2); }
     for (let i = 0; i < 60; i++) { const x = (i * 131) % W, y = (i * 71) % 260; ctx.fillStyle = i % 4 ? '#5a4a6a' : '#c8b8e8'; ctx.fillRect(x, y, 2, 2); }
     ctx.fillStyle = '#1a0a10';
     for (let x = 0; x < W; x += 4) { const h = 300 + Math.sin(x * 0.012) * 40 + Math.sin(x * 0.031) * 20; ctx.fillRect(x, h, 4, H - h); }
@@ -53,8 +55,9 @@ const TitleMode = {
     if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 눌러 시작', cx, 300, UI.text, 20, 'center'); }
     else {
       const o = this.opts();
-      win(cx - 120, 196, 240, o.length * 36 + 20);
-      o.forEach((s, i) => { const y = 206 + i * 36; selRow(cx - 112, y - 2, 224, 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
+      const many = o.length > 4, pitch = many ? 32 : 36, top = many ? 172 : 196; // 5 rows: tighter + higher so the window clears the brazier (bowl at y 362)
+      win(cx - 120, top, 240, o.length * pitch + 20);
+      o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - 112, y - (many ? 0 : 2), 224, many ? 28 : 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
     txt('Z 결정 · X 취소 · 방향키 이동', cx, H - 30, '#6e6284', 20, 'center');
   }

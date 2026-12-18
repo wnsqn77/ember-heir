@@ -975,9 +975,9 @@ function drawHUD() {
   const low = f < 0.3 && Math.floor(gameTime * 4) % 2;
   gauge(gx, Y + 4, gw, 10, f, low ? '#ef6a3a' : '#c63a34', { noFrame: true, bg: '#2a1a18', bottom: low ? '#c63a34' : '#8e2230', ghost: HUD.ghost, flash: HUD.flashT > 0, notches: 4 });
   gauge(gx, Y + 16, 112, 6, P.mp / s.mp, '#4a7eb6', { noFrame: true, bg: '#121c38', bottom: '#2e5284' });
-  const full = h.heat >= 100, kk = isKael(), hc = kk ? (full && Math.floor(gameTime * 6) % 2 ? '#fffaf0' : '#82b6e2') : full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
-  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: kk ? '#121c38' : '#2a1a18', bottom: kk ? '#4a7eb6' : full ? '#ef6a3a' : '#94663e' });
-  if (full) drawPixIcon('flame', kk ? [UI.ink, '#4a7eb6', '#c4e8ff'] : [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20);
+  const full = h.heat >= 100, kk = isKael(), hc = kk ? (full && Math.floor(gameTime * 6) % 2 ? '#fffaf0' : '#c4e8ff') : full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
+  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: kk ? '#121c38' : '#2a1a18', bottom: kk ? '#82b6e2' : full ? '#ef6a3a' : '#94663e' });
+  if (full) { if (kk) drawPixIcon('flake', ['#c4e8ff'], gx + 100, Y + 20); else drawPixIcon('flame', [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20); } // Kael: pale frost bar (MP above is mid blue) + snowflake when full
   // EXP hairline integrated cleanly inside bottom edge of gauge plate
   ctx.fillStyle = UI.ink; ctx.fillRect(gx, Y + 32, gw, 2);
   ctx.fillStyle = '#bf9058'; ctx.fillRect(gx, Y + 32, R2(gw * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
