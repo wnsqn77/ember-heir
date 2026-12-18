@@ -166,7 +166,9 @@ const World = {
     this.hero = h; h.atkLock = true;
     if (!this.standable(h)) this.dropToFloor(h);
     P.x = h.x; P.y = h.y;
-    for (const [mid, x, y] of (this.pendingMons || [])) { const mm = spawnMon(mid, x, y); if (mm.d.boss) { mm.alive = false; mm.respawn = false; } }
+    const fresh = [];
+    for (const [mid, x, y] of (this.pendingMons || [])) { const mm = spawnMon(mid, x, y); if (mm.d.boss) { mm.alive = false; mm.respawn = false; } else fresh.push(mm); }
+    rollElites(fresh, h);
     this.pendingMons = null;
     this.mons = this.mons.filter(mm => mm.alive || mm.respawn);
     this.igni = { x: h.x - 30, y: h.y, t: 0 };
@@ -327,6 +329,7 @@ const World = {
     drawDrops(cx, cy);
     drawHits(cx, cy, true); fxDraw(cx, cy, true); drawWallAura(cx, cy, true); // big area effects + afterimages behind the actors
     for (const mm of this.mons) drawMon(mm, cx, cy);
+    for (const mm of this.mons) drawEliteMark(mm, cx, cy);
     // hero
     const h = this.hero;
     if (!(h.inv > 0 && !h.dead && Math.floor(gameTime * 20) % 2 && h.inv < 0.95)) {

@@ -383,7 +383,7 @@ function dmgMon(m, o) {
   if (o.el === 'fire' && m.alive && Math.random() < (p.burnCh || 0) + (o.burnBonus || 0)) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3 * (1 + (p.burnDmg || 0)))) };
   h.heat = Math.min(100, h.heat + (o.heat ?? 1) * (1 + (p.heatGain || 0)));
   h.combatT = 0;
-  if (o.kb && !m.boss && m.alive) { const dir = Math.sign(m.x + m.w / 2 - o.x) || h.face; const k = m.d.ai === 'heavy' ? 0.3 : 1; m.vx = dir * o.kb * k; if (!m.fly) m.vy = Math.min(m.vy, -o.kb * 0.6 * k); m.stun = 0.2 * k + 0.05; }
+  if (o.kb && !m.boss && m.alive) { const dir = Math.sign(m.x + m.w / 2 - o.x) || h.face; const k = (m.d.ai === 'heavy' ? 0.3 : 1) * (m.elite === 'iron' ? ELITE_AFF.iron.kb : 1); m.vx = dir * o.kb * k; if (!m.fly) m.vy = Math.min(m.vy, -o.kb * 0.6 * k); m.stun = 0.2 * k + 0.05; }
   return d;
 }
 function monTakeDmg(m, d, crit, col) {
@@ -395,7 +395,7 @@ function monTakeDmg(m, d, crit, col) {
     if (crit) { f.col = '#ff5a3a'; f.size = 24; }
   } else {
     m.stk = m.stkT > 0 ? Math.min(3, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
-    const fx0 = m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0); let fy0 = m.y - 24 - m.stk * 26;
+    const fx0 = m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0); let fy0 = m.y - 24 - m.stk * 26 - (m.elite && !m.boss ? 30 : 0);
     for (let k = 0; k < 3; k++) { // neighbours in a pack: lift the new number above any young one it would cover
       const hit = floats.find(o => o.big && o.w && o.t < 0.5 && Math.abs(o.x - fx0) < (o.text.length + String(d).length) * 6 + 8 && Math.abs((o.y - o.t * 26) - fy0) < 22);
       if (!hit) break; fy0 = hit.y - hit.t * 26 - 24;
@@ -430,6 +430,7 @@ function killMon(m) {
     for (const [id, ch] of (m.d.drop || [])) if (Math.random() < ch) dropItem(m.x + m.w / 2, m.y + m.h / 2, id);
     P.kills[m.id] = (P.kills[m.id] || 0) + 1;
   }
+  eliteReward(m);
   wpnOnKill(m);
   if (m.onDeath) m.onDeath(m);
 }
@@ -490,6 +491,7 @@ function monUpdate(m, dt) {
   m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.stun = Math.max(0, m.stun - dt); m.angry = Math.max(0, m.angry - dt); m.inv = Math.max(0, m.inv - dt); m.stkT = Math.max(0, (m.stkT || 0) - dt); if (m.spawnT) m.spawnT = Math.max(0, m.spawnT - dt);
   if (m.burn) { const b = m.burn; b.t -= dt; b.k += dt; if (Math.random() < 0.3) emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 1, { ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 60, size: 4, lmax: 0.4, layer: 1 }); if (b.k >= 0.5) { b.k = 0; monTakeDmg(m, Math.max(1, Math.round(b.dps / 2)), false, '#ff8a3a'); } if (b.t <= 0) m.burn = null; if (!m.alive) return; }
   if (m.boss) { bossUpdate(m, dt); return; }
+  eliteUpdate(m, dt);
   const h = World.hero, d = m.d;
   const dx = heroCX() - (m.x + m.w / 2), dy = (h.y + h.h / 2) - (m.y + m.h / 2);
   const sees = !h.dead && ((Math.abs(dx) < (d.aggro || 180) && Math.abs(dy) < (m.fly ? 220 : 90)) || (m.angry > 0 && Math.abs(dx) < 500));
@@ -799,14 +801,14 @@ function drawMonAsset(m, cx, cy) {
   if (flash) {
     const fr = animFrame(key, fi, sp.mode); const w = man.fw * s, h = man.fh * s;
     ctx.globalAlpha = a; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
-  } else drawAnim(key, fi, x, y, { scale: s, flip, mode: sp.mode, alpha: a });
+  } else { if (m.elite) { const fr = animFrame(key, fi, sp.mode); ctx.globalAlpha = a; eliteOutline(m, fr, x - man.fw * s / 2, y - man.fh * s, man.fw * s, man.fh * s, flip); ctx.globalAlpha = 1; } drawAnim(key, fi, x, y, { scale: s, flip, mode: sp.mode, alpha: a }); }
   if (m.burn && m.alive) { const fr = animFrame(key, fi, sp.mode), w = man.fw * s, h = man.fh * s; ctx.globalAlpha = a * 0.3; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(tintFire(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1; }
-  if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
+  if (!m.boss && !m.elite && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
 }
 function drawMon(m, cx, cy) {
   if (!m.alive && (m.boss ? m.deadT > 2.2 : m.deadT > 0.4)) return;
   if (m.d.sp && m.d.sp.key && ASSET_MAN[m.d.sp.key]) return drawMonAsset(m, cx, cy);
-  if (m.d.sp && m.d.sp.hero) { drawHeroSprite(m, cx, cy, m.d.sp.hero); if (!m.boss && m.alive && m.hp < m.max) { const bw2 = 40; bar(m.x + m.w / 2 - 20 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); } return; }
+  if (m.d.sp && m.d.sp.hero) { drawHeroSprite(m, cx, cy, m.d.sp.hero); if (!m.boss && !m.elite && m.alive && m.hp < m.max) { const bw2 = 40; bar(m.x + m.w / 2 - 20 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); } return; }
   const [n, wh] = monSpr(m);
   const sw = n.width * m.sc, sh = n.height * m.sc;
   let x = m.x + m.w / 2 - sw / 2 - cx, y = m.y + m.h - sh - cy + (m.fly ? sh * 0.1 : 0);
@@ -816,10 +818,11 @@ function drawMon(m, cx, cy) {
   if (m.fly && !m.boss) y += Math.sin(m.t * 6) * 3;
   ctx.globalAlpha = !m.alive ? (m.boss ? Math.max(0, 1 - m.deadT / 2.2) : qa(Math.max(0, 1 - m.deadT / 0.4))) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (!m.fly) ctx.fillRect(Math.round(m.x - cx + 4), Math.round(m.y + m.h - cy - 3), m.w - 8, 4);
+  if (m.elite) eliteOutline(m, n, x, y, sw, sh, false);
   ctx.drawImage(m.hurtT > 0 || (!m.alive && !m.boss && m.deadT < 0.1) || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, R2(x), R2(y), R2(sw), R2(sh));
   if (m.burn) { ctx.globalAlpha *= 0.25; ctx.drawImage(tintFire(n), R2(x), R2(y), R2(sw), R2(sh)); }
   ctx.globalAlpha = 1;
-  if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
+  if (!m.boss && !m.elite && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }
 }
 const fireTintCache = new Map();
 function tintFire(c) { let t = fireTintCache.get(c); if (!t) { t = silhouette(c, '#ff7a1a'); fireTintCache.set(c, t); } return t; }
