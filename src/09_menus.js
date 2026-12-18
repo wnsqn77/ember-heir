@@ -1,12 +1,13 @@
 // ===================== MENUS =====================
 function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-function drawHeroCard(x, y, big) {
+function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbers (main menu)
   const s = stats();
-  { const bw = big ? 72 : 54, bh = big ? 88 : 66; ctx.save(); ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.clip(); if (!drawPortrait(heroLook(), x, y, bw, bh)) ctx.drawImage(charSprite(heroLook(), 0, 0), x, y, bw, bh); ctx.restore(); }
-  const tx = x + (big ? 90 : 70);
-  txt(P.name, tx, y + 2, '#ffe0a0', 22); txt(`Lv ${P.lv}  ${CLASSES[P.cls].name}`, tx, y + 30, '#d8c8e8', 18);
-  txt('HP', tx, y + 56, '#ff9a9a', 16); bar(tx + 34, y + 58, 150, 10, P.hp, s.hp, '#e8504a'); txt(`${P.hp}/${s.hp}`, tx + 196, y + 53, '#fff', 16);
-  txt('MP', tx, y + 76, '#9ab8ff', 16); bar(tx + 34, y + 78, 150, 10, P.mp, s.mp, '#4a8af0'); txt(`${P.mp}/${s.mp}`, tx + 196, y + 73, '#fff', 16);
+  nine('panel', x, y, 48, 48); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), x + 8, y + 8, 32, 32);
+  txt(P.name, x + 60, y, UI.accent, 24); txt(`Lv ${P.lv} · ${CLASSES[P.cls].name}`, x + 60, y + 30, UI.text, 20);
+  [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6']].forEach(([k, v, m, col], i) => {
+    const yy = y + 64 + i * 24; txt(k, x, yy - 4, UI.dim, 20);
+    gauge(x + 40, yy + 2, 236, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, x + 384, yy, UI.text, { align: 'right' });
+  });
 }
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
@@ -37,10 +38,10 @@ function makeMainMenu() {
       opts.forEach((o, i) => txt(o, W - 150, 32 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
       cursorArrow(W - 180, 36 + this.i * 34);
       win(16, 16, 420, 150);
-      drawHeroCard(34, 34, true);
+      drawHeroCard(32, 32);
       win(16, 172, 420, 80);
-      txt(`골드  ${P.gold} G`, 36, 186, '#ffd34d', 18); txt(`플레이 ${fmtTime(P.time)}`, 416, 186, '#c8b8d8', 18, 'right');
-      txt(`스킬 포인트 ${P.sp}`, 36, 214, P.sp ? '#ffb02e' : '#c8b8d8', 18); txt(World.m ? World.m.name : '', 416, 214, '#c8b8d8', 18, 'right');
+      txt(`골드 ${P.gold} G`, 32, 184, UI.accent, 20); txt(`플레이 ${fmtTime(P.time)}`, 420, 184, UI.dim, 20, 'right');
+      txt(`스킬 포인트 ${P.sp}`, 32, 212, P.sp ? UI.accent : UI.dim, 20); txt(World.m ? World.m.name : '', 420, 212, UI.dim, 20, 'right');
       if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt('!', W - 40, 32 + 34, '#ffb02e', 20);
       // skill bar with a tooltip for the slot picked by ←/→
       win(16, H - 80, 184, 64);
@@ -58,14 +59,26 @@ function makeStatus() {
     draw() {
       const s = stats(), c = CLASSES[P.cls];
       win(16, 16, W - 32, H - 32);
-      drawHeroCard(40, 40, true);
-      txt('다음 레벨까지', 340, 46, '#c8b8d8', 16); bar(340, 72, 250, 10, P.exp, expNext(P.lv), '#ffd34d'); txt(`${P.exp} / ${expNext(P.lv)}`, 590, 88, '#fff', 16, 'right');
-      txt(`스킬 포인트 ${P.sp}   골드 ${P.gold}`, 340, 112, '#ffb02e', 16);
+      // figure: the full sprite idling on a plinth, face portrait on its corner
+      nine('dim', 32, 32, 112, 124); pxRect(52, 140, 72, 4, UI.ink);
+      drawHeroSprite({ x: 88 - 11, y: 144 - 64, w: 22, h: 64, face: 1 }, 0, 0, heroLook(), { frame: Math.floor(gameTime * 4) % 4 });
+      nine('panel', 112, 120, 40, 40); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), 116, 124, 32, 32);
+      txt(P.name, 168, 30, UI.accent, 24); txt(`Lv ${P.lv} · ${c.name}`, 168, 62, UI.text, 20);
+      txt(`SP ${P.sp} · ${P.gold} G`, W - 32, 34, P.sp ? UI.accent : UI.dim, 20, 'right');
+      [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6'], ['EXP', P.exp, expNext(P.lv), '#ffa630']].forEach(([k, v, m, col], i) => {
+        const yy = 96 + i * 22; mini(k, 168, yy + 2, UI.dim);
+        gauge(208, yy + 2, 276, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, W - 32, yy, UI.text, { align: 'right' });
+      });
+      ctx.fillStyle = '#342a48'; ctx.fillRect(32, 172, W - 64, 2);
       const rows = [['공격', s.atk], ['마력', s.mag], ['방어', s.def], ['마법방어', s.res], ['속도', s.spd], ['행운', s.luk], ['치명타', Math.round(s.crit * 100) + '%'], ['치명 피해', Math.round(s.critDmg * 100) + '%']];
-      rows.forEach(([k, v], i) => { const x = 50 + (i % 2) * 280, y = 160 + Math.floor(i / 2) * 32; txt(k, x, y, '#d8c8e8', 18); txt(String(v), x + 220, y, '#fff', 18, 'right'); });
-      txt('장비', 50, 300, '#ffb02e', 18);
-      [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => { txt(k, 50, 328 + i * 26, '#c8b8d8', 16); txt(e ? EQUIP[e].name : '-', 130, 328 + i * 26, '#fff', 16); txt(e ? equipDesc(e) : '', 590, 328 + i * 26, '#a898b8', 14, 'right'); });
-      wrap(c.desc, 560, 16).forEach((l, i) => txt(l, 50, 412 + i * 20, '#b8a8c8', 16));
+      rows.forEach(([k, v], i) => { const x = 32 + (i % 2) * 296, y = 182 + Math.floor(i / 2) * 28; txt(k, x, y, UI.dim, 20); txt(String(v), x + 256, y, UI.text, 20, 'right'); });
+      ctx.fillStyle = '#342a48'; ctx.fillRect(32, 300, W - 64, 2);
+      txt('장비', 32, 308, UI.accent, 20);
+      [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
+        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); txt(e ? EQUIP[e].name : '—', 112, y, UI.text, 20);
+        if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
+      });
+      wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
     }
   };
 }

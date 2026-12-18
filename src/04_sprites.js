@@ -541,6 +541,40 @@ function heroFrame(h) {
   if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * 12) % 6;
   return Math.floor((h.anim || 0) * 4) % 4;
 }
+// ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------
+const FACE_BASE = [
+  '........hh......', '.......hHh......', '......hHHh......', '.....hhHHhh.....', '....hhhHHHhh....', '...bbbbbbBbbb...',
+  '.hhhhhhhhhhhhhh.', '..rrRRRRRRRr....', '..rRkkkkkkkkr...', '..rrkkkkkkkkk...', '..rrkkkkkkkkk...', '..rrskkkkkkkks..',
+  '..rrsskkkkkkk...', '...rrsskkkkk....', '....rr.cCCCc....', '....rccCCCCcc...'];
+// expression overrides: [x, y, key]
+const FACE_EXPR = {
+  normal: [[6, 9, 'e'], [6, 10, 'e'], [10, 9, 'e'], [10, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
+  blink: [[6, 10, 'e'], [10, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
+  hurt: [[5, 9, 'e'], [6, 10, 'e'], [11, 9, 'e'], [10, 10, 'e'], [8, 12, 'm'], [9, 12, 'm'], [8, 13, 'm'], [9, 13, 'm'], [4, 11, 'p'], [12, 11, 'p']],
+  low: [[6, 9, 'e'], [6, 10, 'e'], [10, 9, 'e'], [10, 10, 'e'], [5, 8, 'e'], [11, 8, 'e'], [8, 12, 'e'], [9, 12, 'e'], [13, 8, 'w'], [13, 9, 'w'], [12, 10, 'w']],
+  cast: [[6, 9, 'g'], [6, 10, 'e'], [10, 9, 'g'], [10, 10, 'e'], [5, 8, 'r'], [6, 8, 'r'], [10, 8, 'r'], [11, 8, 'r'], [8, 12, 'e'], [9, 12, 'e']],
+  down: [[5, 10, 'e'], [6, 10, 'e'], [10, 10, 'e'], [11, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
+};
+const faceCache = {};
+function heroPortrait(look, expr = 'normal') {
+  const k = look + '|' + expr; if (faceCache[k]) return faceCache[k];
+  const L = Object.assign({}, HERO_LOOKS[look] || {}), col = key => '#' + (L[key] || HERO_KEY[key]);
+  const pal = { h: col('hat1'), H: col('hat2'), b: col('band'), B: col('band2'), r: col('hair0'), R: col('hair1'), k: '#e6c48e', s: '#bf9058', e: UI.ink, c: col('rb1'), C: col('rb2'), m: '#5a1424', p: '#ef6a3a', w: '#c4e8ff', g: '#ffe070' };
+  const rows = FACE_BASE.map(r => [...r]); for (const [x, y, key] of FACE_EXPR[expr] || []) rows[y][x] = key;
+  const c = mk(16, 16), g = c.getContext('2d');
+  rows.forEach((r, y) => r.forEach((ch, x) => { if (ch !== '.') { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  quantizeCanvas(c);
+  return faceCache[k] = c;
+}
+// which face to show right now
+function heroExpr() {
+  const h = World.hero; if (!h) return 'normal';
+  if (h.dead) return 'down';
+  if (HUD.hurtT > 0) return 'hurt';
+  if (h.poseT > 0 && h.castAt != null && h.anim - h.castAt < 0.35) return 'cast';
+  if (P.hp / stats().hp < 0.3) return 'low';
+  return (gameTime % 3.2) < 0.12 ? 'blink' : 'normal';
+}
 const heroWhite = {};
 const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
 function drawHeroSprite(h, cx, cy, look, o = {}) {

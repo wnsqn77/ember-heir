@@ -865,7 +865,7 @@ function drawDrops(cx, cy) {
 
 // ---------- HUD ----------
 // HUD: a compact cluster top-left (gauges, no numbers) and skills/potions bottom-right.
-const HUD = { hp: -1, ghost: 0, shakeT: 0, flashT: 0 };
+const HUD = { hp: -1, ghost: 0, shakeT: 0, flashT: 0, hurtT: 0 };
 function gauge(x, y, w, h, f, col, o = {}) { // pixel gauge: ink frame, dark track, flat fill, 1 art-px highlight
   x = R2(x); y = R2(y);
   ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
@@ -880,13 +880,17 @@ function drawHUD() {
   // hurt feedback: ghost segment that drains, a short shake and a white flash
   const f = P.hp / s.hp;
   if (HUD.hp < 0) HUD.hp = f;
-  if (f < HUD.hp - 0.001) { HUD.ghost = Math.max(HUD.ghost, HUD.hp); HUD.shakeT = 0.25; HUD.flashT = 0.1; }
-  HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt);
+  if (f < HUD.hp - 0.001) { HUD.ghost = Math.max(HUD.ghost, HUD.hp); HUD.shakeT = 0.25; HUD.flashT = 0.1; HUD.hurtT = 0.5; }
+  HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt); HUD.hurtT = Math.max(0, HUD.hurtT - dt);
   const sx = HUD.shakeT > 0 ? (Math.floor(gameTime * 40) % 2 ? 2 : -2) : 0;
   const X = 12 + sx, Y = 12;
   // level emblem
-  nine('panel', X, Y, 40, 40); drawPixIcon('flame', [UI.ink, UI.accent, '#ffe070'], X + 14, Y + 6);
-  mini(P.lv, X + 20, Y + 24, UI.text, { align: 'center' });
+  // portrait: the hero's face, expression follows what is happening (hurt / casting / low HP / blink)
+  nine('panel', X, Y, 40, 40);
+  if (HUD.hurtT > 0.3) { ctx.fillStyle = '#5a1424'; ctx.fillRect(X + 4, Y + 4, 32, 32); }
+  ctx.drawImage(heroPortrait(heroLook(), heroExpr()), X + 4, Y + 4 + (HUD.hurtT > 0.35 ? 2 : 0), 32, 32);
+  // level badge on the portrait's corner
+  const lw = String(P.lv).length * 8 + 4; ctx.fillStyle = UI.ink; ctx.fillRect(X - 2, Y + 28, lw + 2, 14); mini(P.lv, X + 2, Y + 30, UI.text, { shadow: false }); // bottom-left: over the hair, never the mouth
   if (P.sp > 0) { ctx.fillStyle = Math.floor(gameTime * 2) % 2 ? UI.accent : UI.text; ctx.fillRect(R2(X + 34), Y + 2, 4, 4); }
   // gauges
   const low = f < 0.3 && Math.floor(gameTime * 4) % 2;

@@ -1540,6 +1540,40 @@ function heroFrame(h) {
   if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * 12) % 6;
   return Math.floor((h.anim || 0) * 4) % 4;
 }
+// ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------
+const FACE_BASE = [
+  '........hh......', '.......hHh......', '......hHHh......', '.....hhHHhh.....', '....hhhHHHhh....', '...bbbbbbBbbb...',
+  '.hhhhhhhhhhhhhh.', '..rrRRRRRRRr....', '..rRkkkkkkkkr...', '..rrkkkkkkkkk...', '..rrkkkkkkkkk...', '..rrskkkkkkkks..',
+  '..rrsskkkkkkk...', '...rrsskkkkk....', '....rr.cCCCc....', '....rccCCCCcc...'];
+// expression overrides: [x, y, key]
+const FACE_EXPR = {
+  normal: [[6, 9, 'e'], [6, 10, 'e'], [10, 9, 'e'], [10, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
+  blink: [[6, 10, 'e'], [10, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
+  hurt: [[5, 9, 'e'], [6, 10, 'e'], [11, 9, 'e'], [10, 10, 'e'], [8, 12, 'm'], [9, 12, 'm'], [8, 13, 'm'], [9, 13, 'm'], [4, 11, 'p'], [12, 11, 'p']],
+  low: [[6, 9, 'e'], [6, 10, 'e'], [10, 9, 'e'], [10, 10, 'e'], [5, 8, 'e'], [11, 8, 'e'], [8, 12, 'e'], [9, 12, 'e'], [13, 8, 'w'], [13, 9, 'w'], [12, 10, 'w']],
+  cast: [[6, 9, 'g'], [6, 10, 'e'], [10, 9, 'g'], [10, 10, 'e'], [5, 8, 'r'], [6, 8, 'r'], [10, 8, 'r'], [11, 8, 'r'], [8, 12, 'e'], [9, 12, 'e']],
+  down: [[5, 10, 'e'], [6, 10, 'e'], [10, 10, 'e'], [11, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
+};
+const faceCache = {};
+function heroPortrait(look, expr = 'normal') {
+  const k = look + '|' + expr; if (faceCache[k]) return faceCache[k];
+  const L = Object.assign({}, HERO_LOOKS[look] || {}), col = key => '#' + (L[key] || HERO_KEY[key]);
+  const pal = { h: col('hat1'), H: col('hat2'), b: col('band'), B: col('band2'), r: col('hair0'), R: col('hair1'), k: '#e6c48e', s: '#bf9058', e: UI.ink, c: col('rb1'), C: col('rb2'), m: '#5a1424', p: '#ef6a3a', w: '#c4e8ff', g: '#ffe070' };
+  const rows = FACE_BASE.map(r => [...r]); for (const [x, y, key] of FACE_EXPR[expr] || []) rows[y][x] = key;
+  const c = mk(16, 16), g = c.getContext('2d');
+  rows.forEach((r, y) => r.forEach((ch, x) => { if (ch !== '.') { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  quantizeCanvas(c);
+  return faceCache[k] = c;
+}
+// which face to show right now
+function heroExpr() {
+  const h = World.hero; if (!h) return 'normal';
+  if (h.dead) return 'down';
+  if (HUD.hurtT > 0) return 'hurt';
+  if (h.poseT > 0 && h.castAt != null && h.anim - h.castAt < 0.35) return 'cast';
+  if (P.hp / stats().hp < 0.3) return 'low';
+  return (gameTime % 3.2) < 0.12 ? 'blink' : 'normal';
+}
 const heroWhite = {};
 const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
 function drawHeroSprite(h, cx, cy, look, o = {}) {
@@ -2815,7 +2849,7 @@ function drawDrops(cx, cy) {
 
 // ---------- HUD ----------
 // HUD: a compact cluster top-left (gauges, no numbers) and skills/potions bottom-right.
-const HUD = { hp: -1, ghost: 0, shakeT: 0, flashT: 0 };
+const HUD = { hp: -1, ghost: 0, shakeT: 0, flashT: 0, hurtT: 0 };
 function gauge(x, y, w, h, f, col, o = {}) { // pixel gauge: ink frame, dark track, flat fill, 1 art-px highlight
   x = R2(x); y = R2(y);
   ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
@@ -2830,13 +2864,17 @@ function drawHUD() {
   // hurt feedback: ghost segment that drains, a short shake and a white flash
   const f = P.hp / s.hp;
   if (HUD.hp < 0) HUD.hp = f;
-  if (f < HUD.hp - 0.001) { HUD.ghost = Math.max(HUD.ghost, HUD.hp); HUD.shakeT = 0.25; HUD.flashT = 0.1; }
-  HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt);
+  if (f < HUD.hp - 0.001) { HUD.ghost = Math.max(HUD.ghost, HUD.hp); HUD.shakeT = 0.25; HUD.flashT = 0.1; HUD.hurtT = 0.5; }
+  HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt); HUD.hurtT = Math.max(0, HUD.hurtT - dt);
   const sx = HUD.shakeT > 0 ? (Math.floor(gameTime * 40) % 2 ? 2 : -2) : 0;
   const X = 12 + sx, Y = 12;
   // level emblem
-  nine('panel', X, Y, 40, 40); drawPixIcon('flame', [UI.ink, UI.accent, '#ffe070'], X + 14, Y + 6);
-  mini(P.lv, X + 20, Y + 24, UI.text, { align: 'center' });
+  // portrait: the hero's face, expression follows what is happening (hurt / casting / low HP / blink)
+  nine('panel', X, Y, 40, 40);
+  if (HUD.hurtT > 0.3) { ctx.fillStyle = '#5a1424'; ctx.fillRect(X + 4, Y + 4, 32, 32); }
+  ctx.drawImage(heroPortrait(heroLook(), heroExpr()), X + 4, Y + 4 + (HUD.hurtT > 0.35 ? 2 : 0), 32, 32);
+  // level badge on the portrait's corner
+  const lw = String(P.lv).length * 8 + 4; ctx.fillStyle = UI.ink; ctx.fillRect(X - 2, Y + 28, lw + 2, 14); mini(P.lv, X + 2, Y + 30, UI.text, { shadow: false }); // bottom-left: over the hair, never the mouth
   if (P.sp > 0) { ctx.fillStyle = Math.floor(gameTime * 2) % 2 ? UI.accent : UI.text; ctx.fillRect(R2(X + 34), Y + 2, 4, 4); }
   // gauges
   const low = f < 0.3 && Math.floor(gameTime * 4) % 2;
@@ -3650,13 +3688,14 @@ function setF(f, v = true) { P.flags[f] = v; }
 
 // ===================== MENUS =====================
 function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-function drawHeroCard(x, y, big) {
+function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbers (main menu)
   const s = stats();
-  { const bw = big ? 72 : 54, bh = big ? 88 : 66; ctx.save(); ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.clip(); if (!drawPortrait(heroLook(), x, y, bw, bh)) ctx.drawImage(charSprite(heroLook(), 0, 0), x, y, bw, bh); ctx.restore(); }
-  const tx = x + (big ? 90 : 70);
-  txt(P.name, tx, y + 2, '#ffe0a0', 22); txt(`Lv ${P.lv}  ${CLASSES[P.cls].name}`, tx, y + 30, '#d8c8e8', 18);
-  txt('HP', tx, y + 56, '#ff9a9a', 16); bar(tx + 34, y + 58, 150, 10, P.hp, s.hp, '#e8504a'); txt(`${P.hp}/${s.hp}`, tx + 196, y + 53, '#fff', 16);
-  txt('MP', tx, y + 76, '#9ab8ff', 16); bar(tx + 34, y + 78, 150, 10, P.mp, s.mp, '#4a8af0'); txt(`${P.mp}/${s.mp}`, tx + 196, y + 73, '#fff', 16);
+  nine('panel', x, y, 48, 48); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), x + 8, y + 8, 32, 32);
+  txt(P.name, x + 60, y, UI.accent, 24); txt(`Lv ${P.lv} · ${CLASSES[P.cls].name}`, x + 60, y + 30, UI.text, 20);
+  [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6']].forEach(([k, v, m, col], i) => {
+    const yy = y + 64 + i * 24; txt(k, x, yy - 4, UI.dim, 20);
+    gauge(x + 40, yy + 2, 236, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, x + 384, yy, UI.text, { align: 'right' });
+  });
 }
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
@@ -3687,10 +3726,10 @@ function makeMainMenu() {
       opts.forEach((o, i) => txt(o, W - 150, 32 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
       cursorArrow(W - 180, 36 + this.i * 34);
       win(16, 16, 420, 150);
-      drawHeroCard(34, 34, true);
+      drawHeroCard(32, 32);
       win(16, 172, 420, 80);
-      txt(`골드  ${P.gold} G`, 36, 186, '#ffd34d', 18); txt(`플레이 ${fmtTime(P.time)}`, 416, 186, '#c8b8d8', 18, 'right');
-      txt(`스킬 포인트 ${P.sp}`, 36, 214, P.sp ? '#ffb02e' : '#c8b8d8', 18); txt(World.m ? World.m.name : '', 416, 214, '#c8b8d8', 18, 'right');
+      txt(`골드 ${P.gold} G`, 32, 184, UI.accent, 20); txt(`플레이 ${fmtTime(P.time)}`, 420, 184, UI.dim, 20, 'right');
+      txt(`스킬 포인트 ${P.sp}`, 32, 212, P.sp ? UI.accent : UI.dim, 20); txt(World.m ? World.m.name : '', 420, 212, UI.dim, 20, 'right');
       if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt('!', W - 40, 32 + 34, '#ffb02e', 20);
       // skill bar with a tooltip for the slot picked by ←/→
       win(16, H - 80, 184, 64);
@@ -3708,14 +3747,26 @@ function makeStatus() {
     draw() {
       const s = stats(), c = CLASSES[P.cls];
       win(16, 16, W - 32, H - 32);
-      drawHeroCard(40, 40, true);
-      txt('다음 레벨까지', 340, 46, '#c8b8d8', 16); bar(340, 72, 250, 10, P.exp, expNext(P.lv), '#ffd34d'); txt(`${P.exp} / ${expNext(P.lv)}`, 590, 88, '#fff', 16, 'right');
-      txt(`스킬 포인트 ${P.sp}   골드 ${P.gold}`, 340, 112, '#ffb02e', 16);
+      // figure: the full sprite idling on a plinth, face portrait on its corner
+      nine('dim', 32, 32, 112, 124); pxRect(52, 140, 72, 4, UI.ink);
+      drawHeroSprite({ x: 88 - 11, y: 144 - 64, w: 22, h: 64, face: 1 }, 0, 0, heroLook(), { frame: Math.floor(gameTime * 4) % 4 });
+      nine('panel', 112, 120, 40, 40); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), 116, 124, 32, 32);
+      txt(P.name, 168, 30, UI.accent, 24); txt(`Lv ${P.lv} · ${c.name}`, 168, 62, UI.text, 20);
+      txt(`SP ${P.sp} · ${P.gold} G`, W - 32, 34, P.sp ? UI.accent : UI.dim, 20, 'right');
+      [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6'], ['EXP', P.exp, expNext(P.lv), '#ffa630']].forEach(([k, v, m, col], i) => {
+        const yy = 96 + i * 22; mini(k, 168, yy + 2, UI.dim);
+        gauge(208, yy + 2, 276, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, W - 32, yy, UI.text, { align: 'right' });
+      });
+      ctx.fillStyle = '#342a48'; ctx.fillRect(32, 172, W - 64, 2);
       const rows = [['공격', s.atk], ['마력', s.mag], ['방어', s.def], ['마법방어', s.res], ['속도', s.spd], ['행운', s.luk], ['치명타', Math.round(s.crit * 100) + '%'], ['치명 피해', Math.round(s.critDmg * 100) + '%']];
-      rows.forEach(([k, v], i) => { const x = 50 + (i % 2) * 280, y = 160 + Math.floor(i / 2) * 32; txt(k, x, y, '#d8c8e8', 18); txt(String(v), x + 220, y, '#fff', 18, 'right'); });
-      txt('장비', 50, 300, '#ffb02e', 18);
-      [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => { txt(k, 50, 328 + i * 26, '#c8b8d8', 16); txt(e ? EQUIP[e].name : '-', 130, 328 + i * 26, '#fff', 16); txt(e ? equipDesc(e) : '', 590, 328 + i * 26, '#a898b8', 14, 'right'); });
-      wrap(c.desc, 560, 16).forEach((l, i) => txt(l, 50, 412 + i * 20, '#b8a8c8', 16));
+      rows.forEach(([k, v], i) => { const x = 32 + (i % 2) * 296, y = 182 + Math.floor(i / 2) * 28; txt(k, x, y, UI.dim, 20); txt(String(v), x + 256, y, UI.text, 20, 'right'); });
+      ctx.fillStyle = '#342a48'; ctx.fillRect(32, 300, W - 64, 2);
+      txt('장비', 32, 308, UI.accent, 20);
+      [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
+        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); txt(e ? EQUIP[e].name : '—', 112, y, UI.text, 20);
+        if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
+      });
+      wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
     }
   };
 }
