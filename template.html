@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>잿불의 계승자</title>
-<meta name="claude:search" content="도트 그래픽 횡스크롤 액션 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 불씨를 되찾으러 평원·숲·광산·설원을 달리고 뛰며 실시간으로 불꽃 마법을 쏘아 싸운다. 고딕풍 픽셀아트 배경과 보스전, 스킬 트리와 전직이 있는 메트로배니아 풍 플랫포머.">
+<meta name="claude:search" content="도트 그래픽 횡스크롤 액션 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 불씨를 되찾으러 평원·숲·광산·설원을 달리고 뛰며 실시간으로 불꽃 마법을 쏘아 싸운다. 고딕풍 픽셀아트 배경과 보스전, 갈림길과 택1이 있는 스킬 트리, 고유 효과와 무기 기술이 붙은 무기가 있는 메트로배니아 풍 플랫포머.">
 <style>
 @font-face{font-family:Galmuri11;font-weight:400;font-display:swap;src:url('fonts/Galmuri11.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2') format('woff2')}
 @font-face{font-family:Galmuri11;font-weight:700;font-display:swap;src:url('fonts/Galmuri11-Bold.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2') format('woff2')}
 @font-face{font-family:Galmuri9;font-weight:400;font-display:swap;src:url('fonts/Galmuri9.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri9.woff2') format('woff2')}
-:root{color-scheme:dark;--bg:#140a0e;--ink:#f2e2d2;--ember:#ffb02e;--deep:#2a1016}
+:root{color-scheme:dark;--bg:#0d0a14;--panel:#1e1830;--frame:#9a90aa;--ink:#fffaf0;--ember:#ffa630}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at 50% 110%,#5a1c10 0%,#2a0e12 35%,var(--bg) 70%);color:var(--ink);font:16px/1.5 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #wrap{max-width:1040px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%}
 header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:center}
-h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:3px 3px 0 #4a0e06}
-header span{color:#c8a890;font-size:14px}
-#screen{position:relative;width:100%;max-width:min(984px,calc((100vh - 120px) * 4 / 3));padding:8px;background:#0b0610;border:4px solid #e8a44a;box-shadow:0 0 0 4px #6a3418,0 0 60px rgba(255,120,40,.25)}
+h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:2px 2px 0 #5a1424}
+header span{color:var(--frame);font-size:14px}
+#screen{position:relative;width:100%;max-width:min(984px,calc((100vh - 120px) * 4 / 3));padding:8px;background:var(--bg);border:4px solid var(--frame);box-shadow:0 0 0 4px var(--panel)}
 canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
 #pad{display:none;width:100%;max-width:560px;justify-content:space-between;align-items:center;padding:4px 8px;gap:12px}
 #dpad{position:relative;width:150px;height:150px;flex:none;touch-action:none}
-#dpad i{position:absolute;background:#3a2030;border:3px solid #e8a44a;box-shadow:0 4px 0 #6a3418}
+#dpad i{position:absolute;background:var(--panel);border:4px solid var(--frame);box-shadow:0 4px 0 var(--bg)}
 #dpad .h{left:0;top:50px;width:150px;height:50px}#dpad .v{left:50px;top:0;width:50px;height:150px}
 #dpad b{position:absolute;width:0;height:0;border:10px solid transparent;pointer-events:none}
-#dpad .u{left:65px;top:8px;border-bottom-color:#ffd08a}#dpad .d{left:65px;bottom:8px;border-top-color:#ffd08a}
-#dpad .l{top:65px;left:8px;border-right-color:#ffd08a}#dpad .r{top:65px;right:8px;border-left-color:#ffd08a}
+#dpad .u{left:65px;top:8px;border-bottom-color:var(--ember)}#dpad .d{left:65px;bottom:8px;border-top-color:var(--ember)}
+#dpad .l{top:65px;left:8px;border-right-color:var(--ember)}#dpad .r{top:65px;right:8px;border-left-color:var(--ember)}
 #dpad[data-d=up] .u,#dpad[data-d=down] .d,#dpad[data-d=left] .l,#dpad[data-d=right] .r{filter:brightness(1.6)}
 .btns{display:grid;grid-template-columns:repeat(4,52px);gap:8px;align-items:center;justify-items:center}
-.btns button{font:inherit;font-size:13px;line-height:1.1;width:52px;height:52px;border-radius:50%;border:3px solid #e8a44a;background:#3a2030;color:#fff3d8;box-shadow:0 4px 0 #3a0e06;touch-action:none;padding:0}
-.btns button.big{width:68px;height:68px;font-size:15px;background:#7a2a18;grid-column:span 2}
-.btns button.sm{width:46px;height:40px;border-radius:12px;font-size:12px;background:#2a1a2a}
-.btns button.on{transform:translateY(3px);box-shadow:0 1px 0 #3a0e06;filter:brightness(1.3)}
+.btns button{font:inherit;font-size:13px;line-height:1.1;width:52px;height:52px;border-radius:0;border:4px solid var(--frame);background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--bg);touch-action:none;padding:0}
+.btns button.big{width:68px;height:68px;font-size:15px;background:#5a1424;border-color:var(--ember);grid-column:span 2}
+.btns button.sm{width:46px;height:40px;font-size:12px;background:var(--bg)}
+.btns button.on{transform:translateY(4px);box-shadow:none;background:#342a48}
 .btns button:focus-visible{outline:3px solid #fff}
-.help{margin:0;color:#a88a80;font-size:13px;text-align:center;max-width:70ch}
-.help kbd{font:inherit;color:#ffd08a;background:#2a1418;border:1px solid #6a3418;padding:0 5px}
+.help{margin:0;color:var(--frame);font-size:13px;text-align:center;max-width:70ch}
+.help kbd{font:inherit;color:var(--ember);background:var(--panel);border:2px solid #4e4264;padding:0 5px}
 @media (hover:none),(pointer:coarse),(max-width:700px){#pad{display:flex}.help.k{display:none}}
 @media (max-width:700px){h1{font-size:26px}header span{display:none}#wrap{padding:8px 6px}#screen{padding:4px;border-width:3px}}
 @media (max-width:440px){#pad{gap:8px;padding:4px 2px}.btns{grid-template-columns:repeat(4,44px);gap:6px}.btns button{width:44px;height:44px;font-size:12px}.btns button.big{width:60px;height:60px;font-size:13px}.btns button.sm{width:42px;height:36px;font-size:11px}}
@@ -53,7 +53,8 @@ canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:p
     <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="ws" aria-label="무기 기술">무기</button>
   </div>
 </div>
-<p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
+<p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>E</kbd> 무기 기술 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
+<p class="help k">게임패드: A 공격 · B 점프 · X Y LB RB 스킬 · LT 무기 기술 · RT 물약 · Start 메뉴</p>
 <p class="help">진행 상황은 메뉴의 「저장」으로 이 브라우저에 기록됩니다.</p>
 </div>
 <script>

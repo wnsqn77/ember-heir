@@ -60,7 +60,26 @@ function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
 addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
 addEventListener('keyup', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); releaseKey(a); } });
 addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; });
+// Gamepad (standard mapping): polled once a frame, edges turned into the same actions as the keyboard
+const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
+const padPrev = {};
+function padPoll() {
+  const gps = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;
+  for (const g of gps) if (g && g.connected) { gp = g; break; }
+  if (!gp) return;
+  const now = {};
+  for (const b in PADMAP) now['b' + b] = !!(gp.buttons[b] && gp.buttons[b].pressed);
+  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  now.axL = ax < -0.5; now.axR = ax > 0.5; now.axU = ay < -0.6; now.axD = ay > 0.6;
+  const act = { axL: ['left'], axR: ['right'], axU: ['up'], axD: ['down'] };
+  for (const k in now) {
+    const a = k[0] === 'b' ? PADMAP[k.slice(1)] : act[k];
+    if (now[k] && !padPrev[k]) pressKey(a); else if (!now[k] && padPrev[k]) releaseKey(a);
+    padPrev[k] = now[k];
+  }
+}
 function inputUpdate(dt) {
+  padPoll();
   Input.pressed = Input.q; Input.q = {};
   Input.navs = {};
   for (const d of ['up', 'down', 'left', 'right']) {
@@ -205,7 +224,7 @@ function nine(v, x, y, w, h) {
 }
 function win(x, y, w, h, o = {}) {
   x = R4(x); y = R4(y); w = R4(w); h = R4(h);
-  nine(o.v || (o.border && o.border !== '#8a5a3a' ? 'sel' : o.border ? 'dim' : 'panel'), x, y, w, h);
+  nine(o.v || (o.border === 'sel' || o.border === 'dim' ? o.border : o.border && o.border !== '#8a5a3a' ? 'sel' : o.border ? 'dim' : 'panel'), x, y, w, h);
 }
 function bar(x, y, w, h, v, max, col, bg = '#2a1a2a') {
   x = Math.round(x); y = Math.round(y);

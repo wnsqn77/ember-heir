@@ -29,27 +29,28 @@ const TitleMode = {
     for (let x = 0; x < W; x += 4) { const h = 360 + Math.sin(x * 0.02 + 2) * 24; ctx.fillRect(x, h, 4, H - h); }
     // brazier + flame
     const cx = W / 2, by = 372;
-    ctx.fillStyle = '#3a3a46'; ctx.fillRect(cx - 20, by, 40, 60); ctx.fillStyle = '#8a7a5a'; ctx.fillRect(cx - 44, by - 10, 88, 16); ctx.fillStyle = '#c8b88a'; ctx.fillRect(cx - 44, by - 10, 88, 4);
-    const gl = ctx.createRadialGradient(cx, by - 60, 0, cx, by - 60, 220); gl.addColorStop(0, 'rgba(255,150,60,0.35)'); gl.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#342a48'; ctx.fillRect(cx - 20, by, 40, 60); ctx.fillStyle = '#94663e'; ctx.fillRect(cx - 44, by - 10, 88, 16); ctx.fillStyle = '#e6c48e'; ctx.fillRect(cx - 44, by - 10, 88, 4);
+    for (const [r, a] of [[200, 0.08], [140, 0.1], [84, 0.12]]) { ctx.globalAlpha = a; pxDisc(cx, by - 60, r, '#ef6a3a'); } ctx.globalAlpha = 1; // stepped glow, no gradient
     for (let k = 0; k < 6; k++) emit(cx + rnd(-30, 30), by - 10, 1, { ang: -Math.PI / 2, spread: 0.25, smin: 80, smax: 200, lmax: 0.9, size: 12, grav: -20, layer: 4 });
     if (Math.random() < 0.3) emit(rnd(0, W), H, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 70, lmin: 3, lmax: 6, size: 4, grav: 0, drag: 1, layer: 4 });
     partsDraw(4);
     // title
     const ty = 70 + Math.sin(this.t * 1.5) * 3;
-    setFont(52, true);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillStyle = '#3a0a04'; for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4], [4, 4]]) ctx.fillText('잿불의 계승자', cx + dx, ty + dy);
-    const tg = ctx.createLinearGradient(0, ty, 0, ty + 56); tg.addColorStop(0, '#fff3b0'); tg.addColorStop(0.5, '#ffb02e'); tg.addColorStop(1, '#e8401c');
-    ctx.fillStyle = tg; ctx.fillText('잿불의 계승자', cx, ty);
-    txt('꺼진 성화와 세 개의 불씨', cx, ty + 70, '#e8c8a8', 18, 'center');
-    if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 누르거나 화면을 눌러 시작', cx, 300, '#fff', 20, 'center'); }
+    setFont(48, true);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const tyy = R2(ty);
+    ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4], [4, 4], [4, 6], [0, 6]]) ctx.fillText('잿불의 계승자', cx + dx, tyy + dy);
+    ctx.fillStyle = '#c63a34'; ctx.fillText('잿불의 계승자', cx, tyy + 2); // two flat bands instead of a gradient
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, tyy + 26); ctx.clip(); ctx.fillStyle = UI.accent; ctx.fillText('잿불의 계승자', cx, tyy); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, tyy + 26, W, 40); ctx.clip(); ctx.fillStyle = '#ef6a3a'; ctx.fillText('잿불의 계승자', cx, tyy); ctx.restore();
+    ctx.textAlign = 'left';
+    txt('꺼진 성화와 세 개의 불씨', cx, ty + 68, '#e6c48e', 20, 'center');
+    if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 눌러 시작', cx, 300, UI.text, 20, 'center'); }
     else {
       const o = this.opts();
-      win(cx - 130, 196, 260, o.length * 36 + 24);
-      o.forEach((s, i) => txt(s, cx - 80, 210 + i * 36, i === this.i ? '#ffe066' : '#fff', 20));
-      cursorArrow(cx - 110, 214 + this.i * 36);
+      win(cx - 120, 196, 240, o.length * 36 + 20);
+      o.forEach((s, i) => { const y = 206 + i * 36; selRow(cx - 112, y - 2, 224, 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
-    txt('Z/Enter 결정 · X/Esc 취소 · 방향키 이동', cx, H - 26, '#7a5a5a', 14, 'center');
+    txt('Z 결정 · X 취소 · 방향키 이동', cx, H - 30, '#6e6284', 20, 'center');
   }
 };
 

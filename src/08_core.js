@@ -63,11 +63,10 @@ function choose(opts, o = {}) {
         else if (pr('cancel') && o.cancel != null) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); r(o.cancel); }
       },
       draw() {
-        const w = Math.max(...opts.map(s => txtW(s, 20))) + 70, h = opts.length * 34 + 24;
+        const w = R4(Math.max(...opts.map(s => txtW(s, 20))) + 60), h = opts.length * 34 + 20;
         const x = W - w - 16, y = H - 156 - h;
         win(x, y, w, h);
-        opts.forEach((s, i) => txt(s, x + 46, y + 14 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
-        cursorArrow(x + 18, y + 18 + this.i * 34);
+        opts.forEach((s, i) => { const yy = y + 12 + i * 34; selRow(x + 8, yy - 4, w - 16, 32, i === this.i); txt(s, x + 28 + (i === this.i ? 4 : 0), yy + 2, i === this.i ? UI.accent : UI.text, 20); });
       }
     };
     Game.push(m);

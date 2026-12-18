@@ -9,6 +9,12 @@ function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbe
     gauge(x + 40, yy + 2, 236, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, x + 384, yy, UI.text, { align: 'right' });
   });
 }
+function selRow(x, y, w, h, on) { if (!on) return; ctx.fillStyle = '#342a48'; ctx.fillRect(x, y, w, h); ctx.fillStyle = UI.accent; ctx.fillRect(x, y, 4, h); }
+const ITEM_GLYPH = { heal: ['potion', '#c63a34'], mp: ['potion', '#4a7eb6'], full: ['potion', '#ffe070'], cure: ['drop', '#8cae52'], bomb: ['flame', '#ef6a3a'], heat: ['flame', '#ffa630'], warp: ['star', '#82b6e2'], forget: ['potion', '#8a6aa0'], none: ['star', '#bf9058'] };
+function drawItemGlyph(id, x, y) {
+  const it = ITEMS[id], [ic, col] = ITEM_GLYPH[it.kind] || ITEM_GLYPH.none;
+  if (ic === 'potion') drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x, y); else if (ic === 'flame') drawPixIcon('flame', [UI.ink, col, '#ffe070'], x, y); else drawPixIcon(ic, [col], x, y);
+}
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
   const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '저장', '설정', '닫기'];
@@ -34,21 +40,20 @@ function makeMainMenu() {
       }
     },
     draw() {
-      win(W - 196, 16, 180, opts.length * 34 + 28);
-      opts.forEach((o, i) => txt(o, W - 150, 32 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
-      cursorArrow(W - 180, 36 + this.i * 34);
+      win(W - 196, 16, 180, opts.length * 34 + 24);
+      opts.forEach((o, i) => { const y = 28 + i * 34; selRow(W - 188, y - 4, 164, 32, i === this.i); txt(o, W - 168 + (i === this.i ? 4 : 0), y + 2, i === this.i ? UI.accent : UI.text, 20); });
       win(16, 16, 420, 150);
       drawHeroCard(32, 32);
       win(16, 172, 420, 80);
       txt(`골드 ${P.gold} G`, 32, 184, UI.accent, 20); txt(`플레이 ${fmtTime(P.time)}`, 420, 184, UI.dim, 20, 'right');
       txt(`스킬 포인트 ${P.sp}`, 32, 212, P.sp ? UI.accent : UI.dim, 20); txt(World.m ? World.m.name : '', 420, 212, UI.dim, 20, 'right');
-      if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt('!', W - 40, 32 + 34, '#ffb02e', 20);
+      if (P.sp > 0 && Math.floor(gameTime * 2) % 2) pxStar(W - 44, 30 + 34 + 12, 4, UI.accent); // unspent SP: blinking glint on 스킬 트리
       // skill bar with a tooltip for the slot picked by ←/→
       win(16, H - 80, 184, 64);
       for (let k = 0; k < 4; k++) drawSkillSlot(k, 28 + k * 40, H - 66, { sel: k === this.s });
       const id = P.keys[this.s];
       if (id) drawSkillTip(id, W - 16, H - 16, 408, 3);
-      else { win(216, H - 80, W - 232, 64); txt('빈 칸 — 스킬 트리에서 익힌 기술을 걸 수 있다', 232, H - 60, UI.dim, 20); }
+      else { win(216, H - 80, W - 232, 64); txt('빈 칸 — 스킬 트리에서 기술을 건다', 232, H - 60, UI.dim, 20); }
       txt('←→', 108, H - 104, UI.dim, 20, 'center');
     }
   };
@@ -75,7 +80,7 @@ function makeStatus() {
       ctx.fillStyle = '#342a48'; ctx.fillRect(32, 300, W - 64, 2);
       txt('장비', 32, 308, UI.accent, 20);
       [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
-        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); txt(e ? EQUIP[e].name : '—', 112, y, UI.text, 20);
+        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? EQUIP[e].name : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
         if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
       });
       wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
@@ -229,15 +234,22 @@ function makeItems() {
     },
     draw() {
       const L = this.list();
-      win(16, 16, W - 32, H - 32);
-      txt('아이템', 40, 32, '#ffb02e', 20);
-      txt(`${P.gold} G`, W - 40, 32, '#ffd34d', 18, 'right');
-      if (!L.length) { txt('가방이 비어 있다.', W / 2, 200, '#a898b8', 20, 'center'); return; }
-      const rows = 10, top = Math.max(0, Math.min(this.i - 5, L.length - rows));
-      L.slice(top, top + rows).forEach((id, j) => { const i = top + j; const it = ITEMS[id]; const y = 70 + j * 30; txt(it.name, 70, y, i === this.i ? '#ffe066' : it.fd ? '#fff' : '#a898b8', 18); txt(`×${P.inv[id]}`, W - 50, y, '#c8b8d8', 18, 'right'); });
-      cursorArrow(42, 72 + (this.i - top) * 30);
-      win(28, H - 112, W - 56, 84);
-      wrap(ITEMS[L[this.i]].desc, W - 100, 18).forEach((l, k) => txt(l, 48, H - 96 + k * 24, '#d8c8e8', 18));
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('아이템', 32, 26, UI.accent, 24); txt(`${P.gold} G`, W - 32, 28, '#ffe070', 20, 'right');
+      win(16, 68, 312, 396);
+      if (!L.length) { txt('가방이 비어 있다', 172, 220, UI.dim, 20, 'center'); win(336, 68, 288, 396); return; }
+      const rows = 12, top = Math.max(0, Math.min(this.i - 6, L.length - rows));
+      L.slice(top, top + rows).forEach((id, j) => {
+        const i = top + j, it = ITEMS[id], y = 80 + j * 30;
+        selRow(24, y - 4, 296, 30, i === this.i); drawItemGlyph(id, 36, y);
+        txt(it.name, 60, y, i === this.i ? UI.accent : it.fd ? UI.text : UI.dim, 20); mini(`x${P.inv[id]}`, 312, y + 6, UI.dim, { align: 'right' });
+      });
+      if (top > 0) pxRect(168, 72, 8, 2, UI.dim); if (top + rows < L.length) pxRect(168, 456, 8, 2, UI.dim);
+      const it = ITEMS[L[this.i]];
+      win(336, 68, 288, 396); txt(it.name, 352, 80, UI.accent, 24);
+      txt(it.fd ? (it.bt ? '필드 · 전투' : '필드 전용') : it.bt ? '전투 전용' : '팔 수 있음', 352, 110, UI.dim, 20);
+      wrap(it.desc, 256, 20).slice(0, 10).forEach((l, k) => txt(l, 352, 144 + k * 24, UI.text, 20));
+      if (it.fd) txt('Z 사용', 608, 436, UI.dim, 20, 'right');
     }
   };
 }
@@ -392,36 +404,48 @@ function makeQuests() {
   return {
     update() { if (pr('cancel') || pr('ok') || pr('menu')) { consume('cancel'); consume('ok'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); } },
     draw() {
-      win(16, 16, W - 32, H - 32);
-      txt('퀘스트', 40, 32, '#ffb02e', 20);
-      let y = 70;
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('모험 일지', 32, 26, UI.accent, 24);
+      win(16, 68, W - 32, 324);
+      let y = 80;
       for (const [t, d, done] of questList()) {
-        txt(t, 48, y, done ? '#7a6a8a' : '#ffe0a0', 18); y += 26;
-        for (const l of wrap(d, W - 120, 16)) { txt(l, 64, y, done ? '#6a5a7a' : '#d8c8e8', 16); y += 22; }
+        const L = wrap(d, W - 96, 20); if (y + 24 + Math.min(3, L.length) * 22 > 384) break;
+        drawPixIcon(done ? 'plus' : 'star', [done ? '#4e4264' : UI.accent], 32, y + 4);
+        txt(t, 52, y, done ? '#4e4264' : UI.accent, 20); y += 26;
+        for (const l of L.slice(0, 3)) { txt(l, 52, y, done ? '#4e4264' : UI.text, 20); y += 22; }
         y += 10;
       }
-      const em = ['ember1', 'ember2', 'ember3'].filter(f => P.flags[f]).length;
-      txt('불씨', 48, H - 70, '#ffb02e', 18);
-      ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 110 + i * 100, H - 80, 28, 32); ctx.globalAlpha = 1; txt(n, 144 + i * 100, H - 70, has ? '#fff' : '#5a4a6a', 16); });
+      // embers carried
+      win(16, 400, W - 32, 64);
+      txt('불씨', 32, 420, UI.dim, 20);
+      ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 100 + i * 120, 412, 28, 32); ctx.globalAlpha = 1; txt(n, 134 + i * 120, 420, has ? UI.text : '#4e4264', 20); });
     }
   };
 }
 function makeSettings() {
+  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
   return {
     i: 0,
     update() {
       if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
       if (nav('up') || nav('down')) { this.i = 1 - this.i; Snd.sfx('cur'); }
-      if (pr('ok')) { consume('ok'); if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); } else { Game.pop(this); Snd.sfx('ok'); } }
+      if (pr('ok')) { consume('ok'); if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); this.popT = gameTime; } else { Game.pop(this); Snd.sfx('ok'); } }
     },
     draw() {
-      win(16, 16, W - 32, H - 32);
-      txt('설정', 40, 32, '#ffb02e', 20);
-      txt(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`, 80, 80, this.i === 0 ? '#ffe066' : '#fff', 20);
-      txt('돌아가기', 80, 116, this.i === 1 ? '#ffe066' : '#fff', 20);
-      cursorArrow(52, 84 + this.i * 36);
-      const help = ['조작법', '← → : 이동   ↑ : 대화 · 문 · 조사   ↓+점프 : 발판 내려가기', 'Z : 공격 (불꽃탄) · 결정      X · Space : 점프', 'A S D F : 스킬 (스킬 트리에서 A~F로 배치)', 'Q : 회복 물약   W : 마나 물약   C · Esc : 메뉴', '사다리 앞에서 ↑↓ : 오르내리기', '', '열기: 화염 스킬을 쓰거나 피해를 입으면 차오른다.', '열기가 가득하면 강력한 기술의 연료가 된다.', '모닥불 · 화로 앞에서 ↑ : 회복하고 기록하기'];
-      help.forEach((l, i) => txt(l, 60, 176 + i * 26, i === 0 ? '#ffb02e' : '#d8c8e8', 16));
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('설정', 32, 26, UI.accent, 24);
+      win(16, 68, 240, 100);
+      [[`소리`, Snd.on ? '켜짐' : '꺼짐'], ['돌아가기', '']].forEach(([k, v], i) => {
+        const y = 80 + i * 40; selRow(24, y - 4, 224, 36, i === this.i);
+        txt(k, 40, y + 4, i === this.i ? UI.accent : UI.text, 20);
+        if (v) { const pop = this.popT && gameTime - this.popT < 0.15; txt(v, 236, y + 4 - (pop ? 2 : 0), Snd.on ? '#8cae52' : UI.dim, 20, 'right'); }
+      });
+      win(16, 176, 240, 288);
+      txt('알아 두기', 32, 188, UI.dim, 20);
+      ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 220 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
+      win(264, 68, W - 280, 396);
+      txt('조작', 280, 80, UI.dim, 20);
+      KEYS.forEach(([k, v], i) => { const y = 114 + i * 36; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
     }
   };
 }

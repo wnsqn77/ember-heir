@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>잿불의 계승자</title>
-<meta name="claude:search" content="도트 그래픽 횡스크롤 액션 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 불씨를 되찾으러 평원·숲·광산·설원을 달리고 뛰며 실시간으로 불꽃 마법을 쏘아 싸운다. 고딕풍 픽셀아트 배경과 보스전, 스킬 트리와 전직이 있는 메트로배니아 풍 플랫포머.">
+<meta name="claude:search" content="도트 그래픽 횡스크롤 액션 RPG 게임. 견습 불마법사 리안이 꺼진 성화의 불씨를 되찾으러 평원·숲·광산·설원을 달리고 뛰며 실시간으로 불꽃 마법을 쏘아 싸운다. 고딕풍 픽셀아트 배경과 보스전, 갈림길과 택1이 있는 스킬 트리, 고유 효과와 무기 기술이 붙은 무기가 있는 메트로배니아 풍 플랫포머.">
 <style>
 @font-face{font-family:Galmuri11;font-weight:400;font-display:swap;src:url('fonts/Galmuri11.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2') format('woff2')}
 @font-face{font-family:Galmuri11;font-weight:700;font-display:swap;src:url('fonts/Galmuri11-Bold.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2') format('woff2')}
 @font-face{font-family:Galmuri9;font-weight:400;font-display:swap;src:url('fonts/Galmuri9.woff2') format('woff2'),url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri9.woff2') format('woff2')}
-:root{color-scheme:dark;--bg:#140a0e;--ink:#f2e2d2;--ember:#ffb02e;--deep:#2a1016}
+:root{color-scheme:dark;--bg:#0d0a14;--panel:#1e1830;--frame:#9a90aa;--ink:#fffaf0;--ember:#ffa630}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at 50% 110%,#5a1c10 0%,#2a0e12 35%,var(--bg) 70%);color:var(--ink);font:16px/1.5 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #wrap{max-width:1040px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%}
 header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:center}
-h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:3px 3px 0 #4a0e06}
-header span{color:#c8a890;font-size:14px}
-#screen{position:relative;width:100%;max-width:min(984px,calc((100vh - 120px) * 4 / 3));padding:8px;background:#0b0610;border:4px solid #e8a44a;box-shadow:0 0 0 4px #6a3418,0 0 60px rgba(255,120,40,.25)}
+h1{margin:0;font-size:32px;line-height:1.05;color:var(--ember);text-shadow:2px 2px 0 #5a1424}
+header span{color:var(--frame);font-size:14px}
+#screen{position:relative;width:100%;max-width:min(984px,calc((100vh - 120px) * 4 / 3));padding:8px;background:var(--bg);border:4px solid var(--frame);box-shadow:0 0 0 4px var(--panel)}
 canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
 #pad{display:none;width:100%;max-width:560px;justify-content:space-between;align-items:center;padding:4px 8px;gap:12px}
 #dpad{position:relative;width:150px;height:150px;flex:none;touch-action:none}
-#dpad i{position:absolute;background:#3a2030;border:3px solid #e8a44a;box-shadow:0 4px 0 #6a3418}
+#dpad i{position:absolute;background:var(--panel);border:4px solid var(--frame);box-shadow:0 4px 0 var(--bg)}
 #dpad .h{left:0;top:50px;width:150px;height:50px}#dpad .v{left:50px;top:0;width:50px;height:150px}
 #dpad b{position:absolute;width:0;height:0;border:10px solid transparent;pointer-events:none}
-#dpad .u{left:65px;top:8px;border-bottom-color:#ffd08a}#dpad .d{left:65px;bottom:8px;border-top-color:#ffd08a}
-#dpad .l{top:65px;left:8px;border-right-color:#ffd08a}#dpad .r{top:65px;right:8px;border-left-color:#ffd08a}
+#dpad .u{left:65px;top:8px;border-bottom-color:var(--ember)}#dpad .d{left:65px;bottom:8px;border-top-color:var(--ember)}
+#dpad .l{top:65px;left:8px;border-right-color:var(--ember)}#dpad .r{top:65px;right:8px;border-left-color:var(--ember)}
 #dpad[data-d=up] .u,#dpad[data-d=down] .d,#dpad[data-d=left] .l,#dpad[data-d=right] .r{filter:brightness(1.6)}
 .btns{display:grid;grid-template-columns:repeat(4,52px);gap:8px;align-items:center;justify-items:center}
-.btns button{font:inherit;font-size:13px;line-height:1.1;width:52px;height:52px;border-radius:50%;border:3px solid #e8a44a;background:#3a2030;color:#fff3d8;box-shadow:0 4px 0 #3a0e06;touch-action:none;padding:0}
-.btns button.big{width:68px;height:68px;font-size:15px;background:#7a2a18;grid-column:span 2}
-.btns button.sm{width:46px;height:40px;border-radius:12px;font-size:12px;background:#2a1a2a}
-.btns button.on{transform:translateY(3px);box-shadow:0 1px 0 #3a0e06;filter:brightness(1.3)}
+.btns button{font:inherit;font-size:13px;line-height:1.1;width:52px;height:52px;border-radius:0;border:4px solid var(--frame);background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--bg);touch-action:none;padding:0}
+.btns button.big{width:68px;height:68px;font-size:15px;background:#5a1424;border-color:var(--ember);grid-column:span 2}
+.btns button.sm{width:46px;height:40px;font-size:12px;background:var(--bg)}
+.btns button.on{transform:translateY(4px);box-shadow:none;background:#342a48}
 .btns button:focus-visible{outline:3px solid #fff}
-.help{margin:0;color:#a88a80;font-size:13px;text-align:center;max-width:70ch}
-.help kbd{font:inherit;color:#ffd08a;background:#2a1418;border:1px solid #6a3418;padding:0 5px}
+.help{margin:0;color:var(--frame);font-size:13px;text-align:center;max-width:70ch}
+.help kbd{font:inherit;color:var(--ember);background:var(--panel);border:2px solid #4e4264;padding:0 5px}
 @media (hover:none),(pointer:coarse),(max-width:700px){#pad{display:flex}.help.k{display:none}}
 @media (max-width:700px){h1{font-size:26px}header span{display:none}#wrap{padding:8px 6px}#screen{padding:4px;border-width:3px}}
 @media (max-width:440px){#pad{gap:8px;padding:4px 2px}.btns{grid-template-columns:repeat(4,44px);gap:6px}.btns button{width:44px;height:44px;font-size:12px}.btns button.big{width:60px;height:60px;font-size:13px}.btns button.sm{width:42px;height:36px;font-size:11px}}
@@ -53,7 +53,8 @@ canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:p
     <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="ws" aria-label="무기 기술">무기</button>
   </div>
 </div>
-<p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
+<p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>E</kbd> 무기 기술 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
+<p class="help k">게임패드: A 공격 · B 점프 · X Y LB RB 스킬 · LT 무기 기술 · RT 물약 · Start 메뉴</p>
 <p class="help">진행 상황은 메뉴의 「저장」으로 이 브라우저에 기록됩니다.</p>
 </div>
 <script>
@@ -121,7 +122,26 @@ function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
 addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
 addEventListener('keyup', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); releaseKey(a); } });
 addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; });
+// Gamepad (standard mapping): polled once a frame, edges turned into the same actions as the keyboard
+const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
+const padPrev = {};
+function padPoll() {
+  const gps = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;
+  for (const g of gps) if (g && g.connected) { gp = g; break; }
+  if (!gp) return;
+  const now = {};
+  for (const b in PADMAP) now['b' + b] = !!(gp.buttons[b] && gp.buttons[b].pressed);
+  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  now.axL = ax < -0.5; now.axR = ax > 0.5; now.axU = ay < -0.6; now.axD = ay > 0.6;
+  const act = { axL: ['left'], axR: ['right'], axU: ['up'], axD: ['down'] };
+  for (const k in now) {
+    const a = k[0] === 'b' ? PADMAP[k.slice(1)] : act[k];
+    if (now[k] && !padPrev[k]) pressKey(a); else if (!now[k] && padPrev[k]) releaseKey(a);
+    padPrev[k] = now[k];
+  }
+}
 function inputUpdate(dt) {
+  padPoll();
   Input.pressed = Input.q; Input.q = {};
   Input.navs = {};
   for (const d of ['up', 'down', 'left', 'right']) {
@@ -266,7 +286,7 @@ function nine(v, x, y, w, h) {
 }
 function win(x, y, w, h, o = {}) {
   x = R4(x); y = R4(y); w = R4(w); h = R4(h);
-  nine(o.v || (o.border && o.border !== '#8a5a3a' ? 'sel' : o.border ? 'dim' : 'panel'), x, y, w, h);
+  nine(o.v || (o.border === 'sel' || o.border === 'dim' ? o.border : o.border && o.border !== '#8a5a3a' ? 'sel' : o.border ? 'dim' : 'panel'), x, y, w, h);
 }
 function bar(x, y, w, h, v, max, col, bg = '#2a1a2a') {
   x = Math.round(x); y = Math.round(y);
@@ -3566,11 +3586,10 @@ function choose(opts, o = {}) {
         else if (pr('cancel') && o.cancel != null) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); r(o.cancel); }
       },
       draw() {
-        const w = Math.max(...opts.map(s => txtW(s, 20))) + 70, h = opts.length * 34 + 24;
+        const w = R4(Math.max(...opts.map(s => txtW(s, 20))) + 60), h = opts.length * 34 + 20;
         const x = W - w - 16, y = H - 156 - h;
         win(x, y, w, h);
-        opts.forEach((s, i) => txt(s, x + 46, y + 14 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
-        cursorArrow(x + 18, y + 18 + this.i * 34);
+        opts.forEach((s, i) => { const yy = y + 12 + i * 34; selRow(x + 8, yy - 4, w - 16, 32, i === this.i); txt(s, x + 28 + (i === this.i ? 4 : 0), yy + 2, i === this.i ? UI.accent : UI.text, 20); });
       }
     };
     Game.push(m);
@@ -3978,6 +3997,12 @@ function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbe
     gauge(x + 40, yy + 2, 236, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, x + 384, yy, UI.text, { align: 'right' });
   });
 }
+function selRow(x, y, w, h, on) { if (!on) return; ctx.fillStyle = '#342a48'; ctx.fillRect(x, y, w, h); ctx.fillStyle = UI.accent; ctx.fillRect(x, y, 4, h); }
+const ITEM_GLYPH = { heal: ['potion', '#c63a34'], mp: ['potion', '#4a7eb6'], full: ['potion', '#ffe070'], cure: ['drop', '#8cae52'], bomb: ['flame', '#ef6a3a'], heat: ['flame', '#ffa630'], warp: ['star', '#82b6e2'], forget: ['potion', '#8a6aa0'], none: ['star', '#bf9058'] };
+function drawItemGlyph(id, x, y) {
+  const it = ITEMS[id], [ic, col] = ITEM_GLYPH[it.kind] || ITEM_GLYPH.none;
+  if (ic === 'potion') drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x, y); else if (ic === 'flame') drawPixIcon('flame', [UI.ink, col, '#ffe070'], x, y); else drawPixIcon(ic, [col], x, y);
+}
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
   const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '저장', '설정', '닫기'];
@@ -4003,21 +4028,20 @@ function makeMainMenu() {
       }
     },
     draw() {
-      win(W - 196, 16, 180, opts.length * 34 + 28);
-      opts.forEach((o, i) => txt(o, W - 150, 32 + i * 34, i === this.i ? '#ffe066' : '#fff', 20));
-      cursorArrow(W - 180, 36 + this.i * 34);
+      win(W - 196, 16, 180, opts.length * 34 + 24);
+      opts.forEach((o, i) => { const y = 28 + i * 34; selRow(W - 188, y - 4, 164, 32, i === this.i); txt(o, W - 168 + (i === this.i ? 4 : 0), y + 2, i === this.i ? UI.accent : UI.text, 20); });
       win(16, 16, 420, 150);
       drawHeroCard(32, 32);
       win(16, 172, 420, 80);
       txt(`골드 ${P.gold} G`, 32, 184, UI.accent, 20); txt(`플레이 ${fmtTime(P.time)}`, 420, 184, UI.dim, 20, 'right');
       txt(`스킬 포인트 ${P.sp}`, 32, 212, P.sp ? UI.accent : UI.dim, 20); txt(World.m ? World.m.name : '', 420, 212, UI.dim, 20, 'right');
-      if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt('!', W - 40, 32 + 34, '#ffb02e', 20);
+      if (P.sp > 0 && Math.floor(gameTime * 2) % 2) pxStar(W - 44, 30 + 34 + 12, 4, UI.accent); // unspent SP: blinking glint on 스킬 트리
       // skill bar with a tooltip for the slot picked by ←/→
       win(16, H - 80, 184, 64);
       for (let k = 0; k < 4; k++) drawSkillSlot(k, 28 + k * 40, H - 66, { sel: k === this.s });
       const id = P.keys[this.s];
       if (id) drawSkillTip(id, W - 16, H - 16, 408, 3);
-      else { win(216, H - 80, W - 232, 64); txt('빈 칸 — 스킬 트리에서 익힌 기술을 걸 수 있다', 232, H - 60, UI.dim, 20); }
+      else { win(216, H - 80, W - 232, 64); txt('빈 칸 — 스킬 트리에서 기술을 건다', 232, H - 60, UI.dim, 20); }
       txt('←→', 108, H - 104, UI.dim, 20, 'center');
     }
   };
@@ -4044,7 +4068,7 @@ function makeStatus() {
       ctx.fillStyle = '#342a48'; ctx.fillRect(32, 300, W - 64, 2);
       txt('장비', 32, 308, UI.accent, 20);
       [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
-        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); txt(e ? EQUIP[e].name : '—', 112, y, UI.text, 20);
+        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? EQUIP[e].name : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
         if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
       });
       wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
@@ -4198,15 +4222,22 @@ function makeItems() {
     },
     draw() {
       const L = this.list();
-      win(16, 16, W - 32, H - 32);
-      txt('아이템', 40, 32, '#ffb02e', 20);
-      txt(`${P.gold} G`, W - 40, 32, '#ffd34d', 18, 'right');
-      if (!L.length) { txt('가방이 비어 있다.', W / 2, 200, '#a898b8', 20, 'center'); return; }
-      const rows = 10, top = Math.max(0, Math.min(this.i - 5, L.length - rows));
-      L.slice(top, top + rows).forEach((id, j) => { const i = top + j; const it = ITEMS[id]; const y = 70 + j * 30; txt(it.name, 70, y, i === this.i ? '#ffe066' : it.fd ? '#fff' : '#a898b8', 18); txt(`×${P.inv[id]}`, W - 50, y, '#c8b8d8', 18, 'right'); });
-      cursorArrow(42, 72 + (this.i - top) * 30);
-      win(28, H - 112, W - 56, 84);
-      wrap(ITEMS[L[this.i]].desc, W - 100, 18).forEach((l, k) => txt(l, 48, H - 96 + k * 24, '#d8c8e8', 18));
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('아이템', 32, 26, UI.accent, 24); txt(`${P.gold} G`, W - 32, 28, '#ffe070', 20, 'right');
+      win(16, 68, 312, 396);
+      if (!L.length) { txt('가방이 비어 있다', 172, 220, UI.dim, 20, 'center'); win(336, 68, 288, 396); return; }
+      const rows = 12, top = Math.max(0, Math.min(this.i - 6, L.length - rows));
+      L.slice(top, top + rows).forEach((id, j) => {
+        const i = top + j, it = ITEMS[id], y = 80 + j * 30;
+        selRow(24, y - 4, 296, 30, i === this.i); drawItemGlyph(id, 36, y);
+        txt(it.name, 60, y, i === this.i ? UI.accent : it.fd ? UI.text : UI.dim, 20); mini(`x${P.inv[id]}`, 312, y + 6, UI.dim, { align: 'right' });
+      });
+      if (top > 0) pxRect(168, 72, 8, 2, UI.dim); if (top + rows < L.length) pxRect(168, 456, 8, 2, UI.dim);
+      const it = ITEMS[L[this.i]];
+      win(336, 68, 288, 396); txt(it.name, 352, 80, UI.accent, 24);
+      txt(it.fd ? (it.bt ? '필드 · 전투' : '필드 전용') : it.bt ? '전투 전용' : '팔 수 있음', 352, 110, UI.dim, 20);
+      wrap(it.desc, 256, 20).slice(0, 10).forEach((l, k) => txt(l, 352, 144 + k * 24, UI.text, 20));
+      if (it.fd) txt('Z 사용', 608, 436, UI.dim, 20, 'right');
     }
   };
 }
@@ -4361,36 +4392,48 @@ function makeQuests() {
   return {
     update() { if (pr('cancel') || pr('ok') || pr('menu')) { consume('cancel'); consume('ok'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); } },
     draw() {
-      win(16, 16, W - 32, H - 32);
-      txt('퀘스트', 40, 32, '#ffb02e', 20);
-      let y = 70;
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('모험 일지', 32, 26, UI.accent, 24);
+      win(16, 68, W - 32, 324);
+      let y = 80;
       for (const [t, d, done] of questList()) {
-        txt(t, 48, y, done ? '#7a6a8a' : '#ffe0a0', 18); y += 26;
-        for (const l of wrap(d, W - 120, 16)) { txt(l, 64, y, done ? '#6a5a7a' : '#d8c8e8', 16); y += 22; }
+        const L = wrap(d, W - 96, 20); if (y + 24 + Math.min(3, L.length) * 22 > 384) break;
+        drawPixIcon(done ? 'plus' : 'star', [done ? '#4e4264' : UI.accent], 32, y + 4);
+        txt(t, 52, y, done ? '#4e4264' : UI.accent, 20); y += 26;
+        for (const l of L.slice(0, 3)) { txt(l, 52, y, done ? '#4e4264' : UI.text, 20); y += 22; }
         y += 10;
       }
-      const em = ['ember1', 'ember2', 'ember3'].filter(f => P.flags[f]).length;
-      txt('불씨', 48, H - 70, '#ffb02e', 18);
-      ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 110 + i * 100, H - 80, 28, 32); ctx.globalAlpha = 1; txt(n, 144 + i * 100, H - 70, has ? '#fff' : '#5a4a6a', 16); });
+      // embers carried
+      win(16, 400, W - 32, 64);
+      txt('불씨', 32, 420, UI.dim, 20);
+      ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 100 + i * 120, 412, 28, 32); ctx.globalAlpha = 1; txt(n, 134 + i * 120, 420, has ? UI.text : '#4e4264', 20); });
     }
   };
 }
 function makeSettings() {
+  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
   return {
     i: 0,
     update() {
       if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
       if (nav('up') || nav('down')) { this.i = 1 - this.i; Snd.sfx('cur'); }
-      if (pr('ok')) { consume('ok'); if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); } else { Game.pop(this); Snd.sfx('ok'); } }
+      if (pr('ok')) { consume('ok'); if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); this.popT = gameTime; } else { Game.pop(this); Snd.sfx('ok'); } }
     },
     draw() {
-      win(16, 16, W - 32, H - 32);
-      txt('설정', 40, 32, '#ffb02e', 20);
-      txt(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`, 80, 80, this.i === 0 ? '#ffe066' : '#fff', 20);
-      txt('돌아가기', 80, 116, this.i === 1 ? '#ffe066' : '#fff', 20);
-      cursorArrow(52, 84 + this.i * 36);
-      const help = ['조작법', '← → : 이동   ↑ : 대화 · 문 · 조사   ↓+점프 : 발판 내려가기', 'Z : 공격 (불꽃탄) · 결정      X · Space : 점프', 'A S D F : 스킬 (스킬 트리에서 A~F로 배치)', 'Q : 회복 물약   W : 마나 물약   C · Esc : 메뉴', '사다리 앞에서 ↑↓ : 오르내리기', '', '열기: 화염 스킬을 쓰거나 피해를 입으면 차오른다.', '열기가 가득하면 강력한 기술의 연료가 된다.', '모닥불 · 화로 앞에서 ↑ : 회복하고 기록하기'];
-      help.forEach((l, i) => txt(l, 60, 176 + i * 26, i === 0 ? '#ffb02e' : '#d8c8e8', 16));
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('설정', 32, 26, UI.accent, 24);
+      win(16, 68, 240, 100);
+      [[`소리`, Snd.on ? '켜짐' : '꺼짐'], ['돌아가기', '']].forEach(([k, v], i) => {
+        const y = 80 + i * 40; selRow(24, y - 4, 224, 36, i === this.i);
+        txt(k, 40, y + 4, i === this.i ? UI.accent : UI.text, 20);
+        if (v) { const pop = this.popT && gameTime - this.popT < 0.15; txt(v, 236, y + 4 - (pop ? 2 : 0), Snd.on ? '#8cae52' : UI.dim, 20, 'right'); }
+      });
+      win(16, 176, 240, 288);
+      txt('알아 두기', 32, 188, UI.dim, 20);
+      ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 220 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
+      win(264, 68, W - 280, 396);
+      txt('조작', 280, 80, UI.dim, 20);
+      KEYS.forEach(([k, v], i) => { const y = 114 + i * 36; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
     }
   };
 }
@@ -5536,27 +5579,28 @@ const TitleMode = {
     for (let x = 0; x < W; x += 4) { const h = 360 + Math.sin(x * 0.02 + 2) * 24; ctx.fillRect(x, h, 4, H - h); }
     // brazier + flame
     const cx = W / 2, by = 372;
-    ctx.fillStyle = '#3a3a46'; ctx.fillRect(cx - 20, by, 40, 60); ctx.fillStyle = '#8a7a5a'; ctx.fillRect(cx - 44, by - 10, 88, 16); ctx.fillStyle = '#c8b88a'; ctx.fillRect(cx - 44, by - 10, 88, 4);
-    const gl = ctx.createRadialGradient(cx, by - 60, 0, cx, by - 60, 220); gl.addColorStop(0, 'rgba(255,150,60,0.35)'); gl.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#342a48'; ctx.fillRect(cx - 20, by, 40, 60); ctx.fillStyle = '#94663e'; ctx.fillRect(cx - 44, by - 10, 88, 16); ctx.fillStyle = '#e6c48e'; ctx.fillRect(cx - 44, by - 10, 88, 4);
+    for (const [r, a] of [[200, 0.08], [140, 0.1], [84, 0.12]]) { ctx.globalAlpha = a; pxDisc(cx, by - 60, r, '#ef6a3a'); } ctx.globalAlpha = 1; // stepped glow, no gradient
     for (let k = 0; k < 6; k++) emit(cx + rnd(-30, 30), by - 10, 1, { ang: -Math.PI / 2, spread: 0.25, smin: 80, smax: 200, lmax: 0.9, size: 12, grav: -20, layer: 4 });
     if (Math.random() < 0.3) emit(rnd(0, W), H, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 70, lmin: 3, lmax: 6, size: 4, grav: 0, drag: 1, layer: 4 });
     partsDraw(4);
     // title
     const ty = 70 + Math.sin(this.t * 1.5) * 3;
-    setFont(52, true);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillStyle = '#3a0a04'; for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4], [4, 4]]) ctx.fillText('잿불의 계승자', cx + dx, ty + dy);
-    const tg = ctx.createLinearGradient(0, ty, 0, ty + 56); tg.addColorStop(0, '#fff3b0'); tg.addColorStop(0.5, '#ffb02e'); tg.addColorStop(1, '#e8401c');
-    ctx.fillStyle = tg; ctx.fillText('잿불의 계승자', cx, ty);
-    txt('꺼진 성화와 세 개의 불씨', cx, ty + 70, '#e8c8a8', 18, 'center');
-    if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 누르거나 화면을 눌러 시작', cx, 300, '#fff', 20, 'center'); }
+    setFont(48, true);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const tyy = R2(ty);
+    ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4], [4, 4], [4, 6], [0, 6]]) ctx.fillText('잿불의 계승자', cx + dx, tyy + dy);
+    ctx.fillStyle = '#c63a34'; ctx.fillText('잿불의 계승자', cx, tyy + 2); // two flat bands instead of a gradient
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, tyy + 26); ctx.clip(); ctx.fillStyle = UI.accent; ctx.fillText('잿불의 계승자', cx, tyy); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, tyy + 26, W, 40); ctx.clip(); ctx.fillStyle = '#ef6a3a'; ctx.fillText('잿불의 계승자', cx, tyy); ctx.restore();
+    ctx.textAlign = 'left';
+    txt('꺼진 성화와 세 개의 불씨', cx, ty + 68, '#e6c48e', 20, 'center');
+    if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 눌러 시작', cx, 300, UI.text, 20, 'center'); }
     else {
       const o = this.opts();
-      win(cx - 130, 196, 260, o.length * 36 + 24);
-      o.forEach((s, i) => txt(s, cx - 80, 210 + i * 36, i === this.i ? '#ffe066' : '#fff', 20));
-      cursorArrow(cx - 110, 214 + this.i * 36);
+      win(cx - 120, 196, 240, o.length * 36 + 20);
+      o.forEach((s, i) => { const y = 206 + i * 36; selRow(cx - 112, y - 2, 224, 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
-    txt('Z/Enter 결정 · X/Esc 취소 · 방향키 이동', cx, H - 26, '#7a5a5a', 14, 'center');
+    txt('Z 결정 · X 취소 · 방향키 이동', cx, H - 30, '#6e6284', 20, 'center');
   }
 };
 
