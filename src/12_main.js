@@ -121,9 +121,9 @@ function fitCanvas() {
   const availW = wrap.clientWidth - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight) - chrome;
   const padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight + 10 : 0;
   const availH = Math.max(240, window.innerHeight - 120 - padH);
-  const k = Math.floor(Math.min(availW * dpr / 320, availH * dpr / 240));
+  const k = Math.floor(Math.min(availW * dpr / (W / 2), availH * dpr / (H / 2)));
   if (k < 2) { cv.style.width = ''; cv.style.height = ''; scr.style.width = ''; scr.style.maxWidth = ''; return; } // too small for a crisp scale: fill the width
-  const w = k * 320 / dpr, h = k * 240 / dpr;
+  const w = k * (W / 2) / dpr, h = k * (H / 2) / dpr;
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; scr.style.width = 'auto'; scr.style.maxWidth = 'none';
 }
 window.addEventListener('resize', fitCanvas); fitCanvas();

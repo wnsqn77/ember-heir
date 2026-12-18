@@ -1,5 +1,5 @@
 // ===================== ENGINE =====================
-const W = 640, H = 480, TS = 32;
+const W = 960, H = 540, TS = 32; // 2026-12-18 wider view (was 640x480)
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;

@@ -3,7 +3,7 @@
 픽셀아트 횡스크롤 실시간 액션 RPG. 주인공은 화염술사 리안, 1회차 클리어 후 2회차는 얼음술사 카엘.
 
 ## 프로젝트 정보
-- 엔진/언어: 바닐라 JavaScript + HTML5 Canvas 2D (프레임워크 없음), 640×480
+- 엔진/언어: 바닐라 JavaScript + HTML5 Canvas 2D (프레임워크 없음), 960×540 (2026-12-18 넓힘)
 - 빌드: `python3 build.py` → `src/*.js`를 이름순으로 이어 붙여 `dist/index.html` 한 파일로 만든다
 - 테스트: `node tools/play.js <출력폴더> tools/scenario_X.js` (Playwright로 실제 플레이 + 스크린샷)
 - 에셋은 CC0 또는 상업 이용 가능한 것만. 출처는 CREDITS.md에 적는다.

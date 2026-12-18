@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 (async () => {
   const out = process.argv[2] || 'shots'; fs.mkdirSync(out, { recursive: true });
   const scen = require(path.resolve(process.argv[3]));
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 720 } });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1300, height: 900 } });
   const errs = [];
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
