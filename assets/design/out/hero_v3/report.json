@@ -1,0 +1,62 @@
+{
+ "lian_A": {
+  "bbox": [
+   14,
+   0,
+   34,
+   46
+  ],
+  "total_h": 46,
+  "body_h": 38,
+  "head": 8,
+  "heads": 4.62,
+  "colors": 16,
+  "off_palette": 0,
+  "semi_alpha": 0
+ },
+ "lian_B": {
+  "bbox": [
+   14,
+   0,
+   34,
+   46
+  ],
+  "total_h": 46,
+  "body_h": 39,
+  "head": 7,
+  "heads": 5.43,
+  "colors": 16,
+  "off_palette": 0,
+  "semi_alpha": 0
+ },
+ "lian_C": {
+  "bbox": [
+   14,
+   0,
+   35,
+   46
+  ],
+  "total_h": 46,
+  "body_h": 36,
+  "head": 9,
+  "heads": 3.89,
+  "colors": 16,
+  "off_palette": 0,
+  "semi_alpha": 0
+ },
+ "kael_A": {
+  "bbox": [
+   15,
+   0,
+   35,
+   46
+  ],
+  "total_h": 46,
+  "body_h": 39,
+  "head": 8,
+  "heads": 4.75,
+  "colors": 16,
+  "off_palette": 0,
+  "semi_alpha": 0
+ }
+}
