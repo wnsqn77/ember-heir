@@ -588,6 +588,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   }
   if (h.buffs.wall) d *= 1 - h.buffs.wall.red;
   if (p.dmgRed) d *= 1 - p.dmgRed;
+  if (p.lowGuard && P.hp <= s.hp * 0.3) d *= 1 - p.lowGuard;
   if (h.buffs.bless) d *= 0.6;
   d = Math.max(1, Math.round(d));
   P.hp = Math.max(0, P.hp - d); h.inv = 1.0; h.combatT = 0;

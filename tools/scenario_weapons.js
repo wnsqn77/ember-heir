@@ -31,6 +31,8 @@ module.exports = async (t) => {
     d.P.eq.wpn = 'staff4'; o.revive = stats().p.revive; d.P.eq.wpn = 'sword4'; o.pierce = stats().p.pierce; o.crit = +stats().crit.toFixed(3);
     d.P.eq.wpn = 'staff5'; o.cdr = stats().p.cdr; o.heatGain = stats().p.heatGain;
     d.P.eq.wpn = 'frostheart'; o.frz = stats().p.freezeImm;
+    d.P.eq.wpn = 'catstaff'; d.P.hp = 100; const m2 = d.spawnMon('slime', h.x + 60, h.y, { respawn: false }); killMon(m2); o.catHeal = Math.round(d.P.hp - 100);
+    d.P.eq.wpn = 'oathsword'; const mx = stats().hp; d.P.hp = mx * 0.2; h.inv = 0; const b1 = d.P.hp; hurtHero(100, 'phys', null); const lowD = b1 - d.P.hp; d.P.eq.wpn = 'sword3'; d.P.hp = mx * 0.2; h.inv = 0; const b2 = d.P.hp; hurtHero(100, 'phys', null); o.oathRatio = +(lowD / (b2 - d.P.hp)).toFixed(2); d.P.hp = mx;
     o.before = { ...d.P.owned }; bossWeapon({ id: 'treant' }); bossWeapon({ id: 'treant' }); o.night = d.P.owned.nightstaff;
     return o;
   });

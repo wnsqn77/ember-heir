@@ -1657,6 +1657,8 @@ Object.assign(SKILL_ICON, {
   w_wing: ["0........0", "10......01", "210....012", "2210..0122", ".22111122.", "..221122..", "...2112...", "....22....", "...3..3...", ".........."],
   w_fangrush: ["1........1", "01......10", "01......10", "001....100", ".01....10.", ".001..100.", "..01..10..", "..02..20..", "...2..2...", "...3..3..."],
   w_ignar: ["3333333333", ".2..2..2..", ".1..1..1..", ".1..1..1..", ".0..0..0..", ".0..0..0..", "010010010.", "..........", "1111111111", ".........."],
+  w_claw: ["0...0...0.", "1...1...1.", ".1...1...1", ".1...1...1", "..1...1...", "..2...2...", "...2...2..", "...2...2..", "....3...3.", ".........."],
+  w_oath: ["....00....", "....01....", "....01....", "....01....", "..222222..", "....33....", "....33....", "1...33...1", "11..00..11", "2222222222"],
   w_rush: ["2222222222", ".2111112..", "..21112...", "...202....", "....0.....", "...2.2....", "..2.0.2...", ".2.000.2..", "2.00000.2.", "2222222222"],
 });
 const SKILL_RAMP = {
@@ -1692,6 +1694,7 @@ const SKILL_RAMP = {
   w_lava: ['#ffe070', '#ef6a3a', '#c63a34', '#4a2e22'], w_volcano: ['#ffe070', '#ef6a3a', '#6e4630', '#2a1a18'],
   w_dragoncut: ['#fffaf0', '#ffa630', '#9a90aa', '#4e4264'], w_backdraft: ['#fffaf0', '#ef6a3a', '#82b6e2', '#4e4264'],
   w_wing: ['#fffaf0', '#ffe070', '#ef6a3a', '#c63a34'], w_fangrush: ['#fffaf0', '#d4cede', '#9a90aa', '#4e4264'],
+  w_claw: ['#fffaf0', '#ffa630', '#ef6a3a', '#8e2230'], w_oath: ['#fffaf0', '#82b6e2', '#ffa630', '#4e4264'],
   w_ignar: ['#fffaf0', '#ffe070', '#ffa630', '#8e2230'], w_rush: ['#ffe070', '#ef6a3a', '#bf9058', '#4e4264'],
 };
 const skIconCache = {};
@@ -1713,7 +1716,7 @@ const WPN_RAMP = {
   trial20: ['#ffe070', '#c63a34', '#8e2230', '#2a1a18'], dagger: ['#d4cede', '#9a90aa', '#6e4630', '#2a1a18'],
   fang: ['#fffaf0', '#d4cede', '#6e6284', '#2a1a18'], sword1: ['#fffaf0', '#9a90aa', '#bf9058', '#4a2e22'],
   sword2: ['#ffe070', '#ef6a3a', '#6e6284', '#2a1a18'], ifritclaw: ['#ffe070', '#c63a34', '#4e4264', '#2a1a18'],
-  sword3: ['#fffaf0', '#ef6a3a', '#ffa630', '#5a1424'], sword4: ['#fffaf0', '#d4cede', '#ffa630', '#8e2230'],
+  sword3: ['#fffaf0', '#ef6a3a', '#ffa630', '#5a1424'], pickblade: ['#d4cede', '#9a90aa', '#94663e', '#2a1a18'], catstaff: ['#ffe070', '#8a6aa0', '#4e4264', '#1e1830'], oathsword: ['#fffaf0', '#82b6e2', '#ffa630', '#2e5284'], sword4: ['#fffaf0', '#d4cede', '#ffa630', '#8e2230'],
 };
 const wpIconCache = {};
 function wpnIcon(id) {
@@ -1859,6 +1862,10 @@ const SKILLS = {
     desc: r => '앞쪽을 다섯 번 빠르게 벤다 (공격+마력, 위력 90% ×5)', cast: r => WA.fangrush() },
   w_ignar: { name: '염천 강림', wsk: 1, max: 1, act: 1, mp: r => 30, cd: r => 25, pw: r => 3,
     desc: r => '화면 안의 모든 적 머리 위로 불기둥이 내리꽂힌다 (위력 300%)', cast: r => WA.ignar() },
+  w_claw: { name: '불꽃 발톱', wsk: 1, max: 1, act: 1, mp: r => 9, cd: r => 9, pw: r => 1.3,
+    desc: r => '가장 가까운 적을 불꽃 발톱으로 세 번 할퀸다 (위력 130% ×3)', cast: r => WA.claw() },
+  w_oath: { name: '서약의 일격', wsk: 1, max: 1, act: 1, mp: r => 12, cd: r => 12, pw: r => 2,
+    desc: r => '검을 땅에 내리꽂아 양옆으로 충격파를 보낸다 (공격+마력, 위력 200%), 시전 중 무적', cast: r => WA.oath() },
   w_rush: { name: '홍염 폭주', wsk: 1, max: 1, act: 1, mp: r => 20, cd: r => 30, pw: r => 0,
     desc: r => '6초 동안 다른 스킬의 재사용 대기 시간이 두 배 빨리 흐른다', cast: r => WA.rush() },
 };
@@ -1909,12 +1916,18 @@ const EQUIP = {
     pass: { burnCh: 0.1 }, uniq: ['달군 칼날', '화상 확률 +10%'] },
   ifritclaw: { slot: 'wpn', name: '이프리트의 발톱', rar: 2, atk: 26, mag: 10, hp: 30, crit: 4, price: 900, look: 'great',
     uniq: ['용암 피', '피격당하면 주변 적에게 용암이 튄다 (마력 60%)'], ws: 'w_lava' },
+  pickblade: { slot: 'wpn', name: '광부의 곡괭이날', rar: 1, atk: 18, mag: 5, def: 4, price: 320, look: 'great',
+    pass: { dmgRed: 0.05 }, uniq: ['단단한 날', '받는 피해 -5%'] },
+  catstaff: { slot: 'wpn', name: '지옥묘 수염 지팡이', rar: 2, mag: 22, spd: 6, crit: 6, price: 1100, look: 'staff2',
+    uniq: ['아홉 목숨', '적을 쓰러뜨리면 HP 2% 회복'], ws: 'w_claw' },
   staff3: { slot: 'wpn', name: '화산석 지팡이', rar: 2, mag: 25, mp: 5, crit: 5, price: 1400, look: 'staff2',
     uniq: ['분화', '스킬 적중 시 12% 확률로 작은 폭발 (마력 50%)'], ws: 'w_volcano' },
   sword3: { slot: 'wpn', name: '용염도', rar: 2, atk: 32, mag: 10, crit: 5, price: 1600, look: 'sword',
     uniq: ['용의 기세', '적을 쓰러뜨리면 열기 +6'], ws: 'w_dragoncut' },
   frostheart: { slot: 'wpn', name: '하르둔의 심장', rar: 2, mag: 30, mp: 20, res: 8, crit: 4, cdr: 5, price: 1800, look: 'staff2',
     pass: { freezeImm: 1, burnDmg: 0.2 }, uniq: ['얼음 속 불씨', '빙결 면역, 화상 피해 +20%'], ws: 'w_backdraft' },
+  oathsword: { slot: 'wpn', name: '맹세의 검', rar: 2, atk: 38, mag: 12, def: 6, crit: 5, price: 2000, look: 'sword',
+    pass: { lowGuard: 0.2 }, uniq: ['서약', 'HP가 30% 이하이면 받는 피해 -20%'], ws: 'w_oath' },
   staff4: { slot: 'wpn', name: '불사조 지팡이', rar: 3, mag: 36, mp: 30, res: 6, cdr: 5, price: 0, look: 'staff3',
     pass: { revive: 0.3 }, uniq: ['재의 부활', '쓰러지면 HP 30%로 되살아난다 (3분에 한 번)'], ws: 'w_wing' },
   sword4: { slot: 'wpn', name: '용아검', rar: 3, atk: 46, mag: 14, crit: 8, price: 0, look: 'great',
@@ -1983,10 +1996,10 @@ const ENEMIES = {
   wolf: { name: '숲 늑대', sp: { key: 'm_wolfs', fps: 12 }, art: 'wolf', pal: 'wolf_g', ai: 'dash', hp: 110, atk: 14, def: 4, spd: 80, exp: 14, gold: 8, fire: 1, drop: [['potion', 0.08], ['fang', 0.03]], aggro: 260 },
   treant: { name: '서리갈기 악몽마', sp: { key: 'm_night', run: 'm_nightrun', fps: 8, fl: 1 }, art: 'treant', pal: 'treant', boss: 'treant', scale: 4, hp: 2200, atk: 16, def: 6, exp: 160, gold: 200, fire: 1.5 },
   bat: { name: '불꽃 해골', sp: { key: 'm_skull', fps: 10, scale: 1, fl: 1, mode: 'violet' }, art: 'bat', pal: 'bat', ai: 'fly', hp: 110, atk: 20, def: 6, spd: 110, exp: 16, gold: 10, fire: 1.2, aggro: 300 },
-  kobold: { name: '해골 광부', sp: { key: 'm_skelc', fps: 8, fl: 1 }, art: 'kobold', pal: 'kobold', ai: 'walk', hp: 170, atk: 22, def: 10, spd: 55, exp: 22, gold: 18, fire: 1, drop: [['ore', 0.2], ['potion', 0.08]], aggro: 280,
+  kobold: { name: '해골 광부', sp: { key: 'm_skelc', fps: 8, fl: 1 }, art: 'kobold', pal: 'kobold', ai: 'walk', hp: 170, atk: 22, def: 10, spd: 55, exp: 22, gold: 18, fire: 1, drop: [['ore', 0.2], ['potion', 0.08], ['pickblade', 0.04]], aggro: 280,
     shot: { kind: 'rock', cd: 2.6, pw: 0.9, sp: 240, range: 280, arc: 1 } },
   lavaslime: { name: '불타는 구울', sp: { key: 'm_ghoul', fps: 10, fl: 1, mode: 'violet' }, art: 'slime', pal: 'slime_l', ai: 'hop', hp: 190, atk: 24, def: 10, spd: 60, exp: 24, gold: 16, fire: 0.4, drop: [['ore', 0.15]], burnTouch: 1 },
-  golem: { name: '지옥묘', sp: { key: 'm_gato', fps: 8, fl: 1 }, art: 'golem', pal: 'golem_r', ai: 'heavy', hp: 420, atk: 32, def: 18, spd: 35, exp: 40, gold: 30, fire: 0.8, drop: [['ore', 0.35]], scale: 2.5, aggro: 240 },
+  golem: { name: '지옥묘', sp: { key: 'm_gato', fps: 8, fl: 1 }, art: 'golem', pal: 'golem_r', ai: 'heavy', hp: 420, atk: 32, def: 18, spd: 35, exp: 40, gold: 30, fire: 0.8, drop: [['ore', 0.35], ['catstaff', 0.04]], scale: 2.5, aggro: 240 },
   crystal: { name: '용암 마수 이프리트', sp: { key: 'm_beast', atk: 'm_beastbr', fps: 8, scale: 4, fl: 1 }, art: 'golem', pal: 'golem_c', boss: 'crystal', scale: 5, hp: 2800, atk: 34, def: 12, exp: 700, gold: 600, fire: 0.75 },
   frostwolf: { name: '서리 늑대', sp: { key: 'm_wolf', fps: 12 }, art: 'wolf', pal: 'wolf_i', ai: 'dash', hp: 330, atk: 36, def: 14, spd: 95, exp: 48, gold: 22, fire: 1.5, drop: [['pelt', 0.3]], freeze: 0.25, aggro: 300 },
   wisp: { name: '얼음 정령', sp: { key: 'm_ghosth', fps: 8, mode: 'ice' }, art: 'wisp', pal: 'wisp', ai: 'float', hp: 260, atk: 30, def: 10, spd: 70, exp: 50, gold: 24, fire: 1.6, drop: [['ether', 0.12]], aggro: 320,
@@ -1994,7 +2007,7 @@ const ENEMIES = {
   iceslime: { name: '서리 거미', sp: { key: 'm_spider', fps: 10, mode: 'ice', scale: 3, fl: 1 }, art: 'slime', pal: 'slime_i', ai: 'hop', hp: 360, atk: 32, def: 16, spd: 60, exp: 44, gold: 20, fire: 1.5, freeze: 0.2 },
   yeti: { name: '서리 마귀', sp: { key: 'm_beast', fps: 8, mode: 'frost', fl: 1 }, art: 'yeti', pal: 'yeti', ai: 'heavy', hp: 700, atk: 48, def: 20, spd: 45, exp: 80, gold: 45, fire: 1.3, drop: [['hipotion', 0.1]], scale: 2.5, aggro: 260 },
   giant: { name: '서리 마수 하르둔', sp: { key: 'm_gato', fps: 6, mode: 'frost', scale: 4.5, fl: 1 }, art: 'yeti', pal: 'yeti_g', boss: 'giant', scale: 6, hp: 6000, atk: 52, def: 24, exp: 1600, gold: 1000, fire: 1.3 },
-  knight: { name: '얼음 해골병', sp: { key: 'm_skel', fps: 8, mode: 'ice', scale: 2.5, fl: 1 }, art: 'knight', pal: 'knight', ai: 'heavy', hp: 800, atk: 60, def: 34, spd: 50, exp: 110, gold: 60, fire: 1.4, drop: [['hipotion', 0.12]], scale: 2.2, aggro: 280 },
+  knight: { name: '얼음 해골병', sp: { key: 'm_skel', fps: 8, mode: 'ice', scale: 2.5, fl: 1 }, art: 'knight', pal: 'knight', ai: 'heavy', hp: 800, atk: 60, def: 34, spd: 50, exp: 110, gold: 60, fire: 1.4, drop: [['hipotion', 0.12], ['oathsword', 0.03]], scale: 2.2, aggro: 280 },
   priest: { name: '서리 교단 사제', sp: { key: 'm_wiz', atk: 'm_wizcast', fps: 8, mode: 'frost', scale: 2.5, fl: 1 }, look: 'priest', ai: 'walk', hp: 600, atk: 55, def: 18, spd: 45, exp: 105, gold: 70, fire: 1, drop: [['hiether', 0.12]], aggro: 340,
     shot: { kind: 'ice', cd: 1.8, pw: 1, sp: 320, range: 360, aim: 1, freeze: 0.25 } },
   ghost: { name: '서리 망령', sp: { key: 'm_ghost', atk: 'm_ghostsh', fps: 8 }, art: 'ghost', pal: 'ghost', ai: 'fly', ghost: 1, hp: 520, atk: 52, def: 12, spd: 80, exp: 100, gold: 50, fire: 1.2, holy: 1.6, freeze: 0.2, aggro: 340 },
@@ -2723,6 +2736,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   }
   if (h.buffs.wall) d *= 1 - h.buffs.wall.red;
   if (p.dmgRed) d *= 1 - p.dmgRed;
+  if (p.lowGuard && P.hp <= s.hp * 0.3) d *= 1 - p.lowGuard;
   if (h.buffs.bless) d *= 0.6;
   d = Math.max(1, Math.round(d));
   P.hp = Math.max(0, P.hp - d); h.inv = 1.0; h.combatT = 0;
@@ -3364,7 +3378,7 @@ const HITDRAW = {
     pxArc(c0, y, R, a0, a1, th, c[2]); pxArc(c0, y, R - 2, a0 + 0.15 * d, a1 - 0.15 * d, Math.max(2, th - 6), c[0]);
   },
   crescent(o, x, y, k) { // flame blade wave
-    const c = fxCols('flameblade'), d = o.dir || 1, c0 = x - d * 16, a0 = d > 0 ? -1.1 : Math.PI - 1.1, a1 = d > 0 ? 1.1 : Math.PI + 1.1;
+    const c = fxCols(o.fxid || 'flameblade'), d = o.dir || 1, c0 = x - d * 16, a0 = d > 0 ? -1.1 : Math.PI - 1.1, a1 = d > 0 ? 1.1 : Math.PI + 1.1;
     pxArc(c0 - d * 8, y, 26, a0, a1, 4, c[3]); pxArc(c0, y, 28, a0, a1, 8, c[1]); pxArc(c0, y, 27, a0 + 0.2, a1 - 0.2, 2, c[0]);
   },
   cone(o, x, y, k) { // dragon breath: a flickering fan (behind the actors)
@@ -3411,6 +3425,8 @@ Object.assign(SFXID, {
   w_wing: { c: ['#fffaf0', '#ffe070', '#ef6a3a', '#c63a34'], shape: '날개 고리' },
   w_fangrush: { c: ['#fffaf0', '#d4cede', '#ffa630', '#8e2230'], shape: 'X 베기 다섯' },
   w_ignar: { c: ['#fffaf0', '#ffe070', '#ffa630', '#ef6a3a'], shape: '하늘에서 불기둥' },
+  w_claw: { c: ['#fffaf0', '#ffa630', '#ef6a3a', '#8e2230'], shape: '발톱 자국 셋' },
+  w_oath: { c: ['#fffaf0', '#82b6e2', '#ffa630', '#4e4264'], shape: '내리꽂기 + 양옆 충격파' },
   w_rush: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '붉은 잔상' },
   wfx: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '무기 효과' },
 });
@@ -3436,6 +3452,7 @@ function wpnOnHit(m, o, d, crit) {
 }
 function wpnOnKill(m) {
   if (wpnId() === 'sword3') { const h = World.hero; h.heat = Math.min(100, h.heat + 6); }
+  if (wpnId() === 'catstaff') healHero(stats().hp * 0.02, true);
 }
 function wpnOnHurt(src) {
   if (wpnId() !== 'ifritclaw') return;
@@ -3506,6 +3523,24 @@ const WA = {
       addHit({ x, y: fy - 100, w: 60, h: 200, delay: 0.12, life: 0.25, pw: SKILLS.w_ignar.pw(1), el: 'fire', pierce: 99, heat: 0, kb: 120, draw: 'pillar', fxid: 'w_ignar', light: 200,
         onStart: () => { Snd.sfx('boom'); for (let k = 0; k < 8; k++) emit(x + rnd(-20, 20), fy - rnd(0, 160), 1, { cols: fxCols('w_ignar'), ang: Math.PI / 2, spread: 0.2, smin: 200, smax: 420, size: 4, lmax: 0.35, grav: 0, layer: 1 }); } });
     }));
+  },
+  claw() { // three claw rakes on the nearest enemy (or in front)
+    const h = World.hero, m = nearMon(320, false); Snd.sfx('slash');
+    for (let i = 0; i < 3; i++) setTimeoutW(i * 0.1, () => {
+      if (h.dead) return; const tx = m && m.alive ? m.x + m.w / 2 : heroCX() + h.face * 90, ty = m && m.alive ? m.y + m.h / 2 : h.y + 32;
+      Snd.sfx('slash'); addHit({ x: tx, y: ty, w: 70, h: 70, life: 0.08, pw: SKILLS.w_claw.pw(1), el: 'fire', pierce: 99, heat: 2, kb: i === 2 ? 160 : 20 });
+      for (let k = 0; k < 3; k++) fxMark('glint', tx - 16 + k * 16 + (i - 1) * 4, ty - 10 + i * 8, 0.18, { id: 'w_claw', r: 8, diag: 1 });
+      emit(tx, ty, 5, { cols: fxCols('w_claw'), smin: 40, smax: 140, size: 2, lmax: 0.3, layer: 1 });
+    });
+  },
+  oath() { // slam: invulnerable while the blade goes down, then a shockwave runs out both ways
+    const h = World.hero; h.inv = Math.max(h.inv, 0.5); heroGhost('#82b6e2', 0.3); Snd.sfx('slash');
+    setTimeoutW(0.15, () => {
+      Snd.sfx('quake'); shake(5); const fy = h.y + h.h;
+      fxMark('ring', heroCX(), fy - 6, 0.3, { id: 'w_oath', r0: 10, r1: 70, th: 6, ci: 1 });
+      for (const d of [-1, 1]) addHit({ x: heroCX() + d * 20, y: fy - 22, w: 44, h: 44, vx: d * 520, life: 0.45, pw: SKILLS.w_oath.pw(1), kind: 'hyb', el: 'fire', pierce: 99, heat: 3, kb: 220, draw: 'crescent', fxid: 'w_oath', dir: d, light: 100,
+        fx: o => { if (Math.random() < 0.6) emit(o.x, o.y + 18, 1, { cols: fxCols('w_oath'), ang: -Math.PI / 2, spread: 0.4, smin: 60, smax: 160, size: 4, grav: 600, lmax: 0.4, layer: 1 }); } });
+    });
   },
   rush() { // other skills' cooldowns run twice as fast for 6 s
     const h = World.hero; Snd.sfx('buff'); heroGhost('#c63a34', 0.4);

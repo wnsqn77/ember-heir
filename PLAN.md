@@ -145,3 +145,5 @@ Source fragments needed for the rewrite are in `wip/`.
   - Equipment and shop screens rebuilt in the UI style (20/24px text, 9-slice, item card with spec, unique effect, weapon skill; stat preview in green/red).
   - Fixed: heals at full HP floated "+0".
   - `tools/scenario_weapons.js`: all 8 weapon skills hit dummies and go on cooldown, unique effects checked, boss gift once only, equip + shop flows. 0 errors. Screenshots: screenshots/weapons/.
+- 12th run: skill/char step 6 (merged damage numbers, `tools/scenario_spam.js`), UI steps 2/5/6/7 finished (menus unified, flat HTML page, gamepad, banner/toast transitions, `screenshots/ui/compare_all.png`). Fixed `win()` 'dim' border drawing as selected.
+  - More weapons as mid-game drops: 광부의 곡괭이날 (해골 광부 4%, 받는 피해 -5%), 지옥묘 수염 지팡이 (지옥묘 4%, 처치 시 HP 2% + 무기 기술 불꽃 발톱), 맹세의 검 (얼음 해골병 3%, HP 30% 이하 피해 -20% + 무기 기술 서약의 일격). `scenario_weapons.js` covers them, 0 errors.

@@ -8,6 +8,8 @@ Object.assign(SFXID, {
   w_wing: { c: ['#fffaf0', '#ffe070', '#ef6a3a', '#c63a34'], shape: '날개 고리' },
   w_fangrush: { c: ['#fffaf0', '#d4cede', '#ffa630', '#8e2230'], shape: 'X 베기 다섯' },
   w_ignar: { c: ['#fffaf0', '#ffe070', '#ffa630', '#ef6a3a'], shape: '하늘에서 불기둥' },
+  w_claw: { c: ['#fffaf0', '#ffa630', '#ef6a3a', '#8e2230'], shape: '발톱 자국 셋' },
+  w_oath: { c: ['#fffaf0', '#82b6e2', '#ffa630', '#4e4264'], shape: '내리꽂기 + 양옆 충격파' },
   w_rush: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '붉은 잔상' },
   wfx: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '무기 효과' },
 });
@@ -33,6 +35,7 @@ function wpnOnHit(m, o, d, crit) {
 }
 function wpnOnKill(m) {
   if (wpnId() === 'sword3') { const h = World.hero; h.heat = Math.min(100, h.heat + 6); }
+  if (wpnId() === 'catstaff') healHero(stats().hp * 0.02, true);
 }
 function wpnOnHurt(src) {
   if (wpnId() !== 'ifritclaw') return;
@@ -103,6 +106,24 @@ const WA = {
       addHit({ x, y: fy - 100, w: 60, h: 200, delay: 0.12, life: 0.25, pw: SKILLS.w_ignar.pw(1), el: 'fire', pierce: 99, heat: 0, kb: 120, draw: 'pillar', fxid: 'w_ignar', light: 200,
         onStart: () => { Snd.sfx('boom'); for (let k = 0; k < 8; k++) emit(x + rnd(-20, 20), fy - rnd(0, 160), 1, { cols: fxCols('w_ignar'), ang: Math.PI / 2, spread: 0.2, smin: 200, smax: 420, size: 4, lmax: 0.35, grav: 0, layer: 1 }); } });
     }));
+  },
+  claw() { // three claw rakes on the nearest enemy (or in front)
+    const h = World.hero, m = nearMon(320, false); Snd.sfx('slash');
+    for (let i = 0; i < 3; i++) setTimeoutW(i * 0.1, () => {
+      if (h.dead) return; const tx = m && m.alive ? m.x + m.w / 2 : heroCX() + h.face * 90, ty = m && m.alive ? m.y + m.h / 2 : h.y + 32;
+      Snd.sfx('slash'); addHit({ x: tx, y: ty, w: 70, h: 70, life: 0.08, pw: SKILLS.w_claw.pw(1), el: 'fire', pierce: 99, heat: 2, kb: i === 2 ? 160 : 20 });
+      for (let k = 0; k < 3; k++) fxMark('glint', tx - 16 + k * 16 + (i - 1) * 4, ty - 10 + i * 8, 0.18, { id: 'w_claw', r: 8, diag: 1 });
+      emit(tx, ty, 5, { cols: fxCols('w_claw'), smin: 40, smax: 140, size: 2, lmax: 0.3, layer: 1 });
+    });
+  },
+  oath() { // slam: invulnerable while the blade goes down, then a shockwave runs out both ways
+    const h = World.hero; h.inv = Math.max(h.inv, 0.5); heroGhost('#82b6e2', 0.3); Snd.sfx('slash');
+    setTimeoutW(0.15, () => {
+      Snd.sfx('quake'); shake(5); const fy = h.y + h.h;
+      fxMark('ring', heroCX(), fy - 6, 0.3, { id: 'w_oath', r0: 10, r1: 70, th: 6, ci: 1 });
+      for (const d of [-1, 1]) addHit({ x: heroCX() + d * 20, y: fy - 22, w: 44, h: 44, vx: d * 520, life: 0.45, pw: SKILLS.w_oath.pw(1), kind: 'hyb', el: 'fire', pierce: 99, heat: 3, kb: 220, draw: 'crescent', fxid: 'w_oath', dir: d, light: 100,
+        fx: o => { if (Math.random() < 0.6) emit(o.x, o.y + 18, 1, { cols: fxCols('w_oath'), ang: -Math.PI / 2, spread: 0.4, smin: 60, smax: 160, size: 4, grav: 600, lmax: 0.4, layer: 1 }); } });
+    });
   },
   rush() { // other skills' cooldowns run twice as fast for 6 s
     const h = World.hero; Snd.sfx('buff'); heroGhost('#c63a34', 0.4);

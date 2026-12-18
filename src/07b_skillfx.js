@@ -212,7 +212,7 @@ const HITDRAW = {
     pxArc(c0, y, R, a0, a1, th, c[2]); pxArc(c0, y, R - 2, a0 + 0.15 * d, a1 - 0.15 * d, Math.max(2, th - 6), c[0]);
   },
   crescent(o, x, y, k) { // flame blade wave
-    const c = fxCols('flameblade'), d = o.dir || 1, c0 = x - d * 16, a0 = d > 0 ? -1.1 : Math.PI - 1.1, a1 = d > 0 ? 1.1 : Math.PI + 1.1;
+    const c = fxCols(o.fxid || 'flameblade'), d = o.dir || 1, c0 = x - d * 16, a0 = d > 0 ? -1.1 : Math.PI - 1.1, a1 = d > 0 ? 1.1 : Math.PI + 1.1;
     pxArc(c0 - d * 8, y, 26, a0, a1, 4, c[3]); pxArc(c0, y, 28, a0, a1, 8, c[1]); pxArc(c0, y, 27, a0 + 0.2, a1 - 0.2, 2, c[0]);
   },
   cone(o, x, y, k) { // dragon breath: a flickering fan (behind the actors)
