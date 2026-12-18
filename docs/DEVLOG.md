@@ -303,4 +303,10 @@ Source fragments needed for the rewrite are in `wip/`.
   - `tools/play.js` takes `PORT` so the balance bot can run on a copy of dist while dist is rebuilt.
   - Balance bot (fresh save, ladder fix): the plains ladder is passed. Lv4 at 1:40, Lv5 at 3:20, Lv6 at 5:40 (33 kills). From 4:00 the bot is stuck in the forest at x 40, shooting a monster across a 2-tile step; the stuck check does not fire because it keeps "fighting". Bot gap, not a game bug.
   - Regression: forge, char, explore, saves, quests2, content, mainq2 all ran with 0 console errors.
+- 28th run (2026-12-18 late night): 「봉화 길」 (IDEAS 6차-1) in `src/10j_beaconpath.js`, forge tweaks, IDEAS batch 7.
+  - Beacon paths open after the three-beacon quest starts. The campfire menu, lit beacons and lit citadel braziers offer 「봉화 길」. Destinations: Harben, lit beacons, every map whose campfire the hero rested at, and lit citadel braziers. The path is closed in fights, arenas and the Kael run. Campfires, beacons and citadel braziers get a spawn marker (`spId`).
+  - Forge: each step now adds at least +1 per stat (low-stat items used to stay at +1). Bern uses his own look (hatman sheet, hue330), so he no longer looks like Tom.
+  - Bot: a target that takes no damage for 8 s is skipped for 20 s, so the forest step stall is gone.
+  - Balance bot (fresh save, 13 min): Lv4 at 1:40, Lv6 at 3:10. It reached the forest boss at about 4 min (Lv6) and lost. It then died a few more times (potions 7 → 0, gold halved each time) and ended at Lv9 without beating the boss. The bot only uses the basic attack and one skill, never shops and never dodges, so this is a floor, not proof the boss is too hard [확인필요: a human run at Lv6–8].
+  - Regression: beaconpath, mainq, saves, explore, quests2, forge, char all ran with 0 console errors.
 
