@@ -604,5 +604,29 @@
   "fw": 17,
   "fh": 17,
   "n": 61
+ },
+ "burnt_back": {
+  "file": "burnt_back.png",
+  "fw": 272,
+  "fh": 160,
+  "n": 1
+ },
+ "burnt_middle": {
+  "file": "burnt_middle.png",
+  "fw": 272,
+  "fh": 160,
+  "n": 1
+ },
+ "burnt_front": {
+  "file": "burnt_front.png",
+  "fw": 272,
+  "fh": 160,
+  "n": 1
+ },
+ "burnt_lights": {
+  "file": "burnt_lights.png",
+  "fw": 272,
+  "fh": 160,
+  "n": 1
  }
 }

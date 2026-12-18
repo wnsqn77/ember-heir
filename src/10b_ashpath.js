@@ -3,7 +3,8 @@
 // 그림은 기존 숲 그림을 'ember' 색으로 바꿔 쓴다. 전용 그림은 handoff/dev_outbox.md REQ-DEV-001/002.
 THEMES.ashwood = { top: '#6a4a3a', topL: '#8a6a4a', topD: '#3a2418', dirt: '#3a2418', dirtL: '#52321e', dirtD: '#1e100a', plat: 'wood', bg: 'ashwood' };
 TS_SPEC.ashwood = Object.assign({}, TS_SPEC.forest, { mode: 'ember', plat: ['tw_top_wood', 0, 0, 'ember'] });
-BG_SPEC.ashwood = { mist: ['#5a1424', 0.45, 40], sky: '#1a0606', mode: 'ember', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_front', 0.35, 20]] };
+// 배경: 디자인팀 RES-DSN-004 그을린 숲 3층 + 연기 빛줄기(32색, 불투명 픽셀이라 그냥 덮어 그림)
+BG_SPEC.ashwood = { mist: ['#5a1424', 0.45, 40], sky: '#1a0606', canopy: 1, layers: [['burnt_back', 0.08, 60], ['burnt_middle', 0.2, 40], ['burnt_lights', 0.25, 40], ['burnt_front', 0.35, 20]] };
 AMBIENT.ashwood = { n: 16, up: 1, w: 2, a: 0.8, cols: ['#ffa630', '#ef6a3a', '#9a90aa'] }; // 떠오르는 불씨와 재
 [['btree1', 'cem_tree_1'], ['btree2', 'cem_tree_2'], ['btree3', 'cem_tree_3'], ['bbush', 'cem_bush_large'], ['bbush2', 'cem_bush_small'], ['bstatue', 'cem_statue'], ['bgrave', 'cem_stone_2']].forEach(([n, k]) => defImgProp(n, k, { mode: 'ember' }));
 
