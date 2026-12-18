@@ -1735,7 +1735,7 @@ const SKILLS = {
     cast: r => A.meteor(r) },
   overload: { name: '마력 과부하', tree: 'A', x: 3, y: 2, max: 3, icon: 'star', col: '#ffe066', tier: 2,
     pass: r => ({ magPct: 0.08 * r }), desc: r => `마력 +${8 * r}%` },
-  sunfall: { name: '태양 붕괴', tree: 'A', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#fff070', tier: 2, req: [['meteor', 1]],
+  sunfall: { name: '태양 붕괴', tree: 'A', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#fff070', tier: 2, req: [['storm', 3]],
     mp: r => 30, cd: r => 3, pw: r => 9,
     desc: r => `[궁극기 · 열기 100 소모] 작은 태양을 떨어뜨려 화면의 모든 적에게 방어 무시 피해 (위력 900%)`,
     cast: r => A.sunfall(r) },
@@ -1781,13 +1781,22 @@ const SKILLS = {
     cast: r => A.dance(r) },
   scales: { name: '용린', tree: 'C', x: 3, y: 2, max: 3, icon: 'shield', col: '#ff6a3a', tier: 2,
     pass: r => ({ dmgRed: 0.06 * r, atkPct: 0.08 * r }), desc: r => `받는 피해 -${6 * r}%, 공격력 +${8 * r}%` },
-  release: { name: '용염 해방', tree: 'C', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#ff3a1a', tier: 2, req: [['dance', 1]],
+  release: { name: '용염 해방', tree: 'C', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#ff3a1a', tier: 2, req: [['breath', 3]],
     mp: r => 25, cd: r => 3, pw: r => 10,
     desc: r => `[궁극기 · 열기 100 소모] 용의 불꽃을 해방해 앞쪽을 거대하게 베어낸다 (위력 1000%), 15초간 공격력 +40%`,
     cast: r => A.release(r) },
 };
 for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
 const TREE_TITLE = { base: '화염술 기초', A: '업화의 길', B: '불사조의 길', C: '화염검의 길' };
+// No class change: the first skill learned in a branch picks that path for good (the other two close forever).
+// Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
+const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade' };
+const PATH_LV = 7, DEEP_LV = 15;
+// choice pairs: learning one seals the other forever
+const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['grace', 'blessing'], ['dance', 'scales']];
+// Korean particle after a word: jo('작열','을','를') -> '작열을'
+const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
+const exclOf = id => { for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };
 
 
 // ---- Items ----
@@ -1888,7 +1897,7 @@ const ENEMIES = {
 let P = null;
 function newPlayer() {
   return {
-    name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice',
+    name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice', path: null, locked: {},
     base: { hp: 60, mp: 24, atk: 6, mag: 10, def: 6, res: 6, spd: 7, luk: 5 },
     hp: 60, mp: 24, sp: 0, skills: { firebolt: 1 },
     inv: { potion: 2 }, eq: { wpn: 'staff0', arm: 'robe0', acc: null }, owned: {},
@@ -1937,21 +1946,45 @@ function gainExp(n) {
     P.hp += after.hp - before.hp; P.mp += after.mp - before.mp;
     ups.push({ lv: P.lv, d: Object.fromEntries(['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'].map(k => [k, after[k] - before[k]])) });
   }
+  if (ups.length) awakenCheck();
   return ups;
 }
 function skillRank(id) { return P.skills[id] || 0; }
-function treeAvailable(tree) {
-  if (tree === 'base') return true;
-  const c = CLASSES[P.cls]; return c.branch === tree;
+// why a skill can never be learned in this run (null = still open)
+function sealedWhy(id) {
+  const s = SKILLS[id];
+  if (P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
+  if (s.tree !== 'base' && P.path && P.path !== s.tree) return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`;
+  return null;
 }
 function canLearn(id) {
   const s = SKILLS[id], r = skillRank(id);
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
-  if (!treeAvailable(s.tree)) return { ok: false, why: '전직 필요' };
-  if (s.tier === 2 && CLASSES[P.cls].tier < 2) return { ok: false, why: '2차 전직 필요' };
+  const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
+  if (s.tree !== 'base' && P.lv < PATH_LV) return { ok: false, why: `Lv ${PATH_LV} 필요` };
+  if (s.tier === 2 && P.lv < DEEP_LV) return { ok: false, why: `Lv ${DEEP_LV} 필요` };
   for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };
+}
+// what learning this would close forever (for the confirm prompt); null if nothing
+function sealsOnLearn(id) {
+  const s = SKILLS[id], out = [];
+  if (s.tree !== 'base' && !P.path) out.push(...['A', 'B', 'C'].filter(t => t !== s.tree).map(t => TREE_TITLE[t]));
+  const x = exclOf(id); if (x && !skillRank(id) && !skillRank(x) && !(P.locked && P.locked[x])) out.push(SKILLS[x].name);
+  return out.length ? out : null;
+}
+function learnSkill(id) {
+  const s = SKILLS[id]; P.locked = P.locked || {};
+  const x = exclOf(id); if (x && !skillRank(x)) P.locked[x] = 1;
+  if (s.tree !== 'base' && !P.path) { P.path = s.tree; changeClass(PATH_CLASS[s.tree]); if (P.lv >= DEEP_LV) changeClass(CLASSES[P.cls].next); }
+  P.sp--; P.skills[id] = (P.skills[id] || 0) + 1; clampHP(); autoKey(id);
+}
+// Lv 15 on a chosen path: the second form awakens by itself (what the old 2nd class change gave)
+function awakenCheck() {
+  const c = CLASSES[P.cls];
+  if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`불꽃이 각성했다 — ${CLASSES[P.cls].name}`, '#ffa630'); return true; }
+  return false;
 }
 function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && skillRank(id) > 0); }
 function resetSkills() {
@@ -1972,7 +2005,7 @@ const SAVE_KEY = 'ember_heir_save_v2';
 function saveData() { return JSON.parse(JSON.stringify(P)); }
 function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); return true; } catch (e) { return false; } }
 function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; clampHP(); }
+function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; awakenCheck(); clampHP(); }
 
 // hotkeys A S D F: put a newly learned active skill in the first free slot
 function autoKey(id) {
@@ -2406,7 +2439,7 @@ function gainExpW(n) {
     floatW(heroCX(), h.y - 50, 'LEVEL UP!', '#ffe066', 30, 1);
     for (let i = 0; i < 50; i++) emit(heroCX() + rnd(-20, 20), h.y + h.h, 1, { cols: [...HOLY, '#ffb02e'], ang: -Math.PI / 2, spread: 0.15, smin: 120, smax: 320, size: 6, lmax: 0.9, grav: 0, layer: 1 });
     toast(`Lv ${u.lv} 달성!  스킬 포인트 +1  (C → 스킬 트리)`, '#ffe066');
-    if (u.lv === 7 && CLASSES[P.cls].tier === 0) setTimeoutW(1.5, () => toast('사원의 「전직의 화로」에서 전직할 수 있다!', '#ffb02e'));
+    if (u.lv === PATH_LV && !P.path) setTimeoutW(1.5, () => toast('스킬 트리에서 불꽃의 길을 고를 수 있다!', '#ffa630'));
   }
 }
 function dropGold(x, y, g) {
@@ -3772,14 +3805,26 @@ function makeStatus() {
 }
 // ---------- Skill tree ----------
 function makeSkillTree() {
-  const tabs = () => { const c = CLASSES[P.cls]; return ['base', c.branch || 'X']; };
+  const tabs = () => ['base', 'A', 'B', 'C'];
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
-  const NX = c => 64 + c * 120, NY = r => 72 + r * 58; // 40px nodes on a 4px grid; 4 rows fit above the detail panel
+  const NX = c => 64 + c * 120, NY = r => 80 + r * 56; // 40px nodes on a 4px grid; 4 rows fit between the path line and the detail panel
   return {
-    tab: 0, sel: 'firebolt', fx: 0,
+    tab: 0, sel: 'firebolt', fx: 0, confirm: null,
+    doLearn(id) {
+      const pathBefore = P.path, x = exclOf(id), sealedBefore = x && P.locked && P.locked[x];
+      learnSkill(id); Snd.sfx('learn'); const s = SKILLS[id];
+      emit(NX(s.x) + 20, NY(s.y) + 20, 16, { cols: [...(SKILL_RAMP[id] || FIRE)], smax: 120, size: 4, layer: 3 }); this.learnT = gameTime; this.learnId = id;
+      if (!pathBefore && P.path) { flash('#ffa630', 0.5); Snd.sfx('ult'); this.err = `${jo(TREE_TITLE[P.path], '을', '를')} 택했다`; this.errT = 2.5; }
+      else if (x && !sealedBefore && P.locked[x]) { Snd.sfx('bad'); this.err = `${jo(SKILLS[x].name, '은', '는')} 영원히 봉인되었다`; this.errT = 2; this.sealT = gameTime; this.sealId = x; }
+    },
     update(dt) {
       const tb = tabs();
-      const switchTab = () => { this.tab = (this.tab + 1) % 2; Snd.sfx('cur'); const ns = nodes(tb[this.tab]); if (ns.length) this.sel = ns[0]; };
+      const switchTab = (d = 1) => { this.tab = (this.tab + 4 + d) % 4; Snd.sfx('cur'); const ns = nodes(tb[this.tab]); if (ns.length) this.sel = ns[0]; };
+      if (this.confirm) { // "this closes something forever" prompt
+        if (pr('ok')) { consume('ok'); const id = this.confirm; this.confirm = null; this.doLearn(id); }
+        else if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); this.confirm = null; Snd.sfx('cancel'); }
+        return;
+      }
       if (pr('menu')) { consume('menu'); switchTab(); return; }
       if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); return; }
       const ns = nodes(tb[this.tab]);
@@ -3791,15 +3836,14 @@ function makeSkillTree() {
         let best = null, bd = 1e9;
         for (const id of ns) { if (id === this.sel) continue; const s = SKILLS[id]; const ddx = s.x - cur.x, ddy = s.y - cur.y; const along = ddx * dx + ddy * dy; if (along <= 0) continue; const perp = Math.abs(ddx * dy) + Math.abs(ddy * dx); const sc = along + perp * 2.2; if (sc < bd) { bd = sc; best = id; } }
         if (best) { this.sel = best; Snd.sfx('cur'); }
-        else if (d === 'right' && this.tab === 0 || d === 'left' && this.tab === 1) switchTab();
+        else if (d === 'right' || d === 'left') switchTab(d === 'right' ? 1 : -1);
       }
       if (pr('ok')) {
         consume('ok');
         const c = canLearn(this.sel);
         if (!c.ok) { Snd.sfx('bad'); this.err = c.why; this.errT = 1.5; return; }
-        P.sp--; P.skills[this.sel] = (P.skills[this.sel] || 0) + 1; clampHP(); autoKey(this.sel);
-        Snd.sfx('learn'); const s = SKILLS[this.sel];
-        emit(NX(s.x) + 20, NY(s.y) + 20, 16, { cols: [...(SKILL_RAMP[this.sel] || FIRE)], smax: 120, size: 4, layer: 3 }); this.learnT = gameTime; this.learnId = this.sel;
+        if (sealsOnLearn(this.sel)) { this.confirm = this.sel; this.errT = 0; Snd.sfx('cur'); return; }
+        this.doLearn(this.sel);
       }
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) {
         consume('s' + (i + 1)); const sk = SKILLS[this.sel];
@@ -3813,31 +3857,34 @@ function makeSkillTree() {
       ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (H - ((gameTime * (10 + i % 5 * 6) + i * 53) % H)); ctx.fillStyle = i % 3 ? '#5a1424' : '#8e2230'; ctx.fillRect(R2(x), R2(y), 2, 2); }
       // tabs
-      const tName = t => t === 'X' ? '전직의 길 (잠김)' : TREE_TITLE[t];
-      tb.forEach((t, i) => { const x = 16 + i * 192; win(x, 8, 184, 40, { border: i === this.tab ? 'sel' : 'dim' }); txt(tName(t), x + 92, 18, i === this.tab ? UI.accent : UI.dim, 20, 'center'); });
-      txt('C 탭', 412, 18, UI.dim, 20);
+      const tName = t => ({ base: '기초', A: '업화', B: '불사조', C: '화염검' })[t];
+      tb.forEach((t, i) => {
+        const x = 16 + i * 124, on = i === this.tab, closed = t !== 'base' && P.path && P.path !== t;
+        win(x, 8, 116, 40, { border: on ? 'sel' : 'dim' });
+        txt(tName(t), x + 58, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
+        if (closed) pxLine(x + 18, 28, x + 98, 28, '#8e2230', 2); // struck through: sealed path
+      });
       txt(`SP ${P.sp}`, W - 20, 14, P.sp ? UI.accent : UI.dim, 24, 'right');
       const t = tb[this.tab];
-      if (t === 'X') {
-        win(16, 60, W - 32, H - 76);
-        txt('Lv 7이 되면 사원의 「전직의 화로」에서 전직할 수 있다.', W / 2, 80, '#ffe0a0', 18, 'center');
-        ['A', 'B', 'C'].forEach((b, i) => {
-          const cid = { A: 'inferno', B: 'phoenix', C: 'blade' }[b], c = CLASSES[cid], x = 40 + i * 192;
-          win(x, 112, 180, 340);
-          drawHeroSprite({ x: x + 90 - 11, y: 214 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: Math.floor(gameTime * 6) % 4 });
-          txt(c.name, x + 90, 228, '#ffd08a', 18, 'center'); txt(c.role, x + 90, 252, '#ffb02e', 14, 'center');
-          wrap(c.desc, 150, 14).slice(0, 5).forEach((l, k) => txt(l, x + 16, 278 + k * 18, '#c8b8d8', 14));
-          nodes(b).filter(id => SKILLS[id].act).slice(0, 3).forEach((id, k) => { ctx.drawImage(icon(SKILLS[id].icon, SKILLS[id].col), x + 16, 372 + k * 26, 24, 24); txt(SKILLS[id].name, x + 46, 374 + k * 26, UI.dim, 20); });
-        });
-        partsDraw(3); return;
-      }
+
       const ns = nodes(t);
       // tier line
-      if (t !== 'base') { ctx.fillStyle = '#342a48'; ctx.fillRect(32, NY(2) - 10, W - 64, 2); txt(CLASSES[P.cls].tier >= 2 ? '2차 전직 개방' : '2차 전직 필요 (Lv 15)', W - 24, NY(2) - 34, CLASSES[P.cls].tier >= 2 ? UI.accent : UI.dim, 20, 'right'); }
+      if (t !== 'base') { // deep tier band: rows 2-3, labelled in the left gutter
+        const open = P.lv >= DEEP_LV, y = NY(2) - 4;
+        ctx.fillStyle = '#1e1830'; ctx.fillRect(16, y, W - 32, NY(3) + 60 - y); ctx.fillStyle = open ? '#7a4a2c' : '#342a48'; ctx.fillRect(16, y, W - 32, 2);
+        txt('깊은', 18, y + 8, open ? UI.accent : UI.dim, 20); mini(`LV${DEEP_LV}`, 20, y + 36, open ? UI.accent : UI.dim);
+      }
+      if (t !== 'base') { const closed = P.path && P.path !== t; txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 두 길은 닫힌다', 24, 54, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20); }
       // prerequisite links: 4px pixel lines, lit once the parent is learned
       for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
         const A2 = SKILLS[id], B2 = SKILLS[rid];
         pxLine(NX(B2.x) + 20, NY(B2.y) + 20, NX(A2.x) + 20, NY(A2.y) + 20, skillRank(rid) > 0 ? '#bf9058' : '#342a48', 4);
+      }
+      // choice pairs: a red zigzag between the two nodes ('one or the other')
+      for (const [pa, pb] of SKILL_EXCL) {
+        if (!ns.includes(pa)) continue; const A2 = SKILLS[pa], B2 = SKILLS[pb], y = NY(A2.y) + 20, x0 = NX(Math.min(A2.x, B2.x)) + 44, x1 = NX(Math.max(A2.x, B2.x)) - 4;
+        for (let xx = x0; xx < x1; xx += 8) pxRect(xx, y + ((xx - x0) / 8 % 2 ? -2 : 2), 6, 2, '#8e2230');
+        const lw = txtW('택1', 20) + 8; ctx.fillStyle = UI.ink; ctx.fillRect(R2((x0 + x1 - lw) / 2), y - 30, R2(lw), 24); txt('택1', (x0 + x1) / 2, y - 30, '#ef6a3a', 20, 'center');
       }
       for (const id of ns) {
         const s = SKILLS[id], r = skillRank(id), x = NX(s.x), y = NY(s.y);
@@ -3850,6 +3897,11 @@ function makeSkillTree() {
         if (!s.act) { ctx.fillStyle = UI.dim; ctx.fillRect(x + 4, y + 4, 4, 4); } // passive marker
         if (this.learnId === id && gameTime - this.learnT < 0.2) { ctx.drawImage(silhouette(skillIcon(id), UI.text), x + 8, y + 8, 24, 24); }
         mini(`${r}/${s.max}`, x + 20, y + 48, r > 0 ? UI.accent : UI.dim, { align: 'center' });
+        if (sealedWhy(id)) { // sealed forever: dark wash + red cross (it shatters in when it happens)
+          const k = this.sealId === id ? Math.min(1, (gameTime - this.sealT) / 0.25) : 1;
+          ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(x + 2, y + 2, 36, 36);
+          pxLine(x + 8, y + 8, x + 8 + 24 * k, y + 8 + 24 * k, '#c63a34', 4); pxLine(x + 32, y + 8, x + 32 - 24 * k, y + 8 + 24 * k, '#c63a34', 4);
+        }
         if (sel) { // pulsing corner brackets
           const o = Math.floor(gameTime * 4) % 2 * 2, L = 8, X0 = x - 4 - o, Y0 = y - 4 - o, S = 48 + o * 2;
           ctx.fillStyle = UI.text;
@@ -3863,13 +3915,22 @@ function makeSkillTree() {
       ctx.drawImage(skillIcon(this.sel), 32, y0 + 14, 24, 24);
       txt(s.name, 64, y0 + 12, UI.accent, 24);
       const c = canLearn(this.sel);
-      txt(c.ok ? 'Z 배우기 (SP 1)' : c.why, W - 32, y0 + 16, c.ok ? UI.accent : '#ef6a3a', 20, 'right');
+      if (this.errT) txt(this.err, W - 32, y0 + 16, Math.floor(this.errT * 8) % 2 || this.errT < 1 ? '#ef6a3a' : UI.text, 20, 'right'); // feedback lives in the panel, never over the nodes
+      else txt(c.ok ? (sealsOnLearn(this.sel) ? 'Z 배우기 · 택1' : 'Z 배우기 (SP 1)') : c.why, W - 32, y0 + 16, c.ok ? UI.accent : '#ef6a3a', 20, 'right');
       const type = s.ult ? '궁극기' : s.act ? '액티브' : '패시브';
       txt(`${type} · Lv ${r}/${s.max}${s.act ? ` · MP ${s.mp(Math.max(1, r))} · 대기 ${+s.cd(Math.max(1, r)).toFixed(1)}초` : ''}`, 32, y0 + 44, UI.dim, 20);
       const dl = wrap(r ? s.desc(r) : s.desc(1), W - 64, 20);
       dl.slice(0, 2).forEach((l, i) => txt(i === 1 && dl.length > 2 ? l.slice(0, -1) + '…' : l, 32, y0 + 70 + i * 24, UI.text, 20));
       if (r && r < s.max) { const nl = wrap('다음 ▸ ' + s.desc(r + 1), W - 64, 20); txt(nl.length > 1 ? nl[0].slice(0, -1) + '…' : nl[0], 32, y0 + 118, '#8cae52', 20); }
-      if (this.errT) txt(this.err, W / 2, y0 - 26, '#ef6a3a', 20, 'center');
+      if (this.confirm) {
+        const cs = SKILLS[this.confirm], lost = sealsOnLearn(this.confirm) || [];
+        ctx.fillStyle = 'rgba(13,10,20,0.7)'; ctx.fillRect(0, 0, W, H);
+        win(80, 140, W - 160, 168, { border: 'sel' });
+        ctx.drawImage(skillIcon(this.confirm), 100, 160, 24, 24); txt(`${jo(cs.name, '을', '를')} 배우면`, 132, 160, UI.accent, 24);
+        txt(jo(lost.join(', '), '이', '가'), W / 2, 200, '#ef6a3a', 20, 'center');
+        txt('영원히 닫힌다. 되돌릴 수 없다.', W / 2, 228, UI.text, 20, 'center');
+        txt('Z 배운다   ·   X 그만둔다', W / 2, 268, UI.dim, 20, 'center');
+      }
     }
   };
 }
@@ -3913,7 +3974,7 @@ async function useFieldItem(id, menu) {
     P.inv[id]--; Game.stack = Game.stack.filter(m => m === WorldMode); Snd.sfx('learn'); flash('#ffb02e', 0.6); await warpTo('village', 'inn'); return;
   }
   if (it.kind === 'forget') {
-    await say('', '망각의 물약을 마시면 배운 스킬을 모두 잊고 포인트를 돌려받는다. 마실까?');
+    await say('', '망각의 물약을 마시면 배운 스킬을 모두 잊고 포인트를 돌려받는다. (택한 길과 봉인된 기술은 돌아오지 않는다) 마실까?');
     if (await choose(['마신다', '그만둔다'], { cancel: 1 }) !== 0) return;
     resetSkills();
   }
@@ -3980,8 +4041,8 @@ function questList() {
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);
-  if (f.stolen && CLASSES[P.cls].tier === 0) q.push(['전직', P.lv >= 7 ? '사원의 「전직의 화로」에서 전직할 수 있다!' : 'Lv 7이 되면 사원의 「전직의 화로」에서 전직할 수 있다.', false]);
-  if (CLASSES[P.cls].tier === 1) q.push(['2차 전직', P.lv >= 15 && f.ember2 ? '「전직의 화로」에서 2차 전직을 할 수 있다!' : 'Lv 15 이상, 대지의 불씨를 얻은 뒤 「전직의 화로」에서 2차 전직.', false]);
+  if (f.stolen && !P.path) q.push(['불꽃의 길', P.lv >= PATH_LV ? '스킬 트리에서 업화·불사조·화염검 중 하나의 길을 고를 수 있다. 한 번 고르면 되돌릴 수 없다.' : `Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있다.`]);
+  if (P.path && CLASSES[P.cls].tier === 1) q.push(['각성', `Lv ${DEEP_LV}이 되면 불꽃이 각성하고 깊은 기술이 열린다.`]);
   if (f.catQ) q.push(['잃어버린 나비', f.catDone ? '완료' : f.catFound ? '나비를 미나에게 데려다주자.' : '미나의 고양이 「나비」를 속삭임 숲에서 찾자.', !!f.catDone]);
   if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
   if (f.wolfQ) q.push(['서리 늑대 사냥', f.wolfDone ? '완료' : `서리 늑대 처치 ${Math.min(5, (P.kills.frostwolf || 0) - (f.wolfBase || 0))}/5`, !!f.wolfDone]);
@@ -4091,75 +4152,11 @@ function openShop(stock, title = '상점') {
   });
 }
 // ---------- Class change ----------
-function pickClass() {
-  return new Promise(res => {
-    const ids = ['inferno', 'phoenix', 'blade'];
-    const m = {
-      i: 0, pickClass: 1, selT: gameTime,
-      update() {
-        if (nav('left')) { this.i = (this.i + 2) % 3; this.selT = gameTime; Snd.sfx('cur'); }
-        if (nav('right')) { this.i = (this.i + 1) % 3; this.selT = gameTime; Snd.sfx('cur'); }
-        if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); res(null); }
-        if (pr('ok')) { consume('ok'); Snd.sfx('ok'); Game.pop(this); res(ids[this.i]); }
-      },
-      draw() {
-        ctx.fillStyle = 'rgba(13,10,20,0.9)'; ctx.fillRect(0, 0, W, H);
-        txt('불꽃의 길을 선택하라', W / 2, 12, UI.accent, 24, 'center');
-        ids.forEach((id, i) => {
-          const c = CLASSES[id], x = 16 + i * 204, y = 52, sel = i === this.i;
-          win(x, y, 196, 388, { border: sel ? 'sel' : 'dim' });
-          // the picked path acts: crouch → windup → cast → hold → idle, looping every 2.2s; the others stand dimmed
-          const k = (gameTime - this.selT) % 2.2;
-          const fr = !sel ? 0 : k < 0.12 ? 20 : k < 0.24 ? 25 : k < 0.36 ? 12 : k < 0.62 ? 13 : k < 0.8 ? 14 : Math.floor(gameTime * 4) % 4;
-          pxRect(x + 64, y + 120, 68, 4, UI.ink);
-          ctx.globalAlpha = sel ? 1 : 0.5; drawHeroSprite({ x: x + 98 - 11, y: y + 120 - 64, w: 22, h: 64, face: 1 }, 0, 0, c.look, { frame: fr }); ctx.globalAlpha = 1;
-          if (sel && k >= 0.24 && k < 0.8) { // signature skill, drawn with the in-game pixel renderers
-            const hx = x + 98 + 22, hy = y + 120 - 64 + 30, kk = (k - 0.24) / 0.56;
-            if (c.branch === 'A') HITDRAW.ball({ t: gameTime }, hx + 8 + kk * 24, hy, kk);
-            else if (c.branch === 'B') { pxStar(hx + 6, hy, 10 - Math.floor(kk * 3) * 2, fxCols('holyfire')[kk < 0.5 ? 0 : 2]); pxRect(hx + 12, hy - 2, R2(40 * Math.min(1, kk * 3)), 4, fxCols('holyfire')[1]); }
-            else HITDRAW.slash({ dir: 1, big: 0 }, hx + 4, hy, kk);
-          }
-          txt(c.name, x + 98, y + 136, sel ? UI.accent : UI.text, 24, 'center');
-          txt(c.role.replace(/ · /g, '·'), x + 98, y + 168, UI.dim, 20, 'center');
-          wrap(c.desc, 168, 20).slice(0, 4).forEach((l, n) => txt(l, x + 14, y + 200 + n * 24, sel ? UI.text : UI.dim, 20));
-          Object.keys(SKILLS).filter(q => SKILLS[q].tree === c.branch && SKILLS[q].act).slice(0, 3).forEach((q, n) => { ctx.drawImage(skillIcon(q), x + 14, y + 300 + n * 28, 24, 24); txt(SKILLS[q].name, x + 46, y + 302 + n * 28, sel ? UI.text : UI.dim, 20); });
-        });
-        txt('←→ 고르기 · Z 정하기 · X 물러서기', W / 2, H - 32, UI.dim, 20, 'center');
-      }
-    };
-    Game.push(m);
-  });
-}
-async function ascension() {
-  const c = CLASSES[P.cls];
+// the temple braziers used to hold the class change; now they only speak about the path
+async function brazierTalk() {
   if (!P.flags.stolen) { await say('', '오래된 화로다. 지금은 차갑게 식어 있다.'); return; }
-  if (c.tier === 0) {
-    if (P.lv < 7) { await say('', `화로가 희미하게 깜빡인다… 아직 불꽃이 충분히 자라지 않은 것 같다. (Lv 7 이상 필요 · 현재 Lv ${P.lv})`); return; }
-    await say('', '화로에 손을 얹자, 몸 안의 불꽃이 세 갈래로 갈라져 흔들린다.');
-    const pick = await pickClass(); if (!pick) return;
-    await say('', `「${CLASSES[pick].name}」의 길을 걷겠습니까? (되돌릴 수 없습니다)`);
-    if (await choose(['예', '아니오'], { cancel: 1 }) !== 0) return;
-    await ascendFx(); changeClass(pick);
-    await say('', `${P.name}은(는) ${CLASSES[pick].name}(으)로 전직했다! 스킬 포인트 +2. 새로운 스킬 트리가 열렸다.`);
-    return;
-  }
-  if (c.tier === 1) {
-    if (P.lv < 15 || !P.flags.ember2) { await say('', `화로가 따뜻하게 반응한다. 더 큰 불꽃을 품으면 다음 경지에 오를 수 있을 것 같다. (Lv 15 이상, 대지의 불씨 필요 · 현재 Lv ${P.lv})`); return; }
-    const nx = CLASSES[c.next];
-    await say('', `불꽃이 거세게 일렁인다. 「${nx.name}」(으)로 2차 전직하겠습니까?`);
-    if (await choose(['예', '아니오'], { cancel: 1 }) !== 0) return;
-    await ascendFx(); changeClass(c.next);
-    await say('', `${P.name}은(는) ${nx.name}(으)로 각성했다! 스킬 포인트 +2. 궁극기를 배울 수 있게 되었다.`);
-    return;
-  }
-  await say('', '화로의 불꽃이 당신의 불꽃에 경의를 표하듯 고개를 숙인다.');
-}
-async function ascendFx() {
-  Snd.sfx('quake'); shake(6);
-  const [hx, hy] = World.heroPos();
-  for (let i = 0; i < 60; i++) { emit(hx + rnd(-20, 20), hy - 4, 6, { ang: -Math.PI / 2, spread: 0.2, smin: 150, smax: 400, lmax: 0.8, size: 10, layer: 1, grav: 0 }); await frame(); }
-  Snd.sfx('learn'); flash('#ffffff', 1); Snd.sfx('bigboom');
-  await wait(0.6);
+  if (P.path) { await say('', `화로의 불꽃이 ${CLASSES[P.cls].name}의 불꽃에 화답하듯 일렁인다.`); return; }
+  await say('', P.lv >= PATH_LV ? '화로에 손을 얹자 몸 안의 불꽃이 세 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (Lv ${PATH_LV})`);
 }
 
 // ===================== MAPS (side view) =====================
@@ -4314,8 +4311,8 @@ MAPS.temple = {
     'D': DOOR('village', 'temple'), 's': SP('start'),
     'A': { e: { type: 'obj', id: 'altar', prop: 'altar', fire: () => !P.flags.stolen || P.flags.ending, fireY: 40, fireS: 2, light: 140,
       talk: async () => { if (!P.flags.stolen) await say('', '성화가 고요히 타오르고 있다.'); else if (!P.flags.ending) await say('', '성화가 있던 자리는 차갑게 식어 있다. 희미한 잿불 냄새만이 남아 있다.'); else await say('', '성화가 그 어느 때보다 밝게 타오르고 있다. 이그니의 웃음소리가 들리는 것 같다.'); } } },
-    '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => ascension(),
-      fireCols: () => (CLASSES[P.cls].tier === 1 && P.lv >= 15 && P.flags.ember2) || (CLASSES[P.cls].tier === 0 && P.lv >= 7) ? HOLY.concat(['#a82020']) : FIRE } },
+    '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => brazierTalk(),
+      fireCols: () => (!P.path && P.lv >= PATH_LV) ? HOLY.concat(['#8e2230']) : FIRE } },
     'T': { e: { type: 'obj', id: 'trialFire', prop: 'brazier', spId: 'trialsp', light: 120, fire: () => !!P.flags.ember1, fireY: 40, fireS: 1.1, fireCols: () => TRIAL_FIRE, talk: () => trialTalk() } },
     'P': NPC('eldaPost', 'eldaWeak', '엘다', async () => { const l = ['성화가 참 따뜻하구나. 손끝의 불은 잃었지만… 이상하게 마음은 더 따뜻해.', '카엘에게서 편지가 왔단다. 서리골에 첫 화로를 세웠다더구나.', '화로지기의 일은 불을 지키는 게 아니다. 불 곁에 사람이 모이게 하는 거지.']; await say('엘다', pick(l)); }, { cond: () => !!P.flags.ending, face: -1 }),
     'E': NPC('eldaT', 'elda', '엘다', async () => eldaTalk(), { cond: () => P.flags.stolen && !P.flags.ending && !P.flags.eldaLeft && P.flags.tScene !== 1 && P.flags.tScene !== 2, face: -1 }),
@@ -4327,8 +4324,8 @@ async function eldaTalk() {
   if (!f.ember1) await say('엘다', '첫 불씨는 평원 너머 속삭임 숲에 있다. 마을 동쪽 길로 나가 평원을 따라 쭉 가거라.');
   else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음도 녹일 수 있겠지.'); }
   else if (!f.ember3) await say('엘다', '북쪽 설원으로 가거라. 평원 끝 고갯길을 넘으면 된다. …나도 곧 뒤따르마.');
-  if (CLASSES[P.cls].tier === 0 && P.lv >= 7) await say('엘다', '네 불꽃이 갈림길에 섰구나. 옆의 「전직의 화로」에 손을 얹어 보거라.');
-  else if (CLASSES[P.cls].tier === 1 && P.lv >= 15 && f.ember2) await say('엘다', '불꽃이 한층 깊어졌구나. 「전직의 화로」가 너를 부르고 있다.');
+  if (!P.path && P.lv >= PATH_LV) await say('엘다', '네 불꽃이 갈림길에 섰구나. 스킬 트리에서 길을 고르거라. 한 번 고른 불꽃은 되돌릴 수 없다.');
+  else if (P.path && CLASSES[P.cls].tier === 2) await say('엘다', `${CLASSES[P.cls].name}… 불꽃이 끝내 각성했구나.`);
   await say('엘다', '잠시 쉬어 가거라. 내 남은 불로 데워주마.');
   const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복');
 }
@@ -4613,7 +4610,7 @@ MAPS.snow1 = {
   legend: {
     'D': DOOR('plains', 'K', { prop: 'gate' }),
     'c': SAVE({ prop: 'campfire' }),
-    '8': { e: { type: 'obj', id: 'brazier2', prop: 'brazier', fire: () => true, fireY: 40, fireS: 0.9, talk: () => ascension() } },
+    '8': { e: { type: 'obj', id: 'brazier2', prop: 'brazier', fire: () => true, fireY: 40, fireS: 0.9, talk: () => brazierTalk() } },
     '!': SIGN('서리 설원 — ← 엠버 평원    → 서리의 사당 · 얼음 성채'),
     'C': CHEST('s2', 'hiether', 2), 'F': CHEST('s3', 'armor3'), 'G': CHEST('s1', 'staff3'),
     'O': NPC('otto', 'merchant', '상인 오토', async () => {
@@ -4842,7 +4839,7 @@ async function templeScene() {
   await give('potion', 3, true); P.gold += 100; Snd.sfx('coin');
   await say('', '회복 물약 3개와 100 골드를 받았다!');
   await say('엘다', '그리고 기억해라. 불꽃은 키우는 만큼 자란다. 싸우며 얻는 깨달음 — 스킬 포인트로 네 불을 다듬어라. 메뉴의 「스킬 트리」에서 말이다.');
-  await say('엘다', '더 강해지면 이 사원의 「전직의 화로」가 너에게 새로운 길을 보여줄 게다. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
+  await say('엘다', '불꽃이 자라면 세 갈래 길 — 업화, 불사조, 화염검 — 중 하나를 골라야 할 게다. 한 번 고른 불꽃은 되돌릴 수 없으니 신중하거라. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
   P.flags.tScene = 0;
   await npcWalk(el, ev('eldaT') ? ev('eldaT').x : el.x + 300, 70); el.cond = () => false;
   toast('메뉴(C) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
@@ -4874,7 +4871,7 @@ async function treantScene() {
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
-  if (CLASSES[P.cls].tier === 0) await say('이그니', '아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv 7이 되면 마을 사원의 「전직의 화로」에 가 봐. 새로운 길이 열릴 거야!');
+  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv ${PATH_LV}부터는 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
 }
 async function golemScene() {
   if (P.flags.ember2) return;
@@ -4911,7 +4908,7 @@ async function golemScene() {
   await say('이그니', '마지막 불씨는 북쪽 설원에 있어. 평원의 북쪽 고갯길을 막은 빙벽도 이젠 녹일 수 있을 거야.');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.music('cave');
-  if (CLASSES[P.cls].tier === 1) await say('이그니', '그리고 리안, Lv 15가 되면 「전직의 화로」에서 한 번 더 강해질 수 있어! 설원 야영지에도 화로가 있다고 불씨가 말해줬어.');
+  if (P.path && CLASSES[P.cls].tier === 1) await say('이그니', `그리고 리안, Lv ${DEEP_LV}가 되면 네 불꽃이 각성해서 길의 깊은 기술이 열릴 거야!`);
 }
 async function confessScene() {
   Snd.music('sad');
@@ -5319,7 +5316,7 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, ascension, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; } };
 
 
 }

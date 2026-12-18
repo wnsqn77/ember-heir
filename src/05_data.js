@@ -62,7 +62,7 @@ const SKILLS = {
     cast: r => A.meteor(r) },
   overload: { name: '마력 과부하', tree: 'A', x: 3, y: 2, max: 3, icon: 'star', col: '#ffe066', tier: 2,
     pass: r => ({ magPct: 0.08 * r }), desc: r => `마력 +${8 * r}%` },
-  sunfall: { name: '태양 붕괴', tree: 'A', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#fff070', tier: 2, req: [['meteor', 1]],
+  sunfall: { name: '태양 붕괴', tree: 'A', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#fff070', tier: 2, req: [['storm', 3]],
     mp: r => 30, cd: r => 3, pw: r => 9,
     desc: r => `[궁극기 · 열기 100 소모] 작은 태양을 떨어뜨려 화면의 모든 적에게 방어 무시 피해 (위력 900%)`,
     cast: r => A.sunfall(r) },
@@ -108,13 +108,22 @@ const SKILLS = {
     cast: r => A.dance(r) },
   scales: { name: '용린', tree: 'C', x: 3, y: 2, max: 3, icon: 'shield', col: '#ff6a3a', tier: 2,
     pass: r => ({ dmgRed: 0.06 * r, atkPct: 0.08 * r }), desc: r => `받는 피해 -${6 * r}%, 공격력 +${8 * r}%` },
-  release: { name: '용염 해방', tree: 'C', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#ff3a1a', tier: 2, req: [['dance', 1]],
+  release: { name: '용염 해방', tree: 'C', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'sun', col: '#ff3a1a', tier: 2, req: [['breath', 3]],
     mp: r => 25, cd: r => 3, pw: r => 10,
     desc: r => `[궁극기 · 열기 100 소모] 용의 불꽃을 해방해 앞쪽을 거대하게 베어낸다 (위력 1000%), 15초간 공격력 +40%`,
     cast: r => A.release(r) },
 };
 for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
 const TREE_TITLE = { base: '화염술 기초', A: '업화의 길', B: '불사조의 길', C: '화염검의 길' };
+// No class change: the first skill learned in a branch picks that path for good (the other two close forever).
+// Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
+const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade' };
+const PATH_LV = 7, DEEP_LV = 15;
+// choice pairs: learning one seals the other forever
+const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['grace', 'blessing'], ['dance', 'scales']];
+// Korean particle after a word: jo('작열','을','를') -> '작열을'
+const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
+const exclOf = id => { for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };
 
 
 // ---- Items ----

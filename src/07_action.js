@@ -422,7 +422,7 @@ function gainExpW(n) {
     floatW(heroCX(), h.y - 50, 'LEVEL UP!', '#ffe066', 30, 1);
     for (let i = 0; i < 50; i++) emit(heroCX() + rnd(-20, 20), h.y + h.h, 1, { cols: [...HOLY, '#ffb02e'], ang: -Math.PI / 2, spread: 0.15, smin: 120, smax: 320, size: 6, lmax: 0.9, grav: 0, layer: 1 });
     toast(`Lv ${u.lv} 달성!  스킬 포인트 +1  (C → 스킬 트리)`, '#ffe066');
-    if (u.lv === 7 && CLASSES[P.cls].tier === 0) setTimeoutW(1.5, () => toast('사원의 「전직의 화로」에서 전직할 수 있다!', '#ffb02e'));
+    if (u.lv === PATH_LV && !P.path) setTimeoutW(1.5, () => toast('스킬 트리에서 불꽃의 길을 고를 수 있다!', '#ffa630'));
   }
 }
 function dropGold(x, y, g) {

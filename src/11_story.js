@@ -93,7 +93,7 @@ async function templeScene() {
   await give('potion', 3, true); P.gold += 100; Snd.sfx('coin');
   await say('', '회복 물약 3개와 100 골드를 받았다!');
   await say('엘다', '그리고 기억해라. 불꽃은 키우는 만큼 자란다. 싸우며 얻는 깨달음 — 스킬 포인트로 네 불을 다듬어라. 메뉴의 「스킬 트리」에서 말이다.');
-  await say('엘다', '더 강해지면 이 사원의 「전직의 화로」가 너에게 새로운 길을 보여줄 게다. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
+  await say('엘다', '불꽃이 자라면 세 갈래 길 — 업화, 불사조, 화염검 — 중 하나를 골라야 할 게다. 한 번 고른 불꽃은 되돌릴 수 없으니 신중하거라. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
   P.flags.tScene = 0;
   await npcWalk(el, ev('eldaT') ? ev('eldaT').x : el.x + 300, 70); el.cond = () => false;
   toast('메뉴(C) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
@@ -125,7 +125,7 @@ async function treantScene() {
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
-  if (CLASSES[P.cls].tier === 0) await say('이그니', '아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv 7이 되면 마을 사원의 「전직의 화로」에 가 봐. 새로운 길이 열릴 거야!');
+  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv ${PATH_LV}부터는 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
 }
 async function golemScene() {
   if (P.flags.ember2) return;
@@ -162,7 +162,7 @@ async function golemScene() {
   await say('이그니', '마지막 불씨는 북쪽 설원에 있어. 평원의 북쪽 고갯길을 막은 빙벽도 이젠 녹일 수 있을 거야.');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.music('cave');
-  if (CLASSES[P.cls].tier === 1) await say('이그니', '그리고 리안, Lv 15가 되면 「전직의 화로」에서 한 번 더 강해질 수 있어! 설원 야영지에도 화로가 있다고 불씨가 말해줬어.');
+  if (P.path && CLASSES[P.cls].tier === 1) await say('이그니', `그리고 리안, Lv ${DEEP_LV}가 되면 네 불꽃이 각성해서 길의 깊은 기술이 열릴 거야!`);
 }
 async function confessScene() {
   Snd.music('sad');

@@ -1,6 +1,6 @@
 # 잿불의 계승자 (Ember Heir): work plan
 
-A side-scrolling, real-time action RPG with pixel art. The hero is a fire mage, and the game has a skill tree and class advancement.
+A side-scrolling, real-time action RPG with pixel art. The hero is a fire mage. Growth is one skill tree: at Lv 7 the first branch skill picks a path (the other two close), four skill pairs are pick-one-forever, and the path awakens at Lv 15. There is no class-change screen.
 Build: `python3 build.py` concatenates `src/*.js` into `template.html` → `dist/index.html`.
 
 ## Rules from the user

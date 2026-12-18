@@ -2,7 +2,7 @@
 let P = null;
 function newPlayer() {
   return {
-    name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice',
+    name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice', path: null, locked: {},
     base: { hp: 60, mp: 24, atk: 6, mag: 10, def: 6, res: 6, spd: 7, luk: 5 },
     hp: 60, mp: 24, sp: 0, skills: { firebolt: 1 },
     inv: { potion: 2 }, eq: { wpn: 'staff0', arm: 'robe0', acc: null }, owned: {},
@@ -51,21 +51,45 @@ function gainExp(n) {
     P.hp += after.hp - before.hp; P.mp += after.mp - before.mp;
     ups.push({ lv: P.lv, d: Object.fromEntries(['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'].map(k => [k, after[k] - before[k]])) });
   }
+  if (ups.length) awakenCheck();
   return ups;
 }
 function skillRank(id) { return P.skills[id] || 0; }
-function treeAvailable(tree) {
-  if (tree === 'base') return true;
-  const c = CLASSES[P.cls]; return c.branch === tree;
+// why a skill can never be learned in this run (null = still open)
+function sealedWhy(id) {
+  const s = SKILLS[id];
+  if (P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
+  if (s.tree !== 'base' && P.path && P.path !== s.tree) return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`;
+  return null;
 }
 function canLearn(id) {
   const s = SKILLS[id], r = skillRank(id);
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
-  if (!treeAvailable(s.tree)) return { ok: false, why: '전직 필요' };
-  if (s.tier === 2 && CLASSES[P.cls].tier < 2) return { ok: false, why: '2차 전직 필요' };
+  const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
+  if (s.tree !== 'base' && P.lv < PATH_LV) return { ok: false, why: `Lv ${PATH_LV} 필요` };
+  if (s.tier === 2 && P.lv < DEEP_LV) return { ok: false, why: `Lv ${DEEP_LV} 필요` };
   for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };
+}
+// what learning this would close forever (for the confirm prompt); null if nothing
+function sealsOnLearn(id) {
+  const s = SKILLS[id], out = [];
+  if (s.tree !== 'base' && !P.path) out.push(...['A', 'B', 'C'].filter(t => t !== s.tree).map(t => TREE_TITLE[t]));
+  const x = exclOf(id); if (x && !skillRank(id) && !skillRank(x) && !(P.locked && P.locked[x])) out.push(SKILLS[x].name);
+  return out.length ? out : null;
+}
+function learnSkill(id) {
+  const s = SKILLS[id]; P.locked = P.locked || {};
+  const x = exclOf(id); if (x && !skillRank(x)) P.locked[x] = 1;
+  if (s.tree !== 'base' && !P.path) { P.path = s.tree; changeClass(PATH_CLASS[s.tree]); if (P.lv >= DEEP_LV) changeClass(CLASSES[P.cls].next); }
+  P.sp--; P.skills[id] = (P.skills[id] || 0) + 1; clampHP(); autoKey(id);
+}
+// Lv 15 on a chosen path: the second form awakens by itself (what the old 2nd class change gave)
+function awakenCheck() {
+  const c = CLASSES[P.cls];
+  if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`불꽃이 각성했다 — ${CLASSES[P.cls].name}`, '#ffa630'); return true; }
+  return false;
 }
 function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && skillRank(id) > 0); }
 function resetSkills() {
@@ -86,7 +110,7 @@ const SAVE_KEY = 'ember_heir_save_v2';
 function saveData() { return JSON.parse(JSON.stringify(P)); }
 function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); return true; } catch (e) { return false; } }
 function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; clampHP(); }
+function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; awakenCheck(); clampHP(); }
 
 // hotkeys A S D F: put a newly learned active skill in the first free slot
 function autoKey(id) {
