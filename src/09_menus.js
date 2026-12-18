@@ -91,7 +91,29 @@ function makeStatus() {
 function makeSkillTree() {
   const tabs = () => ['base', 'A', 'B', 'C'];
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
-  const NX = c => 64 + c * 120, NY = r => 80 + r * 56; // 40px nodes on a 4px grid; 4 rows fit between the path line and the detail panel
+  const NX = c => 60 + c * 120, NY = r => 76 + r * 56; // 40px nodes on a 4px grid; rank/pips sit to the right so links stay clean
+  // orthogonal 2px-grid link segments with ink casing so connectors never cross node labels
+  const seg = (x0, y0, x1, y1, col) => {
+    const lx = R2(Math.min(x0, x1)), ly = R2(Math.min(y0, y1)), lw = Math.max(4, R2(Math.abs(x1 - x0)) + 4), lh = Math.max(4, R2(Math.abs(y1 - y0)) + 4);
+    ctx.fillStyle = UI.ink; ctx.fillRect(lx - 2, ly - 2, lw + 4, lh + 4);
+    ctx.fillStyle = col; ctx.fillRect(lx, ly, lw, lh);
+  };
+  const drawReqLink = (A2, B2, lit) => {
+    const col = lit ? '#bf9058' : '#342a48';
+    const x0 = NX(B2.x) + 18, y0 = NY(B2.y) + 40, x1 = NX(A2.x) + 18, y1 = NY(A2.y) - 4;
+    if (B2.x === A2.x) { seg(x0, y0, x1, y1, col); }
+    else if (B2.x === 2 && B2.y === 0 && A2.x === 1) { // base: firebolt -> fireball
+      const sx = NX(B2.x) - 4, sy = NY(B2.y) + 18;
+      seg(sx, sy, x1, sy, col); seg(x1, sy, x1, y1, col);
+    } else if (B2.x === 1 && B2.y === 1 && A2.x === 2) { // A/B/C: row1 -> ult (route left of row2 so right-side hotkey/rank stay clear)
+      const sx = NX(B2.x) - 4, sy = NY(B2.y) + 18, lx = NX(B2.x) - 26, my = NY(A2.y) - 10;
+      seg(sx, sy, lx, sy, col); seg(lx, sy, lx, my, col); seg(lx, my, x1, my, col); seg(x1, my, x1, y1, col);
+    } else { // base: mana -> flamewall via row1-row2 corridor
+      const my = NY(A2.y) - 10;
+      seg(x0, y0, x0, my, col); seg(x0, my, x1, my, col); seg(x1, my, x1, y1, col);
+    }
+    ctx.fillStyle = lit ? '#ffe070' : '#4e4264'; ctx.fillRect(x1, y1, 4, 4);
+  };
   return {
     tab: 0, sel: 'firebolt', fx: 0, confirm: null,
     doLearn(id) {
@@ -148,70 +170,134 @@ function makeSkillTree() {
         txt(tName(t), x + 58, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
         if (closed) pxLine(x + 18, 28, x + 98, 28, '#8e2230', 2); // struck through: sealed path
       });
-      txt(`SP ${P.sp}`, W - 20, 14, P.sp ? UI.accent : UI.dim, 24, 'right');
+      txt(`SP ${P.sp}`, W - 18, 16, P.sp ? UI.accent : UI.dim, 24, 'right');
       const t = tb[this.tab];
 
       const ns = nodes(t);
-      // tier line
-      if (t !== 'base') { // deep tier band: rows 2-3, labelled in the left gutter
-        const open = P.lv >= DEEP_LV, y = NY(2) - 4;
-        ctx.fillStyle = '#1e1830'; ctx.fillRect(16, y, W - 32, NY(3) + 60 - y); ctx.fillStyle = open ? '#7a4a2c' : '#342a48'; ctx.fillRect(16, y, W - 32, 2);
-        txt('깊은', 18, y + 8, open ? UI.accent : UI.dim, 20); mini(`LV${DEEP_LV}`, 20, y + 36, open ? UI.accent : UI.dim);
+      // deep tier band: rows 2-3, labelled in the left gutter
+      if (t !== 'base') {
+        const open = P.lv >= DEEP_LV, y = NY(2) - 8, h = NY(3) + 48 - y;
+        ctx.fillStyle = UI.panel; ctx.fillRect(16, y, W - 32, h);
+        ctx.fillStyle = open ? '#bf9058' : '#342a48'; ctx.fillRect(16, y, W - 32, 2);
+        ctx.fillStyle = '#342a48'; ctx.fillRect(16, y + h - 2, W - 32, 2);
+        txt('깊은', 24, y + 10, open ? UI.accent : UI.dim, 20);
+        mini(`LV ${DEEP_LV}`, 24, y + 36, open ? UI.accent : UI.dim);
       }
-      if (t !== 'base') { const closed = P.path && P.path !== t; txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 두 길은 닫힌다', 24, 54, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20); }
-      // prerequisite links: 4px pixel lines, lit once the parent is learned
+      // path subtitle + concise controls
+      if (t === 'base') {
+        txt('기본 화염술 (Lv 7부터 길 선택)', 20, 52, UI.dim, 20);
+      } else {
+        const closed = P.path && P.path !== t;
+        txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 두 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
+      }
+      txt('C 탭 · X 닫기', W - 20, 52, '#6e6284', 20, 'right');
+      // prerequisite links: crisp orthogonal pixel conduits
       for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
-        const A2 = SKILLS[id], B2 = SKILLS[rid];
-        pxLine(NX(B2.x) + 20, NY(B2.y) + 20, NX(A2.x) + 20, NY(A2.y) + 20, skillRank(rid) > 0 ? '#bf9058' : '#342a48', 4);
+        drawReqLink(SKILLS[id], SKILLS[rid], skillRank(rid) > 0);
       }
-      // choice pairs: a red zigzag between the two nodes ('one or the other')
+      // choice pairs: red zigzag between the two nodes ('one or the other'), clear of the left node's rank badge
       for (const [pa, pb] of SKILL_EXCL) {
-        if (!ns.includes(pa)) continue; const A2 = SKILLS[pa], B2 = SKILLS[pb], y = NY(A2.y) + 20, x0 = NX(Math.min(A2.x, B2.x)) + 44, x1 = NX(Math.max(A2.x, B2.x)) - 4;
+        if (!ns.includes(pa)) continue;
+        const A2 = SKILLS[pa], B2 = SKILLS[pb], y = NY(A2.y) + 20;
+        const x0 = NX(Math.min(A2.x, B2.x)) + 96, x1 = NX(Math.max(A2.x, B2.x)) - 8;
         for (let xx = x0; xx < x1; xx += 8) pxRect(xx, y + ((xx - x0) / 8 % 2 ? -2 : 2), 6, 2, '#8e2230');
-        const lw = txtW('택1', 20) + 8; ctx.fillStyle = UI.ink; ctx.fillRect(R2((x0 + x1 - lw) / 2), y - 30, R2(lw), 24); txt('택1', (x0 + x1) / 2, y - 30, '#ef6a3a', 20, 'center');
+        const lw = txtW('택1', 20) + 12, lx = R2((x0 + x1 - lw) / 2);
+        ctx.fillStyle = UI.ink; ctx.fillRect(lx, y - 12, R2(lw), 24);
+        ctx.fillStyle = '#8e2230'; ctx.fillRect(lx, y - 12, R2(lw), 2); ctx.fillRect(lx, y + 10, R2(lw), 2);
+        txt('택1', lx + lw / 2, y - 10, '#ef6a3a', 20, 'center');
       }
       for (const id of ns) {
         const s = SKILLS[id], r = skillRank(id), x = NX(s.x), y = NY(s.y);
-        const can = canLearn(id).ok, sel = id === this.sel, locked = !can && r === 0;
+        const can = canLearn(id).ok, sel = id === this.sel, locked = !can && r === 0, sw = sealedWhy(id);
         const pulse = can && Math.floor(gameTime * 3) % 2;
-        nine(r >= s.max ? 'sel' : r > 0 || pulse ? 'panel' : 'dim', x, y, 40, 40);
-        if (r > 0 && r < s.max) { ctx.fillStyle = UI.accent; ctx.fillRect(x + 4, y + 40, R2(32 * r / s.max), 2); } // rank bar along the bottom edge
-        if (pulse && r === 0) { ctx.fillStyle = UI.accent; ctx.fillRect(x, y, 40, 2); ctx.fillRect(x, y + 38, 40, 2); ctx.fillRect(x, y, 2, 40); ctx.fillRect(x + 38, y, 2, 40); }
+        nine(r >= s.max ? 'sel' : r > 0 || can ? 'panel' : 'dim', x, y, 40, 40);
         drawSkillIcon(id, x + 3, y + 3, locked ? 0.33 : 1);
         if (!s.act) { ctx.fillStyle = UI.ink; ctx.fillRect(x + 30, y + 30, 8, 8); ctx.fillStyle = UI.dim; ctx.fillRect(x + 32, y + 32, 4, 4); } // passive marker
-        if (this.learnId === id && gameTime - this.learnT < 0.2) { { const ic = skillIcon(id); ctx.drawImage(silhouette(ic, UI.text), x + 3, y + 3, ic.width * 2, ic.height * 2); } }
-        mini(`${r}/${s.max}`, x + 20, y + 48, r > 0 ? UI.accent : UI.dim, { align: 'center' });
-        if (sealedWhy(id)) { // sealed forever: dark wash + red cross (it shatters in when it happens)
+        if (can && !sw) { // crisp learnable '+' pip on top-right corner
+          ctx.fillStyle = UI.ink; ctx.fillRect(x + 30, y + 2, 8, 8);
+          ctx.fillStyle = pulse ? '#ffe070' : UI.accent;
+          ctx.fillRect(x + 32, y + 4, 6, 2); ctx.fillRect(x + 34, y + 2, 2, 6);
+        }
+        if (this.learnId === id && gameTime - this.learnT < 0.2) { const ic = skillIcon(id); ctx.drawImage(silhouette(ic, UI.text), x + 3, y + 3, ic.width * 2, ic.height * 2); }
+        if (sw) { // sealed forever: dark wash + red cross (it shatters in when it happens)
           const k = this.sealId === id ? Math.min(1, (gameTime - this.sealT) / 0.25) : 1;
-          ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(x + 2, y + 2, 36, 36);
+          ctx.fillStyle = 'rgba(13,10,20,0.66)'; ctx.fillRect(x + 2, y + 2, 36, 36);
           pxLine(x + 8, y + 8, x + 8 + 24 * k, y + 8 + 24 * k, '#c63a34', 4); pxLine(x + 32, y + 8, x + 32 - 24 * k, y + 8 + 24 * k, '#c63a34', 4);
         }
-        if (sel) { // pulsing corner brackets
-          const o = Math.floor(gameTime * 4) % 2 * 2, L = 8, X0 = x - 4 - o, Y0 = y - 4 - o, S = 48 + o * 2;
-          ctx.fillStyle = UI.text;
-          for (const [cx, cy, dx, dy] of [[X0, Y0, 1, 1], [X0 + S, Y0, -1, 1], [X0, Y0 + S, 1, -1], [X0 + S, Y0 + S, -1, -1]]) { ctx.fillRect(dx > 0 ? cx : cx - L, dy > 0 ? cy : cy - 2, L, 2); ctx.fillRect(dx > 0 ? cx : cx - 2, dy > 0 ? cy : cy - L, 2, L); }
+        if (sel) { // fixed-grid corner brackets (no jitter into neighbor badges), alternating bright text/gold
+          const L = 10, X0 = x - 4, Y0 = y - 4, S = 48, col = Math.floor(gameTime * 4) % 2 ? UI.text : '#ffe070';
+          ctx.fillStyle = UI.ink;
+          for (const [cx, cy, dx, dy] of [[X0, Y0, 1, 1], [X0 + S, Y0, -1, 1], [X0, Y0 + S, 1, -1], [X0 + S, Y0 + S, -1, -1]]) {
+            ctx.fillRect(dx > 0 ? cx - 2 : cx - L - 2, dy > 0 ? cy - 2 : cy - 4, L + 4, 6);
+            ctx.fillRect(dx > 0 ? cx - 2 : cx - 4, dy > 0 ? cy - 2 : cy - L - 2, 6, L + 4);
+          }
+          ctx.fillStyle = col;
+          for (const [cx, cy, dx, dy] of [[X0, Y0, 1, 1], [X0 + S, Y0, -1, 1], [X0, Y0 + S, 1, -1], [X0 + S, Y0 + S, -1, -1]]) {
+            ctx.fillRect(dx > 0 ? cx : cx - L, dy > 0 ? cy : cy - 2, L, 2);
+            ctx.fillRect(dx > 0 ? cx : cx - 2, dy > 0 ? cy : cy - L, 2, L);
+          }
+        }
+        // right-side rank badge + hotkey tag + pixel rank pips (cleanly outside node & link path)
+        const bx = x + 48;
+        const ki = s.act && !s.basic ? P.keys.indexOf(id) : -1;
+        if (ki >= 0) {
+          ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, y, 12, 14);
+          ctx.fillStyle = UI.accent; ctx.fillRect(bx - 2, y + 12, 12, 2);
+          mini('ASDF'[ki], bx, y + 2, UI.text, { shadow: false });
+        }
+        const rcol = r >= s.max ? '#ffe070' : r > 0 ? UI.accent : can ? '#8cae52' : '#6e6284';
+        mini(`${r}/${s.max}`, bx, y + 16, rcol);
+        ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, y + 30, s.max * 6 + 2, 8);
+        for (let k = 0; k < s.max; k++) {
+          ctx.fillStyle = k < r ? (r >= s.max ? '#ffe070' : UI.accent) : '#342a48';
+          ctx.fillRect(bx + k * 6, y + 32, 4, 4);
         }
       }
       partsDraw(3);
-      // detail panel
-      const s = SKILLS[this.sel], r = skillRank(this.sel), y0 = 316;
-      win(16, y0, W - 32, H - y0 - 16);
-      drawSkillIcon(this.sel, 28, y0 + 10);
-      txt(s.name, 72, y0 + 12, UI.accent, 24);
+      // detail panel: structured header (icon + name + colored tags + action), divider, 2-line desc, 2-line next rank
+      const s = SKILLS[this.sel], r = skillRank(this.sel), y0 = 304, sw = sealedWhy(this.sel);
+      win(16, y0, W - 32, H - y0 - 12);
+      slotFrame(28, y0 + 10, 38, r >= s.max ? UI.accent : null);
+      drawSkillIcon(this.sel, 30, y0 + 12);
+      txt(s.name, 76, y0 + 8, sw ? UI.dim : UI.accent, 24);
       const c = canLearn(this.sel);
-      if (this.errT) txt(this.err, W - 32, y0 + 16, Math.floor(this.errT * 8) % 2 || this.errT < 1 ? '#ef6a3a' : UI.text, 20, 'right'); // feedback lives in the panel, never over the nodes
-      else txt(c.ok ? (sealsOnLearn(this.sel) ? 'Z 배우기 · 택1' : 'Z 배우기 (SP 1)') : c.why, W - 32, y0 + 16, c.ok ? UI.accent : '#ef6a3a', 20, 'right');
+      const actText = c.ok ? (sealsOnLearn(this.sel) ? 'Z 배우기 · 택1' : 'Z 배우기 (SP 1)') : c.why;
+      const actCol = c.ok ? UI.accent : sw ? '#ef6a3a' : UI.dim;
+      txt(actText, W - 28, y0 + 12, actCol, 20, 'right');
+      // structured metadata tokens
       const type = s.ult ? '궁극기' : s.act ? '액티브' : '패시브';
-      txt(`${type} · Lv ${r}/${s.max}${s.act ? ` · MP ${s.mp(Math.max(1, r))} · 대기 ${+s.cd(Math.max(1, r)).toFixed(1)}초` : ''}`, 32, y0 + 44, UI.dim, 20);
-      const dl = wrap(r ? s.desc(r) : s.desc(1), W - 64, 20);
-      dl.slice(0, 2).forEach((l, i) => txt(i === 1 && dl.length > 2 ? l.slice(0, -1) + '…' : l, 32, y0 + 70 + i * 24, UI.text, 20));
-      if (r && r < s.max) { const nl = wrap('다음 ▸ ' + s.desc(r + 1), W - 64, 20); txt(nl.length > 1 ? nl[0].slice(0, -1) + '…' : nl[0], 32, y0 + 118, '#8cae52', 20); }
+      const tCol = s.ult ? '#ffe070' : s.act ? '#82b6e2' : '#8cae52';
+      let mx = 76;
+      txt(type, mx, y0 + 36, tCol, 20); mx += txtW(type, 20);
+      const lvStr = ` · Lv ${r}/${s.max}`;
+      txt(lvStr, mx, y0 + 36, r >= s.max ? '#ffe070' : UI.text, 20); mx += txtW(lvStr, 20);
+      if (s.act) {
+        const mpStr = ` · MP ${s.mp(Math.max(1, r))}`;
+        txt(mpStr, mx, y0 + 36, '#82b6e2', 20); mx += txtW(mpStr, 20);
+        const cdStr = ` · 대기 ${+s.cd(Math.max(1, r)).toFixed(1)}초`;
+        txt(cdStr, mx, y0 + 36, UI.dim, 20); mx += txtW(cdStr, 20);
+        if (s.ult) { const ulStr = ' · 열기 100'; txt(ulStr, mx, y0 + 36, UI.accent, 20); mx += txtW(ulStr, 20); }
+      }
+      const bki = s.act && !s.basic ? P.keys.indexOf(this.sel) : -1;
+      if (bki >= 0) txt(`[${'ASDF'[bki]}] 장착`, W - 28, y0 + 36, UI.accent, 20, 'right');
+      else if (s.act && !s.basic && r > 0) txt('ASDF 단축키 등록', W - 28, y0 + 36, '#6e6284', 20, 'right');
+      ctx.fillStyle = '#342a48'; ctx.fillRect(28, y0 + 58, W - 56, 2);
+      const dl = wrap(r ? s.desc(r) : s.desc(1), W - 56, 20);
+      dl.slice(0, 2).forEach((l, i) => txt(i === 1 && dl.length > 2 ? l.slice(0, -1) + '…' : l, 28, y0 + 66 + i * 22, UI.text, 20));
+      const nl = r && r < s.max ? wrap(`다음 Lv${r + 1} ▸ ` + s.desc(r + 1), W - 56, 20) : [];
+      if (this.errT) {
+        txt(this.err, 28, y0 + 136, Math.floor(this.errT * 8) % 2 || this.errT < 1 ? '#ef6a3a' : UI.text, 20);
+        if (nl.length) txt(nl[0] + (nl.length > 1 ? '…' : ''), 28, y0 + 114, '#8cae52', 20);
+      } else if (nl.length) {
+        nl.slice(0, 2).forEach((l, i) => txt(i === 1 && nl.length > 2 ? l.slice(0, -1) + '…' : l, 28, y0 + 114 + i * 22, '#8cae52', 20));
+      }
       if (this.confirm) {
         const cs = SKILLS[this.confirm], lost = sealsOnLearn(this.confirm) || [];
         ctx.fillStyle = 'rgba(13,10,20,0.7)'; ctx.fillRect(0, 0, W, H);
         win(80, 140, W - 160, 168, { border: 'sel' });
-        drawSkillIcon(this.confirm, 96, 154); txt(`${jo(cs.name, '을', '를')} 배우면`, 140, 160, UI.accent, 24);
-        txt(jo(lost.join(', '), '이', '가'), W / 2, 200, '#ef6a3a', 20, 'center');
+        slotFrame(96, 152, 38, UI.accent); drawSkillIcon(this.confirm, 98, 154);
+        txt(`${jo(cs.name, '을', '를')} 배우면`, 146, 160, UI.accent, 24);
+        txt(jo(lost.join(', '), '이', '가'), W / 2, 202, '#ef6a3a', 20, 'center');
         txt('영원히 닫힌다. 되돌릴 수 없다.', W / 2, 228, UI.text, 20, 'center');
         txt('Z 배운다   ·   X 그만둔다', W / 2, 268, UI.dim, 20, 'center');
       }

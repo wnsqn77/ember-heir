@@ -896,15 +896,19 @@ function drawDrops(cx, cy) {
 }
 
 // ---------- HUD ----------
-// HUD: a compact cluster top-left (gauges, no numbers) and skills/potions bottom-right.
+// HUD: a compact, restrained cluster top-left (portrait + HP/MP/Heat/EXP in one housing) and skills/potions bottom-right.
 const HUD = { hp: -1, ghost: 0, shakeT: 0, flashT: 0, hurtT: 0 };
-function gauge(x, y, w, h, f, col, o = {}) { // pixel gauge: ink frame, dark track, flat fill, 1 art-px highlight
+function gauge(x, y, w, h, f, col, o = {}) { // pixel gauge: ink frame, recessed well, flat fill, optional bottom edge & quarter notches
   x = R2(x); y = R2(y);
-  ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-  ctx.fillStyle = '#342a48'; ctx.fillRect(x, y, w, h);
+  if (!o.noFrame) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); }
+  ctx.fillStyle = o.bg || '#1e1830'; ctx.fillRect(x, y, w, h);
   if (o.ghost > f) { ctx.fillStyle = UI.text; ctx.fillRect(x + R2(w * f), y, R2(w * (o.ghost - f)), h); }
   const fw = R2(w * clamp(f, 0, 1)); ctx.fillStyle = o.flash ? UI.text : col; ctx.fillRect(x, y, fw, h);
-  if (fw > 2 && h >= 6) { ctx.fillStyle = shade(col, 0.35); ctx.fillRect(x, y, fw, 2); }
+  if (fw > 0 && h >= 6 && o.bottom) { ctx.fillStyle = o.bottom; ctx.fillRect(x, y + h - 2, fw, 2); }
+  if (o.notches) {
+    ctx.fillStyle = UI.ink;
+    for (let i = 1; i < o.notches; i++) { const tx = x + R2(w * i / o.notches); ctx.fillRect(tx, y + h - 2, 2, 2); }
+  }
   if (o.ticks) { ctx.fillStyle = UI.ink; for (let t = o.ticks; t < w; t += o.ticks) ctx.fillRect(x + t, y, 2, h); }
 }
 function drawHUD() {
@@ -916,29 +920,41 @@ function drawHUD() {
   HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt); HUD.hurtT = Math.max(0, HUD.hurtT - dt);
   const sx = HUD.shakeT > 0 ? (Math.floor(gameTime * 40) % 2 ? 2 : -2) : 0;
   const X = 12 + sx, Y = 12;
-  // level emblem
-  // portrait: the hero's face, expression follows what is happening (hurt / casting / low HP / blink)
-  nine('panel', X, Y, 40, 40);
+  // unified 196x40 housing: crisp 2px ink outer, 2px muted frame trim, solid dark well
+  const trim = HUD.hurtT > 0.35 ? '#c63a34' : '#4e4264';
+  ctx.fillStyle = UI.ink; ctx.fillRect(X, Y, 196, 40);
+  ctx.fillStyle = trim; ctx.fillRect(X + 2, Y + 2, 192, 36);
+  ctx.fillStyle = UI.panel; ctx.fillRect(X + 4, Y + 4, 32, 32); ctx.fillRect(X + 42, Y + 4, 150, 32);
+  ctx.fillStyle = UI.ink; ctx.fillRect(X + 36, Y + 2, 6, 36); // clean vertical divider between portrait and gauges
+  ctx.fillStyle = UI.frame; for (const [rx, ry] of [[2, 2], [192, 2], [2, 36], [192, 36]]) ctx.fillRect(X + rx, Y + ry, 2, 2); // subtle corner rivets
   if (HUD.hurtT > 0.3) { ctx.fillStyle = '#5a1424'; ctx.fillRect(X + 4, Y + 4, 32, 32); }
   ctx.drawImage(heroPortrait(heroLook(), heroExpr()), X + 4, Y + 4 + (HUD.hurtT > 0.35 ? 2 : 0), 32, 32);
-  // level badge on the portrait's corner
-  const lw = String(P.lv).length * 8 + 4; ctx.fillStyle = UI.ink; ctx.fillRect(X - 2, Y + 28, lw + 2, 14); mini(P.lv, X + 2, Y + 30, UI.text, { shadow: false }); // bottom-left: over the hair, never the mouth
-  if (P.sp > 0) { ctx.fillStyle = Math.floor(gameTime * 2) % 2 ? UI.accent : UI.text; ctx.fillRect(R2(X + 34), Y + 2, 4, 4); }
-  // gauges
+  // level badge tucked cleanly inside portrait bottom-left
+  const lw = String(P.lv).length * 8 + 4; ctx.fillStyle = UI.ink; ctx.fillRect(X + 2, Y + 26, lw, 12); mini(P.lv, X + 4, Y + 28, '#d4cede', { shadow: false });
+  if (P.sp > 0) { ctx.fillStyle = Math.floor(gameTime * 2) % 2 ? UI.accent : '#ffe070'; ctx.fillRect(X + 32, Y + 4, 4, 4); }
+  // restrained gauges inside the plate (no floating bars)
+  const gx = X + 44, gw = 144;
   const low = f < 0.3 && Math.floor(gameTime * 4) % 2;
-  gauge(X + 48, Y + 4, 160, 12, f, low ? '#ef6a3a' : '#c63a34', { ghost: HUD.ghost, flash: HUD.flashT > 0, ticks: 16 });
-  gauge(X + 48, Y + 22, 112, 6, P.mp / s.mp, '#4a7eb6');
-  const full = h.heat >= 100, hc = full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ef6a3a') : '#ffa630';
-  gauge(X + 48, Y + 34, 112, 4, h.heat / 100, hc);
-  if (full) drawPixIcon('flame', [UI.ink, '#ef6a3a', '#ffe070'], X + 166, Y + 28);
-  // exp: hairline under the cluster
-  ctx.fillStyle = UI.ink; ctx.fillRect(X, Y + 46, 208, 4); ctx.fillStyle = UI.dim; ctx.fillRect(X, Y + 46, R2(208 * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
-  // status icons under the exp line
+  gauge(gx, Y + 4, gw, 10, f, low ? '#ef6a3a' : '#c63a34', { noFrame: true, bg: '#2a1a18', bottom: low ? '#c63a34' : '#8e2230', ghost: HUD.ghost, flash: HUD.flashT > 0, notches: 4 });
+  gauge(gx, Y + 16, 112, 6, P.mp / s.mp, '#4a7eb6', { noFrame: true, bg: '#121c38', bottom: '#2e5284' });
+  const full = h.heat >= 100, hc = full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
+  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: '#2a1a18', bottom: full ? '#ef6a3a' : '#94663e' });
+  if (full) drawPixIcon('flame', [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20);
+  // EXP hairline integrated cleanly inside bottom edge of gauge plate
+  ctx.fillStyle = UI.ink; ctx.fillRect(gx, Y + 32, gw, 2);
+  ctx.fillStyle = '#bf9058'; ctx.fillRect(gx, Y + 32, R2(gw * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
+  // status & buff icons in quiet framed chips below the housing
   let bx = X;
   const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'] };
-  for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawPixIcon(ic, [col], bx, Y + 56); bx += 16; }
-  if (h.st.slow) { drawPixIcon('flake', ['#82b6e2'], bx, Y + 56); bx += 16; }
-  if (h.st.poison) { drawPixIcon('drop', ['#8cae52'], bx, Y + 56); bx += 16; }
+  const drawChip = (ic, col) => {
+    ctx.fillStyle = UI.ink; ctx.fillRect(bx, Y + 44, 16, 16);
+    ctx.fillStyle = UI.panel; ctx.fillRect(bx + 2, Y + 46, 12, 12);
+    drawPixIcon(ic, [col], bx + 2, Y + 46);
+    bx += 18;
+  };
+  for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawChip(ic, col); else bx += 18; }
+  if (h.st.slow) drawChip('flake', '#82b6e2');
+  if (h.st.poison) drawChip('drop', '#8cae52');
   // skills + potions, bottom-right: [E] | A S D F | Q W  (SKILL_UI_LOG.md §1)
   const sz = SLOT_SZ, by = H - sz - 12, gap = 4, grp = 12;
   const xQ = W - 12 - 2 * sz - gap, x0 = xQ - grp - (4 * sz + 3 * gap);
@@ -1046,8 +1062,8 @@ function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
 }
 function drawBossBar() {
   const F = World.fight; if (!F || !F.boss) return; const m = F.boss; if (!m.alive && m.deadT > 1) return;
-  // top-right: name, then a long thin gauge. No percentage text.
-  const w = 240, x = W - 12 - w, y = 40; // top-right, opposite the hero cluster
+  // top-right: name, then a long thin restrained gauge. No percentage text.
+  const w = 224, x = W - 12 - w, y = 38; // top-right, opposite the hero cluster
   txt(m.d.name, W - 12, 10, UI.text, 20, 'right');
-  gauge(x, y, w, 8, m.hp / m.max, m.phase >= 2 ? '#ef6a3a' : '#c63a34', { ticks: 32 });
+  gauge(x, y, w, 8, m.hp / m.max, m.phase >= 2 ? '#ef6a3a' : '#c63a34', { bg: '#2a1a18', bottom: m.phase >= 2 ? '#c63a34' : '#8e2230', notches: 4 });
 }
