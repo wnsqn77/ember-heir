@@ -94,3 +94,24 @@
     - Time to full speed: 46 ms → 60 ms.
     - Stopping distance: 4 px → 4 px.
     - Jump height: same before and after.
+
+## 6. 분위기 ✅
+- **패럴랙스 3~4겹:**
+  - Every outdoor and cave theme gets an extra **dithered mist band** (4x4 Bayer ordered dither, palette colours) between the far layers and the nearest layer. It drifts slowly.
+  - Two-layer themes (town, cave) now read as three or four layers. Single-panel themes (citadel, temple) get a low floor fog.
+  - Dithering instead of a smooth gradient keeps it pixel-art.
+- **전경 실루엣:**
+  - New darkest-palette silhouettes scroll at 1.35x the camera, just in front of the play layer:
+    - Outdoors: grass and bushes along the bottom edge.
+    - Caves and the lair: rocks at the bottom and stalactites from the top.
+  - They stay on the screen edges, so the play area is never covered.
+- **떠다니는 파티클:** per-theme ambient motes, 6–16 on screen.
+  - Forest: falling leaves.
+  - Plains and village: blinking fireflies.
+  - Cave, temple and interiors: dust.
+  - Lair: rising embers.
+  - Citadel: ice motes.
+  - Existing snow and blizzard weather is unchanged.
+- **조명/비네트:**
+  - A faint vignette: darkest palette colour, 30% alpha (22% on already-dark maps).
+  - A soft warm light around Igni on every map (dark maps already lit him).

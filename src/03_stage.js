@@ -101,17 +101,17 @@ function pineRow(g, w, base, col, snow, n, size, seed) {
 }
 // Asset parallax layers. f = scroll factor; each layer's bottom is pinned to the map's horizon line, moved by f.
 const BG_SPEC = {
-  town: { sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
-  plains: { sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
-  dusk: { sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
-  forest: { sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
-  graveyard: { sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
-  cave: { sky: '#1a1626', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
-  lair: { sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
-  snow: { sky: '#c8d8ec', mode: 'frost', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
-  citadel: { sky: '#0c1428', mode: 'ice', layers: [['oldc_bg', 0.3, 0]] },
-  throne: { sky: '#080c1e', mode: 'frost', layers: [['oldc_bg', 0.4, 0]] },
-  temple: { sky: '#1c1a2c', panels: ['church_bg', [[0, 160], [176, 128], [0, 160], [320, 128], [464, 80], [560, 64]], 0.5, 0] },
+  town: { mist: ['#6e6284', 0.55, 40], sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
+  plains: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
+  dusk: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
+  forest: { mist: ['#6e4630', 0.45, 40], sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
+  graveyard: { mist: ['#4e4264', 0.5, 40], sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
+  cave: { mist: ['#342a48', 0.6, 44], sky: '#1a1626', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
+  lair: { mist: ['#5a1424', 0.55, 44], sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
+  snow: { mist: ['#d4cede', 0.5, 46], sky: '#c8d8ec', mode: 'frost', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
+  citadel: { mist: ['#2e5284', 0.4, 36], sky: '#0c1428', mode: 'ice', layers: [['oldc_bg', 0.3, 0]] },
+  throne: { mist: ['#1e3458', 0.45, 36], sky: '#080c1e', mode: 'frost', layers: [['oldc_bg', 0.4, 0]] },
+  temple: { mist: ['#4e4264', 0.45, 36], sky: '#1c1a2c', panels: ['church_bg', [[0, 160], [176, 128], [0, 160], [320, 128], [464, 80], [560, 64]], 0.5, 0] },
   room: { sky: '#241820', wall: ['tw_wall', 'dark'] },
 };
 const topCols = {};
@@ -136,6 +136,8 @@ function drawBG(m, cx, cy) {
     if (key === S.layers[0][0] && yb < VIEW_H) { // extend the far layer's bottom colour downward
       ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
     }
+    const li = S.layers.findIndex(l => l[0] === key);
+    if (S.mist && li === Math.max(0, S.layers.length - 2)) drawMist(S.mist, cx, f, S.layers.length === 1 ? R2(VIEW_H + (horizon - cy - VIEW_H) * 1 - 8) : yb);
   }
   if (cold && (th === 'town' || th === 'plains' || th === 'dusk')) { ctx.fillStyle = 'rgba(120,150,200,0.35)'; ctx.fillRect(0, 0, W, VIEW_H); }
   if (S.panels) {
@@ -146,12 +148,66 @@ function drawBG(m, cx, cy) {
       if (yb - 384 > 0) { ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, yb - 384); }
     }
   }
+  if (S.panels && S.mist) drawMist(S.mist, cx, S.panels[2], R2(VIEW_H + (horizon - cy - VIEW_H) - 8));
   if (S.wall) {
     const im = recolor(S.wall[0], S.wall[1]); if (im) { const sz = 32, ox = -R2(((cx * 0.9 % sz) + sz) % sz), oy = -R2(((cy * 0.9 % sz) + sz) % sz); for (let y = oy; y < VIEW_H; y += sz) for (let x = ox; x < W; x += sz) ctx.drawImage(im, x, y, sz, sz); }
   }
   if (th === 'citadel' || th === 'throne' || th === 'snow') { // drifting snow motes
     ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) { const x = ((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W, y = ((i * 61 + gameTime * 20) % VIEW_H); ctx.fillRect(R2(x), R2(y), 2, 2); }
   }
+}
+
+// ---------- Atmosphere: dithered mist, foreground silhouettes, vignette ----------
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const mistCache = {};
+// A tileable band of ordered-dither fog (art pixels, drawn at 2x). Denser toward its bottom.
+function mistCanvas(col, h) {
+  const k = col + h; if (mistCache[k]) return mistCache[k];
+  const w = 160, c = mk(w, h), g = c.getContext('2d'); g.fillStyle = col;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const wave = 0.75 + 0.25 * Math.sin(x * Math.PI * 2 / w * 2 + y * 0.15) * Math.sin(x * Math.PI * 2 / w * 3);
+    const d = Math.pow(y / h, 1.6) * wave;
+    if (BAYER4[(y & 3) * 4 + (x & 3)] / 16 < d) g.fillRect(x, y, 1, 1);
+  }
+  return mistCache[k] = c;
+}
+function drawMist(M, cx, f, yb) {
+  const [col, a, h] = M, im = mistCanvas(col, h), w = im.width * 2, hh = h * 2;
+  ctx.globalAlpha = a; let x = -R2((cx * Math.min(0.6, f + 0.05) + gameTime * 6) % w); if (x > 0) x -= w;
+  for (; x < W; x += w) ctx.drawImage(im, x, yb - hh, w, hh);
+  if (yb < VIEW_H) { ctx.fillStyle = col; ctx.fillRect(0, yb, W, VIEW_H - yb); } ctx.globalAlpha = 1;
+}
+// Near-foreground silhouettes along the bottom edge (outdoors) or top and bottom (caves); scroll faster than the camera.
+const fgCache = {};
+function fgCanvas(kind) {
+  if (fgCache[kind]) return fgCache[kind];
+  const w = 320, h = 40, c = mk(w, h), g = c.getContext('2d'), r = srand(kind.length * 977 + 3); g.fillStyle = '#0d0a14';
+  if (kind === 'grass' || kind === 'snowgrass') {
+    for (let x = 0; x < w; x++) { const t = 3 + Math.floor(2 * Math.sin(x * 0.11) + 2 * Math.sin(x * 0.037)); g.fillRect(x, h - Math.max(1, t), 1, t); }
+    for (let i = 0; i < 26; i++) { const x = Math.floor(r() * w), tall = 6 + Math.floor(r() * 16); for (let k = 0; k < tall; k++) { const lean = Math.round(Math.sin(k / tall * 1.4) * (i % 2 ? 3 : -3)); g.fillRect(x + lean, h - k - 3, 1, 1); if (k < tall * 0.4) g.fillRect(x + lean + 1, h - k - 3, 1, 1); } }
+    for (let i = 0; i < 4; i++) { const x = Math.floor(r() * w), sz = 6 + Math.floor(r() * 6); for (let y = 0; y < sz; y++) { const ww = Math.round(Math.sqrt(1 - Math.pow((y - sz) / sz, 2)) * sz); g.fillRect(x - ww, h - 3 - y, ww * 2, 1); } }
+  } else if (kind === 'rock') {
+    for (let x = 0; x < w; x++) { const t = 2 + Math.floor(3 + 3 * Math.sin(x * 0.06) + 2 * Math.sin(x * 0.17)); g.fillRect(x, h - Math.max(1, t), 1, t); }
+    for (let i = 0; i < 5; i++) { const x = Math.floor(r() * w), sz = 5 + Math.floor(r() * 7); for (let y = 0; y < sz; y++) { const ww = Math.round((1 - y / sz) * sz * 0.9) + 1; g.fillRect(x - ww, h - 3 - y, ww * 2, 1); } }
+  } else if (kind === 'stal') { // stalactites from the top
+    for (let x = 0; x < w; x++) { const t = 2 + Math.floor(2 + 2 * Math.sin(x * 0.09)); g.fillRect(x, 0, 1, t); }
+    for (let i = 0; i < 9; i++) { const x = Math.floor(r() * w), len = 8 + Math.floor(r() * 22), ww = 2 + Math.floor(r() * 3); for (let y = 0; y < len; y++) { const k = Math.max(1, Math.round(ww * (1 - y / len))); g.fillRect(x - k, y, k * 2, 1); } }
+  }
+  return fgCache[kind] = c;
+}
+const FG_THEME = { town: ['grass'], plains: ['grass'], forest: ['grass'], snow: ['snowgrass'], cave: ['rock', 'stal'], lair: ['rock', 'stal'] };
+function drawForeground(m, cx) {
+  const kinds = FG_THEME[m.theme]; if (!kinds || m.noFg) return;
+  for (const kind of kinds) {
+    const im = fgCanvas(kind), w = im.width * 2, h = im.height * 2, top = kind === 'stal';
+    let x = -R2((cx * 1.35) % w); if (x > 0) x -= w;
+    ctx.globalAlpha = 0.92; for (; x < W; x += w) ctx.drawImage(im, x, top ? 0 : VIEW_H - h, w, h); ctx.globalAlpha = 1;
+  }
+}
+let vignetteCv = null;
+function drawVignette(strength = 0.32) {
+  if (!vignetteCv) { vignetteCv = mk(W, VIEW_H); const g = vignetteCv.getContext('2d'), gr = g.createRadialGradient(W / 2, VIEW_H * 0.48, VIEW_H * 0.42, W / 2, VIEW_H * 0.48, W * 0.66); gr.addColorStop(0, 'rgba(13,10,20,0)'); gr.addColorStop(1, 'rgba(13,10,20,1)'); g.fillStyle = gr; g.fillRect(0, 0, W, VIEW_H); }
+  ctx.globalAlpha = strength; ctx.drawImage(vignetteCv, 0, 0); ctx.globalAlpha = 1;
 }
 
 // ---------- Props (decorations drawn behind entities) ----------

@@ -119,6 +119,16 @@ function drawNPC(e, cx, cy) {
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2); }
 
+const AMBIENT = {
+  forest: { n: 14, fall: 1, w: 4, a: 0.9, cols: ['#52783a', '#94663e', '#bf9058', '#8cae52'] },
+  plains: { n: 10, blink: 1, w: 2, cols: ['#ffe070', '#e6c48e'] },
+  town: { n: 8, blink: 1, w: 2, cols: ['#ffe070'] },
+  cave: { n: 12, w: 2, a: 0.45, cols: ['#9a90aa', '#6e6284'] },
+  temple: { n: 10, w: 2, a: 0.4, cols: ['#d4cede', '#9a90aa'] },
+  room: { n: 6, w: 2, a: 0.35, cols: ['#e6c48e'] },
+  lair: { n: 16, up: 1, w: 2, a: 0.8, cols: ['#ffa630', '#ef6a3a', '#ffe070'] },
+  ice: { n: 8, w: 2, a: 0.45, cols: ['#c4e8ff', '#82b6e2'] }, throne: { n: 8, w: 2, a: 0.45, cols: ['#c4e8ff'] },
+};
 const CEIL_THEMES = { temple: ['#120a1c', '#5a4a78', '#2a1e3a'], room: ['#1a100c', '#6a4424', '#3a2414'], throne: ['#060a18', '#4a6a9a', '#1a2a4a'], ice: ['#060a18', '#4a6a9a', '#1a2a4a'] };
 const World = {
   id: null, m: null, grid: null, w: 0, h: 0, ents: [], hero: null, mons: [], hits: [], haz: [], warns: [], drops: [], wt: [], busy: 0, fight: null, arena: null, arenaFloor: 0, fightBusy: 0,
@@ -164,7 +174,7 @@ const World = {
     this.cam.x = this.camTarget().x; this.cam.y = this.camTarget().y;
     Snd.music(typeof m.music === 'function' ? m.music() : m.music);
     this.banner = { text: m.name, t: 0 };
-    this.wx = [];
+    this.wx = []; this.amb = [];
   },
   standable(h) { return !solidT(Math.floor((h.x + 2) / TS), Math.floor((h.y + h.h - 2) / TS)) && !solidT(Math.floor((h.x + h.w - 2) / TS), Math.floor((h.y + h.h - 2) / TS)); },
   dropToFloor(b) { const fy = floorY(b.x + b.w / 2, b.y); b.y = fy - b.h; },
@@ -265,6 +275,11 @@ const World = {
     else if (wth === 'ember') { if (this.wx.length < 40) this.wx.push({ x: rnd(0, W), y: VIEW_H + 4, v: -rnd(20, 50), s: rnd(-10, 10), z: 2, ember: 1 }); }
     for (const p of this.wx) { p.y += p.v * dt; p.x += (p.s + Math.sin(gameTime + p.y * 0.02) * 10) * dt; }
     this.wx = this.wx.filter(p => p.y < VIEW_H + 8 && p.y > -10);
+    // ambient motes (screen space, very few): leaves, fireflies, dust, embers
+    const ak = AMBIENT[this.m.theme]; this.amb = this.amb || [];
+    if (ak && this.amb.length < ak.n && Math.random() < dt * ak.n * 0.6) this.amb.push({ x: rnd(0, W), y: ak.up ? VIEW_H + 4 : ak.fall ? -6 : rnd(20, VIEW_H - 40), t: 0, life: rnd(4, 9), ph: rnd(0, 6), k: ak });
+    for (const p of this.amb) { const k = p.k; p.t += dt; p.y += (k.up ? -14 : k.fall ? 22 : Math.sin(p.ph + p.t * 0.7) * 6) * dt; p.x += (Math.sin(p.ph + p.t * (k.fall ? 2.2 : 0.9)) * (k.fall ? 26 : 10) + (k.fall ? -8 : 0)) * dt; }
+    this.amb = this.amb.filter(p => p.t < p.life && p.y < VIEW_H + 8 && p.y > -10);
   },
   draw() {
     const cx = R2(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
@@ -321,6 +336,11 @@ const World = {
     partsDraw(1, cx, cy);
     // weather
     for (const p of this.wx) { ctx.fillStyle = p.ember ? 'rgba(255,170,80,0.7)' : 'rgba(240,248,255,0.85)'; ctx.fillRect(R2(p.x), R2(p.y), p.z === 3 ? 4 : 2, p.z === 3 ? 4 : 2); }
+    for (const p of (this.amb || [])) { const k = p.k, fade = Math.min(1, p.t, (p.life - p.t)); ctx.globalAlpha = fade * (k.blink ? 0.35 + 0.65 * Math.max(0, Math.sin(p.t * 3 + p.ph)) : k.a); ctx.fillStyle = k.cols[Math.floor(p.ph * 10) % k.cols.length]; const flip = k.fall && Math.sin(p.t * 4 + p.ph) > 0; ctx.fillRect(R2(p.x), R2(p.y), flip ? 2 : k.w, flip ? k.w : 2); }
+    ctx.globalAlpha = 1;
+    // soft light around Igni everywhere (dark maps already light it)
+    if (P.flags.igni && !(typeof m.dark === 'function' ? m.dark() : m.dark)) { const I = this.igni, r = 70, x = I.x - cx, y = I.y - cy; ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,150,60,0.16)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; }
+    drawForeground(m, cx);
     // lighting
     const dark = typeof m.dark === 'function' ? m.dark() : m.dark;
     if (dark) {
@@ -333,6 +353,7 @@ const World = {
       for (const o of this.haz) if (o.draw === 'fire' || o.draw === 'lava') L.push([o.x - cx, o.y - cy, { r: 60, col: 'rgba(255,120,40,' }]);
       drawLighting(dark, L, m.darkCol);
     }
+    drawVignette(m.dark ? 0.22 : 0.3);
     floatsDraw(true, cx, cy);
     ctx.restore();
     drawHUD();
