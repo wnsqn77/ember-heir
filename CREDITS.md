@@ -10,7 +10,7 @@ Every environment, NPC, enemy and effect graphic in `assets/game/` comes from th
 | Gothicvania Church | https://opengameart.org/content/gothicvania-church-pack | CC0 (public domain) | temple tiles and background, wizard (cultists), angel, burning ghoul, monk NPC, fireball and death FX |
 | Gothicvania Cemetery | https://opengameart.org/content/gothicvania-cemetery-pack | CC0 (public domain) | grass and earth tiles, mountains and graveyard backgrounds, trees and statues, skeletons, hell-gato, halo ghost |
 | Gothicvania Swamp | https://opengameart.org/content/gotthicvania-swamp | CC0 (public domain) | spider, swamp thing, swamp ghost, tree layer |
-| Gothicvania Patreon Collection | https://opengameart.org/content/gothicvania-patreons-collection | CC0 (public domain) | fire skull, demon, hell-beast, nightmare, ghost, wolf, Gothic castle and old dark castle tiles, night-town background |
+| Gothicvania Patreon Collection | https://opengameart.org/content/gothicvania-patreons-collection | CC0 (public domain) | fire skull, demon, hell-beast, nightmare, ghost, wolf, Gothic castle and old dark castle tiles, night-town background; Gothic Hero (base of the hero sheets for Rian and Kael, recoloured and edited, 2026-12-18) |
 | Magic Pack 9 | https://opengameart.org/content/gothicvania-magic-pack-9 | CC0 (public domain) | fire bomb, spark and lightning effects |
 | Forest Background | https://opengameart.org/content/forest-background | CC0 | forest parallax layers |
 | Mountain at Dusk Background | https://opengameart.org/content/mountain-at-dusk-background | CC0 | mountain parallax layers |

@@ -108,7 +108,7 @@ MAPS.village = {
   left: null, right: ['plains', 'L'],
   props: [
     ['house_a', 6, 10], ['gbarrel', 11, 10], ['gbarrel', 12, 10, 1], ['glamp', 15, 10],
-    ['house_b', 24, 10, 0], ['gwell', 31, 10], ['glamp', 37, 10],
+    ['brazier', 21, 10], ['house_b', 24, 10, 0], ['brazier', 27, 10], ['banner', 20, 10], ['banner', 28, 10], ['gwell', 31, 10], ['glamp', 37, 10],
     ['house_c', 44, 10], ['crates', 50, 10], ['wagon', 54, 10, 1], ['glamp', 57, 10],
     ['house_a', 62, 10, 1], ['gcrate', 67, 10], ['gbarrel', 69, 10], ['glamp', 78, 10], ['gsign', 84, 10]],
   legend: Object.assign({

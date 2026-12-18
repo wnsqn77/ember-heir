@@ -45,9 +45,10 @@ function makeMainMenu() {
       opts.forEach((o, i) => { const y = 28 + i * 34; selRow(W - 188, y - 4, 164, 32, i === this.i); txt(o, W - 168 + (i === this.i ? 4 : 0), y + 2, i === this.i ? UI.accent : UI.text, 20); });
       win(16, 16, 420, 150);
       drawHeroCard(32, 32);
-      win(16, 172, 420, 80);
+      win(16, 172, 420, 108);
       txt(`골드 ${P.gold} G`, 32, 184, UI.accent, 20); txt(`플레이 ${fmtTime(P.time)}`, 420, 184, UI.dim, 20, 'right');
       txt(`스킬 포인트 ${P.sp}`, 32, 212, P.sp ? UI.accent : UI.dim, 20); txt(World.m ? World.m.name : '', 420, 212, UI.dim, 20, 'right');
+      { const st = stats(); txt(`공격 ${st.atk}  마력 ${st.mag}  방어 ${st.def}  마방 ${st.res}`, 32, 240, UI.text, 20); } // feedback #16
       if (P.sp > 0 && Math.floor(gameTime * 2) % 2) pxStar(W - 44, 30 + 34 + 12, 4, UI.accent); // unspent SP: blinking glint on 스킬 트리
       // skill bar with a tooltip for the slot picked by ←/→
       win(16, H - 80, 184, 64);
@@ -143,14 +144,13 @@ function makeSkillTree() {
         let best = null, bd = 1e9;
         for (const id of ns) { if (id === this.sel) continue; const s = SKILLS[id]; const ddx = s.x - cur.x, ddy = s.y - cur.y; const along = ddx * dx + ddy * dy; if (along <= 0) continue; const perp = Math.abs(ddx * dy) + Math.abs(ddy * dx); const sc = along + perp * 2.2; if (sc < bd) { bd = sc; best = id; } }
         if (best) { this.sel = best; Snd.sfx('cur'); }
-        else if (d === 'right' || d === 'left') switchTab(d === 'right' ? 1 : -1);
+        // feedback #6: no tab jump at the row edge (C switches tabs), so the cursor never leaps to another tree's first column
       }
       if (pr('ok')) {
         consume('ok');
         const c = canLearn(this.sel);
         if (!c.ok) { Snd.sfx('bad'); this.err = c.why; this.errT = 1.5; return; }
-        if (sealsOnLearn(this.sel)) { this.confirm = this.sel; this.errT = 0; Snd.sfx('cur'); return; }
-        this.doLearn(this.sel);
+        this.confirm = this.sel; this.errT = 0; Snd.sfx('cur'); return; // feedback #6: every learn asks first
       }
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) {
         consume('s' + (i + 1)); const sk = SKILLS[this.sel];
@@ -301,9 +301,15 @@ function makeSkillTree() {
         ctx.fillStyle = 'rgba(13,10,20,0.7)'; ctx.fillRect(0, 0, W, H);
         win(80, 140, W - 160, 168, { border: 'sel' });
         slotFrame(96, 152, 38, UI.accent); drawSkillIcon(this.confirm, 98, 154);
-        txt(`${jo(cs.name, '을', '를')} 배우면`, 146, 160, UI.accent, 24);
-        txt(jo(lost.join(', '), '이', '가'), W / 2, 202, '#ef6a3a', 20, 'center');
-        txt('영원히 닫힌다. 되돌릴 수 없다.', W / 2, 228, UI.text, 20, 'center');
+        if (lost.length) {
+          txt(`${jo(cs.name, '을', '를')} 배우면`, 146, 160, UI.accent, 24);
+          txt(jo(lost.join(', '), '이', '가'), W / 2, 202, '#ef6a3a', 20, 'center');
+          txt('영원히 닫힌다. 되돌릴 수 없다.', W / 2, 228, UI.text, 20, 'center');
+        } else {
+          const r0 = skillRank(this.confirm);
+          txt(`${cs.name}  Lv ${r0} → ${r0 + 1}`, 146, 160, UI.accent, 24);
+          txt(`스킬 포인트 1을 쓴다. (남은 SP ${P.sp})`, W / 2, 214, UI.text, 20, 'center');
+        }
         txt('Z 배운다   ·   X 그만둔다', W / 2, 268, UI.dim, 20, 'center');
       }
     }
@@ -552,7 +558,7 @@ function openShop(stock, title = '상점') {
     const m = {
       mode: 0, i: 0, j: 0, qty: 1, msg: '',
       sellList() { return [...Object.keys(P.inv).filter(k => P.inv[k] > 0 && ITEMS[k].price), ...Object.keys(P.owned).filter(k => P.owned[k] > 0 && EQUIP[k].price)]; },
-      price(id) { return (ITEMS[id] || EQUIP[id]).price; },
+      price(id) { const p = (ITEMS[id] || EQUIP[id]).price; return this.mode === 1 && P.flags.hansVip ? Math.ceil(p * 0.9) : p; }, // 지옥묘 사냥 reward: 10% off buying
       update() {
         if (this.mode === 0) {
           if (nav('up') || nav('down')) { this.i = (this.i + (nav('up') ? 2 : 1)) % 3; Snd.sfx('cur'); }

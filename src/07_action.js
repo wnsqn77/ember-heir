@@ -81,7 +81,7 @@ function heroUpdate(h, dt, control) {
   let ax = 0, up = false, down = false;
   if (control) { ax = (Input.held.right ? 1 : 0) - (Input.held.left ? 1 : 0); up = !!Input.held.up; down = !!Input.held.down; }
   if (h.auto) { const d = h.auto.tx - heroCX(); if (Math.abs(d) < 3) { h.vx = 0; const r = h.auto.r; h.auto = null; if (h.autoFace) { h.face = h.autoFace; h.autoFace = 0; } r(); } else ax = Math.sign(d); }
-  const spd = (h.auto ? h.auto.sp : 150 + s.spd * 1.2) * (h.st.slow ? 0.55 : 1);
+  const spd = (h.auto ? h.auto.sp : 185 + s.spd * 1.2) * (h.st.slow ? 0.55 : 1);
   // dash (sword dance)
   if (h.dash) {
     const D = h.dash; D.t += dt; D.gt = (D.gt || 0) - dt; if (D.gt <= 0) { D.gt = 0.035; heroGhost('#ffe070', 0.22); } h.vx = D.dir * D.sp; h.vy = 0; h.inv = Math.max(h.inv, 0.15);
@@ -110,6 +110,7 @@ function heroUpdate(h, dt, control) {
     h.x = ccx * TS + TS / 2 - h.w / 2; h.vx = 0; h.vy = 0;
     const dy = (down ? 1 : 0) - (up ? 1 : 0);
     if (dy) { stepY(h, dy * 135 * dt); h.anim += dt; }
+    h.climbMv = dy ? 0.15 : Math.max(0, (h.climbMv || 0) - dt);
     const feetT = Math.floor((h.y + h.h - 1) / TS);
     if (dy < 0 && !lad(feetT)) { h.y = (feetT + 1) * TS - h.h; h.climb = false; h.onGround = true; }
     else if (!lad(feetT) && !lad(Math.floor((h.y + 24) / TS))) h.climb = false;
@@ -425,7 +426,7 @@ function monTakeDmg(m, d, crit, col) {
   const f = m.dmgF;
   if (f && !col && f.t < 1 && gameTime - f.born < 0.5) {
     f.v += d; f.text = String(Math.round(f.v)); f.t = Math.min(f.t, 0.06); f.pop = gameTime;
-    if (crit) { f.col = '#ff5a3a'; f.size = 24; }
+    if (crit) { f.col = '#ffa630'; f.size = 36; }
   } else {
     m.stk = m.stkT > 0 ? Math.min(3, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
     const fx0 = m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0); let fy0 = m.y - 24 - m.stk * 26 - (m.elite && !m.boss ? 30 : 0);
@@ -433,7 +434,7 @@ function monTakeDmg(m, d, crit, col) {
       const hit = floats.find(o => o.big && o.w && o.t < 0.5 && Math.abs(o.x - fx0) < (o.text.length + String(d).length) * 6 + 8 && Math.abs((o.y - o.t * 26) - fy0) < 22);
       if (!hit) break; fy0 = hit.y - hit.t * 26 - 24;
     }
-    const nf = floatW(fx0, fy0, d, col || (crit ? '#ff5a3a' : '#ffc04a'), crit ? 24 : 20, 1);
+    const nf = floatW(fx0, fy0, d, col || (crit ? '#ffa630' : '#fffaf0'), crit ? 36 : 24, 1); // feedback #7: bigger, light numbers
     if (!col) { nf.v = d; nf.born = gameTime; m.dmgF = nf; }
   }
   if (!World.sfxT) { Snd.sfx(crit ? 'crit' : 'hit'); World.sfxT = 0.05; }

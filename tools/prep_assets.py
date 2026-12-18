@@ -103,9 +103,17 @@ for line in open(os.path.join(FINE, 'manifest_entries.jsonl')):
         for k, v in json.loads(line).items():
             shutil.copy(os.path.join(FINE, v['file']), os.path.join(OUT, v['file'])); man[k] = v
 
-HV3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'design', 'out', 'hero_v3')
+for sub_ in ('fx_v2', 'unify2'):  # 2026-12-18 effect sheets + integer-scale monster sheets
+    D_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'design', 'out', sub_)
+    for line in open(os.path.join(D_, 'manifest_entries.jsonl')):
+        if line.strip():
+            for k, v in json.loads(line).items():
+                if k.startswith('hero'): continue
+                shutil.copy(os.path.join(D_, v['file']), os.path.join(OUT, v['file'])); man[k] = v
+# hero sheets: Gothic Hero (ansimuz, CC0) rebuilt as our 36-frame layout (unify2); hero_v3 was the earlier generated body
+HV3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'design', 'out', 'unify2')
 shutil.copy(os.path.join(HV3, 'lian_sheet.png'), os.path.join(OUT, 'hero.png'))
-shutil.copy(os.path.join(HV3, 'kael_sheet.png'), os.path.join(OUT, 'hero_kael.png')); man['hero_kael'] = dict(file='hero_kael.png', fw=48, fh=48, n=30)
+shutil.copy(os.path.join(HV3, 'kael_sheet.png'), os.path.join(OUT, 'hero_kael.png')); man['hero_kael'] = dict(file='hero_kael.png', fw=48, fh=48, n=36)
 hero = os.path.join(OUT, 'hero.png')
 if os.path.exists(hero): man['hero'] = dict(file='hero.png', fw=48, fh=48, n=Image.open(hero).width // 48)
 json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=0)

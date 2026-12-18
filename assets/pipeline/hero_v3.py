@@ -12,7 +12,7 @@ Body centre x = 24.
 
 usage: python3 assets/pipeline/hero_v3.py
   -> assets/design/out/hero_v3/{lian_A,lian_B,lian_C,kael_A}.png  (48x48, 1 frame each, palette colours)
-  -> assets/design/out/hero_v3/{lian,kael}_sheet.png (1440x48, 30 frames, heroFrame order, HERO_KEY colours)
+  -> assets/design/out/hero_v3/{lian,kael}_sheet.png (1728x48, 36 frames: 0-29 heroFrame order + 30-33 ladder climb loop (back view) + 34-35 ladder hang, HERO_KEY colours)
   -> assets/specs/hero_anchors.json (attachment points, 30 frames), preview grid + GIFs
   -> assets/design/preview/hero_v3_lineup.png (game scale x2) and hero_v3_lineup_x3.png
 Shape helpers (rect/poly/line) follow assets/sd/make_sd.py.
@@ -456,7 +456,8 @@ KAEL_K = dict(
 
 FRAMES = ['idle0', 'idle1', 'idle2', 'idle3', 'run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'rise', 'fall',
           'cast0', 'cast1', 'cast2', 'hurt', 'climb0', 'climb1', 'dash', 'ult', 'launch', 'apex', 'fall2', 'land',
-          'turn', 'windup', 'hurt2', 'death0', 'death1', 'death2']
+          'turn', 'windup', 'hurt2', 'death0', 'death1', 'death2',
+          'climbB0', 'climbB1', 'climbB2', 'climbB3', 'climbI0', 'climbI1']   # 30-35: back-view ladder (2026-12-18)
 
 # pose keys: ux/dy = upper body shift (right / down), hd = head offset (x, y),
 # legs = [back, front] each (foot dx from CX, lift, knee dx, knee dy),
@@ -497,6 +498,16 @@ POSES = {
     'death0': dict(ux=1, dy=6, hd=(1, 1), legs=[(-7, 0, -3, 3), (4, 0, 4, 0)], hand=(4, 6), st=40, fl=0.6, sc=10, eye='shut'),
     'death1': dict(ux=-1, dy=9, hd=(-1, 1), legs=[(-8, 0, -3, 3), (5, 0, 5, 1)], hand=(5, 7), st=70, up=10, dn=8, fl=0.4, sc=40, eye='shut'),
     'death2': dict(lying=True, fl=0, sc=0, eye='shut', hand=(3, 8), st=0),
+    # back view on the ladder (climb_back). lh/rh = left/right hand, absolute art px offset from (CX, top of the idle head);
+    # lf/rf = foot lift; ux/dy = body shift; sw = scarf/coat-tail sway; tip = hat tip sway. Hands = rungs (5 px apart).
+    # loop B0-B3: left hand + right foot up -> pull (body up 1) -> right hand + left foot up -> pull
+    'climbB0': dict(back=True, ux=-1, dy=0, lh=(-6, -3), rh=(6, 7), lf=0, rf=5, sw=-1, tip=-1),
+    'climbB1': dict(back=True, ux=0, dy=-1, lh=(-6, 1), rh=(6, 3), lf=1, rf=3, sw=0, tip=0),
+    'climbB2': dict(back=True, ux=1, dy=0, lh=(-6, 7), rh=(6, -3), lf=5, rf=0, sw=1, tip=1),
+    'climbB3': dict(back=True, ux=0, dy=-1, lh=(-6, 3), rh=(6, 1), lf=3, rf=1, sw=0, tip=0),
+    # hanging still: both hands on one rung, one foot a rung higher; I1 = breath out (body sags 1, hands stay)
+    'climbI0': dict(back=True, ux=0, dy=0, lh=(-6, 0), rh=(6, 0), lf=0, rf=5, sw=0, tip=0),
+    'climbI1': dict(back=True, ux=0, dy=1, lh=(-6, 0), rh=(6, 0), lf=0, rf=5, sw=1, tip=1),
 }
 
 
@@ -505,6 +516,8 @@ def posed(kind, name, p=None):
     p = p or dict(STYLES['A'], H=37 if kind == 'lian' else 38)
     q = dict(D); q.update(POSES[name])
     ch = LIAN_K if kind == 'lian' else KAEL_K
+    if q.get('back'):
+        return climb_back(kind, q, p, ch)
     fig = Fig(); b = body_frame(p); sw = p['sw']
     ux, dy = q['ux'], q['dy']
     for k in ('top', 'chin', 'sh', 'belt'):
@@ -646,6 +659,104 @@ def posed(kind, name, p=None):
     return im, anchors
 
 
+def climb_back(kind, q, p, ch):
+    """ladder frames 30-35: seen from behind (facing the ladder), staff strapped across the back.
+    Same pivot as the side frames: lowest foot on row F (44), body centre CX. Hands grip rungs, so their
+    rows do not follow the body bob (dy)."""
+    fig = Fig(); b = body_frame(p); sw = p['sw']; ux, dy = q['ux'], q['dy']
+    top0 = b['top']
+    for k in ('top', 'chin', 'sh', 'belt', 'crotch', 'hem'):
+        b[k] += dy
+    sx0 = CX - sw // 2 + ux; sx1 = sx0 + sw - 1
+    hw = p['hw']; x0 = CX - hw // 2 + ux; x1 = x0 + hw - 1; top, chin = b['top'], b['chin']
+    kael = kind == 'kael'
+    hem = (F - 3 + dy) if kael else b['hem']
+    # ---- legs (behind the robe): hip -> boot; a lifted foot shows the boot sole (rung)
+    feet = []
+    for i, lift in enumerate((q['lf'], q['rf'])):
+        hipx = (CX - 3 if i == 0 else CX + 1) + ux
+        ax = CX - 4 if i == 0 else CX + 1          # feet stay on the rails' inner side
+        ay = F - lift - 2
+        m = line(hipx + 1, b['crotch'], ax + 1.5, ay, 3) | rect(hipx, b['crotch'], 3, 2)
+        fig.part(m, ch['pants'] if i == 1 else ch['pants_back'], sep=i == 1)
+        boot = rect(ax, ay, 4, 3)
+        fig.part(boot, ch['boot'] if i == 1 else ch['boot_back'], sep=True)
+        if lift:
+            fig.dot({(ax + k, ay + 2) for k in range(4)}, ch['boot'][0])      # sole on the rung
+        feet.append((ax + 2, F - lift))
+    # ---- coat / robe (back): torso + skirt, hem lifts on the side of the raised knee
+    ll = min(2, q['lf'] // 2); rl = min(2, q['rf'] // 2)
+    if kael:
+        body = poly([(sx0, b['sh'] + 1), (sx0 + 1, b['sh']), (sx1, b['sh']), (sx1 + 1, b['sh'] + 1), (sx1 + 1, b['belt'] + 1),
+                     (sx1 + 3, hem - rl), (CX + ux + 1, hem), (CX + ux, hem), (sx0 - 3, hem - ll), (sx0, b['belt'] + 1)])
+        fig.part(body, ch['coat'], sep=True)
+        fig.dot({(CX + ux, y) for y in range(b['belt'] + 3, hem + 1)}, ch['coat'][0])          # back vent
+        fig.dot({(x, hem - (ll if x < CX + ux else rl)) for x in range(sx0 - 2, sx1 + 3)}, ch['trim'][1])  # hem trim
+        fig.part(rect(sx0 + 1, b['belt'], sw - 1, 1), ch['belt'], sep=True)
+    else:
+        skirt = poly([(sx0, b['belt'] + 1), (sx1 + 1, b['belt'] + 1), (sx1 + 2, hem - rl), (CX + ux, hem + 1), (sx0 - 2, hem - ll)])
+        fig.part(skirt, ch['coat'], sep=True)
+        torso = poly([(sx0, b['sh'] + 1), (sx0 + 1, b['sh']), (sx1, b['sh']), (sx1 + 1, b['sh'] + 1), (sx1, b['belt'] + 1), (sx0 + 1, b['belt'] + 1)])
+        fig.part(torso, ch['coat'], sep=True)
+        fig.part(rect(sx0 + 1, b['belt'], sw - 1, 2), ch['belt'], sep=True)
+    # ---- staff strapped across the back (bottom left -> top right) + strap
+    sb = (sx0 - 3, b['belt'] + 8); st = (sx1 + 5, top - 1)
+    fig.part(line(sb[0], sb[1], st[0], st[1], 2), ch['wood'], sep=True)
+    rx, ry = st[0] - 1.5, st[1] + 3
+    fig.part(line(rx, ry, rx + 0.5, ry - 1, 2), ch['gold'], flat=True)
+    fig.part(line(sx1, b['sh'] + 1, sx0 + 1, b['belt'] - 1, 1), ch['belt'], flat=True)
+    gem = (int(st[0]) + 1, int(st[1]))
+    put_tip(fig, kind, ch, gem, 0.65, as_part=True)
+    # ---- scarf tail (Lian) hanging down the back
+    if not kael:
+        wv = q['sw']; nx = CX + ux
+        tail = set()
+        for k in range(9):
+            xx = nx - 1 + round(wv * k / 6)
+            tail |= {(xx, b['chin'] + 3 + k), (xx + 1, b['chin'] + 3 + k)} if k < 8 else {(xx, b['chin'] + 3 + k)}
+        fig.part(tail, ch['scarf'], sep=True)
+    # ---- head from behind: hair, ears
+    skull = rect(x0, top, hw, chin - top + 1) - {(x0, top), (x1, top), (x0, chin), (x1, chin)}
+    fig.part({(x0 - 1, top + 4), (x0 - 1, top + 5), (x1 + 1, top + 4), (x1 + 1, top + 5)}, ch['skin'], flat=True)
+    if kael:
+        spikes = rect(x0, top - 1, hw, 1) | {(x0 + 1, top - 2), (x0 + 3, top - 2), (x0 + 5, top - 2), (x0 - 1, top + 1), (x1 + 1, top + 1),
+                                             (x0 - 1, top + 2), (x1 + 1, top + 2)}
+        nape = {(x0 + 1, chin + 1), (x0 + 3, chin + 1), (x0 + 5, chin + 1), (x0 + 2, chin + 2), (x0 + 4, chin + 2)}
+        fig.part(skull | spikes | nape, ch['hair'], sep=True)
+        collar = poly([(sx0 - 1, b['sh'] + 2), (x0 - 1, chin - 1), (x0 + 1, chin - 2), (x0 + 1, chin), (x1, chin), (x1, chin - 2),
+                       (x1 + 2, chin - 1), (sx1 + 2, b['sh'] + 2), (sx1 + 1, b['sh'] + 3), (sx0, b['sh'] + 3)])
+        fig.part(collar, ch['collar'], sep=True)
+        hat_tip = [x0 + 3, top - 2]
+    else:
+        nape = {(x0 + 1, chin + 1), (x0 + 3, chin + 1), (x1 - 1, chin + 1)}
+        fig.part(skull | nape, ch['hair'], sep=True)
+        fig.part(rect(CX - 4 + ux, chin + 1, 9, 2), ch['scarf'], sep=True)                     # scarf wrap
+        hh = p['hat']; tp = q['tip']
+        crown = poly([(x0 - 0.5, top + 1), (x1 + 1.5, top + 1), (x1 + 0.5, top - hh * 0.45), (CX + ux + 3 + tp, top - hh),
+                      (CX + ux + 1 + tp * 0.5, top - hh * 0.8), (x0 + 0.5, top - hh * 0.45)])
+        fig.part(crown, ch['hat'], sep=True)
+        fig.part(rect(x0, top, hw + 1, 1), ch['band'], sep=True)
+        fig.part(rect(x0 - 4, top + 1, hw + 8, 1) | rect(x0 - 2, top + 2, hw + 4, 1), ch['hat'], sep=True)
+        hat_tip = [int(CX + ux + 3 + tp), int(top - hh + 1)]
+    # ---- arms reaching for the rungs (drawn last: the motion has to read)
+    hands = []
+    for i, (hx, hy) in enumerate((q['lh'], q['rh'])):
+        side = -1 if i == 0 else 1
+        shx = sx0 if i == 0 else sx1; shy = b['sh'] + 1
+        hx, hy = CX + hx, top0 + hy
+        high = hy < shy - 6
+        ex = shx + side * (2 if high else 3); ey = (shy + hy) / 2 + (0 if high else 3)   # elbow out to the side
+        arm = line(shx, shy, ex, ey, 2) | line(ex, ey, hx, hy + 1, 2)
+        fig.part(arm, ch['sleeve'], sep=True)
+        fig.part(rect(hx - 1, hy - 1, 2, 2), ch['skin'], sep=True)
+        hands.append([hx, hy])
+    im = fig.render()
+    anchors = dict(head=[x0 + hw // 2, top], hat_tip=hat_tip, face=[x0 + hw // 2, top + 5], neck=[CX + ux, chin + 2],
+                   back=[CX + ux, b['sh'] + 5], hem=[CX + ux, hem], staff_gem=[gem[0], gem[1] - 2],
+                   foot=[int(round(sum(f[0] for f in feet) / 2)), F + 1], hand_l=hands[0], hand_r=hands[1])
+    return im, anchors
+
+
 def lie_down(kind, p):
     """death2: the idle body rotated 90 deg (head to the back = left), lying on the ground line"""
     im, an = posed(kind, 'hurt2', p)
@@ -729,7 +840,7 @@ def build_sheets():
             im, an = posed(kind, name)
             frames.append(im); an = {k: [int(v[0]), int(v[1])] for k, v in an.items()}
             anchors[name] = dict(index=i, **an)
-        sheet = Image.new('RGBA', (CW * 30, CH))
+        sheet = Image.new('RGBA', (CW * len(FRAMES), CH))
         for i, im in enumerate(frames):
             sheet.alpha_composite(im, (i * CW, 0))
         sheet.save(os.path.join(OUT, f'{kind}_sheet.png'))
@@ -746,7 +857,7 @@ def sheet_previews(res):
     blocks = []
     for kind, look in (('lian', 'hero0'), ('kael', 'kael')):
         frames = [recolor(f, look) for f in res[kind][1]]
-        g = Image.new('RGBA', (cols * CW * sc, 3 * (CH * sc + lab_h) + 16), rgb('#4e4264'))
+        g = Image.new('RGBA', (cols * CW * sc, -(-len(FRAMES) // cols) * (CH * sc + lab_h) + 16), rgb('#4e4264'))
         dr = ImageDraw.Draw(g)
         dr.text((4, 2), f'{kind}_sheet.png  look={look}  (x{sc}, 48x48 cells, heroFrame order)', fill=rgb('#fffaf0'))
         for i, f in enumerate(frames):
@@ -763,14 +874,23 @@ def sheet_previews(res):
     full.convert('RGB').save(os.path.join(PRE, 'hero_v3_frames_x3.png'))
     # GIFs (x4 on the plains-ish background), engine timings: idle 4 fps, run 12 fps
     acts = {'idle': ([0, 1, 2, 3], 250), 'run': ([4, 5, 6, 7, 8, 9], 83), 'cast': ([25, 12, 13, 14, 0], 110),
-            'jump': ([23, 20, 10, 21, 11, 22, 23, 0], 120)}
+            'jump': ([23, 20, 10, 21, 11, 22, 23, 0], 120), 'climb': ([30, 31, 32, 33], 125),
+            'climbidle': ([34, 35], 500), 'climb_old': ([16, 17], 167)}
     for kind, look in (('lian', 'hero0'), ('kael', 'kael')):
         frames = [recolor(f, look) for f in res[kind][1]]
         for act, (idx, ms) in acts.items():
             imgs = []
             for i in idx:
                 bgi = Image.new('RGBA', (CW, CH), rgb('#9a90aa'))
-                ImageDraw.Draw(bgi).rectangle([0, F + 2, CW, CH], fill=rgb('#52783a'))
+                if act.startswith('climb'):      # ladder like ladderTile (rails 8 art px apart, rungs every 5)
+                    dl = ImageDraw.Draw(bgi)
+                    for rx in (CX - 5, CX + 4):
+                        dl.rectangle([rx, 0, rx, CH], fill=rgb('#6e4630'))
+                    off = (idx.index(i) * 2) % 5 if act == 'climb' else 0
+                    for ry in range(off - 5, CH, 5):
+                        dl.rectangle([CX - 5, ry, CX + 4, ry], fill=rgb('#94663e'))
+                else:
+                    ImageDraw.Draw(bgi).rectangle([0, F + 2, CW, CH], fill=rgb('#52783a'))
                 bgi.alpha_composite(frames[i])
                 imgs.append(bgi.resize((CW * 4, CH * 4), Image.NEAREST).convert('P', palette=Image.ADAPTIVE, colors=64))
             imgs[0].save(os.path.join(PRE, f'hero_v3_{kind}_{act}.gif'), save_all=True, append_images=imgs[1:], duration=ms, loop=0, disposal=2)

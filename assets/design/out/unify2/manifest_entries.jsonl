@@ -1,0 +1,7 @@
+{"m_demon_f2": {"file": "m_demon_f2.png", "fw": 320, "fh": 288, "n": 6}}
+{"m_skel_f2": {"file": "m_skel_f2.png", "fw": 88, "fh": 104, "n": 8}}
+{"m_gato_f4": {"file": "m_gato_f4.png", "fw": 384, "fh": 212, "n": 4}}
+{"m_wiz_f3": {"file": "m_wiz_f3.png", "fw": 243, "fh": 198, "n": 5}}
+{"m_wizcast_f3": {"file": "m_wizcast_f3.png", "fw": 243, "fh": 198, "n": 10}}
+{"hero": {"file": "lian_sheet.png", "fw": 48, "fh": 48, "n": 36}}
+{"hero_kael": {"file": "kael_sheet.png", "fw": 48, "fh": 48, "n": 36}}

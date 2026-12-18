@@ -20,7 +20,7 @@ function makeElite(m, aff) {
 }
 // called once per map load with the freshly spawned monsters
 function rollElites(list, hero) {
-  if (World.arena || !list.length || P.lv < 2) return;
+  if (World.arena || !list.length || P.lv < 2 || World.id === 'plains') return; // feedback #8: no elites in the first field
   if (Math.random() >= ELITE_CHANCE) return;
   const far = list.filter(m => !m.boss && m.alive && Math.abs(m.x - hero.x) > 320);
   if (!far.length) return;

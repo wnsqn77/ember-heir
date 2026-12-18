@@ -98,7 +98,7 @@ MAPS.snow1.legend.Y = DOOR('frostvale', 'L', { prop: 'gate', sp: 'vale', lock: v
   locked: async () => say('', '북쪽 골짜기로 이어지는 길이 눈더미에 막혀 있다. 아직은 갈 수 없을 것 같다.') });
 
 // ======================= 버려진 용광로 (optional dungeon) =======================
-ENEMIES.forgekeeper = { name: '용광로 파수꾼', sp: { key: 'm_gato_f45', fps: 8, mode: 'ember', fl: 1, scale: 0.9 }, art: 'golem', pal: 'golem_r', boss: 'forgekeeper', scale: 4, hp: 3000, atk: 28, def: 14, exp: 600, gold: 500, fire: 0.6 };
+ENEMIES.forgekeeper = { name: '용광로 파수꾼', sp: { key: 'm_gato_f4', fps: 8, mode: 'ember', fl: 1, scale: 1 }, art: 'golem', pal: 'golem_r', boss: 'forgekeeper', scale: 4, hp: 3000, atk: 28, def: 14, exp: 600, gold: 500, fire: 0.6 };
 BOSS.forgekeeper = Object.assign({}, BOSS.crystal, {
   phases: [{ hp: 0.5, say: '파수꾼의 가슴에서 식었던 용광로가 다시 끓는다!' }],
   pats: m => m.phase ? ['stomp', 'rain', 'laser', 'stomp'] : ['stomp', 'rain'],

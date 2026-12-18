@@ -52,7 +52,7 @@ const TitleMode = {
     ctx.save(); ctx.beginPath(); ctx.rect(0, tyy + 26, W, 40); ctx.clip(); ctx.fillStyle = '#ef6a3a'; ctx.fillText('잿불의 계승자', cx, tyy); ctx.restore();
     ctx.textAlign = 'left';
     txt('꺼진 성화와 세 개의 불씨', cx, ty + 68, '#e6c48e', 20, 'center');
-    if (!this.ready) { if (Math.floor(this.t * 2) % 2) txt('아무 키나 눌러 시작', cx, 300, UI.text, 20, 'center'); }
+    if (!this.ready) { const tw = txtW('아무 키나 누르세요', 24); win(cx - tw / 2 - 24, 214, tw + 48, 48); txt('아무 키나 누르세요', cx, 226, Math.floor(this.t * 2) % 2 ? UI.accent : UI.text, 24, 'center'); } // feedback #15: always visible
     else {
       const o = this.opts();
       const many = o.length > 4, pitch = many ? 32 : 36, top = many ? 172 : 196; // 5 rows: tighter + higher so the window clears the brazier (bowl at y 362)

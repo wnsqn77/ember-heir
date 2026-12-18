@@ -44,6 +44,13 @@ function groundTile(th, mask, v, depth = 1) {
     const d = g.getImageData(0, TOV, 16, 16), p = d.data;
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.55), Math.round(p[i + 1] * 0.55), Math.round(p[i + 2] * 0.6)); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
     g.putImageData(d, 0, TOV);
+    // feedback #14: most deep tiles go plain (base colour + a few specks) so the texture doesn't read as a grid
+    const h7 = (v * 2654435761 >>> 0) % 7;
+    if (h7 > 1) {
+      const cnt = {}; for (let i = 0; i < p.length; i += 4) if (p[i + 3]) { const key = p[i] + ',' + p[i + 1] + ',' + p[i + 2]; cnt[key] = (cnt[key] || 0) + 1; }
+      const keys = Object.keys(cnt).sort((A, B) => cnt[B] - cnt[A]); const base = keys[0], spk = keys[1] || keys[0];
+      if (base) { g.fillStyle = `rgb(${base})`; g.fillRect(0, TOV, 16, 16); g.fillStyle = `rgb(${spk})`; for (let j = 0; j < 1 + h7 % 3; j++) { const q = (v * (j + 3) * 40503 >>> 0); g.fillRect((q % 7) * 2 + 1, TOV + ((q >> 4) % 7) * 2 + 1, 2, 1 + (j & 1)); } }
+    }
   }
   if (!S.left) { g.fillStyle = 'rgba(10,6,16,0.55)'; if (mask & 2) g.fillRect(0, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 4) g.fillRect(15, TOV + (mask & 1 ? 3 : 0), 1, 16); if (mask & 8) g.fillRect(0, TOV + 15, 16, 1); }
   return tileCache[k] = c;

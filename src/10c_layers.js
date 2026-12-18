@@ -132,7 +132,7 @@ deepen('citadel2', 24, A => {
   const ct = World.camTarget;
   World.camTarget = function () {
     const t = ct.call(this), m = this.m, h = this.hero;
-    if (m && m.surfH && h && h.y + h.h <= (m.under - 1) * TS && !this.arena) t.y = Math.min(t.y, m.surfH * TS - VIEW_H);
+    if (m && m.surfH && h && h.y + h.h <= (m.under - 1) * TS && !this.arena) t.y = Math.min(t.y, m.surfH * TS - VIEW_H + BOT_PAD);
     return t;
   };
 }

@@ -597,7 +597,7 @@
   "file": "hero.png",
   "fw": 48,
   "fh": 48,
-  "n": 30
+  "n": 36
  },
  "skicons": {
   "file": "skill_icons.png",
@@ -843,6 +843,108 @@
   "file": "hero_kael.png",
   "fw": 48,
   "fh": 48,
-  "n": 30
+  "n": 36
+ },
+ "fx_s_firebolt": {
+  "file": "fx_s_firebolt.png",
+  "fw": 24,
+  "fh": 12,
+  "n": 4
+ },
+ "fx_s_firebolt_hit": {
+  "file": "fx_s_firebolt_hit.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 6
+ },
+ "fx_s_fireball_boom": {
+  "file": "fx_s_fireball_boom.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 8
+ },
+ "fx_s_slash": {
+  "file": "fx_s_slash.png",
+  "fw": 48,
+  "fh": 48,
+  "n": 5
+ },
+ "fx_s_blink_out": {
+  "file": "fx_s_blink_out.png",
+  "fw": 32,
+  "fh": 48,
+  "n": 5
+ },
+ "fx_s_blink_in": {
+  "file": "fx_s_blink_in.png",
+  "fw": 32,
+  "fh": 48,
+  "n": 5
+ },
+ "fx_s_frostblink_out": {
+  "file": "fx_s_frostblink_out.png",
+  "fw": 32,
+  "fh": 48,
+  "n": 5
+ },
+ "fx_s_frostblink_in": {
+  "file": "fx_s_frostblink_in.png",
+  "fw": 32,
+  "fh": 48,
+  "n": 5
+ },
+ "fx_s_icebolt": {
+  "file": "fx_s_icebolt.png",
+  "fw": 24,
+  "fh": 12,
+  "n": 4
+ },
+ "fx_s_icebolt_hit": {
+  "file": "fx_s_icebolt_hit.png",
+  "fw": 32,
+  "fh": 32,
+  "n": 6
+ },
+ "fx_s_heatwave": {
+  "file": "fx_s_heatwave.png",
+  "fw": 96,
+  "fh": 80,
+  "n": 6
+ },
+ "fx_levelup": {
+  "file": "fx_levelup.png",
+  "fw": 48,
+  "fh": 96,
+  "n": 8
+ },
+ "m_demon_f2": {
+  "file": "m_demon_f2.png",
+  "fw": 320,
+  "fh": 288,
+  "n": 6
+ },
+ "m_skel_f2": {
+  "file": "m_skel_f2.png",
+  "fw": 88,
+  "fh": 104,
+  "n": 8
+ },
+ "m_gato_f4": {
+  "file": "m_gato_f4.png",
+  "fw": 384,
+  "fh": 212,
+  "n": 4
+ },
+ "m_wiz_f3": {
+  "file": "m_wiz_f3.png",
+  "fw": 243,
+  "fh": 198,
+  "n": 5
+ },
+ "m_wizcast_f3": {
+  "file": "m_wizcast_f3.png",
+  "fw": 243,
+  "fh": 198,
+  "n": 10
  }
 }

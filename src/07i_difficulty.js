@@ -2,7 +2,7 @@
 // planner spec C (handoff/dev_outbox.md REQ-DEV-008). Skill numbers are untouched: enemies, regen, i-frames and potions change.
 // Region multipliers on ordinary monsters (Rian's story; Kael's run keeps its own tuning). Lower/upper zones add a bit more.
 const MAP_DIFF = {
-  plains:   { hp: 1.0,  atk: 1.1,  def: 1.0,  exp: 1.0 },
+  plains:   { hp: 1.0,  atk: 1.0,  def: 1.0,  exp: 1.0 }, // feedback #8: first field eased
   forest:   { hp: 1.2,  atk: 1.25, def: 1.0,  exp: 1.15 },
   ashpath:  { hp: 1.3,  atk: 1.35, def: 1.1,  exp: 1.15 },
   mines1:   { hp: 1.3,  atk: 1.35, def: 1.1,  exp: 1.15 },

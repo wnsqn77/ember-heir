@@ -1,0 +1,12 @@
+{"fx_s_firebolt": {"file": "fx_s_firebolt.png", "fw": 24, "fh": 12, "n": 4}}
+{"fx_s_firebolt_hit": {"file": "fx_s_firebolt_hit.png", "fw": 24, "fh": 24, "n": 6}}
+{"fx_s_fireball_boom": {"file": "fx_s_fireball_boom.png", "fw": 64, "fh": 64, "n": 8}}
+{"fx_s_slash": {"file": "fx_s_slash.png", "fw": 48, "fh": 48, "n": 5}}
+{"fx_s_blink_out": {"file": "fx_s_blink_out.png", "fw": 32, "fh": 48, "n": 5}}
+{"fx_s_blink_in": {"file": "fx_s_blink_in.png", "fw": 32, "fh": 48, "n": 5}}
+{"fx_s_frostblink_out": {"file": "fx_s_frostblink_out.png", "fw": 32, "fh": 48, "n": 5}}
+{"fx_s_frostblink_in": {"file": "fx_s_frostblink_in.png", "fw": 32, "fh": 48, "n": 5}}
+{"fx_s_icebolt": {"file": "fx_s_icebolt.png", "fw": 24, "fh": 12, "n": 4}}
+{"fx_s_icebolt_hit": {"file": "fx_s_icebolt_hit.png", "fw": 32, "fh": 32, "n": 6}}
+{"fx_s_heatwave": {"file": "fx_s_heatwave.png", "fw": 96, "fh": 80, "n": 6}}
+{"fx_levelup": {"file": "fx_levelup.png", "fw": 48, "fh": 96, "n": 8}}

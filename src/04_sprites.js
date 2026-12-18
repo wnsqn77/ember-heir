@@ -538,7 +538,7 @@ function heroSheet(look) {
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
   if (h.poseT > 0 && h.pose === 'ult') return 19;
-  if (h.climb) return 16 + (Math.floor((h.anim || 0) * 6) % 2);
+  if (h.climb) { if (((ASSET_MAN.hero && ASSET_MAN.hero.n) || 30) >= 36) return h.climbMv > 0 ? 30 + Math.floor((h.anim || 0) * 8) % 4 : 34 + Math.floor(gameTime * 2) % 2; return 16 + (Math.floor((h.anim || 0) * 6) % 2); } // 30-33 climbing, 34-35 hanging (36-frame sheets)
   if (h.dash || h.roll) return 18;
   if (h.castT > 0) { if (h.castAt != null && (h.anim || 0) - h.castAt < 0.05) return 25; return h.castT > 0.2 ? 12 : h.castT > 0.1 ? 13 : 14; }
   if (h.hurtT > 0 || h.inv > 0.75) return h.inv > 0.88 || h.hurtT > 0.1 ? 15 : 26;

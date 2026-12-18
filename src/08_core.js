@@ -129,6 +129,7 @@ const AMBIENT = {
   ice: { n: 8, w: 2, a: 0.45, cols: ['#c4e8ff', '#82b6e2'] }, throne: { n: 8, w: 2, a: 0.45, cols: ['#c4e8ff'] },
 };
 const CEIL_THEMES = { temple: ['#120a1c', '#5a4a78', '#2a1e3a'], room: ['#1a100c', '#6a4424', '#3a2414'], throne: ['#060a18', '#4a6a9a', '#1a2a4a'], ice: ['#060a18', '#4a6a9a', '#1a2a4a'] };
+const BOT_PAD = 80;
 const World = {
   id: null, m: null, grid: null, w: 0, h: 0, ents: [], hero: null, mons: [], hits: [], haz: [], warns: [], drops: [], wt: [], busy: 0, fight: null, arena: null, arenaFloor: 0, fightBusy: 0,
   cam: { x: 0, y: 0 }, sfxT: 0, shout: null, toasts: [], banner: null, igni: { x: 0, y: 0, t: 0 }, wx: [], liqT: 0,
@@ -194,10 +195,11 @@ const World = {
   heroPos() { const h = this.hero; return [h.x + h.w / 2, h.y + h.h]; },
   camTarget() {
     const h = this.hero, vw = W, vh = VIEW_H, look = h.face * 40;
-    let x = h.x + h.w / 2 + look - vw / 2, y = h.y + h.h / 2 - vh * 0.55;
+    let x = h.x + h.w / 2 + look - vw / 2, y = h.y + h.h / 2 - vh * 0.64; // 960x540: hero a bit lower so more of the scene above shows
     let x0 = 0, x1 = this.w * TS - vw; if (this.arena) { x0 = Math.max(x0, this.arena[0]); x1 = Math.min(x1, this.arena[1] - vw); if (x1 < x0) x0 = x1 = (this.arena[0] + this.arena[1]) / 2 - vw / 2; }
-    x = Math.max(x0, Math.min(x1, x)); y = Math.max(0, Math.min(this.h * TS - vh, y));
-    if (this.w * TS < vw) x = (this.w * TS - vw) / 2; if (this.h * TS < vh) y = (this.h * TS - vh);
+    // feedback #11: the view may run BOT_PAD px past the map bottom (drawn as more ground) so feet and name tags clear the skill bar
+    x = Math.max(x0, Math.min(x1, x)); y = Math.max(0, Math.min(this.h * TS - vh + BOT_PAD, y));
+    if (this.w * TS < vw) x = (this.w * TS - vw) / 2; if (this.h * TS < vh) y = R2((this.h * TS - vh) / 2); // small rooms: centred vertically (feedback #12)
     return { x, y };
   },
   nearEnt() {
@@ -206,7 +208,7 @@ const World = {
     for (const e of this.ents) {
       if (!this.vis(e) || !(e.talk || e.type === 'door' || e.type === 'chest' || e.type === 'save' || e.type === 'sign' || e.type === 'portal')) continue;
       const d = Math.abs(e.x - cx), dy = Math.abs(e.y - (h.y + h.h));
-      if (d < (e.r || 36) && dy < 70 && d < bd) { best = e; bd = d; }
+      if (d < (e.r || (e.type === 'door' ? 56 : 36)) && dy < 70 && d < bd) { best = e; bd = d; }
     }
     return best;
   },
@@ -300,7 +302,7 @@ const World = {
     const tx0 = Math.floor(cx / TS) - 1, tx1 = Math.floor((cx + W) / TS) + 1, ty0 = Math.floor(cy / TS) - 1, ty1 = Math.floor((cy + VIEW_H) / TS) + 1;
     const liqFr = Math.floor(this.liqT * 4) % 4, liqKind = THEMES[th].liquid || 'water';
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
-      const c = this.tileAt(tx, ty); if (!c || c === '.') continue;
+      const c = ty >= this.h ? (tx >= 0 && tx < this.w && this.grid[this.h - 1][tx] === '#' ? '#' : '.') : this.tileAt(tx, ty); if (!c || c === '.') continue;
       const X = tx * TS - cx, Y = ty * TS - cy;
       if (c === '#') {
         const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
@@ -328,6 +330,7 @@ const World = {
       else if (e.prop) drawProp(e.prop, e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
+      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 124), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 121), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
       if (e.type === 'npc' && e.name && Math.abs(e.x - (this.hero.x + 11)) < 140 && !this.busy) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
     drawExits(cx, cy);
@@ -342,7 +345,11 @@ const World = {
     const h = this.hero;
     if (!(h.inv > 0 && !h.dead && Math.floor(gameTime * 20) % 2 && h.inv < 0.95)) {
       if (h.dead) { ctx.globalAlpha = Math.max(0, Math.min(1, 1 - ((h.deadT || 0) - 1.1) * 2)); drawHeroSprite(h, cx, cy, heroLook()); ctx.globalAlpha = 1; } // knees → tip over → lie, then fade
-      else drawHeroSprite(h, cx, cy, heroLook(), { white: h.inv > 0.9 && h.inv <= 1.0 && !h.dash });
+      else { // feedback #13: standing on an NPC, the hero goes see-through so both stay readable
+        const onNpc = !this.fight && this.ents.some(e => e.type === 'npc' && this.vis(e) && Math.abs(e.x - (h.x + h.w / 2)) < 22 && Math.abs(e.y - (h.y + h.h)) < 40);
+        if (onNpc) ctx.globalAlpha = 0.6;
+        drawHeroSprite(h, cx, cy, heroLook(), { white: h.inv > 0.9 && h.inv <= 1.0 && !h.dash }); ctx.globalAlpha = 1;
+      }
     }
     if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }
     drawHits(cx, cy, false); fxDraw(cx, cy, false); drawWallAura(cx, cy, false); drawHaz(cx, cy);
