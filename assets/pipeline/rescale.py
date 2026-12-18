@@ -4,7 +4,9 @@ standard scale 2 (1 art px = 2x2 screen px) instead of an odd scale like 2.5 or 
   on-screen size before: art * old_scale
   on-screen size after : (art * factor) * 2      with factor = old_scale / 2   -> same size, even pixels
 
-Method: Scale2x (EPX) twice for clean diagonals at 4x, then majority-colour downsample to the target
+--to-scale 1 draws the sheet at 1 art px = 1 screen px (the fine grid the fire skull already uses).
+
+Method: Scale2x (EPX) as often as needed for clean diagonals at 4x, then majority-colour downsample to the target
 (per frame, so frames never bleed into each other). Output colours = input colours only.
 
 usage: python3 assets/pipeline/rescale.py IN.png OUT.png --from-scale 2.5 --fw 32 [--fh 52] [--preview P.png]
@@ -64,7 +66,11 @@ def downsample(big, w, h):
 
 def rescale_frame(fr, factor):
     w, h = max(1, round(fr.width * factor)), max(1, round(fr.height * factor))
-    big = epx(epx(fr)) if factor > 0.5 else fr
+    big, k = fr, 1
+    while k < factor - 1e-6:  # Scale2x until at least the target size
+        big, k = epx(big), k * 2
+    if big.size == (w, h):
+        return big
     return downsample(big, w, h)
 
 
@@ -72,12 +78,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src'); ap.add_argument('dst')
     ap.add_argument('--from-scale', type=float, required=True)
+    ap.add_argument('--to-scale', type=float, default=2, help='scale the game will draw the new sheet at (2 = standard grid, 1 = fine grid)')
     ap.add_argument('--fw', type=int, required=True); ap.add_argument('--fh', type=int)
     ap.add_argument('--preview')
     a = ap.parse_args()
     im = norm(Image.open(a.src))
     fh = a.fh or im.height; n = im.width // a.fw
-    factor = a.from_scale / 2
+    factor = a.from_scale / a.to_scale
     frames = [rescale_frame(im.crop((i * a.fw, 0, (i + 1) * a.fw, fh)), factor) for i in range(n)]
     nw, nh = frames[0].size
     out = Image.new('RGBA', (nw * n, nh))
@@ -90,7 +97,7 @@ def main():
         # left: old (nearest at old scale), right: new at scale 2, first frame, same on-screen size
         f0 = im.crop((0, 0, a.fw, fh))
         old = f0.resize((round(a.fw * a.from_scale), round(fh * a.from_scale)), Image.NEAREST)
-        new = frames[0].resize((nw * 2, nh * 2), Image.NEAREST)
+        new = frames[0].resize((round(nw * a.to_scale), round(nh * a.to_scale)), Image.NEAREST)
         W = old.width + new.width + 12; H = max(old.height, new.height)
         c = Image.new('RGBA', (W, H), (36, 34, 44, 255))
         c.alpha_composite(old, (0, H - old.height)); c.alpha_composite(new, (old.width + 12, H - new.height))

@@ -6,7 +6,7 @@
 
 | # | 원인 | 근거 | 영향 |
 |---|---|---|---|
-| 1 | **몬스터 배율이 정수가 아님** | `ENEMIES`의 `sp.scale`이 2.5(얼음 해골병, 서리 교단 사제), 4.5(하르둔), 1.7(겨울의 심장), 1(불꽃 해골) | 한 몬스터 안에서 픽셀이 2px·3px로 들쭉날쭉. 주인공(2px)과 도트 크기도 다름 |
+| 1 | **몬스터마다 도트 크기가 다름** | `ENEMIES`의 `sp.scale`이 1(불꽃 해골), 1.7, 2, 2.5, 3, 4, 4.5로 제각각 | 2.5·4.5·1.7은 한 몬스터 안에서 픽셀이 2px·3px로 들쭉날쭉. 해골만 디테일이 곱고 나머지는 거침 |
 | 2 | **32색 맞춤에서 색이 탁해짐** | `assets/design/audit_monsters_fx.md`: 몬스터 평균 색 오차 dE 17~25 (10 이상이면 눈에 띔). 전체 픽셀의 9%가 dE>18 | 선명한 초록·자홍·빨강이 칙칙해지고, 마법사 옷은 빨강·파랑으로 쪼개짐 |
 | 3 | **공격 이펙트가 사각형** | `drawHaz`, `drawHits`(src/07_action.js): 몬스터 탄·바위·포자·광선이 사각형 2~3개. 32색 밖 색(`#3a70c0`, `#b0f060`, `#8a5af0`, `#bfe8ff` 등)과 2px 격자 밖 좌표 사용. `sun`은 원형 그라데이션, `boom`은 부드러운 원 | 다른 그림과 질감이 다르고, 규칙(그라데이션 금지)에도 어긋남 |
 | 4 | **좋은 이펙트 그림이 안 쓰임** | `assets/game/`에 Gothicvania 이펙트 7종(`fx_bomb` 15프레임, `fx_breath`, `fx_light` 11프레임, `fx_death` 9프레임 등)이 있으나 `src/`에서 한 번도 그리지 않음 | 바로 쓸 수 있는 고품질 CC0 그림이 놀고 있음 |
@@ -15,32 +15,62 @@
 
 ## 1. 몬스터
 
-### 1-1. 도트 크기 통일 (완료, 개발팀 적용 필요)
+### 1-1. 도트 크기 통일: 해골처럼 고운 도트로 (완료, 개발팀 적용 필요)
 
-배율만큼 그림 자체를 미리 키우거나 줄여서, 모든 몬스터를 **배율 2**로 그리게 한다. 화면 크기는 그대로다. 충돌 판정은 `animBBox(key) × scale`로 계산하므로(`src/07_action.js:506`), 새 그림 + 배율 2의 판정 크기는 원래와 같다(반올림으로 ±1px).
+**사용자 지시(2026-12-18): "해골 그림은 왼쪽(원본)이 더 좋다. 다른 그림도 다 왼쪽 같은 느낌으로 통일."**
+불꽃 해골만 배율 1(그림 1px = 화면 1px)로 그려져서 디테일이 곱다. 그래서 몬스터와 이펙트 그림을 **배율만큼 미리 키운 그림**(Scale2x로 계단을 다듬은 것)으로 바꾸고, 게임은 모두 **배율 1**로 그린다.
+- 화면 크기는 그대로다. 충돌 판정은 `animBBox(key) × scale`(`src/07_action.js:506`)이므로 새 그림 × 1 = 원래 그림 × 원래 배율, 판정도 그대로(반올림 ±1px).
+- 불꽃 해골(`m_skull`, 이미 배율 1)은 원본을 그대로 쓴다. 앞서 만든 축소본(`m_skull_x050`)과 '배율 2 통일본'(`*_x125` 등)은 이 지시로 **취소하고 지웠다**.
+- `mode`(ice, frost, violet, fire, ember) 색 바꾸기는 새 키에도 그대로 작동한다. 게임의 32색 맞춤도 그대로 거친다(새 그림은 원본 색만 쓴다).
+- 비교 미리보기: `assets/design/preview/fine_grid_compare.png` (위: 지금, 아래: 고운 도트).
 
-결과물: `assets/design/out/rescale/` (manifest 항목: `manifest_entries.jsonl`)
+적용 방법(개발팀): 아래 파일을 `assets/game/`에 복사하고 `manifest.json`에 항목을 넣는다(`assets/design/out/fine/manifest_entries.jsonl`). 그리고 각 적의 `sp.key`(·`atk`·`run`)를 표의 새 키로, `sp.scale`을 **1**로 바꾼다. 같은 그림을 다른 배율로 쓰는 적은 배율별로 다른 키를 쓴다(예: 교단원 `m_wiz_f2`, 사제 `m_wiz_f25`, 시린 `m_wiz_f4`). 이펙트(`fx_*_f2`)는 2·3절에서 연결할 때 배율 1로 그린다.
+`tools/prep_assets.py`로 `assets/game/`을 다시 만들어도 지워지지 않게, 이 파일들을 복사하는 단계도 넣어야 한다.
 
-| 적 (id) | 기존 | 새 키 / 칸 크기 | 적용 |
-|---|---|---|---|
-| 얼음 해골병 (knight) | `m_skel` × 2.5 | `m_skel_x125` 55×65 ×8 | `sp.key`를 새 키로, `scale` 삭제 |
-| 서리 교단 사제 (priest) | `m_wiz`/`m_wizcast` × 2.5 | `m_wiz_x125`, `m_wizcast_x125` 101×82 | 같음 (`atk`도 새 키) |
-| 대사제 시린 (sirin) | `m_wiz`/`m_wizcast` × 4 | `m_wiz_x200`, `m_wizcast_x200` 162×132 | 같음 |
-| 서리 마수 하르둔 (giant) | `m_gato` × 4.5 | `m_gato_x225` 216×119 ×4 | 같음 |
-| 겨울의 심장 (heart) | `m_demon` × 1.7 | `m_demon_x085` 136×122 ×6 | 같음 |
-| 불꽃 해골 (bat) | `m_skull` × 1 | `m_skull_x050` 48×56 ×8 | 같음. **축소라 턱 디테일이 조금 줄어듦 — 확인 필요** |
-| 서리 거미 (iceslime) | `m_spider` × 3 | `m_spider_x150` 48×32 ×4 | 같음 |
-| 용암 마수 이프리트 (crystal) | `m_beast`/`m_beastbr` × 4 | `m_beast_x200` 110×134, `m_beastbr_x200` 128×128 | 같음 |
-| 염천사 이그나르 (dragon) | `m_angel`/`m_angelatk` × 3 | `m_angel_x150`, `m_angelatk_x150` 183×176 | 같음 |
+| 원본 × 지금 배율 | 새 키 (배율 1로 그림) | 칸 크기 × 프레임 |
+|---|---|---|
+| `fx_beastball` × 2 | `fx_beastball_f2` | 38×32 ×3 |
+| `fx_bomb` × 2 | `fx_bomb_f2` | 128×128 ×15 |
+| `fx_breath` × 2 | `fx_breath_f2` | 320×192 ×5 |
+| `fx_death` × 2 | `fx_death_f2` | 162×132 ×9 |
+| `fx_fireball` × 2 | `fx_fireball_f2` | 52×52 ×3 |
+| `fx_light` × 2 | `fx_light_f2` | 128×256 ×11 |
+| `fx_spark` × 2 | `fx_spark_f2` | 64×64 ×8 |
+| `m_angel` × 3 | `m_angel_f3` | 366×351 ×8 |
+| `m_angelatk` × 3 | `m_angelatk_f3` | 366×351 ×3 |
+| `m_beast` × 2 | `m_beast_f2` | 110×134 ×6 |
+| `m_beast` × 4 | `m_beast_f4` | 220×268 ×6 |
+| `m_beastbr` × 4 | `m_beastbr_f4` | 256×256 ×4 |
+| `m_demon` × 1.7 | `m_demon_f17` | 272×245 ×6 |
+| `m_gato` × 2 | `m_gato_f2` | 192×106 ×4 |
+| `m_gato` × 4.5 | `m_gato_f45` | 432×238 ×4 |
+| `m_ghost` × 2 | `m_ghost_f2` | 128×160 ×7 |
+| `m_ghosth` × 2 | `m_ghosth_f2` | 74×130 ×4 |
+| `m_ghostsh` × 2 | `m_ghostsh_f2` | 128×160 ×4 |
+| `m_ghoul` × 2 | `m_ghoul_f2` | 114×120 ×8 |
+| `m_night` × 2 | `m_night_f2` | 256×192 ×4 |
+| `m_nightrun` × 2 | `m_nightrun_f2` | 288×192 ×4 |
+| `m_sghost` × 2 | `m_sghost_f2` | 62×88 ×4 |
+| `m_skel` × 2.5 | `m_skel_f25` | 110×130 ×8 |
+| `m_skelc` × 2 | `m_skelc_f2` | 88×104 ×8 |
+| `m_spider` × 2 | `m_spider_f2` | 64×42 ×4 |
+| `m_spider` × 3 | `m_spider_f3` | 96×63 ×4 |
+| `m_thing` × 2 | `m_thing_f2` | 66×90 ×4 |
+| `m_wiz` × 2 | `m_wiz_f2` | 162×132 ×5 |
+| `m_wiz` × 2.5 | `m_wiz_f25` | 202×165 ×5 |
+| `m_wiz` × 4 | `m_wiz_f4` | 324×264 ×5 |
+| `m_wizcast` × 2 | `m_wizcast_f2` | 162×132 ×10 |
+| `m_wizcast` × 2.5 | `m_wizcast_f25` | 202×165 ×10 |
+| `m_wizcast` × 4 | `m_wizcast_f4` | 324×264 ×10 |
+| `m_wolf` × 2 | `m_wolf_f2` | 112×64 ×4 |
+| `m_wolfs` × 2 | `m_wolfs_f2` | 112×64 ×4 |
 
-- `mode`(ice, frost, violet, fire) 색 바꾸기는 새 키에도 그대로 작동한다.
-- 다시 만들 때: `python3 assets/pipeline/rescale.py assets/game/m_skel.png assets/design/out/rescale/m_skel_x125.png --from-scale 2.5 --fw 44`
-- 원본 Gothicvania 파일을 고친 게 아니라 새 파일이므로, `tools/prep_assets.py`로 `assets/game/`을 다시 만들어도 지워지지 않게 개발팀이 복사 단계에 넣어야 한다.
+다시 만들 때(예): `python3 assets/pipeline/rescale.py assets/game/m_skel.png assets/design/out/fine/m_skel_f25.png --from-scale 2.5 --to-scale 1 --fw 44`
 
 ### 1-2. 색 (일부 완료, 사용자 결정 필요)
 
 - `assets/pipeline/remap.py`: 색을 '가장 가까운 색' 대신 **같은 계열의 램프 안에서 명암 순서대로** 옮긴다. 마법사처럼 한 재질이 여러 램프로 쪼개지는 그림에 효과가 있고, 천사 날개처럼 흰색 위주 그림에는 오히려 나쁘다.
-- 후보: `assets/design/out/m_wiz.png`, `m_wizcast.png`(보라 로브가 한 색 계열로 유지됨), `m_thing.png`(늪괴물 명암 복원). 1-1의 배율 파일과 겹치는 `m_wiz`는 개발팀이 둘 중 하나를 고르거나, 색 맞춘 파일로 다시 `rescale.py`를 돌린다.
+- 후보: `assets/design/out/m_wiz.png`, `m_wizcast.png`(보라 로브가 한 색 계열로 유지됨), `m_thing.png`(늪괴물 명암 복원). 색 맞춘 그림을 쓰기로 하면, 그 파일로 `rescale.py`를 다시 돌려 고운 도트 버전을 만든다.
 - **근본 원인은 팔레트에 선명한 초록·자홍·순수 빨강·청록이 없는 것**이다. 32색 개수는 지키면서 몇 색을 바꾸는 안을 사용자에게 질문으로 올렸다(design_outbox Q-DSN-002).
 
 ### 1-3. 같은 그림 재사용
@@ -89,6 +119,7 @@
 ## 4. AI 이미지 프롬프트 (새로 만드는 것)
 
 공통 꼬리(`ART_GUIDE.md` 7절)에서 이펙트는 `1-pixel dark outline`을 `no outline`으로 바꾼다.
+이펙트는 고운 도트(배율 1)로 그리므로, 아래 '후처리 높이'와 2·3절 칸 크기는 **2배**로 잡는다(예: 포자 10 → 20). 파일 이름 끝에 `_f2`를 붙이지 않는다(처음부터 고운 도트로 만든 그림).
 
 | 파일 | 프롬프트 앞부분 | 후처리 높이 |
 |---|---|---|
@@ -115,6 +146,6 @@ python3 assets/pipeline/sheet.py assets/design/out/fx_m_spore.png --cell 10x10 -
 
 ## 5. 남은 일
 
-- 개발팀: 1-1 적용(키·배율 교체), 2·3의 '기존 그림 사용' 항목 연결(그리는 코드).
+- 개발팀: 1-1 적용(키 교체, 배율 1), 2·3의 '기존 그림 사용' 항목 연결(그리는 코드).
 - 디자인팀: `fx_light` 회전본(`fx_m_heart_laser.png`) 제작, AI 결과물이 들어오면 후처리.
 - 사용자: 팔레트 교체 여부(Q-DSN-002).
