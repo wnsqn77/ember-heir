@@ -67,7 +67,7 @@ function heroUpdate(h, dt, control) {
   const spd = (h.auto ? h.auto.sp : 150 + s.spd * 1.2) * (h.st.slow ? 0.55 : 1);
   // dash (sword dance)
   if (h.dash) {
-    const D = h.dash; D.t += dt; h.vx = D.dir * D.sp; h.vy = 0; h.inv = Math.max(h.inv, 0.15);
+    const D = h.dash; D.t += dt; D.gt = (D.gt || 0) - dt; if (D.gt <= 0) { D.gt = 0.035; heroGhost('#ffe070', 0.22); } h.vx = D.dir * D.sp; h.vy = 0; h.inv = Math.max(h.inv, 0.15);
     physStep(h, dt); if (D.t >= D.dur || h.hitWall) { h.dash = null; h.vx *= 0.3; }
     return;
   }
@@ -143,6 +143,7 @@ function tryCast(id) {
   P.mp -= mp; h.cd[id] = sk.cd(r); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
+  skillPrep(id); // visual: gather → release ring (no delay added)
   sk.cast(r);
 }
 function quickPotion(kind) {
@@ -189,34 +190,35 @@ const A = {
     const pierce = r >= 5 ? 2 : r >= 3 ? 1 : 0;
     const bx = heroCX() + h.face * 14, by = h.y + 28, [avx, avy] = aimAssist(bx, by + 7, h.face, 560);
     addHit({ x: bx, y: by, w: 18, h: 14, vx: avx, vy: avy, life: 0.72, pw: SKILLS.firebolt.pw(r), el: 'fire', pierce, wall: 1, heat: 2, kb: 60, draw: 'bolt', light: 50,
-      fx: o => { if (Math.random() < 0.7) emit(o.x, o.y, 1, { smin: 5, smax: 30, lmax: 0.35, size: 6, grav: -40, layer: 1 }); }, onEnd: o => emit(o.x, o.y, 8, { smin: 30, smax: 120, lmax: 0.4, layer: 1 }) });
+      fx: o => { if (Math.random() < 0.35) emit(o.x, o.y, 1, { smin: 5, smax: 30, lmax: 0.3, size: 4, grav: -40, layer: 0 }); }, onEnd: o => { emit(o.x, o.y, 5, { cols: fxCols('firebolt'), smin: 30, smax: 110, lmax: 0.3, size: 4, layer: 1 }); fxMark('glint', o.x, o.y, 0.12, { id: 'firebolt', r: 6, diag: 1 }); } });
   },
   fireball(r) {
     const h = World.hero; Snd.sfx('fire');
-    const boom = o => { if (o.boomed) return; o.boomed = 1; Snd.sfx('boom'); shake(3); emit(o.x, o.y, 40, { smin: 60, smax: 260, size: 10, lmax: 0.6, layer: 1 }); addHit({ x: o.x, y: o.y, w: 150, h: 130, life: 0.12, pw: SKILLS.fireball.pw(r), el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'boom', light: 160 }); };
+    const boom = o => { if (o.boomed) return; o.boomed = 1; Snd.sfx('boom'); emit(o.x, o.y, 16, { cols: FIRE.slice(0, 5), smin: 60, smax: 240, size: 6, lmax: 0.5, layer: 1 }); emit(o.x, o.y, 6, { cols: ['#6e6284', '#4e4264', '#342a48'], smin: 10, smax: 40, size: 6, grav: -40, lmin: 0.5, lmax: 0.9, layer: 0 }); addHit({ x: o.x, y: o.y, w: 150, h: 130, life: 0.12, pw: SKILLS.fireball.pw(r), el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'boom', fxid: 'fireball', light: 160 }); fxMark('pop', o.x, o.y, 0.45, { id: 'fireball', r: 34 }); fxMark('ring', o.x, o.y, 0.3, { id: 'fireball', r0: 30, r1: 84, th: 8, ci: 1 }); };
     addHit({ x: heroCX() + h.face * 16, y: h.y + 28, w: 26, h: 26, vx: h.face * 420, vy: -40, grav: 120, life: 1.0, pw: 0, el: 'fire', wall: 1, draw: 'ball', light: 90, noDmg: 1,
-      fx: o => emit(o.x, o.y, 2, { smin: 10, smax: 50, lmax: 0.5, size: 8, grav: -60, layer: 1 }), onHitAny: boom, onEnd: boom });
+      fx: o => emit(o.x, o.y, 1, { smin: 10, smax: 40, lmax: 0.4, size: 4, grav: -60, layer: 0 }), onHitAny: boom, onEnd: boom });
   },
   flamewall(r) {
     const h = World.hero; Snd.sfx('buff'); Snd.sfx('fire');
-    h.buffs.wall = { t: 12, red: 0.15 + 0.05 * r, tickT: 0, tick: (b, dt) => { b.tickT -= dt; if (Math.random() < 0.6) { const a = rnd(0, Math.PI * 2); emit(heroCX() + Math.cos(a) * 26, h.y + 34 + Math.sin(a) * 30, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 60, lmax: 0.4, size: 6, layer: 1 }); } if (b.tickT <= 0) { b.tickT = 0.5; addHit({ x: heroCX(), y: h.y + 32, w: 76, h: 66, life: 0.05, pw: SKILLS.flamewall.pw(r), el: 'fire', pierce: 99, heat: 1, kb: 160 }); } } };
-    emit(heroCX(), h.y + 32, 40, { smin: 60, smax: 180, layer: 1 });
+    h.buffs.wall = { t: 12, red: 0.15 + 0.05 * r, tickT: 0, tick: (b, dt) => { b.tickT -= dt; if (Math.random() < 0.2) { const a = rnd(0, Math.PI * 2); emit(heroCX() + Math.cos(a) * 30, h.y + 34 + Math.sin(a) * 34, 1, { cols: HOLY, ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 50, lmax: 0.35, size: 2, layer: 0 }); } if (b.tickT <= 0) { b.tickT = 0.5; addHit({ x: heroCX(), y: h.y + 32, w: 76, h: 66, life: 0.05, pw: SKILLS.flamewall.pw(r), el: 'fire', pierce: 99, heat: 1, kb: 160 }); } } };
+    fxMark('ring', heroCX(), h.y + 34, 0.25, { id: 'flamewall', r0: 70, r1: 34, th: 4, ci: 2 }); // the ring closes in, then the aura takes over
   },
   scorch(r) {
     const h = World.hero; const m = nearMon(380, true);
     const x = m ? m.x + m.w / 2 : heroCX() + h.face * 180; const fy = floorY(x, (m ? m.y + m.h - 10 : h.y + 32));
     Snd.sfx('fire');
-    for (let i = 0; i < 12; i++) emit(x + rnd(-20, 20), fy, 1, { ang: -Math.PI / 2, spread: 0.2, smin: 40, smax: 80, lmax: 0.3, size: 6, layer: 1 });
+    fxMark('rune', x, fy - 2, 0.2, { id: 'scorch', w: 64 });
     addHit({ x, y: fy - 80, w: 64, h: 170, delay: 0.18, life: 0.25, pw: SKILLS.scorch.pw(r), el: 'fire', pierce: 99, heat: 6, burnBonus: 0.3, kb: 80, draw: 'pillar', light: 160, sfx: 'boom',
-      onStart: o => { Snd.sfx('boom'); shake(4); for (let i = 0; i < 40; i++) emit(x + rnd(-24, 24), fy, 1, { ang: -Math.PI / 2, spread: 0.15, smin: 250, smax: 520, size: 10, lmax: 0.5, grav: 0, layer: 1 }); } });
+      onStart: o => { Snd.sfx('boom'); for (let i = 0; i < 14; i++) emit(x + rnd(-24, 24), fy, 1, { cols: FIRE.slice(0, 5), ang: -Math.PI / 2, spread: 0.15, smin: 250, smax: 480, size: 4, lmax: 0.45, grav: 0, layer: 0 }); fxMark('scar', x, fy - 2, 1.4, { id: 'scorch', w: 70 }); for (let i = 0; i < 6; i++) fxMark('ember', x + rnd(-28, 28), fy - 4, rnd(0.6, 1.2), { id: 'scorch', t0: gameTime + 0.25, rise: rnd(30, 70) }); } });
   },
   storm(r) {
     const h = World.hero; Snd.sfx('fire');
     for (let i = 0; i < 6; i++) setTimeoutW(i * 0.1, () => {
       Snd.sfx('bolt');
       const a = -Math.PI / 2 + h.face * (0.4 + i * 0.25) + rnd(-0.2, 0.2);
-      addHit({ x: heroCX(), y: h.y + 22, w: 18, h: 18, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, life: 1.6, pw: SKILLS.storm.pw(r), el: 'fire', heat: 3, homing: 7, draw: 'bolt', light: 50, kb: 40,
-        fx: o => emit(o.x, o.y, 1, { smin: 5, smax: 20, lmax: 0.3, size: 6, grav: -20, layer: 1 }), onEnd: o => emit(o.x, o.y, 10, { smin: 30, smax: 120, lmax: 0.4, layer: 1 }) });
+      fxMark('glint', heroCX() + Math.cos(a) * 14, h.y + 22 + Math.sin(a) * 14, 0.1, { id: 'storm', r: 6 });
+      addHit({ x: heroCX(), y: h.y + 22, w: 18, h: 18, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, life: 1.6, pw: SKILLS.storm.pw(r), el: 'fire', heat: 3, homing: 7, draw: 'spark', light: 50, kb: 40,
+        onEnd: o => { emit(o.x, o.y, 5, { cols: fxCols('storm'), smin: 30, smax: 100, lmax: 0.3, size: 4, layer: 1 }); fxMark('glint', o.x, o.y, 0.15, { id: 'storm', r: 8, diag: 1 }); } });
     });
   },
   meteor(r) {
@@ -225,56 +227,61 @@ const A = {
       const tx = heroCX() + h.face * (90 + i * 75) + rnd(-20, 20);
       const ty = floorY(tx, h.y - 60);
       const sx = tx - h.face * 220, sy = ty - 420;
+      fxMark('reticle', tx, ty, 0.5, { id: 'meteor' });
       addHit({ x: sx, y: sy, w: 40, h: 40, vx: (tx - sx) / 0.5, vy: (ty - sy) / 0.5, life: 0.5, pw: 0, noDmg: 1, el: 'fire', draw: 'meteor', light: 140,
-        fx: o => emit(o.x, o.y, 3, { smin: 10, smax: 60, size: 10, lmax: 0.5, grav: -40, layer: 1 }),
-        onEnd: o => { Snd.sfx('boom'); shake(5); emit(o.x, o.y, 40, { smin: 80, smax: 300, size: 10, lmax: 0.7, layer: 1 }); addHit({ x: o.x, y: o.y - 20, w: 140, h: 120, life: 0.12, pw: SKILLS.meteor.pw(r), el: 'fire', pierce: 99, heat: 5, kb: 220, draw: 'boom', light: 200 }); } });
+        fx: o => emit(o.x, o.y, 1, { cols: ['#6e6284', '#4e4264', '#342a48'], smin: 10, smax: 40, size: 6, lmax: 0.5, grav: -40, layer: 0 }),
+        onEnd: o => { Snd.sfx('boom'); shake(4); emit(o.x, o.y, 14, { cols: fxCols('meteor'), smin: 80, smax: 280, size: 6, lmax: 0.6, grav: 600, solid: 1, layer: 1 }); addHit({ x: o.x, y: o.y - 20, w: 140, h: 120, life: 0.12, pw: SKILLS.meteor.pw(r), el: 'fire', pierce: 99, heat: 5, kb: 220, draw: 'boom', fxid: 'meteor', light: 200 }); fxMark('crater', o.x, o.y, 1.2, { id: 'meteor' }); fxMark('pop', o.x, o.y - 16, 0.5, { id: 'meteor', r: 30 }); } });
     });
   },
   sunfall(r) {
     const h = World.hero; flash('#ffe890', 0.5); shake(4);
     const cx = World.cam.x + W / 2, top = World.cam.y - 60;
     addHit({ x: cx, y: top, w: 10, h: 10, vy: 260, life: 1.0, pw: 0, noDmg: 1, el: 'fire', draw: 'sun', light: 400,
-      fx: o => { emit(o.x + rnd(-50, 50), o.y + rnd(-50, 50), 4, { smin: 20, smax: 120, size: 12, lmax: 0.6, layer: 1 }); },
-      onEnd: o => { Snd.sfx('bigboom'); flash('#ffffff', 1); shake(14); for (let i = 0; i < 160; i++) emit(o.x + rnd(-300, 300), o.y + rnd(-100, 200), 1, { smin: 100, smax: 400, size: 12, lmax: 1, layer: 1 }); addHit({ x: World.cam.x + W / 2, y: World.cam.y + VIEW_H / 2, w: W + 80, h: VIEW_H + 80, life: 0.15, pw: SKILLS.sunfall.pw(r), el: 'fire', pierce: 99, pierceAll: 1, heat: 0, kb: 300 }); } });
+      fx: o => { emit(o.x + rnd(-50, 50), o.y + rnd(-50, 50), 1, { cols: fxCols('sunfall'), smin: 20, smax: 100, size: 4, lmax: 0.5, layer: 0 }); },
+      onEnd: o => { Snd.sfx('bigboom'); flash('#fffaf0', 1); shake(14); hitStop(0.1, true); fxMark('ring', o.x, o.y, 0.5, { id: 'sunfall', r0: 40, r1: 360, th: 16, ci: 1 }); for (let i = 0; i < 60; i++) emit(o.x + rnd(-300, 300), o.y + rnd(-100, 200), 1, { cols: fxCols('sunfall'), smin: 100, smax: 360, size: 6, lmax: 0.9, layer: 1 }); for (let i = 0; i < 24; i++) emit(World.cam.x + rnd(0, W), World.cam.y + rnd(-20, VIEW_H * 0.5), 1, { cols: ['#d4cede', '#9a90aa', '#6e6284'], ang: Math.PI / 2, spread: 0.3, smin: 10, smax: 40, grav: 20, size: 2, lmin: 1.2, lmax: 2.2, layer: 1 }); addHit({ x: World.cam.x + W / 2, y: World.cam.y + VIEW_H / 2, w: W + 80, h: VIEW_H + 80, life: 0.15, pw: SKILLS.sunfall.pw(r), el: 'fire', pierce: 99, pierceAll: 1, heat: 0, kb: 300 }); } });
   },
   rekindle(r) {
     const h = World.hero; Snd.sfx('heal');
     healHero(hstat('mag') * (1.6 + 0.35 * (r - 1)) + 20);
-    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; emit(heroCX() + Math.cos(a) * 20, h.y + 32 + Math.sin(a) * 20, 1, { ang: a, spread: 0.1, smin: 120, smax: 200, cols: [...HOLY, ...FIRE.slice(2, 4)], size: 8, lmax: 0.4, grav: 0, layer: 1 }); }
+    const c = fxCols('rekindle'); fxMark('ring', heroCX(), h.y + 34, 0.35, { id: 'rekindle', r0: 12, r1: 80, th: 6, ci: 1 }); fxMark('ring', heroCX(), h.y + 34, 0.35, { id: 'rekindle', r0: 8, r1: 60, th: 4, ci: 2, t0: gameTime + 0.08 });
+    for (let i = 0; i < 5; i++) fxMark('cross', heroCX() + rnd(-26, 26), h.y + rnd(10, 50), 0.6, { id: 'rekindle', t0: gameTime + i * 0.06 });
+    emit(heroCX(), h.y + 32, 10, { cols: [c[1], c[2]], smin: 80, smax: 160, size: 4, lmax: 0.35, grav: 0, layer: 1 });
     addHit({ x: heroCX(), y: h.y + 32, w: 150, h: 110, life: 0.15, pw: SKILLS.rekindle.pw(r), el: 'fire', pierce: 99, heat: 0, kb: 320 });
   },
   purify(r) {
     const h = World.hero; Snd.sfx('heal'); h.st = {};
     h.buffs.regen = { t: 8, k: 0, tick: (b, dt) => { b.k += dt; if (b.k >= 1) { b.k = 0; healHero(stats().hp * (0.02 + 0.01 * r), true); emit(heroCX(), h.y + 30, 6, { cols: HOLY, ang: -Math.PI / 2, spread: 0.8, smin: 30, smax: 80, layer: 1 }); } } };
-    emit(heroCX(), h.y + 32, 30, { cols: HOLY, smin: 40, smax: 120, layer: 1 });
+    fxMark('column', heroCX(), h.y + h.h, 0.6, { id: 'purify', w: 40, back: true });
+    for (let i = 0; i < 10; i++) emit(heroCX() + rnd(-30, 30), h.y - rnd(20, 60), 1, { cols: fxCols('purify'), ang: Math.PI / 2, spread: 0.2, smin: 40, smax: 90, grav: 20, size: 4, lmax: 0.8, layer: 1 });
   },
   holyfire(r) {
     const h = World.hero; Snd.sfx('holy');
     const len = 380, x = heroCX() + h.face * (len / 2 + 10);
     addHit({ x, y: h.y + 28, w: len, h: 30, life: 0.2, pw: SKILLS.holyfire.pw(r), el: 'holy', pierce: 99, heat: 3, kb: 90, draw: 'beam', dir: h.face, light: 120,
       onHit: (o, m, d) => { if (!o.healed) { o.healed = 0; } if (o.healed < stats().hp * 0.08) { const v = d * 0.15; o.healed += v; healHero(v, true); } } });
-    for (let i = 0; i < 30; i++) emit(heroCX() + h.face * rnd(10, len), h.y + 28 + rnd(-8, 8), 1, { cols: HOLY, smin: 10, smax: 60, size: 6, lmax: 0.4, layer: 1 });
+    fxMark('burst', heroCX() + h.face * 18, h.y + 28, 0.25, { id: 'holyfire', r: 22 });
+    for (let i = 0; i < 12; i++) emit(heroCX() + h.face * rnd(10, len), h.y + 28 + rnd(-8, 8), 1, { cols: fxCols('holyfire'), smin: 10, smax: 50, size: 2, lmax: 0.4, layer: 1 });
   },
   descent(r) {
-    const h = World.hero; Snd.sfx('bigboom'); flash('#fff3b0', 0.8);
+    const h = World.hero; Snd.sfx('bigboom'); flash('#fffaf0', 0.8); shake(6); hitStop(0.08, true);
     const y = World.cam.y + VIEW_H * 0.45, x0 = World.cam.x - 80;
     addHit({ x: x0, y, w: 160, h: VIEW_H + 100, vx: 900, life: 0.95, pw: SKILLS.descent.pw(r), el: 'holy', pierce: 99, heat: 0, kb: 200, draw: 'phoenix', light: 300,
-      fx: o => { for (let i = 0; i < 6; i++) emit(o.x - 40 + rnd(-30, 30), o.y + rnd(-80, 80), 1, { cols: [...HOLY, ...FIRE.slice(1, 4)], smin: 20, smax: 100, size: 10, lmax: 0.7, layer: 1 }); } });
+      fx: o => { for (let i = 0; i < 2; i++) emit(o.x - 60 + rnd(-30, 30), o.y + rnd(-30, 30), 1, { cols: fxCols('descent'), ang: Math.PI, spread: 0.4, smin: 20, smax: 80, size: 4, lmax: 0.6, grav: 40, layer: 0 }); } });
     const s = stats(); healHero(s.hp); P.mp = Math.min(s.mp, P.mp + Math.round(s.mp * 0.3)); h.st = {};
     h.buffs.mag = { t: 15, v: 0.3 }; h.buffs.def = { t: 15, v: 0.3 };
   },
   flameblade(r) {
-    const h = World.hero; Snd.sfx('slash'); Snd.sfx('fire');
+    const h = World.hero; Snd.sfx('slash'); Snd.sfx('fire'); heroGhost('#ef6a3a', 0.18);
     addHit({ x: heroCX() + h.face * 40, y: h.y + 30, w: 90, h: 70, life: 0.12, pw: SKILLS.flameblade.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 200, draw: 'slash', dir: h.face, big: 1 });
     addHit({ x: heroCX() + h.face * 50, y: h.y + 30, w: 30, h: 56, vx: h.face * 520, life: 0.55, pw: SKILLS.flameblade.pw(r) * 0.7, kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 120, draw: 'crescent', dir: h.face, light: 80,
-      fx: o => emit(o.x, o.y + rnd(-20, 20), 1, { smin: 5, smax: 30, lmax: 0.3, size: 6, layer: 1 }) });
+      fx: o => { if (Math.random() < 0.5) emit(o.x, o.y + rnd(-20, 20), 1, { cols: fxCols('flameblade'), smin: 5, smax: 30, lmax: 0.25, size: 4, layer: 0 }); } });
   },
   breath(r) {
     const h = World.hero; Snd.sfx('fire');
     for (let i = 0; i < 6; i++) setTimeoutW(i * 0.14, () => {
       if (h.dead) return;
-      for (let k = 0; k < 14; k++) emit(heroCX() + h.face * 20, h.y + 30, 1, { ang: h.face > 0 ? 0 : Math.PI, spread: 0.35, smin: 250, smax: 480, size: 12, lmax: 0.45, grav: -40, drag: 0.94, layer: 1 });
-      addHit({ x: heroCX() + h.face * 120, y: h.y + 30, w: 220, h: 90, life: 0.08, pw: SKILLS.breath.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 60, light: 140 });
+      for (let k = 0; k < 5; k++) emit(heroCX() + h.face * 20, h.y + 30, 1, { cols: fxCols('breath'), ang: h.face > 0 ? 0 : Math.PI, spread: 0.35, smin: 250, smax: 460, size: 6, lmax: 0.4, grav: -40, drag: 0.94, layer: 1 });
+      addHit({ x: heroCX() + h.face * 120, y: h.y + 30, w: 220, h: 90, life: 0.08, pw: SKILLS.breath.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 60, light: 140, draw: 'cone', dir: h.face });
       if (i % 2 === 0) Snd.sfx('fire');
     });
     h.castT = 0.8;
@@ -282,18 +289,18 @@ const A = {
   dance(r) {
     const h = World.hero; Snd.sfx('slash');
     h.dash = { t: 0, dur: 0.32, dir: h.face, sp: 700 };
-    for (let i = 0; i < 3; i++) setTimeoutW(0.05 + i * 0.12, () => { Snd.sfx('slash'); addHit({ x: heroCX(), y: h.y + 32, w: 120, h: 70, life: 0.12, pw: SKILLS.dance.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 40, draw: 'slash', dir: i % 2 ? -h.face : h.face, big: 1 }); });
+    for (let i = 0; i < 3; i++) setTimeoutW(0.05 + i * 0.12, () => { Snd.sfx('slash'); addHit({ x: heroCX(), y: h.y + 32, w: 120, h: 70, life: 0.12, pw: SKILLS.dance.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 4, kb: 40, dir: i % 2 ? -h.face : h.face, big: 1 }); fxMark('xslash', heroCX() + h.face * 10, h.y + 32, 0.22, { id: 'dance', s: 30 + i * 8 }); });
   },
   release(r) {
-    const h = World.hero; Snd.sfx('bigboom'); flash('#ff7a1a', 0.7); shake(10);
+    const h = World.hero; Snd.sfx('bigboom'); flash('#ef6a3a', 0.7); shake(10); hitStop(0.1, true); heroGhost('#c63a34', 0.35);
     addHit({ x: heroCX() + h.face * 200, y: h.y + 22, w: 420, h: 220, life: 0.25, pw: SKILLS.release.pw(r), kind: 'hyb', el: 'fire', pierce: 99, heat: 0, kb: 300, draw: 'dragonslash', dir: h.face, light: 300 });
-    for (let i = 0; i < 120; i++) emit(heroCX() + h.face * rnd(0, 420), h.y + rnd(-90, 110), 1, { smin: 50, smax: 300, size: 12, lmax: 0.8, layer: 1 });
+    for (let i = 0; i < 40; i++) emit(heroCX() + h.face * rnd(0, 420), h.y + rnd(-90, 110), 1, { cols: fxCols('release'), smin: 50, smax: 260, size: 6, lmax: 0.7, layer: 0 });
     h.buffs.atk = { t: 15, v: 0.4 };
   },
   counter() {
     const h = World.hero; Snd.sfx('fire');
     addHit({ x: heroCX(), y: h.y + 32, w: 110, h: 80, life: 0.1, pw: 1.5, kind: 'hyb', el: 'fire', pierce: 99, heat: 2, kb: 260 });
-    emit(heroCX(), h.y + 32, 30, { smin: 80, smax: 220, layer: 1 });
+    emit(heroCX(), h.y + 32, 12, { smin: 80, smax: 200, size: 4, layer: 1 }); fxMark('ring', heroCX(), h.y + 34, 0.2, { id: 'fireball', r0: 16, r1: 56, th: 4, ci: 1 });
   },
   bomb(v) {
     const h = World.hero;
@@ -789,10 +796,12 @@ function drawMon(m, cx, cy) {
 }
 const fireTintCache = new Map();
 function tintFire(c) { let t = fireTintCache.get(c); if (!t) { t = silhouette(c, '#ff7a1a'); fireTintCache.set(c, t); } return t; }
-function drawHits(cx, cy) {
+function drawHits(cx, cy, back) {
   for (const o of World.hits) {
     if (o.delay && o.t < o.delay) continue;
+    if (!!HIT_BACK[o.draw] !== !!back) continue;
     const x = Math.round(o.x - cx), y = Math.round(o.y - cy), k = o.t / Math.max(0.01, o.life + (o.delay || 0));
+    if (HITDRAW[o.draw]) { HITDRAW[o.draw](o, x, y, k); continue; }
     switch (o.draw) {
       case 'bolt': ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 9, y - 5, 18, 10); ctx.fillStyle = '#ffd040'; ctx.fillRect(x - 6, y - 3, 12, 6); ctx.fillStyle = '#fffbe0'; ctx.fillRect(x - 2 + Math.sign(o.vx) * 3, y - 2, 5, 4); break;
       case 'ball': { const r = 12 + Math.sin(o.t * 30) * 2; ctx.fillStyle = '#e8401c'; ctx.fillRect(x - r, y - r + 4, r * 2, r * 2 - 8); ctx.fillRect(x - r + 4, y - r, r * 2 - 8, r * 2); ctx.fillStyle = '#ffb02e'; ctx.fillRect(x - r + 5, y - r + 5, r * 2 - 10, r * 2 - 10); ctx.fillStyle = '#fffbe0'; ctx.fillRect(x - 4, y - 4, 8, 8); break; }

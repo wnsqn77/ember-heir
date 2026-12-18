@@ -82,12 +82,12 @@ function timersUpdate(dt) { const done = []; timers = timers.filter(t => { t.t -
 
 // ---------- Particles & FX ----------
 let parts = [];
-const FIRE = ['#fffbe0', '#ffe066', '#ffb02e', '#ff7a1a', '#e8401c', '#a82020', '#4a1010'];
-const ICE = ['#ffffff', '#dff4ff', '#a8dcff', '#6ab0f0', '#3a70c0', '#20408a'];
-const HOLY = ['#ffffff', '#fff8d0', '#ffe890', '#ffd050', '#f0a030'];
+const FIRE = ['#fffaf0', '#ffe070', '#ffa630', '#ef6a3a', '#c63a34', '#8e2230', '#5a1424']; // palette fire ramp
+const ICE = ['#fffaf0', '#c4e8ff', '#82b6e2', '#4a7eb6', '#2e5284', '#1e3458'];
+const HOLY = ['#fffaf0', '#e6c48e', '#ffe070', '#ffa630'];
 // enemy fire is a cursed violet flame (palette violets) so it never reads as the hero's orange
 const CURSE = ['#fffaf0', '#d4cede', '#8a6aa0', '#3a2a5a', '#1e1830'];
-const POISON = ['#e8ffb0', '#b0f060', '#70c040', '#409030', '#205020'];
+const POISON = ['#fffaf0', '#8cae52', '#52783a', '#30502e', '#1c3024'];
 function emit(x, y, n, o = {}) {
   for (let i = 0; i < n; i++) {
     const a = o.ang != null ? o.ang + rnd(-(o.spread || 0.5), o.spread || 0.5) : rnd(0, Math.PI * 2);

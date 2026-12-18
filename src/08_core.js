@@ -324,6 +324,7 @@ const World = {
     partsDraw(0, cx, cy);
     entFlames(cx, cy);
     drawDrops(cx, cy);
+    drawHits(cx, cy, true); fxDraw(cx, cy, true); drawWallAura(cx, cy, true); // big area effects + afterimages behind the actors
     for (const mm of this.mons) drawMon(mm, cx, cy);
     // hero
     const h = this.hero;
@@ -332,7 +333,7 @@ const World = {
       else drawHeroSprite(h, cx, cy, heroLook(), { white: h.inv > 0.9 && h.inv <= 1.0 && !h.dash });
     }
     if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }
-    drawHits(cx, cy); drawHaz(cx, cy);
+    drawHits(cx, cy, false); fxDraw(cx, cy, false); drawWallAura(cx, cy, false); drawHaz(cx, cy);
     partsDraw(1, cx, cy);
     // weather
     for (const p of this.wx) { ctx.fillStyle = p.ember ? 'rgba(255,170,80,0.7)' : 'rgba(240,248,255,0.85)'; ctx.fillRect(R2(p.x), R2(p.y), p.z === 3 ? 4 : 2, p.z === 3 ? 4 : 2); }
