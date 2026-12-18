@@ -9,9 +9,9 @@ AMBIENT.ashwood = { n: 16, up: 1, w: 2, a: 0.8, cols: ['#ffa630', '#ef6a3a', '#9
 [['btree1', 'cem_tree_1'], ['btree2', 'cem_tree_2'], ['btree3', 'cem_tree_3'], ['bbush', 'cem_bush_large'], ['bbush2', 'cem_bush_small'], ['bstatue', 'cem_statue'], ['bgrave', 'cem_stone_2']].forEach(([n, k]) => defImgProp(n, k, { mode: 'ember' }));
 
 // 새 몬스터 3종 — 숲(늑대 110/14/4)과 광산(해골 광부 170/22/10) 사이 수치. fire < 1 = 화염 내성.
-ENEMIES.ashwolf = { name: '잿늑대', sp: { key: 'm_wolfs', fps: 12, mode: 'ember' }, art: 'wolf', pal: 'wolf_b', ai: 'dash', hp: 150, atk: 18, def: 6, spd: 85, exp: 18, gold: 10, fire: 0.8, drop: [['potion', 0.08], ['fang', 0.04]], aggro: 260 };
-ENEMIES.cinderwisp = { name: '재 망령', sp: { key: 'm_sghost', fps: 8, mode: 'ember' }, art: 'moth', pal: 'moth', ai: 'fly', hp: 140, atk: 21, def: 7, spd: 90, exp: 18, gold: 11, fire: 0.7, drop: [['ether', 0.08]], aggro: 300 };
-ENEMIES.charbrute = { name: '숯덩이 괴물', sp: { key: 'm_thing', fps: 6, fl: 1, mode: 'ember' }, art: 'shroom', pal: 'shroom', ai: 'walk', hp: 200, atk: 24, def: 11, spd: 40, exp: 24, gold: 20, fire: 0.6, drop: [['ore', 0.15], ['hipotion', 0.04]], aggro: 240 };
+ENEMIES.ashwolf = { name: '잿늑대', sp: { key: 'm_wolfs_f2', fps: 12, mode: 'ember', scale: 1 }, art: 'wolf', pal: 'wolf_b', ai: 'dash', hp: 150, atk: 18, def: 6, spd: 85, exp: 18, gold: 10, fire: 0.8, drop: [['potion', 0.08], ['fang', 0.04]], aggro: 260 };
+ENEMIES.cinderwisp = { name: '재 망령', sp: { key: 'm_sghost_f2', fps: 8, mode: 'ember', scale: 1 }, art: 'moth', pal: 'moth', ai: 'fly', hp: 140, atk: 21, def: 7, spd: 90, exp: 18, gold: 11, fire: 0.7, drop: [['ether', 0.08]], aggro: 300 };
+ENEMIES.charbrute = { name: '숯덩이 괴물', sp: { key: 'm_thing_f2', fps: 6, fl: 1, mode: 'ember', scale: 1 }, art: 'shroom', pal: 'shroom', ai: 'walk', hp: 200, atk: 24, def: 11, spd: 40, exp: 24, gold: 20, fire: 0.6, drop: [['ore', 0.15], ['hipotion', 0.04]], aggro: 240 };
 
 MAPS.ashpath = {
   name: '그을린 오솔길', theme: 'ashwood', bg: 'ashwood', music: 'forest', warpOk: 1, lv: [11, 13],

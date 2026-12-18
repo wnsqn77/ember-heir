@@ -95,6 +95,14 @@ strip('fx_bomb', 'gothicvania-magic9/Magic Pack 9 files/sprites/FireBomb/Fire-bo
 strip('fx_spark', 'gothicvania-magic9/Magic Pack 9 files/sprites/spark/spark*.png')
 strip('fx_light', 'gothicvania-magic9/Magic Pack 9 files/sprites/Lightning/Lightning*.png')
 
+# ---- design team outputs (fine-pixel sheets, burnt bg): copied as-is
+import glob, shutil
+FINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'design', 'out', 'fine')
+for line in open(os.path.join(FINE, 'manifest_entries.jsonl')):
+    if line.strip():
+        for k, v in json.loads(line).items():
+            shutil.copy(os.path.join(FINE, v['file']), os.path.join(OUT, v['file'])); man[k] = v
+
 hero = os.path.join(OUT, 'hero.png')
 if os.path.exists(hero): man['hero'] = dict(file='hero.png', fw=48, fh=48, n=Image.open(hero).width // 48)
 json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=0)
