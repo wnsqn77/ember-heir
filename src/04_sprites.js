@@ -12,6 +12,7 @@ const LOOKS = {
   heroC2: { skin: '#f2c49b', hair: '#ff8a2a', hs: 'spiky', hat: 'helmet', hatC: '#7a2a2a', horns: 1, robe: '#7a2a2a', trim: '#ffb030', style: 'armor', wpn: 'sword' },
   elda: { skin: '#e8b890', hair: '#e8e8f0', hs: 'bun', robe: '#8a3a5a', trim: '#e8b040', style: 'robe', wpn: 'staff', orb: '#ff7a3a', old: 1 },
   eldaWeak: { skin: '#d8b8a0', hair: '#e8e8f0', hs: 'bun', robe: '#6a4a5a', trim: '#a89070', style: 'robe', old: 1 },
+  kael2: { skin: '#e8c8b0', hair: '#f0f0f8', hs: 'long', robe: '#1e3458', trim: '#c8e08a', style: 'robe', wpn: 'staff', orb: '#e0fff0' },
   kael: { skin: '#e8c8b0', hair: '#cfeaff', hs: 'long', robe: '#2a4a7a', trim: '#bfe4ff', style: 'robe', wpn: 'staff', orb: '#9ad8ff' },
   cultist: { skin: '#d8b8a0', hair: '#2a2a3a', hs: 'short', hat: 'hood', hatC: '#3a5a8a', robe: '#2a3a5a', trim: '#8ac0f0', style: 'robe' },
   mina: { skin: '#f6d0b0', hair: '#7a3a1a', hs: 'pig', robe: '#e85a8a', trim: '#fff', style: 'dress' },
@@ -29,6 +30,7 @@ const LOOKS = {
   child2: { skin: '#f6d0b0', hair: '#e8c040', hs: 'pig', robe: '#8ac85a', trim: '#fff', style: 'dress' },
   priest: { skin: '#e8c8b0', hair: '#8ac0f0', hs: 'short', hat: 'hood', hatC: '#e8f4ff', robe: '#4a6aa0', trim: '#e8f4ff', style: 'robe', wpn: 'staff', orb: '#bfe8ff' },
 };
+LOOKS.rian = LOOKS.hero0;
 const charCache = {};
 function charSprite(lookId, dir, fr) {
   const key = lookId + dir + fr; if (charCache[key]) return charCache[key];
@@ -513,6 +515,7 @@ const HERO_LOOKS = {
   heroD2: { hat0: '1a1214', hat1: '2a1a18', hat2: '4a3424', rb0: '1e1e14', rb1: '3a3a1e', rb2: '52603a', tr0: 'c63a34', tr1: 'ffa630', cp0: '5a1424', cp1: 'c63a34', cp2: 'ffa630', gm0: 'ff5010', gm1: 'ffe070', band: 'ffa630', band2: 'ffe070' },
   heroC1: { hat0: '2a2a34', hat1: '4a4a58', hat2: '7a7a8a', rb0: '2e2e3a', rb1: '4e4e5e', rb2: '7a7a8a', tr0: 'c86020', tr1: 'f0a040', cp0: '5a1a10', cp1: '8a2a14', cp2: 'b8401c' },
   heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030' },
+  kael2: { hat0: '0a1222', hat1: '16243e', hat2: '2a4066', rb0: '0e1830', rb1: '1e3458', rb2: '345a8e', tr0: '8cae52', tr1: 'd8f0b0', cp0: 'd8f0ff', cp1: 'fffaf0', cp2: 'ffffff', gm0: '8ad8ff', gm1: 'e0fff0', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: 'c8e08a', band2: 'ffffff' },
   kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '3a64a0', cp1: '6aa0d8', cp2: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
 };
 const heroSheetCache = {};

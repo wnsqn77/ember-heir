@@ -10,7 +10,7 @@ const DIRS = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // down left right up
 const DCH = { d: 0, l: 1, r: 2, u: 3 };
 
 // ---------- Dialog ----------
-const SPEAKER_LOOK = { '엘다': 'elda', '카엘': 'kael', '미나': 'mina', '톰': 'tom', '보리': 'inn', '한스': 'shop', '그레타 할머니': 'granny', '교단원': 'cultist', '볼드': 'miner', '이르마': 'hunter', '오토': 'merchant', '시린': 'priest', '피난민': 'refugee' };
+const SPEAKER_LOOK = { '리안': 'rian', '엘다': 'elda', '카엘': 'kael', '미나': 'mina', '톰': 'tom', '보리': 'inn', '한스': 'shop', '그레타 할머니': 'granny', '교단원': 'cultist', '볼드': 'miner', '이르마': 'hunter', '오토': 'merchant', '시린': 'priest', '피난민': 'refugee' };
 function makeDialog(name, text, o = {}) {
   return {
     name, o, pages: [], pi: 0, t: 0, done: null,
@@ -104,7 +104,7 @@ const NPC_LOOK = {
   woman: { k: 'npc_woman', mode: 'hue200' }, mina: { k: 'npc_woman', mode: 'hue320' }, refugee: { k: 'npc_oldman', mode: 'pale' }, boy: { k: 'npc_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'npc_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'm_wiz', mode: 'frost', fl: 1 }, cultist: { mon: 'm_wiz', mode: 'ice', fl: 1 },
   elda: { k: 'npc_woman' }, eldaWeak: { k: 'npc_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
-  kael: { hero: 'kael' },
+  kael: { hero: 'kael' }, kael2: { hero: 'kael2' }, rian: { hero: 'hero0' },
 };
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
 function drawNPC(e, cx, cy) {
@@ -135,7 +135,7 @@ const World = {
   load(id, sp) {
     const m = MAPS[id]; if (!m) { console.error('no map', id); return; }
     const prev = this.hero;
-    this.id = id; this.m = m; P.map = id; if (P.flags.ember1) P.flags.igni = 1;
+    this.id = id; this.m = m; P.map = id; if (P.flags.ember1 && !isKael()) P.flags.igni = 1; if (isKael()) P.flags.igni = 0;
     const w = Math.max(...m.rows.map(r => r.length)); this.w = w; this.h = m.rows.length;
     this.grid = m.rows.map(r => (r + '.'.repeat(w)).slice(0, w).split(''));
     this.ents = []; this.mons = []; this.hits = []; this.haz = []; this.warns = []; this.drops = []; this.wt = []; this.fight = null; this.arena = null; this.shout = null;
@@ -332,7 +332,7 @@ const World = {
     drawDrops(cx, cy);
     drawHits(cx, cy, true); fxDraw(cx, cy, true); drawWallAura(cx, cy, true); // big area effects + afterimages behind the actors
     for (const mm of this.mons) drawMon(mm, cx, cy);
-    for (const mm of this.mons) drawEliteMark(mm, cx, cy);
+    for (const mm of this.mons) { drawEliteMark(mm, cx, cy); if (mm.frzUntil) drawFrozen(mm, cx, cy); }
     drawAllies(cx, cy);
     // hero
     const h = this.hero;
@@ -353,7 +353,7 @@ const World = {
     // lighting
     const dark = typeof m.dark === 'function' ? m.dark() : m.dark;
     if (dark) {
-      const L = [[h.x + h.w / 2 - cx, h.y + 30 - cy, { r: 150, col: 'rgba(255,170,90,' }]];
+      const L = [[h.x + h.w / 2 - cx, h.y + 30 - cy, { r: 150, col: isKael() ? 'rgba(170,210,255,' : 'rgba(255,170,90,' }]];
       if (P.flags.igni) L.push([this.igni.x - cx, this.igni.y - cy, { r: 90, col: 'rgba(255,150,60,' }]);
       for (const p of (m.props || [])) { const P2 = PROP[p[0]]; if (P2 && P2.light) { const [dx, dy, r, col] = P2.light; const s = P2.img ? 2 : 1; L.push([p[1] * TS + TS / 2 - (P2.w || 0) * s / 2 + dx * s - cx, (p[2] + 1) * TS - (P2.h || 0) * s + dy * s - cy, { r, col }]); } }
       for (const e of this.ents) if (e.type === 'save' || e.light) L.push([e.x - cx, e.y - 16 - cy, { r: e.light || 160, col: 'rgba(255,160,70,' }]);
@@ -412,7 +412,7 @@ function drawPortrait(look, x, y, w, h) {
   return true;
 }
 const WorldMode = { opaque: true, update(dt) { if (FX.stop > 0) { FX.stop -= dt; return; } World.update(dt); }, draw() { World.draw(); } };
-function basicSkill() { return 'firebolt'; }
+function basicSkill() { return P && P.hero === 'kael' ? 'icebolt' : 'firebolt'; }
 
 // ---------- Script helpers ----------
 async function runScript(fn) {
@@ -440,7 +440,8 @@ async function warpTo(map, sp) {
   await fadeTo(1, 5);
   World.load(map, sp);
   autoSave();
-  if (World.m.onEnter) { await fadeTo(0, 5); await World.m.onEnter(); }
+  const oe = isKael() ? World.m.kOnEnter : World.m.onEnter; // Kael's story has its own map events
+  if (oe) { await fadeTo(0, 5); await oe(); }
   else await fadeTo(0, 5);
 }
 function autoSave() { try { saveGame(); } catch (e) { } }

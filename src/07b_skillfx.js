@@ -68,6 +68,11 @@ const SFXID = {
   magma: { c: ['#ffa630', '#c63a34', '#5a1424', '#2a1a18'], shape: '끓는 웅덩이' },
   quake: { c: ['#e6c48e', '#bf9058', '#6e4630'], shape: '땅 울림 고리' },
   volcano: { c: ['#ffe070', '#ef6a3a', '#c63a34', '#5a1424'], shape: '용암 기둥' },
+  icebolt: { c: ['#fffaf0', '#c4e8ff', '#82b6e2', '#4a7eb6'], shape: '얼음 다트' },
+  shards: { c: ['#fffaf0', '#c4e8ff', '#82b6e2', '#2e5284'], shape: '부채꼴 조각' },
+  glacier: { c: ['#fffaf0', '#c4e8ff', '#4a7eb6', '#1e3458'], shape: '얼음 쐐기' },
+  frostarmor: { c: ['#fffaf0', '#c4e8ff', '#82b6e2', '#4a7eb6'], shape: '서리 고리' },
+  absolutezero: { c: ['#ffffff', '#c4e8ff', '#82b6e2', '#2e5284'], shape: '화면 빙결' },
 };
 const fxCols = id => (SFXID[id] || SFXID.firebolt).c;
 
@@ -148,6 +153,14 @@ function fxDraw(cx, cy, back) {
         pxPoly([[x - w, y], [x - 2, y - hh], [x + 2, y - hh], [x + w, y]], '#6e4630');
         pxPoly([[x - w + 6, y], [x, y - hh + 6], [x + w - 8, y]], '#bf9058');
         pxRect(x - 2, y - hh + 4, 4, R2(hh * 0.4), '#e6c48e');
+        break;
+      }
+      case 'icespike': { // 빙하 쐐기: a clear ice fang, faster rise than stone
+        const s = m.s || 1, hh = R2(64 * s * (k < 0.15 ? k / 0.15 : k > 0.75 ? (1 - k) / 0.25 : 1)), w = R2(16 * s);
+        if (hh < 2) break;
+        pxPoly([[x - w, y], [x - 2, y - hh], [x + 2, y - hh], [x + w, y]], '#4a7eb6');
+        pxPoly([[x - w + 6, y], [x, y - hh + 6], [x + w - 8, y]], '#82b6e2');
+        pxRect(x - 2, y - hh + 4, 4, R2(hh * 0.5), '#fffaf0');
         break;
       }
       case 'crater': { ctx.globalAlpha = qa(1 - k); pxPoly([[x - 36, y], [x - 20, y - 6], [x + 20, y - 6], [x + 36, y], [x + 20, y + 2], [x - 20, y + 2]], '#2a1a18'); for (let i = -28; i <= 28; i += 14) pxLine(x + i * 0.4, y - 3, x + i, y - 3 - Math.abs(i) * 0.25, c[1], 2); ctx.globalAlpha = 1; break; }

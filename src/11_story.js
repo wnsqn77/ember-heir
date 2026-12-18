@@ -355,6 +355,7 @@ async function endingScene() {
     await narrate([`플레이 시간 ${fmtTime(P.time)} · Lv ${P.lv} ${CLASSES[P.cls].name}\n\n끝까지 함께해 주셔서 고맙습니다!`, '엔딩 후에도 모험은 계속됩니다.\n잿불 광산 깊은 곳, 봉인된 돌문이 당신을 기다리고 있습니다…'], { embers: 1, col: '#ffd08a' });
     saveGame();
     toast('자동 저장되었습니다');
+    toast('타이틀에 「카엘의 이야기」가 열렸다', '#9ad8ff');
   });
 }
 async function dragonScene() {

@@ -165,7 +165,7 @@ function tryCast(id) {
   if (sk.basic) { if (h.castT > 0.08) return; }
   else if (h.castT > 0.12) return;
   const mp = sk.mp(r);
-  if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, '열기 부족', '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
+  if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, heatName() + ' 부족', isKael() ? '#9ad8ff' : '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   SLOT.press[id] = gameTime; P.mp -= mp; h.cd[id] = sk.cd(r) * (sk.basic ? 1 : 1 - (stats().p.cdr || 0)); if (sk.ult) { h.heat = 0; Snd.sfx('ult'); }
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
@@ -193,7 +193,7 @@ function useItemNow(id) {
   if (it.kind === 'mp') { P.mp = Math.min(s.mp, P.mp + it.v); floatW(heroCX(), h.y - 10, '+' + it.v, '#6ab0ff', 18); }
   if (it.kind === 'full') { healHero(s.hp); P.mp = s.mp; }
   if (it.kind === 'cure') { h.st = {}; floatW(heroCX(), h.y - 10, '정화', '#b0f060', 18); }
-  if (it.kind === 'heat') { h.heat = Math.min(100, h.heat + it.v); floatW(heroCX(), h.y - 10, '열기 +' + it.v, '#ffb02e', 18); }
+  if (it.kind === 'heat') { h.heat = Math.min(100, h.heat + it.v); floatW(heroCX(), h.y - 10, heatName() + ' +' + it.v, isKael() ? '#9ad8ff' : '#ffb02e', 18); }
   if (it.kind === 'bomb') A.bomb(it.v);
   Snd.sfx(it.kind === 'bomb' ? 'fire' : 'heal');
   if (it.kind !== 'bomb') emit(heroCX(), h.y + 32, 12, { cols: it.kind === 'mp' ? ICE : HOLY, smin: 20, smax: 80, layer: 1 });
@@ -403,6 +403,7 @@ function dmgMon(m, o) {
   if (o.el === 'fire') { let f = m.d.fire ?? 1; if (f < 1) f = lerp(f, 1, pierce); d *= f; }
   if (o.el === 'holy') d *= m.d.holy || (m.d.fire > 1 ? 1.3 : 1);
   if (m.burn && p.vsBurn) d *= 1 + p.vsBurn;
+  d *= iceDmgMul(m, o, p);
   if (p.dmgHi && P.hp >= stats().hp * 0.5) d *= 1 + p.dmgHi;
   const crit = !o.fixed && Math.random() < s.crit;
   if (crit) d *= s.critDmg;
@@ -412,6 +413,7 @@ function dmgMon(m, o) {
   if (p.absorb && !o.fixed) healHero(d * p.absorb, true);
   wpnOnHit(m, o, d, crit);
   if (o.el === 'fire' && m.alive && Math.random() < (p.burnCh || 0) + (o.burnBonus || 0)) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3 * (1 + (p.burnDmg || 0)))) };
+  iceOnHit(m, o, p);
   h.heat = Math.min(100, h.heat + (o.heat ?? 1) * (1 + (p.heatGain || 0)));
   h.combatT = 0;
   if (o.kb && !m.boss && m.alive) { const dir = Math.sign(m.x + m.w / 2 - o.x) || h.face; const k = (m.d.ai === 'heavy' ? 0.3 : 1) * (m.elite === 'iron' ? ELITE_AFF.iron.kb : 1); m.vx = dir * o.kb * k; if (!m.fly) m.vy = Math.min(m.vy, -o.kb * 0.6 * k); m.stun = 0.2 * k + 0.05; }
@@ -973,9 +975,9 @@ function drawHUD() {
   const low = f < 0.3 && Math.floor(gameTime * 4) % 2;
   gauge(gx, Y + 4, gw, 10, f, low ? '#ef6a3a' : '#c63a34', { noFrame: true, bg: '#2a1a18', bottom: low ? '#c63a34' : '#8e2230', ghost: HUD.ghost, flash: HUD.flashT > 0, notches: 4 });
   gauge(gx, Y + 16, 112, 6, P.mp / s.mp, '#4a7eb6', { noFrame: true, bg: '#121c38', bottom: '#2e5284' });
-  const full = h.heat >= 100, hc = full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
-  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: '#2a1a18', bottom: full ? '#ef6a3a' : '#94663e' });
-  if (full) drawPixIcon('flame', [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20);
+  const full = h.heat >= 100, kk = isKael(), hc = kk ? (full && Math.floor(gameTime * 6) % 2 ? '#fffaf0' : '#82b6e2') : full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ffa630') : '#ffa630';
+  gauge(gx, Y + 24, 96, 6, h.heat / 100, hc, { noFrame: true, bg: kk ? '#121c38' : '#2a1a18', bottom: kk ? '#4a7eb6' : full ? '#ef6a3a' : '#94663e' });
+  if (full) drawPixIcon('flame', kk ? [UI.ink, '#4a7eb6', '#c4e8ff'] : [UI.ink, '#ef6a3a', '#ffe070'], gx + 100, Y + 20);
   // EXP hairline integrated cleanly inside bottom edge of gauge plate
   ctx.fillStyle = UI.ink; ctx.fillRect(gx, Y + 32, gw, 2);
   ctx.fillStyle = '#bf9058'; ctx.fillRect(gx, Y + 32, R2(gw * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
@@ -1092,7 +1094,7 @@ function drawSkillTip(id, ax, ay, w = 320, maxL = 5) {
   drawSkillIcon(id, x + 10, y + 8);
   txt(sk.name, x + 52, y + 8, UI.accent, 20);
   if (sk.wsk) txt('무기 기술', x + w - 12, y + 8, rarOf(P.eq.wpn).col, 20, 'right'); else txt(`Lv ${r}/${sk.max}`, x + w - 12, y + 8, UI.dim, 20, 'right');
-  const meta = sk.act ? `MP ${sk.mp(r)}  ·  대기 ${(+sk.cd(r).toFixed(1))}초${sk.ult ? '  ·  열기 100' : ''}` : '지속 효과';
+  const meta = sk.act ? `MP ${sk.mp(r)}  ·  대기 ${(+sk.cd(r).toFixed(1))}초${sk.ult ? '  ·  ' + heatName() + ' 100' : ''}` : '지속 효과';
   txt(meta, x + 52, y + 30, UI.dim, 20);
   lines.forEach((L, k) => txt(L, x + 12, y + 56 + k * 24, UI.text, 20));
 }

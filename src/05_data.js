@@ -17,8 +17,13 @@ const CLASSES = {
     desc: '땅속의 불과 대지를 함께 다루는 자연의 법사. 바위 가시와 용암으로 전장을 바꾼다.', role: '지형 · 광역 · 단단함' },
   volcanosage: { name: '화산의 현자', tier: 2, branch: 'D', look: 'heroD2', growth: { hp: 11, mp: 6, atk: 1.3, mag: 3.6, def: 2.3, res: 2, spd: 1.1, luk: 0.7 }, bonus: { hp: 50, mag: 12, def: 10 },
     desc: '화산 그 자체를 부르는 대지의 현자.' },
+  // Kael's own story (opens after the first ending)
+  icemage: { name: '서리골의 얼음술사', tier: 1, branch: 'K', look: 'kael', growth: { hp: 9, mp: 5, atk: 1.1, mag: 3.2, def: 1.5, res: 2, spd: 1.2, luk: 0.6 }, next: 'frostlord',
+    desc: '겨울의 심장에서 풀려난 서리골의 마법사. 얼리고, 깨뜨린다.', role: '빙결 · 제어 · 관통' },
+  frostlord: { name: '봄을 부르는 서리', tier: 2, branch: 'K', look: 'kael2', growth: { hp: 11, mp: 6, atk: 1.2, mag: 4, def: 1.9, res: 2.4, spd: 1.3, luk: 0.7 }, bonus: { hp: 40, mag: 12, res: 8 },
+    desc: '얼음으로 봄을 지키는 법을 깨친 서리골의 수호자.' },
 };
-const BRANCH_NAME = { A: '대마법사', B: '소환사', C: '마검사', D: '용암법사' };
+const BRANCH_NAME = { A: '대마법사', B: '소환사', C: '마검사', D: '용암법사', K: '얼음술' };
 
 // ---- Skills (tree nodes, real-time) ----
 // cast(r) runs when the hotkey is pressed. A = action API (07_action.js)
@@ -137,6 +142,33 @@ const SKILLS = {
     mp: r => 30, cd: r => 3, pw: r => 1.4,
     desc: r => `[궁극기 · 열기 100 소모] 화면 곳곳에서 용암 기둥 8개가 솟고 화산탄이 쏟아진다 (각 위력 140%)`,
     cast: r => A.volcano(r) },
+  // ----- K: Kael's frost (second story only) -----
+  icebolt: { name: '얼음탄', tree: 'K', x: 2, y: 0, max: 5, act: 1, basic: 1, icon: 'icebolt', col: '#9ad8ff', heat: 2,
+    mp: r => 0, cd: r => 0.38, pw: r => 1 + 0.15 * (r - 1),
+    desc: r => `[기본 공격 · Z] 얼음탄을 날린다 (위력 ${pct(SKILLS.icebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 불의 적에게 더 아프다.`,
+    cast: r => A.icebolt(r) },
+  shards: { name: '얼음 파편', tree: 'K', x: 1, y: 0, max: 5, act: 1, icon: 'shards', col: '#c4e8ff', heat: 3,
+    mp: r => 6 + r, cd: r => 1.4, pw: r => 0.9 + 0.15 * (r - 1),
+    desc: r => `얼음 조각 5개를 부채꼴로 흩뿌린다 (각 위력 ${pct(SKILLS.shards.pw(r))}), 조각마다 적을 꿰뚫는다`,
+    cast: r => A.shards(r) },
+  frostmind: { name: '서리 정신', tree: 'K', x: 3, y: 0, max: 3, icon: 'frostmind', col: '#82b6e2',
+    pass: r => ({ mpPct: 0.1 * r, mpRegen: r, crit: 0.03 * r }), desc: r => `최대 MP +${10 * r}%, 2초마다 MP ${r} 추가 회복, 치명타 확률 +${3 * r}%` },
+  glacier: { name: '빙하 쐐기', tree: 'K', x: 1, y: 1, max: 5, act: 1, icon: 'glacier', col: '#82b6e2', heat: 6, req: [['shards', 1]],
+    mp: r => 10 + r, cd: r => 3.2, pw: r => 2.6 + 0.35 * (r - 1),
+    desc: r => `앞쪽 가까운 적 발밑에서 얼음 쐐기가 솟는다 (위력 ${pct(SKILLS.glacier.pw(r))}), 보스가 아니면 1.2초 얼린다`,
+    cast: r => A.glacier(r) },
+  frostarmor: { name: '서리 갑옷', tree: 'K', x: 3, y: 1, max: 3, act: 1, icon: 'frostarmor', col: '#c4e8ff', heat: 0, req: [['frostmind', 1]],
+    mp: r => 10 + r, cd: r => 20, pw: r => 0.5 + 0.1 * r,
+    desc: r => `12초간 받는 피해 -${15 + 5 * r}%, 닿는 적을 얼려 붙인다 (위력 ${pct(SKILLS.frostarmor.pw(r))})`,
+    cast: r => A.frostarmor(r) },
+  shatter: { name: '산산조각', tree: 'K', x: 1, y: 2, max: 3, icon: 'shatter', col: '#fffaf0', tier: 2,
+    pass: r => ({ vsFrozen: 0.2 + 0.15 * (r - 1) }), desc: r => `얼어붙은 적에게 주는 피해 +${20 + 15 * (r - 1)}%` },
+  permafrost: { name: '영구동토', tree: 'K', x: 3, y: 2, max: 3, icon: 'permafrost', col: '#4a7eb6', tier: 2,
+    pass: r => ({ freezeCh: 0.06 * r, frzDur: 0.2 * r }), desc: r => `얼음 피해 시 ${6 * r}% 확률로 적을 얼린다, 얼리는 시간 +${(0.2 * r).toFixed(1)}초` },
+  absolutezero: { name: '절대영도', tree: 'K', x: 2, y: 3, max: 1, act: 1, ult: 1, icon: 'absolutezero', col: '#fffaf0', tier: 2, req: [['glacier', 3]],
+    mp: r => 30, cd: r => 3, pw: r => 5,
+    desc: r => `[궁극기 · 냉기 100 소모] 화면 전체를 얼려 붙인 뒤 한꺼번에 깨뜨린다 (위력 500%), 보스가 아니면 3초 얼린다`,
+    cast: r => A.absolutezero(r) },
   // ---- weapon skills (무기 기술): no tree, usable while the weapon is equipped, key E ----
   w_lava: { name: '용암 분출', wsk: 1, max: 1, act: 1, mp: r => 10, cd: r => 12, pw: r => 1.5,
     desc: r => '앞쪽 땅에서 용암 기둥 3개가 차례로 솟는다 (공격+마력, 위력 150% ×3)', cast: r => WA.lava() },
@@ -160,14 +192,14 @@ const SKILLS = {
     desc: r => '6초 동안 다른 스킬의 재사용 대기 시간이 두 배 빨리 흐른다', cast: r => WA.rush() },
 };
 for (const id in SKILLS) if (SKILL_ICON[id]) SKILLS[id].icon = id; // every skill has its own icon (04b_icons.js)
-const TREE_TITLE = { base: '화염술 기초', A: '대마법사의 길', B: '소환사의 길', C: '마검사의 길', D: '용암법사의 길' };
+const TREE_TITLE = { base: '화염술 기초', A: '대마법사의 길', B: '소환사의 길', C: '마검사의 길', D: '용암법사의 길', K: '얼음술사의 길' };
 const TREE_ORDER = ['B', 'C', 'A', 'D']; // tab order: 소환사 / 마검사 / 대마법사 / 용암법사
 // No class change: the first skill learned in a branch picks that path for good (the other three close forever).
 // Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
-const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade', D: 'lavamage' };
+const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade', D: 'lavamage', K: 'icemage' };
 const PATH_LV = 7, DEEP_LV = 15;
 // choice pairs: learning one seals the other forever
-const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales']];
+const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales'], ['shatter', 'permafrost']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
 const exclOf = id => { for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };
@@ -225,6 +257,7 @@ const EQUIP = {
     pass: { pierce: 0.25, critDmg: 0.3 }, uniq: ['용의 송곳니', '적 방어 25% 무시, 치명타 피해 +30%'], ws: 'w_fangrush' },
   staff5: { slot: 'wpn', name: '이그나르의 지팡이', rar: 3, mag: 52, mp: 40, spd: 6, cdr: 10, price: 0, look: 'staff3',
     pass: { heatGain: 0.25 }, uniq: ['염천의 가호', '열기 획득 +25%'], ws: 'w_ignar' },
+  kaelstaff: { slot: 'wpn', name: '서리꽃 지팡이', rar: 1, mag: 14, mp: 10, res: 4, price: 0, look: 'staff2' },
   robe0: { slot: 'arm', name: '견습 로브', def: 2, res: 3, price: 10 },
   armor1: { slot: 'arm', name: '가죽 갑옷', def: 8, res: 2, price: 120 },
   robe1: { slot: 'arm', name: '비단 로브', def: 5, res: 9, price: 140 },

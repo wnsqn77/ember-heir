@@ -79,6 +79,7 @@ async function kaelGateScene() {
 // ---- Kael as an ally (World.allies kind 'kael') ----
 const KAEL_MAPS = ['citadel1', 'citadel2', 'throne'];
 function kaelAllyCheck() {
+  if (isKael()) return rianAllyCheck();
   const want = P.flags.kaelAlly && !P.flags.kaelDone && KAEL_MAPS.includes(World.id);
   const list = allies(), have = list.find(a => a.kind === 'kael');
   if (want && !have) { const h = World.hero; list.push({ kind: 'kael', x: h.x - 60, y: h.y, w: 22, h: 64, vx: 0, vy: 0, face: h.face, t: 0, anim: 0, life: 1e9, atkT: 1.2, wardT: 0, onGround: false }); }

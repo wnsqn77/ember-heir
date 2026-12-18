@@ -2,7 +2,7 @@
 let P = null;
 function newPlayer() {
   return {
-    name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice', path: null, locked: {},
+    hero: 'rian', name: '리안', lv: 1, exp: 0, gold: 60, cls: 'apprentice', path: null, locked: {},
     base: { hp: 60, mp: 24, atk: 6, mag: 10, def: 6, res: 6, spd: 7, luk: 5 },
     hp: 60, mp: 24, sp: 0, skills: { firebolt: 1 },
     inv: { potion: 2 }, eq: { wpn: 'staff0', arm: 'robe0', acc: null }, owned: {},
@@ -66,6 +66,7 @@ function weaponSkill() { const e = EQUIP[P.eq.wpn]; return (e && e.ws) || null; 
 function sealedWhy(id) {
   const s = SKILLS[id];
   if (P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
+  if (P.hero === 'kael' ? s.tree !== 'K' : s.tree === 'K') return P.hero === 'kael' ? '리안의 불꽃 기술이다' : '카엘의 얼음 기술이다';
   if (s.tree !== 'base' && P.path && P.path !== s.tree) return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`;
   return null;
 }
@@ -95,14 +96,14 @@ function learnSkill(id) {
 // Lv 15 on a chosen path: the second form awakens by itself (what the old 2nd class change gave)
 function awakenCheck() {
   const c = CLASSES[P.cls];
-  if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`불꽃이 각성했다 — ${CLASSES[P.cls].name}`, '#ffa630'); return true; }
+  if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`${P.hero === 'kael' ? '서리가' : '불꽃이'} 각성했다 — ${CLASSES[P.cls].name}`, P.hero === 'kael' ? '#9ad8ff' : '#ffa630'); return true; }
   return false;
 }
 function activeSkills() { return Object.keys(SKILLS).filter(id => SKILLS[id].act && !SKILLS[id].wsk && skillRank(id) > 0); }
 function resetSkills() {
   let n = 0; for (const id in P.skills) n += P.skills[id];
-  n -= 1; // firebolt rank 1 free
-  P.skills = { firebolt: 1 }; P.sp += n; P.keys = [null, null, null, null]; clampHP();
+  n -= 1; // basic attack rank 1 free
+  P.skills = { [basicSkill()]: 1 }; P.sp += n; P.keys = [null, null, null, null]; clampHP();
 }
 function changeClass(id) {
   const c = CLASSES[id]; const before = stats();
@@ -113,10 +114,13 @@ function changeClass(id) {
   for (const k in charCache) if (k.startsWith('hero')) delete charCache[k];
 }
 // ---- save ----
-const SAVE_KEY = 'ember_heir_save_v2';
+const SAVE_KEY = 'ember_heir_save_v2', KAEL_SAVE_KEY = 'ember_heir_kael_v1', CLEAR_KEY = 'ember_heir_clear';
+// two save slots: Rian's story and Kael's story (opens after the first ending)
+const saveKey = who => (who || (P && P.hero) || 'rian') === 'kael' ? KAEL_SAVE_KEY : SAVE_KEY;
 function saveData() { return JSON.parse(JSON.stringify(P)); }
-function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); return true; } catch (e) { return false; } }
-function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(saveKey(), JSON.stringify(P)); if (P.hero !== 'kael' && P.flags.ending) localStorage.setItem(CLEAR_KEY, '1'); return true; } catch (e) { return false; } }
+function loadSave(who) { try { const s = localStorage.getItem(saveKey(who)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function rianCleared() { try { if (localStorage.getItem(CLEAR_KEY)) return true; const d = loadSave('rian'); return !!(d && d.flags && d.flags.ending); } catch (e) { return false; } }
 function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; migrateSkills(); awakenCheck(); clampHP(); }
 // skills that no longer exist (the old 불사조 사제 path became 소환사): refund their points, clear their hotkeys
 function migrateSkills() {

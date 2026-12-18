@@ -33,5 +33,5 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 ## Skill icons
 - **496 pixel art icons for medieval/fantasy RPG** — Henrique Lazarini (7Soul1). License: **CC0**.
   https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg
-  39 of the `S_*` skill icons (originals in `assets/src/icons_7soul/`), halved to the game's 2x art grid and
+  59 of the `S_*` skill icons (incl. S_Ice01–08 for Kael's frost tree) (originals in `assets/src/icons_7soul/`), halved to the game's 2x art grid and
   edge-snapped to the UI ink by `tools/make_skill_icons.py` → `assets/game/skill_icons.png`.

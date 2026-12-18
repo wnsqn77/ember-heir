@@ -181,3 +181,14 @@ Source fragments needed for the rewrite are in `wip/`.
   - Sirin and throne scenes have ally variants; the heart is fought together.
   - Legacy saves: past 하르둔 → rival + recruit on citadel entry; already inside the citadel → original throne fight.
   - `scenario_kael.js` (new route to the ending), `scenario_north.js` (legacy route) and `scenario_saves.js`: 0 errors.
+- 18th run (user request: after the first clear, play as the ice mage with his own story). This is 「카엘의 이야기 — 서리골의 봄」; see `STORY_KAEL.md`.
+  - Separate save slot and a clear flag. The title gets 「카엘의 이야기」 and 「카엘 이어하기」.
+  - New classes: icemage, which awakens into frostlord with a new `kael2` look.
+  - K tree of 8 ice skills with icons from 7Soul S_Ice (CC0).
+  - Ice element and freezing live in `src/07f_frost.js`. The HUD shows 냉기 in place of heat.
+  - Story is in `src/11d_kaelrun.js`:
+    - three bosses are variants of the old ones (ifrit, Hardun, the echo of the heart);
+    - Rian is an ally in the finale;
+    - the ending takes place in the frost field in spring.
+  - Map events: on Kael's run, `kOnEnter` and the swapped triggers run in place of the first-story ones.
+  - Team setup: `.claude/agents/ui-ux.md`, `.claude/agents/idea.md`, `CLAUDE.md` (the main session is the lead) and `PROGRESS.md`.

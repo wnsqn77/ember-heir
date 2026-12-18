@@ -27,6 +27,7 @@ MAP = {
     # 4-path tree (summoner B, lava D) — appended so earlier indices stay put
     'spirit': 'S_Buff02', 'pact': 'S_Magic09', 'golem': 'S_Earth02', 'legion': 'S_Buff09', 'bond': 'S_Holy01',
     'spikes': 'S_Earth03', 'ashfall': 'S_Shadow01', 'magma': 'S_Earth01', 'earthheart': 'S_Buff04', 'quake': 'S_Earth07', 'obsidian': 'S_Buff12', 'volcano': 'S_Fire06',
+    'icebolt': 'S_Ice03', 'shards': 'S_Ice04', 'frostmind': 'S_Ice02', 'glacier': 'S_Ice05', 'frostarmor': 'S_Ice08', 'shatter': 'S_Ice01', 'permafrost': 'S_Ice07', 'absolutezero': 'S_Ice06',
 }
 lum = lambda c: c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
 def half(im):

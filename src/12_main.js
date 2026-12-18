@@ -1,8 +1,12 @@
 // ===================== TITLE & MAIN =====================
 const TitleMode = {
   opaque: true, i: 0, ready: false, t: 0,
-  enter() { this.t = 0; this.i = loadSave() ? 1 : 0; this.ready = false; parts = []; },
-  opts() { const o = ['새로운 모험']; if (loadSave()) o.push('이어하기'); o.push(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`); return o; },
+  enter() { this.t = 0; this.i = loadSave('rian') ? 1 : 0; this.ready = false; parts = []; },
+  opts() {
+    const o = ['새로운 모험']; if (loadSave('rian')) o.push('이어하기');
+    if (rianCleared()) { o.push('카엘의 이야기'); if (loadSave('kael')) o.push('카엘 이어하기'); } // second story, after the first ending
+    o.push(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`); return o;
+  },
   update(dt) {
     this.t += dt;
     if (!this.ready) { if (Input.any || pr('ok')) { consume('ok'); this.ready = true; Snd.unlock(); Snd.music('title'); Snd.sfx('ok'); } return; }
@@ -16,7 +20,9 @@ const TitleMode = {
       if (c.startsWith('소리')) { Snd.toggle(); Snd.sfx('ok'); return; }
       Snd.sfx('ok');
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
-      if (c === '이어하기') { applySave(loadSave()); Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); })(); }
+      if (c === '카엘의 이야기') { P = newKael(); Game.pop(this); kaelIntroScene(); }
+      const cont = c === '이어하기' ? 'rian' : c === '카엘 이어하기' ? 'kael' : null;
+      if (cont) { applySave(loadSave(cont)); Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); })(); }
     }
   },
   draw() {
@@ -130,4 +136,4 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };
+window.__dbg = { get P() { return P; }, TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };

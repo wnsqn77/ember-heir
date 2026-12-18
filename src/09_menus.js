@@ -89,7 +89,7 @@ function makeStatus() {
 }
 // ---------- Skill tree ----------
 function makeSkillTree() {
-  const tabs = () => ['base', ...TREE_ORDER];
+  const tabs = () => isKael() ? ['K'] : ['base', ...TREE_ORDER];
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
   const NX = c => 60 + c * 120, NY = r => 76 + r * 56; // 40px nodes on a 4px grid; rank/pips sit to the right so links stay clean
   // orthogonal 2px-grid link segments with ink casing so connectors never cross node labels
@@ -188,6 +188,7 @@ function makeSkillTree() {
         txt('기본 화염술 (Lv 7부터 길 선택)', 20, 52, UI.dim, 20);
       } else {
         const closed = P.path && P.path !== t;
+        if (t === 'K') txt(`${CLASSES[P.cls].name}의 길 — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
         txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : P.lv < PATH_LV ? `Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
       }
       txt('C 탭 · X 닫기', W - 20, 52, '#6e6284', 20, 'right');
@@ -276,7 +277,7 @@ function makeSkillTree() {
         txt(mpStr, mx, y0 + 36, '#82b6e2', 20); mx += txtW(mpStr, 20);
         const cdStr = ` · 대기 ${+s.cd(Math.max(1, r)).toFixed(1)}초`;
         txt(cdStr, mx, y0 + 36, UI.dim, 20); mx += txtW(cdStr, 20);
-        if (s.ult) { const ulStr = ' · 열기 100'; txt(ulStr, mx, y0 + 36, UI.accent, 20); mx += txtW(ulStr, 20); }
+        if (s.ult) { const ulStr = ' · ' + heatName() + ' 100'; txt(ulStr, mx, y0 + 36, UI.accent, 20); mx += txtW(ulStr, 20); }
       }
       const bki = s.act && !s.basic ? P.keys.indexOf(this.sel) : -1;
       if (bki >= 0) txt(`[${'ASDF'[bki]}] 장착`, W - 28, y0 + 36, UI.accent, 20, 'right');
@@ -466,6 +467,7 @@ function makeEquip() {
 }
 // ---------- Quests ----------
 function questList() {
+  if (isKael()) return kaelQuestList();
   const f = P.flags, q = [];
   let main;
   if (!f.stolen) main = '사원에 가서 성화 앞에서 견습의 의식을 치르자.';
@@ -503,8 +505,13 @@ function makeQuests() {
       }
       // embers carried
       win(16, 400, W - 32, 64);
+      if (isKael()) { // Kael carries shards of the heart, not embers
+        txt('파편', 32, 420, UI.dim, 20);
+        ['광산', '사당', '왕좌'].forEach((n, i) => { const has = P.flags[['k_shard1', 'k_shard2', 'k_clear'][i]]; const x = 112 + i * 120, c = has ? ['#fffaf0', '#82b6e2', '#4a7eb6'] : ['#4e4264', '#342a48', '#1e1830']; pxPoly([[x + 8, 412], [x + 16, 428], [x + 8, 444], [x, 428]], c[2]); pxPoly([[x + 8, 416], [x + 13, 428], [x + 8, 440], [x + 3, 428]], c[1]); pxRect(x + 6, 420, 2, 8, c[0]); txt(n, x + 26, 420, has ? UI.text : '#4e4264', 20); });
+      } else {
       txt('불씨', 32, 420, UI.dim, 20);
       ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 100 + i * 120, 412, 28, 32); ctx.globalAlpha = 1; txt(n, 134 + i * 120, 420, has ? UI.text : '#4e4264', 20); });
+      }
     }
   };
 }

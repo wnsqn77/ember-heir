@@ -40,6 +40,7 @@ function allyUpdate(dt) {
       }
       if (Math.random() < dt * 8) emit(a.x, a.y + 6, 1, { cols: fxCols('firebolt'), ang: Math.PI / 2, spread: 0.4, smin: 10, smax: 30, grav: -60, size: 2, lmax: 0.3, layer: 1 });
     } else if (a.kind === 'kael') { kaelAllyUpdate(a, dt); continue;
+    } else if (a.kind === 'rian') { rianAllyUpdate(a, dt); continue;
     } else if (a.kind === 'golem') {
       const m = nearestMon(a.x + a.w / 2, a.y + a.h / 2, 420);
       a.atkT -= dt;
@@ -69,7 +70,7 @@ function golemSlam(a) {
 // keep summons when the map changes: put them back beside the hero
 function alliesFollow() {
   const h = World.hero; if (!World.allies || !h) return;
-  for (const a of World.allies) { if (a.kind === 'golem' || a.kind === 'kael') { a.x = heroCX() - a.w / 2 - h.face * 40; a.y = h.y + h.h - a.h; a.vy = 0; } else { a.x = heroCX(); a.y = h.y; } }
+  for (const a of World.allies) { if (a.kind === 'golem' || a.kind === 'kael' || a.kind === 'rian') { a.x = heroCX() - a.w / 2 - h.face * 40; a.y = h.y + h.h - a.h; a.vy = 0; } else { a.x = heroCX(); a.y = h.y; } }
 }
 // ---- drawing (pixel shapes on the 2x grid, palette colours only) ----
 function drawAllies(cx, cy) {
@@ -77,6 +78,7 @@ function drawAllies(cx, cy) {
   for (const a of World.allies) {
     const fade = a.life < 1.5 && Math.floor(gameTime * 8) % 2;
     if (a.kind === 'kael') { drawHeroSprite(a, cx, cy, 'kael'); continue; }
+    if (a.kind === 'rian') { drawHeroSprite(a, cx, cy, a.look || 'hero0'); continue; }
     if (a.kind === 'spirit') {
       const x = R2(a.x - cx), y = R2(a.y - cy), f = Math.floor(a.t * 8) % 2, c = fxCols('firebolt');
       if (fade) ctx.globalAlpha = 0.5;
