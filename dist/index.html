@@ -195,6 +195,10 @@ const FX = { shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, fadeS
 function shake(a) { FX.shake = Math.max(FX.shake, a); }
 // hit-stop: freeze the world for a few frames on impact (rate-limited so rapid fire never stutters)
 function hitStop(t, force) { if (!force && FX.stopCd > 0) return; FX.stop = Math.max(FX.stop || 0, t); FX.stopCd = 0.14; }
+// camera kick: a short directional shove of the view toward the hit, springs back in ~0.1 s
+function kick(dx, dy = 0) { FX.kx = clamp((FX.kx || 0) + dx, -10, 10); FX.ky = clamp((FX.ky || 0) + dy, -8, 8); }
+// slow-motion beat: k = time scale, t = real seconds; rate-limited so a pack wipe gives one beat, not a crawl
+function slowMo(t, k = 0.3, force) { if (!force && (FX.slowCd || 0) > 0) return; FX.slowT = Math.max(FX.slowT || 0, t); FX.slowK = Math.min(FX.slowT > t ? FX.slowK || 1 : 1, k); FX.slowCd = t + 0.5; }
 function flash(col = '#fff', a = 0.8) { FX.flash = a; FX.flashCol = col; }
 // Pixel wipe: an ordered-dither (Bayer 4x4) dissolve in 8 px cells instead of an alpha fade.
 const BAYER4F = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], fadePat = {};
@@ -209,6 +213,8 @@ function fadeTo(v, speed = 4, col = '#000') { FX.fadeTarget = v; FX.fadeSpeed = 
 function fxUpdate(dt) {
   FX.shake = Math.max(0, FX.shake - dt * 30); FX.stopCd = Math.max(0, (FX.stopCd || 0) - dt);
   FX.flash = Math.max(0, FX.flash - dt * 3);
+  FX.slowCd = Math.max(0, (FX.slowCd || 0) - dt);
+  const kd = Math.min(1, dt * 20); FX.kx = (FX.kx || 0) * (1 - kd); FX.ky = (FX.ky || 0) * (1 - kd); if (Math.abs(FX.kx) < 0.5) FX.kx = 0; if (Math.abs(FX.ky) < 0.5) FX.ky = 0;
   if (FX.fade < FX.fadeTarget) FX.fade = Math.min(FX.fadeTarget, FX.fade + dt * FX.fadeSpeed);
   else if (FX.fade > FX.fadeTarget) FX.fade = Math.max(FX.fadeTarget, FX.fade - dt * FX.fadeSpeed);
 }
@@ -1519,16 +1525,16 @@ function icon(name, col) {
 
 // ---------- Hero (asset sheet assets/game/hero.png, drawn by tools/make_hero.py) ----------
 // key colours of the sheet -> per-look replacements
-const HERO_KEY = { hat0: '3a1422', hat1: '6e202c', hat2: 'a03634', band: 'd8a040', band2: 'fad678', rb0: '541822', rb1: '8a282c', rb2: 'ba463a', tr0: 'b07830', tr1: 'e8be60', cp0: '22162c', cp1: '3a2446', cp2: '543660', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
+const HERO_KEY = { hat0: '1e1830', hat1: '342a48', hat2: '4e4264', band: 'd8a040', band2: 'fad678', rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', tr0: 'b07830', tr1: 'e8be60', cp0: '801c28', cp1: 'c63a34', cp2: 'ef6a3a', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
 const HERO_LOOKS = {
   hero0: {},
-  heroA1: { hat0: '1e0e12', hat1: '3a1418', hat2: '5a2024', rb0: '4a0e10', rb1: '7a1a18', rb2: 'a82e1e', cp0: '160a0c', cp1: '2a1214', cp2: '421a1c', band: 'ffb030', band2: 'fff080' },
+  heroA1: { hat0: '1e0e12', hat1: '3a1418', hat2: '5a2024', rb0: '4a0e10', rb1: '7a1a18', rb2: 'a82e1e', cp0: '5a0e10', cp1: 'a01e18', cp2: 'd8401e', band: 'ffb030', band2: 'fff080' },
   heroA2: { hat0: '120608', hat1: '2a0a0c', hat2: '481012', rb0: '3a0606', rb1: '6a0e08', rb2: 'a8200c', tr0: 'e8a020', tr1: 'fff070', cp0: '2a0a04', cp1: '5a1606', cp2: '8a2a0a', gm0: 'ff5010', gm1: 'ffd040', band: 'ffe060', band2: 'ffffff' },
   heroB1: { hat0: '8a7a6a', hat1: 'c8bca8', hat2: 'f0e8d8', rb0: 'a89888', rb1: 'dcd2c2', rb2: 'f8f2e8', tr0: 'c89030', tr1: 'f8d060', cp0: 'a83a1a', cp1: 'd8602a', cp2: 'f08a3a' },
   heroB2: { hat0: 'a88a4a', hat1: 'e8c870', hat2: 'fff0b0', rb0: 'c8b8a0', rb1: 'f0e8d8', rb2: 'ffffff', tr0: 'e8a020', tr1: 'fff070', cp0: 'd84a1a', cp1: 'ff8a2a', cp2: 'ffc050', gm1: 'ffffff' },
   heroC1: { hat0: '2a2a34', hat1: '4a4a58', hat2: '7a7a8a', rb0: '2e2e3a', rb1: '4e4e5e', rb2: '7a7a8a', tr0: 'c86020', tr1: 'f0a040', cp0: '5a1a10', cp1: '8a2a14', cp2: 'b8401c' },
   heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030' },
-  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '0a0e1a', cp1: '161e30', cp2: '243048', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
+  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '3a64a0', cp1: '6aa0d8', cp2: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
 };
 const heroSheetCache = {};
 function heroSheet(look) {
@@ -1562,9 +1568,9 @@ function heroFrame(h) {
 }
 // ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------
 const FACE_BASE = [
-  '........hh......', '.......hHh......', '......hHHh......', '.....hhHHhh.....', '....hhhHHHhh....', '...bbbbbbBbbb...',
+  '.xX.............', '..hh............', '...hhH..........', '....hHHh........', '....hhHHHhh.....', '...bbbbbbBbbb...',
   '.hhhhhhhhhhhhhh.', '..rrRRRRRRRr....', '..rRkkkkkkkkr...', '..rrkkkkkkkkk...', '..rrkkkkkkkkk...', '..rrskkkkkkkks..',
-  '..rrsskkkkkkk...', '...rrsskkkkk....', '....rr.cCCCc....', '....rccCCCCcc...'];
+  '..rrsskkkkkkk...', '...rrsskkkkk....', '...fffFFFFff....', '..ffcfFFFFfcc...'];
 // expression overrides: [x, y, key]
 const FACE_EXPR = {
   normal: [[6, 9, 'e'], [6, 10, 'e'], [10, 9, 'e'], [10, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
@@ -1578,7 +1584,7 @@ const faceCache = {};
 function heroPortrait(look, expr = 'normal') {
   const k = look + '|' + expr; if (faceCache[k]) return faceCache[k];
   const L = Object.assign({}, HERO_LOOKS[look] || {}), col = key => '#' + (L[key] || HERO_KEY[key]);
-  const pal = { h: col('hat1'), H: col('hat2'), b: col('band'), B: col('band2'), r: col('hair0'), R: col('hair1'), k: '#e6c48e', s: '#bf9058', e: UI.ink, c: col('rb1'), C: col('rb2'), m: '#5a1424', p: '#ef6a3a', w: '#c4e8ff', g: '#ffe070' };
+  const pal = { h: col('hat2'), H: col('hat1'), x: col('gm0'), X: col('gm1'), f: col('cp1'), F: col('cp2'), b: col('band'), B: col('band2'), r: col('hair0'), R: col('hair1'), k: '#e6c48e', s: '#bf9058', e: UI.ink, c: col('rb1'), C: col('rb2'), m: '#5a1424', p: '#ef6a3a', w: '#c4e8ff', g: '#ffe070' };
   const rows = FACE_BASE.map(r => [...r]); for (const [x, y, key] of FACE_EXPR[expr] || []) rows[y][x] = key;
   const c = mk(16, 16), g = c.getContext('2d');
   rows.forEach((r, y) => r.forEach((ch, x) => { if (ch !== '.') { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
@@ -2524,6 +2530,7 @@ function dmgMon(m, o) {
   if (crit) d *= s.critDmg;
   d = Math.max(1, Math.round(d));
   monTakeDmg(m, d, crit);
+  impactFx(m, Math.sign(m.x + m.w / 2 - o.x) || h.face, crit, o);
   if (p.absorb && !o.fixed) healHero(d * p.absorb, true);
   wpnOnHit(m, o, d, crit);
   if (o.el === 'fire' && m.alive && Math.random() < (p.burnCh || 0) + (o.burnBonus || 0)) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3 * (1 + (p.burnDmg || 0)))) };
@@ -2745,6 +2752,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   Snd.sfx('hurt'); hitStop(0.05, true); if (d >= s.hp * 0.15) shake(4); // shake only for heavy blows
   const sx = src ? (src.x + (src.w || 0) / 2) : heroCX() - h.face;
   const dir = Math.sign(heroCX() - sx) || -h.face;
+  kick(dir * 4, -2); fxMark('impact', heroCX() - dir * 6, h.y + h.h * 0.4, 0.1, { dir, big: d >= s.hp * 0.15, acc: '#c63a34' });
   if (!h.climb) { h.vx = dir * 230; h.vy = -280; h.kb = 0.28; }
   if (o.freeze && Math.random() < o.freeze && !p.freezeImm) { h.st.slow = 2.5; floatW(heroCX(), h.y - 26, '빙결', '#9ad8ff', 15); }
   if (o.poison && Math.random() < o.poison) { h.st.poison = { t: 5, k: 0 }; floatW(heroCX(), h.y - 26, '중독', '#b0f060', 15); }
@@ -2800,7 +2808,7 @@ function bossUpdate(m, dt) {
 function bossDie(m) {
   m.deadT = 0; World.haz = []; World.warns = [];
   for (const o of World.mons) if (o.add && o.alive) { o.alive = false; o.respawn = false; emit(o.x + o.w / 2, o.y + o.h / 2, 10, { cols: ICE, layer: 1 }); }
-  Snd.sfx('bigboom'); flash('#ffffff', 1); shake(12);
+  Snd.sfx('bigboom'); flash('#ffffff', 1); shake(12); slowMo(0.9, 0.2, 1);
   for (let i = 0; i < 8; i++) setTimeoutW(i * 0.2, () => { Snd.sfx('boom'); emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 30, { cols: m.d.fire < 1 ? FIRE : [...ICE, '#fff'], smin: 60, smax: 260, size: 10, lmax: 0.8, layer: 1 }); });
   if (m.d.exp) setTimeoutW(1.6, () => { gainExpW(m.d.exp); dropGold(m.x + m.w / 2, m.y + m.h / 2, m.d.gold); });
   P.kills[m.id] = (P.kills[m.id] || 0) + 1;
@@ -2935,6 +2943,7 @@ function drawMonAsset(m, cx, cy) {
   const oy = (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
   let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
   if (m.st === 'wind' || m.shake) x += rnd(-2, 2) > 0 ? 2 : -2;
+  if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);
   const a = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
   if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(bx - m.w / 2 + 4), Math.round(by - 3), m.w - 8, 4); }
   const flash = m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
@@ -2954,6 +2963,7 @@ function drawMon(m, cx, cy) {
   let x = m.x + m.w / 2 - sw / 2 - cx, y = m.y + m.h - sh - cy + (m.fly ? sh * 0.1 : 0);
   if (!m.fly) { const sq = m.d.ai === 'hop' ? (m.onGround ? Math.sin(m.t * 10) * 0.04 : -0.08) : 0; if (sq) { y += sh * sq; } }
   if (m.st === 'wind' || m.shake) { x += rnd(-2, 2); }
+  if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);
   if (m.fly && !m.boss) y += Math.sin(m.t * 6) * 3;
   ctx.globalAlpha = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (!m.fly) ctx.fillRect(Math.round(m.x - cx + 4), Math.round(m.y + m.h - cy - 3), m.w - 8, 4);
@@ -3234,6 +3244,24 @@ const fxCols = id => (SFXID[id] || SFXID.firebolt).c;
 // ---------- after-effects (marks) and hero afterimages ----------
 let FXM = [];
 function fxMark(kind, x, y, life, o = {}) { if (FXM.length > 120) FXM.shift(); FXM.push(Object.assign({ kind, x, y, life, t0: gameTime }, o)); }
+// ---- impact feel: contact flash frame, directional sparks, camera kick, kill line + slow-mo beat ----
+function impactFx(m, dir, crit, o) {
+  m.hitDir = dir;
+  const killed = !m.alive, big = crit || killed;
+  const px = m.x + m.w / 2 - dir * m.w * 0.2, py = m.y + m.h * 0.45 + rnd(-m.h, m.h) * 0.12;
+  const c = o.fxid ? fxCols(o.fxid) : null, acc = (c && c[1]) || '#ffa630';
+  if ((World.impT || 0) <= 0 || big) { // throttle: ticking auras don't strobe
+    fxMark('impact', px, py, big ? 0.15 : 0.1, { dir, big, acc });
+    emit(px, py, big ? 7 : 3, { cols: ['#fffaf0', '#ffdc78', acc], ang: dir > 0 ? -0.25 : Math.PI + 0.25, spread: 0.75, smin: 180, smax: big ? 420 : 300, size: 4, lmin: 0.08, lmax: big ? 0.26 : 0.16, grav: 700, layer: 1, solid: 1 });
+    kick(dir * (big ? 5 : 2), big ? -2 : 0);
+    World.impT = 0.06;
+  }
+  if (crit) shake(3);
+  if (killed && !m.boss) {
+    fxMark('killline', m.x + m.w / 2, m.y + m.h * 0.5, 0.24, { dir, ang: rnd(-0.3, 0.3), len: Math.max(120, m.w * 3) });
+    slowMo(0.16, 0.3); hitStop(0.06, 1); shake(4);
+  }
+}
 const ghostCache = {};
 function heroGhost(col, life = 0.25, o = {}) {
   const h = World.hero; if (!h) return;
@@ -3252,6 +3280,19 @@ function fxDraw(cx, cy, back) {
         drawHeroSpriteRaw(ghostCache[key], m.frame, x + m.w / 2, y + m.h, m.face); ctx.globalAlpha = 1; break;
       }
       case 'ring': { const r = m.r0 + (m.r1 - m.r0) * (1 - (1 - k) * (1 - k)); ctx.globalAlpha = qa(1 - k * 0.8); pxRing(x, y, r, Math.max(2, R2((m.th || 6) * (1 - k))), c[m.ci ?? 1]); ctx.globalAlpha = 1; break; }
+      case 'impact': { // 2-step contact frame: solid white burst + streak, then an accent ring
+        const r = m.big ? 20 : 12;
+        if (k < 0.5) { pxDisc(x, y, r * 0.55, '#fffaf0'); pxStar(x, y, r, '#fffaf0'); pxLine(x - m.dir * 6, y, x + m.dir * r * 2.2, y - 2, '#fffaf0', m.big ? 4 : 2); pxLine(x, y, x + m.dir * r * 1.4, y - r * 0.9, '#fffaf0', 2); pxLine(x, y, x + m.dir * r * 1.4, y + r * 0.7, '#fffaf0', 2); }
+        else { pxRing(x, y, r * (0.7 + k * 0.6), 2, m.acc); pxStar(x + m.dir * r, y, R2(r * 0.4), m.acc, 1); }
+        break;
+      }
+      case 'killline': { // thin cut line through the kill, grows fast then thins out
+        const L = m.len * Math.min(1, k * 5), dx = Math.cos(m.ang) * m.dir, dy = Math.sin(m.ang);
+        const th = k < 0.35 ? 4 : 2, col = k < 0.5 ? '#fffaf0' : '#ffa630';
+        pxLine(x - dx * L * 0.5, y - dy * L * 0.5, x + dx * L * 0.5, y + dy * L * 0.5, col, th);
+        if (k < 0.3) pxStar(x, y, 10, '#fffaf0', 1);
+        break;
+      }
       case 'glint': { const r = R2((m.r || 8) * (k < 0.5 ? k * 2 : 2 - k * 2)); pxStar(x, y, Math.max(2, r), c[0], m.diag); break; }
       case 'muzzle': { const r = 4 + 10 * k; ctx.globalAlpha = qa(1 - k); pxRing(x, y, r, 4, c[1]); if (k < 0.4) pxDisc(x, y, 6 * (1 - k * 2), c[0]); ctx.globalAlpha = 1; break; }
       case 'rune': { // scorch ground mark before the pillar
@@ -3311,7 +3352,7 @@ function skillPrep(id) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = 30; emit(hx + Math.cos(a) * r, hy + Math.sin(a) * r, 1, { cols: [c[1], c[0]], ang: a + Math.PI, spread: 0.05, smin: r / 0.1, smax: r / 0.1, lmin: 0.1, lmax: 0.1, grav: 0, drag: 1, size: 4, layer: 1 }); }
   fxMark('glint', hx, hy - 2, 0.14, { id, r: sk.ult ? 14 : 8 });
   fxMark('muzzle', hx, hy, 0.16, { id, t0: gameTime + 0.04 });
-  if (sk.ult) { heroGhost(c[1], 0.3); fxMark('ring', heroCX(), h.y + 34, 0.3, { id, r0: 60, r1: 14, th: 6, ci: 1 }); } // ultimates: the ring collapses inward first
+  if (sk.ult) { heroGhost(c[1], 0.3); slowMo(0.22, 0.35, 1); fxMark('ring', heroCX(), h.y + 34, 0.3, { id, r0: 60, r1: 14, th: 6, ci: 1 }); } // ultimates: the ring collapses inward first
 }
 
 // ---------- per-hit renderers (replace the old vector shapes) ----------
@@ -3776,6 +3817,7 @@ const World = {
   },
   update(dt) {
     P.time += dt; this.liqT += dt;
+    this.sfxT = Math.max(0, (this.sfxT || 0) - dt); this.impT = Math.max(0, (this.impT || 0) - dt);
     for (const t of this.toasts) t.t += dt; this.toasts = this.toasts.filter(t => t.t < 2.6);
     if (this.banner) { this.banner.t += dt; if (this.banner.t > 3) this.banner = null; }
     if (this.shout) { this.shout.t += dt; if (this.shout.t > 2.2) this.shout = null; }
@@ -3840,7 +3882,7 @@ const World = {
     this.amb = this.amb.filter(p => p.t < p.life && p.y < VIEW_H + 8 && p.y > -10);
   },
   draw() {
-    const cx = R2(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
+    const cx = R2(this.cam.x + (FX.kx || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.ky || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
     const m = this.m, th = m.theme;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VIEW_H); ctx.clip();
     drawBG(m, cx, cy);
@@ -5651,11 +5693,13 @@ const TitleMode = {
 
 let last = performance.now();
 function loop(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  const rdt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  // slow-motion beat (kills, boss deaths): the whole world, its particles and fx clocks run at FX.slowK
+  const dt = FX.slowT > 0 ? rdt * FX.slowK : rdt; FX.slowT = Math.max(0, (FX.slowT || 0) - rdt);
   gameTime += dt;
-  inputUpdate(dt);
+  inputUpdate(rdt);
   timersUpdate(dt);
-  partsUpdate(dt); floatsUpdate(dt); fxUpdate(dt);
+  partsUpdate(dt); floatsUpdate(dt); fxUpdate(rdt);
   const top = Game.top();
   try { if (top) top.update(dt); } catch (e) { console.error(e); }
   let start = 0;
@@ -5723,7 +5767,7 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; } };
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };
 
 
 }

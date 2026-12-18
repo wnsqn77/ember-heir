@@ -56,11 +56,13 @@ const TitleMode = {
 
 let last = performance.now();
 function loop(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  const rdt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  // slow-motion beat (kills, boss deaths): the whole world, its particles and fx clocks run at FX.slowK
+  const dt = FX.slowT > 0 ? rdt * FX.slowK : rdt; FX.slowT = Math.max(0, (FX.slowT || 0) - rdt);
   gameTime += dt;
-  inputUpdate(dt);
+  inputUpdate(rdt);
   timersUpdate(dt);
-  partsUpdate(dt); floatsUpdate(dt); fxUpdate(dt);
+  partsUpdate(dt); floatsUpdate(dt); fxUpdate(rdt);
   const top = Game.top();
   try { if (top) top.update(dt); } catch (e) { console.error(e); }
   let start = 0;
@@ -128,4 +130,4 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; } };
+window.__dbg = { get P() { return P; }, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };

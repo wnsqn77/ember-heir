@@ -133,6 +133,10 @@ const FX = { shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, fadeS
 function shake(a) { FX.shake = Math.max(FX.shake, a); }
 // hit-stop: freeze the world for a few frames on impact (rate-limited so rapid fire never stutters)
 function hitStop(t, force) { if (!force && FX.stopCd > 0) return; FX.stop = Math.max(FX.stop || 0, t); FX.stopCd = 0.14; }
+// camera kick: a short directional shove of the view toward the hit, springs back in ~0.1 s
+function kick(dx, dy = 0) { FX.kx = clamp((FX.kx || 0) + dx, -10, 10); FX.ky = clamp((FX.ky || 0) + dy, -8, 8); }
+// slow-motion beat: k = time scale, t = real seconds; rate-limited so a pack wipe gives one beat, not a crawl
+function slowMo(t, k = 0.3, force) { if (!force && (FX.slowCd || 0) > 0) return; FX.slowT = Math.max(FX.slowT || 0, t); FX.slowK = Math.min(FX.slowT > t ? FX.slowK || 1 : 1, k); FX.slowCd = t + 0.5; }
 function flash(col = '#fff', a = 0.8) { FX.flash = a; FX.flashCol = col; }
 // Pixel wipe: an ordered-dither (Bayer 4x4) dissolve in 8 px cells instead of an alpha fade.
 const BAYER4F = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], fadePat = {};
@@ -147,6 +151,8 @@ function fadeTo(v, speed = 4, col = '#000') { FX.fadeTarget = v; FX.fadeSpeed = 
 function fxUpdate(dt) {
   FX.shake = Math.max(0, FX.shake - dt * 30); FX.stopCd = Math.max(0, (FX.stopCd || 0) - dt);
   FX.flash = Math.max(0, FX.flash - dt * 3);
+  FX.slowCd = Math.max(0, (FX.slowCd || 0) - dt);
+  const kd = Math.min(1, dt * 20); FX.kx = (FX.kx || 0) * (1 - kd); FX.ky = (FX.ky || 0) * (1 - kd); if (Math.abs(FX.kx) < 0.5) FX.kx = 0; if (Math.abs(FX.ky) < 0.5) FX.ky = 0;
   if (FX.fade < FX.fadeTarget) FX.fade = Math.min(FX.fadeTarget, FX.fade + dt * FX.fadeSpeed);
   else if (FX.fade > FX.fadeTarget) FX.fade = Math.max(FX.fadeTarget, FX.fade - dt * FX.fadeSpeed);
 }

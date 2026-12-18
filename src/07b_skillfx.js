@@ -68,6 +68,24 @@ const fxCols = id => (SFXID[id] || SFXID.firebolt).c;
 // ---------- after-effects (marks) and hero afterimages ----------
 let FXM = [];
 function fxMark(kind, x, y, life, o = {}) { if (FXM.length > 120) FXM.shift(); FXM.push(Object.assign({ kind, x, y, life, t0: gameTime }, o)); }
+// ---- impact feel: contact flash frame, directional sparks, camera kick, kill line + slow-mo beat ----
+function impactFx(m, dir, crit, o) {
+  m.hitDir = dir;
+  const killed = !m.alive, big = crit || killed;
+  const px = m.x + m.w / 2 - dir * m.w * 0.2, py = m.y + m.h * 0.45 + rnd(-m.h, m.h) * 0.12;
+  const c = o.fxid ? fxCols(o.fxid) : null, acc = (c && c[1]) || '#ffa630';
+  if ((World.impT || 0) <= 0 || big) { // throttle: ticking auras don't strobe
+    fxMark('impact', px, py, big ? 0.15 : 0.1, { dir, big, acc });
+    emit(px, py, big ? 7 : 3, { cols: ['#fffaf0', '#ffdc78', acc], ang: dir > 0 ? -0.25 : Math.PI + 0.25, spread: 0.75, smin: 180, smax: big ? 420 : 300, size: 4, lmin: 0.08, lmax: big ? 0.26 : 0.16, grav: 700, layer: 1, solid: 1 });
+    kick(dir * (big ? 5 : 2), big ? -2 : 0);
+    World.impT = 0.06;
+  }
+  if (crit) shake(3);
+  if (killed && !m.boss) {
+    fxMark('killline', m.x + m.w / 2, m.y + m.h * 0.5, 0.24, { dir, ang: rnd(-0.3, 0.3), len: Math.max(120, m.w * 3) });
+    slowMo(0.16, 0.3); hitStop(0.06, 1); shake(4);
+  }
+}
 const ghostCache = {};
 function heroGhost(col, life = 0.25, o = {}) {
   const h = World.hero; if (!h) return;
@@ -86,6 +104,19 @@ function fxDraw(cx, cy, back) {
         drawHeroSpriteRaw(ghostCache[key], m.frame, x + m.w / 2, y + m.h, m.face); ctx.globalAlpha = 1; break;
       }
       case 'ring': { const r = m.r0 + (m.r1 - m.r0) * (1 - (1 - k) * (1 - k)); ctx.globalAlpha = qa(1 - k * 0.8); pxRing(x, y, r, Math.max(2, R2((m.th || 6) * (1 - k))), c[m.ci ?? 1]); ctx.globalAlpha = 1; break; }
+      case 'impact': { // 2-step contact frame: solid white burst + streak, then an accent ring
+        const r = m.big ? 20 : 12;
+        if (k < 0.5) { pxDisc(x, y, r * 0.55, '#fffaf0'); pxStar(x, y, r, '#fffaf0'); pxLine(x - m.dir * 6, y, x + m.dir * r * 2.2, y - 2, '#fffaf0', m.big ? 4 : 2); pxLine(x, y, x + m.dir * r * 1.4, y - r * 0.9, '#fffaf0', 2); pxLine(x, y, x + m.dir * r * 1.4, y + r * 0.7, '#fffaf0', 2); }
+        else { pxRing(x, y, r * (0.7 + k * 0.6), 2, m.acc); pxStar(x + m.dir * r, y, R2(r * 0.4), m.acc, 1); }
+        break;
+      }
+      case 'killline': { // thin cut line through the kill, grows fast then thins out
+        const L = m.len * Math.min(1, k * 5), dx = Math.cos(m.ang) * m.dir, dy = Math.sin(m.ang);
+        const th = k < 0.35 ? 4 : 2, col = k < 0.5 ? '#fffaf0' : '#ffa630';
+        pxLine(x - dx * L * 0.5, y - dy * L * 0.5, x + dx * L * 0.5, y + dy * L * 0.5, col, th);
+        if (k < 0.3) pxStar(x, y, 10, '#fffaf0', 1);
+        break;
+      }
       case 'glint': { const r = R2((m.r || 8) * (k < 0.5 ? k * 2 : 2 - k * 2)); pxStar(x, y, Math.max(2, r), c[0], m.diag); break; }
       case 'muzzle': { const r = 4 + 10 * k; ctx.globalAlpha = qa(1 - k); pxRing(x, y, r, 4, c[1]); if (k < 0.4) pxDisc(x, y, 6 * (1 - k * 2), c[0]); ctx.globalAlpha = 1; break; }
       case 'rune': { // scorch ground mark before the pillar
@@ -145,7 +176,7 @@ function skillPrep(id) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = 30; emit(hx + Math.cos(a) * r, hy + Math.sin(a) * r, 1, { cols: [c[1], c[0]], ang: a + Math.PI, spread: 0.05, smin: r / 0.1, smax: r / 0.1, lmin: 0.1, lmax: 0.1, grav: 0, drag: 1, size: 4, layer: 1 }); }
   fxMark('glint', hx, hy - 2, 0.14, { id, r: sk.ult ? 14 : 8 });
   fxMark('muzzle', hx, hy, 0.16, { id, t0: gameTime + 0.04 });
-  if (sk.ult) { heroGhost(c[1], 0.3); fxMark('ring', heroCX(), h.y + 34, 0.3, { id, r0: 60, r1: 14, th: 6, ci: 1 }); } // ultimates: the ring collapses inward first
+  if (sk.ult) { heroGhost(c[1], 0.3); slowMo(0.22, 0.35, 1); fxMark('ring', heroCX(), h.y + 34, 0.3, { id, r0: 60, r1: 14, th: 6, ci: 1 }); } // ultimates: the ring collapses inward first
 }
 
 // ---------- per-hit renderers (replace the old vector shapes) ----------

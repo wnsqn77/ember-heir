@@ -500,16 +500,16 @@ function icon(name, col) {
 
 // ---------- Hero (asset sheet assets/game/hero.png, drawn by tools/make_hero.py) ----------
 // key colours of the sheet -> per-look replacements
-const HERO_KEY = { hat0: '3a1422', hat1: '6e202c', hat2: 'a03634', band: 'd8a040', band2: 'fad678', rb0: '541822', rb1: '8a282c', rb2: 'ba463a', tr0: 'b07830', tr1: 'e8be60', cp0: '22162c', cp1: '3a2446', cp2: '543660', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
+const HERO_KEY = { hat0: '1e1830', hat1: '342a48', hat2: '4e4264', band: 'd8a040', band2: 'fad678', rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', tr0: 'b07830', tr1: 'e8be60', cp0: '801c28', cp1: 'c63a34', cp2: 'ef6a3a', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
 const HERO_LOOKS = {
   hero0: {},
-  heroA1: { hat0: '1e0e12', hat1: '3a1418', hat2: '5a2024', rb0: '4a0e10', rb1: '7a1a18', rb2: 'a82e1e', cp0: '160a0c', cp1: '2a1214', cp2: '421a1c', band: 'ffb030', band2: 'fff080' },
+  heroA1: { hat0: '1e0e12', hat1: '3a1418', hat2: '5a2024', rb0: '4a0e10', rb1: '7a1a18', rb2: 'a82e1e', cp0: '5a0e10', cp1: 'a01e18', cp2: 'd8401e', band: 'ffb030', band2: 'fff080' },
   heroA2: { hat0: '120608', hat1: '2a0a0c', hat2: '481012', rb0: '3a0606', rb1: '6a0e08', rb2: 'a8200c', tr0: 'e8a020', tr1: 'fff070', cp0: '2a0a04', cp1: '5a1606', cp2: '8a2a0a', gm0: 'ff5010', gm1: 'ffd040', band: 'ffe060', band2: 'ffffff' },
   heroB1: { hat0: '8a7a6a', hat1: 'c8bca8', hat2: 'f0e8d8', rb0: 'a89888', rb1: 'dcd2c2', rb2: 'f8f2e8', tr0: 'c89030', tr1: 'f8d060', cp0: 'a83a1a', cp1: 'd8602a', cp2: 'f08a3a' },
   heroB2: { hat0: 'a88a4a', hat1: 'e8c870', hat2: 'fff0b0', rb0: 'c8b8a0', rb1: 'f0e8d8', rb2: 'ffffff', tr0: 'e8a020', tr1: 'fff070', cp0: 'd84a1a', cp1: 'ff8a2a', cp2: 'ffc050', gm1: 'ffffff' },
   heroC1: { hat0: '2a2a34', hat1: '4a4a58', hat2: '7a7a8a', rb0: '2e2e3a', rb1: '4e4e5e', rb2: '7a7a8a', tr0: 'c86020', tr1: 'f0a040', cp0: '5a1a10', cp1: '8a2a14', cp2: 'b8401c' },
   heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030' },
-  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '0a0e1a', cp1: '161e30', cp2: '243048', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
+  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '3a64a0', cp1: '6aa0d8', cp2: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
 };
 const heroSheetCache = {};
 function heroSheet(look) {
@@ -543,9 +543,9 @@ function heroFrame(h) {
 }
 // ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------
 const FACE_BASE = [
-  '........hh......', '.......hHh......', '......hHHh......', '.....hhHHhh.....', '....hhhHHHhh....', '...bbbbbbBbbb...',
+  '.xX.............', '..hh............', '...hhH..........', '....hHHh........', '....hhHHHhh.....', '...bbbbbbBbbb...',
   '.hhhhhhhhhhhhhh.', '..rrRRRRRRRr....', '..rRkkkkkkkkr...', '..rrkkkkkkkkk...', '..rrkkkkkkkkk...', '..rrskkkkkkkks..',
-  '..rrsskkkkkkk...', '...rrsskkkkk....', '....rr.cCCCc....', '....rccCCCCcc...'];
+  '..rrsskkkkkkk...', '...rrsskkkkk....', '...fffFFFFff....', '..ffcfFFFFfcc...'];
 // expression overrides: [x, y, key]
 const FACE_EXPR = {
   normal: [[6, 9, 'e'], [6, 10, 'e'], [10, 9, 'e'], [10, 10, 'e'], [8, 12, 's'], [9, 12, 's']],
@@ -559,7 +559,7 @@ const faceCache = {};
 function heroPortrait(look, expr = 'normal') {
   const k = look + '|' + expr; if (faceCache[k]) return faceCache[k];
   const L = Object.assign({}, HERO_LOOKS[look] || {}), col = key => '#' + (L[key] || HERO_KEY[key]);
-  const pal = { h: col('hat1'), H: col('hat2'), b: col('band'), B: col('band2'), r: col('hair0'), R: col('hair1'), k: '#e6c48e', s: '#bf9058', e: UI.ink, c: col('rb1'), C: col('rb2'), m: '#5a1424', p: '#ef6a3a', w: '#c4e8ff', g: '#ffe070' };
+  const pal = { h: col('hat2'), H: col('hat1'), x: col('gm0'), X: col('gm1'), f: col('cp1'), F: col('cp2'), b: col('band'), B: col('band2'), r: col('hair0'), R: col('hair1'), k: '#e6c48e', s: '#bf9058', e: UI.ink, c: col('rb1'), C: col('rb2'), m: '#5a1424', p: '#ef6a3a', w: '#c4e8ff', g: '#ffe070' };
   const rows = FACE_BASE.map(r => [...r]); for (const [x, y, key] of FACE_EXPR[expr] || []) rows[y][x] = key;
   const c = mk(16, 16), g = c.getContext('2d');
   rows.forEach((r, y) => r.forEach((ch, x) => { if (ch !== '.') { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));

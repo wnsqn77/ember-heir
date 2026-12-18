@@ -218,6 +218,7 @@ const World = {
   },
   update(dt) {
     P.time += dt; this.liqT += dt;
+    this.sfxT = Math.max(0, (this.sfxT || 0) - dt); this.impT = Math.max(0, (this.impT || 0) - dt);
     for (const t of this.toasts) t.t += dt; this.toasts = this.toasts.filter(t => t.t < 2.6);
     if (this.banner) { this.banner.t += dt; if (this.banner.t > 3) this.banner = null; }
     if (this.shout) { this.shout.t += dt; if (this.shout.t > 2.2) this.shout = null; }
@@ -282,7 +283,7 @@ const World = {
     this.amb = this.amb.filter(p => p.t < p.life && p.y < VIEW_H + 8 && p.y > -10);
   },
   draw() {
-    const cx = R2(this.cam.x + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
+    const cx = R2(this.cam.x + (FX.kx || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.ky || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
     const m = this.m, th = m.theme;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VIEW_H); ctx.clip();
     drawBG(m, cx, cy);

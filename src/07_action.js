@@ -376,6 +376,7 @@ function dmgMon(m, o) {
   if (crit) d *= s.critDmg;
   d = Math.max(1, Math.round(d));
   monTakeDmg(m, d, crit);
+  impactFx(m, Math.sign(m.x + m.w / 2 - o.x) || h.face, crit, o);
   if (p.absorb && !o.fixed) healHero(d * p.absorb, true);
   wpnOnHit(m, o, d, crit);
   if (o.el === 'fire' && m.alive && Math.random() < (p.burnCh || 0) + (o.burnBonus || 0)) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3 * (1 + (p.burnDmg || 0)))) };
@@ -597,6 +598,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   Snd.sfx('hurt'); hitStop(0.05, true); if (d >= s.hp * 0.15) shake(4); // shake only for heavy blows
   const sx = src ? (src.x + (src.w || 0) / 2) : heroCX() - h.face;
   const dir = Math.sign(heroCX() - sx) || -h.face;
+  kick(dir * 4, -2); fxMark('impact', heroCX() - dir * 6, h.y + h.h * 0.4, 0.1, { dir, big: d >= s.hp * 0.15, acc: '#c63a34' });
   if (!h.climb) { h.vx = dir * 230; h.vy = -280; h.kb = 0.28; }
   if (o.freeze && Math.random() < o.freeze && !p.freezeImm) { h.st.slow = 2.5; floatW(heroCX(), h.y - 26, '빙결', '#9ad8ff', 15); }
   if (o.poison && Math.random() < o.poison) { h.st.poison = { t: 5, k: 0 }; floatW(heroCX(), h.y - 26, '중독', '#b0f060', 15); }
@@ -652,7 +654,7 @@ function bossUpdate(m, dt) {
 function bossDie(m) {
   m.deadT = 0; World.haz = []; World.warns = [];
   for (const o of World.mons) if (o.add && o.alive) { o.alive = false; o.respawn = false; emit(o.x + o.w / 2, o.y + o.h / 2, 10, { cols: ICE, layer: 1 }); }
-  Snd.sfx('bigboom'); flash('#ffffff', 1); shake(12);
+  Snd.sfx('bigboom'); flash('#ffffff', 1); shake(12); slowMo(0.9, 0.2, 1);
   for (let i = 0; i < 8; i++) setTimeoutW(i * 0.2, () => { Snd.sfx('boom'); emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 30, { cols: m.d.fire < 1 ? FIRE : [...ICE, '#fff'], smin: 60, smax: 260, size: 10, lmax: 0.8, layer: 1 }); });
   if (m.d.exp) setTimeoutW(1.6, () => { gainExpW(m.d.exp); dropGold(m.x + m.w / 2, m.y + m.h / 2, m.d.gold); });
   P.kills[m.id] = (P.kills[m.id] || 0) + 1;
@@ -787,6 +789,7 @@ function drawMonAsset(m, cx, cy) {
   const oy = (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
   let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
   if (m.st === 'wind' || m.shake) x += rnd(-2, 2) > 0 ? 2 : -2;
+  if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);
   const a = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
   if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(bx - m.w / 2 + 4), Math.round(by - 3), m.w - 8, 4); }
   const flash = m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
@@ -806,6 +809,7 @@ function drawMon(m, cx, cy) {
   let x = m.x + m.w / 2 - sw / 2 - cx, y = m.y + m.h - sh - cy + (m.fly ? sh * 0.1 : 0);
   if (!m.fly) { const sq = m.d.ai === 'hop' ? (m.onGround ? Math.sin(m.t * 10) * 0.04 : -0.08) : 0; if (sq) { y += sh * sq; } }
   if (m.st === 'wind' || m.shake) { x += rnd(-2, 2); }
+  if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);
   if (m.fly && !m.boss) y += Math.sin(m.t * 6) * 3;
   ctx.globalAlpha = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (!m.fly) ctx.fillRect(Math.round(m.x - cx + 4), Math.round(m.y + m.h - cy - 3), m.w - 8, 4);
