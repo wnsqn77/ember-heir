@@ -50,7 +50,7 @@ function makeMainMenu() {
       if (P.sp > 0 && Math.floor(gameTime * 2) % 2) pxStar(W - 44, 30 + 34 + 12, 4, UI.accent); // unspent SP: blinking glint on 스킬 트리
       // skill bar with a tooltip for the slot picked by ←/→
       win(16, H - 80, 184, 64);
-      for (let k = 0; k < 4; k++) drawSkillSlot(k, 28 + k * 40, H - 66, { sel: k === this.s });
+      for (let k = 0; k < 4; k++) drawSkillSlot(k, 28 + k * 42, H - 66, { sel: k === this.s });
       const id = P.keys[this.s];
       if (id) drawSkillTip(id, W - 16, H - 16, 408, 3);
       else { win(216, H - 80, W - 232, 64); txt('빈 칸 — 스킬 트리에서 기술을 건다', 232, H - 60, UI.dim, 20); }

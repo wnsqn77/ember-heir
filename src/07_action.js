@@ -1005,12 +1005,13 @@ function drawSkillSlot(i, x, y, o = {}) {
   const has = id && skillRank(id);
   const blockT = has ? Math.min(since(SLOT.deny[id]), since(SLOT.busy[id])) : 9, pressT = has ? since(SLOT.press[id]) : 9;
   slotXform(x, y, sz, pressT, blockT, (x, y) => {
-    if (!has) { slotFrame(x, y, sz); slotKey(x, y, key, '#4e4264'); return; }
+    if (!has) { slotFrame(x, y, sz, o.sel ? UI.accent : null); slotKey(x, y, key, '#4e4264'); return; }
     const st = slotState(id), readyT = since(SLOT.ready[id]);
-    slotFrame(x, y, sz, readyT < 0.15 ? UI.accent : blockT < 0.18 ? '#c63a34' : null, o.wpn ? rarOf(P.eq.wpn).col : null);
+    slotFrame(x, y, sz, readyT < 0.15 || o.sel ? UI.accent : blockT < 0.18 ? '#c63a34' : null, o.wpn ? rarOf(P.eq.wpn).col : null);
     const ix = x + 2, iy = y + 2;
     drawSkillIcon(id, ix, iy);
-    if (st.cd > 0 && st.tot >= 0.8) { // ink cover that clears clockwise from 12 o'clock
+    const lock = since(SLOT.deny[id]) < 0.55; // the 0.5 s retry lock after a failed press is not a cooldown
+    if (st.cd > 0 && st.tot >= 0.8 && !lock) { // ink cover that clears clockwise from 12 o'clock
       const done = 1 - st.cd / st.tot; ctx.fillStyle = 'rgba(13,10,20,0.66)';
       for (const [cx, cy, a] of SWEEP) if (a >= done) ctx.fillRect(ix + cx * 2, iy + cy * 2, 2, 2);
       if (st.cd <= 3) txtInk(String(Math.ceil(st.cd)), x + sz / 2, y + 9, UI.text, 20);
