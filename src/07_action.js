@@ -375,7 +375,7 @@ function dmgMon(m, o) {
 function monTakeDmg(m, d, crit, col) {
   m.hp -= d; m.hurtT = 0.12; m.angry = 7;
   m.stk = m.stkT > 0 ? Math.min(5, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
-  floatW(m.x + m.w / 2 + rnd(-6, 6), m.y - 8 - m.stk * 20, d, col || (crit ? '#ff5a3a' : '#ffc04a'), crit ? 26 : 21, 1);
+  floatW(m.x + m.w / 2 + (m.stk % 2 ? 14 : -14) * (m.stk ? 1 : 0), m.y - 8 - m.stk * 26, d, col || (crit ? '#ff5a3a' : '#ffc04a'), crit ? 26 : 21, 1);
   if (!World.sfxT) { Snd.sfx(crit ? 'crit' : 'hit'); World.sfxT = 0.05; }
   hitStop(0.05, crit || m.hp <= 0);
   if (m.hp <= 0) killMon(m);

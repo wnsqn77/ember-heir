@@ -1,6 +1,35 @@
 # 그래픽 개선 로그 (Graphics improvement log)
 
-<!-- SUMMARY: written at the end -->
+## 요약 (그래픽 개선)
+**바뀐 것**
+- **정수배 확대 + 2px 아트 격자 정렬:**
+  - The pixel grid used to be uneven because the canvas was stretched 1.456x. It now shows at an exact 2x/3x, so pixels are the same size.
+  - Fractional sprite scales (2.5x, 4.5x, 1.7x, 1.6x) are gone.
+- **32색 단일 팔레트:**
+  - All assets and recoloured variants are quantized in CIELAB.
+  - Backgrounds have lower saturation and contrast, and the deep ground fill is darker, so the hero and enemies stand out.
+- **움직임:** pixel-exact squash and stretch on jumps and landings, and a slightly softer run start. Top speed, jump height and hitboxes are unchanged.
+- **분위기:**
+  - A dithered mist layer adds 3–4 layers of depth.
+  - New foreground silhouettes: grass, rocks, stalactites and the forest canopy.
+  - New per-theme ambient particles: leaves, fireflies, dust, embers.
+  - A faint vignette and a soft light around Igni.
+  - The forest's flat top band is now a dithered canopy.
+- **타격감:**
+  - Hit-stop 0.05 s, white flash when the hero is hit, enemy-colour death debris and two-sided landing dust.
+  - Screen shake only on heavy blows and big skills. Damage numbers stack without overlapping.
+- **비교:** `screenshots/compare_*.png` (left: before, right: after). The originals are in `screenshots/before` and `screenshots/after`.
+
+**실패하거나 건너뛴 것**
+- **새 에셋 다운로드:** not attempted on purpose. Kenney and similar CC0 packs don't match Gothicvania's pixel size or style, so mixing them would make the game look less consistent.
+- **화면 전체 팔레트 강제:** tried and rejected. Snapping the light and fade gradients to the palette every frame caused heavy banding, so only asset images are quantized.
+- **가로 모드 모바일:** the touch pad sitting below the screen in landscape is an existing layout issue and isn't fixed in this pass.
+
+**직접 해야 할 것**
+- Nothing is required. All assets in use are CC0 and listed in CREDITS.md.
+- To see the change, open the game at a large window size: the canvas only shows at 3x (960x720) when the browser window is at least about 1000 px wide.
+
+
 
 ## 0. 백업
 - Commit `d14561a` holds the state before the graphics work (Ember Trial content included).
@@ -132,3 +161,12 @@
   - Removed: the shake on every hit the hero takes (now only when one blow takes ≥15% max HP), and the per-tick shake of the storm skill.
   - Kept: skill explosions, boss phases and boss slams.
 - **검증:** intro, forest, skills, dragon and trial scenarios all run with 0 errors.
+
+## 8. 최종 점검 ✅
+- **전체 시나리오 재실행:** intro (village → temple), forest (ember 1 + boss), mines (ember 2 + boss + lair), north (giant → citadel → Sirin → Kael → Heart → ending), dragon, skills (15), ascend (3 branches x 2 tiers), saves (15 maps), trial.
+  - Every scenario has 0 console errors.
+- **고친 것:**
+  - The forest's flat top band is now a dithered canopy with hanging-leaf silhouettes.
+  - Damage numbers stacked on top of each other. They now step 26 px and alternate sides.
+  - The boss scene in `tools/capture.js` used to warp the hero into the plains; it now starts mid-forest.
+- Before/after captures are in `screenshots/before`, `screenshots/after` and `screenshots/compare_*.png`.

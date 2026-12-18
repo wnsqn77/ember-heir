@@ -28,7 +28,7 @@ const fs = require('fs'), path = require('path');
   await scene('05_snow', 'snow1', 1200);
   await scene('06_citadel', 'citadel1', 1500, { atk: 1 });
   // boss fight
-  await p.evaluate(() => { const d = __dbg; d.P = d.newPlayer(); Object.assign(d.P.flags, { intro: 1, stolen: 1, igni: 1 }); d.P.lv = 10; d.P.base.hp = 9999; d.P.hp = 9999; d.Game.stack = [d.WorldMode]; d.World.hero = null; d.World.load('forest', 'L'); d.World.banner = null; d.World.mons = []; d.runScript(() => d.battle(['treant'], {})); });
+  await p.evaluate(() => { const d = __dbg; d.P = d.newPlayer(); Object.assign(d.P.flags, { intro: 1, stolen: 1, igni: 1 }); d.P.lv = 10; d.P.base.hp = 9999; d.P.hp = 9999; d.Game.stack = [d.WorldMode]; d.World.hero = null; d.World.load('forest', 'L'); d.World.banner = null; d.World.mons = []; const h = d.World.hero; h.x = 30 * 32; h.y = 0; d.World.dropToFloor(h); d.World.cam.x = h.x - 300; d.runScript(() => d.battle(['treant'], { x: h.x + 260 })); });
   await p.waitForTimeout(2500);
   for (let i = 0; i < 8; i++) { await key('atk', 90); await p.waitForTimeout(60); }
   await shot('07_boss');

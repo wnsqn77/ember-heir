@@ -131,7 +131,9 @@ function drawBG(m, cx, cy) {
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
     ctx.globalCompositeOperation = 'source-over';
     if (key === S.layers[0][0] && S.canopy && yb - h > 0) { // dark canopy fading into the far layer's sky
-      const g = ctx.createLinearGradient(0, 0, 0, yb - h + 2); g.addColorStop(0, S.sky); g.addColorStop(0.55, S.sky); g.addColorStop(1, layerTop(key, mode) || S.sky); ctx.fillStyle = g; ctx.fillRect(0, 0, W, yb - h + 2);
+      // solid canopy colour, then an ordered-dither fade into the layer (no smooth gradient)
+      const y0 = yb - h; ctx.fillStyle = '#1e1830'; ctx.fillRect(0, 0, W, y0 + 2);
+      const im2 = mistCanvas('#1e1830', 24); ctx.save(); ctx.translate(0, y0 + 48); ctx.scale(1, -1); let xx = -R2((cx * f) % 320); if (xx > 0) xx -= 320; for (; xx < W; xx += 320) ctx.drawImage(im2, xx, 0, 320, 48); ctx.restore();
     }
     if (key === S.layers[0][0] && yb < VIEW_H) { // extend the far layer's bottom colour downward
       ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
@@ -189,17 +191,21 @@ function fgCanvas(kind) {
   } else if (kind === 'rock') {
     for (let x = 0; x < w; x++) { const t = 2 + Math.floor(3 + 3 * Math.sin(x * 0.06) + 2 * Math.sin(x * 0.17)); g.fillRect(x, h - Math.max(1, t), 1, t); }
     for (let i = 0; i < 5; i++) { const x = Math.floor(r() * w), sz = 5 + Math.floor(r() * 7); for (let y = 0; y < sz; y++) { const ww = Math.round((1 - y / sz) * sz * 0.9) + 1; g.fillRect(x - ww, h - 3 - y, ww * 2, 1); } }
+  } else if (kind === 'canopy') { // hanging leaf clumps and vines from the top
+    for (let x = 0; x < w; x++) { const t = 3 + Math.floor(2 + 2 * Math.sin(x * 0.07) + 1.5 * Math.sin(x * 0.23)); g.fillRect(x, 0, 1, t); }
+    for (let i = 0; i < 10; i++) { const x = Math.floor(r() * w), sz = 4 + Math.floor(r() * 7); for (let y = 0; y < sz * 1.4; y++) { const ww = Math.round(Math.sin((y / (sz * 1.4)) * Math.PI) * sz) + 1; g.fillRect(x - ww, 3 + y, ww * 2, 1); } }
+    for (let i = 0; i < 7; i++) { const x = Math.floor(r() * w), len = 10 + Math.floor(r() * 24); for (let y = 0; y < len; y++) g.fillRect(x + Math.round(Math.sin(y * 0.35) * 1.2), y, 1, 1); }
   } else if (kind === 'stal') { // stalactites from the top
     for (let x = 0; x < w; x++) { const t = 2 + Math.floor(2 + 2 * Math.sin(x * 0.09)); g.fillRect(x, 0, 1, t); }
     for (let i = 0; i < 9; i++) { const x = Math.floor(r() * w), len = 8 + Math.floor(r() * 22), ww = 2 + Math.floor(r() * 3); for (let y = 0; y < len; y++) { const k = Math.max(1, Math.round(ww * (1 - y / len))); g.fillRect(x - k, y, k * 2, 1); } }
   }
   return fgCache[kind] = c;
 }
-const FG_THEME = { town: ['grass'], plains: ['grass'], forest: ['grass'], snow: ['snowgrass'], cave: ['rock', 'stal'], lair: ['rock', 'stal'] };
+const FG_THEME = { town: ['grass'], plains: ['grass'], forest: ['grass', 'canopy'], snow: ['snowgrass'], cave: ['rock', 'stal'], lair: ['rock', 'stal'] };
 function drawForeground(m, cx) {
   const kinds = FG_THEME[m.theme]; if (!kinds || m.noFg) return;
   for (const kind of kinds) {
-    const im = fgCanvas(kind), w = im.width * 2, h = im.height * 2, top = kind === 'stal';
+    const im = fgCanvas(kind), w = im.width * 2, h = im.height * 2, top = kind === 'stal' || kind === 'canopy';
     let x = -R2((cx * 1.35) % w); if (x > 0) x -= w;
     ctx.globalAlpha = 0.92; for (; x < W; x += w) ctx.drawImage(im, x, top ? 0 : VIEW_H - h, w, h); ctx.globalAlpha = 1;
   }
