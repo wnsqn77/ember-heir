@@ -418,6 +418,7 @@ function killMon(m) {
   if (!m.alive) return;
   m.alive = false; m.deadT = 0; m.hp = 0; m.burn = null;
   if (m.boss) { bossDie(m); return; }
+  { const k = m.d.ai === 'heavy' ? 0.4 : 1; m.dvx = (m.hitDir || 0) * 260 * k; m.dvy = (m.fly ? -60 : -200) * k; } // corpse is thrown along the hit
   Snd.sfx('mdie');
   emit(m.x + m.w / 2, m.y + m.h / 2, 10, { cols: ['#fffaf0', '#d4cede', '#9a90aa', '#6e6284'], smin: 40, smax: 140, size: 6, lmax: 0.45, layer: 1 });
   // debris in the monster's own colours: chunky bits that arc and fall
@@ -481,7 +482,8 @@ function monUpdate(m, dt) {
   if (!m.alive) {
     m.deadT += dt;
     if (m.boss) return;
-    if (m.respawn && m.deadT > 12 && !World.arena) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
+    if (m.dvx != null && m.deadT < 0.5) { m.x += m.dvx * dt; m.y = Math.min(m.y + m.dvy * dt, m.deadY ?? (m.deadY = m.y)); m.dvy += 1100 * dt; m.dvx *= Math.pow(0.02, dt); }
+    if (m.respawn && m.deadT > 12 && !World.arena) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { dvx: null, deadY: null, alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
     return;
   }
   m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.stun = Math.max(0, m.stun - dt); m.angry = Math.max(0, m.angry - dt); m.inv = Math.max(0, m.inv - dt); m.stkT = Math.max(0, (m.stkT || 0) - dt); if (m.spawnT) m.spawnT = Math.max(0, m.spawnT - dt);
@@ -790,9 +792,9 @@ function drawMonAsset(m, cx, cy) {
   let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
   if (m.st === 'wind' || m.shake) x += rnd(-2, 2) > 0 ? 2 : -2;
   if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);
-  const a = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
+  const a = !m.alive ? (m.boss ? Math.max(0, 1 - m.deadT / 2.2) : qa(Math.max(0, 1 - m.deadT / 0.4))) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.85 : 1;
   if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(Math.round(bx - m.w / 2 + 4), Math.round(by - 3), m.w - 8, 4); }
-  const flash = m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
+  const flash = m.hurtT > 0 || (!m.alive && !m.boss && m.deadT < 0.1) || (m.st === 'wind' && Math.floor(gameTime * 20) % 2);
   if (flash) {
     const fr = animFrame(key, fi, sp.mode); const w = man.fw * s, h = man.fh * s;
     ctx.globalAlpha = a; ctx.save(); ctx.translate(R2(x - w / 2) + (flip ? w : 0), R2(y - h)); if (flip) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0, w, h); ctx.restore(); ctx.globalAlpha = 1;
@@ -811,9 +813,9 @@ function drawMon(m, cx, cy) {
   if (m.st === 'wind' || m.shake) { x += rnd(-2, 2); }
   if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);
   if (m.fly && !m.boss) y += Math.sin(m.t * 6) * 3;
-  ctx.globalAlpha = !m.alive ? Math.max(0, 1 - m.deadT / (m.boss ? 2.2 : 0.4)) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
+  ctx.globalAlpha = !m.alive ? (m.boss ? Math.max(0, 1 - m.deadT / 2.2) : qa(Math.max(0, 1 - m.deadT / 0.4))) : m.spawnT > 0 ? 1 - m.spawnT / 0.6 : m.fade === 1 ? 0.3 : m.fade === 2 ? 0.6 : m.ghost && !m.boss ? 0.8 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; if (!m.fly) ctx.fillRect(Math.round(m.x - cx + 4), Math.round(m.y + m.h - cy - 3), m.w - 8, 4);
-  ctx.drawImage(m.hurtT > 0 || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, R2(x), R2(y), R2(sw), R2(sh));
+  ctx.drawImage(m.hurtT > 0 || (!m.alive && !m.boss && m.deadT < 0.1) || (m.st === 'wind' && Math.floor(gameTime * 20) % 2) ? wh : n, R2(x), R2(y), R2(sw), R2(sh));
   if (m.burn) { ctx.globalAlpha *= 0.25; ctx.drawImage(tintFire(n), R2(x), R2(y), R2(sw), R2(sh)); }
   ctx.globalAlpha = 1;
   if (!m.boss && m.alive && m.hp < m.max) { const bw2 = Math.max(30, m.w); bar(m.x + m.w / 2 - bw2 / 2 - cx, m.y - 10 - cy, bw2, 4, m.hp, m.max, '#e8504a'); }

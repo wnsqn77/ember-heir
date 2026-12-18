@@ -167,7 +167,7 @@ function floatsDraw(world, ox = 0, oy = 0) {
     const bounce = f.t < 0.25 ? -Math.sin(f.t / 0.25 * Math.PI) * 14 : 0;
     const y = f.y - f.t * 26 + bounce - oy, x = f.x - ox;
     ctx.globalAlpha = f.t > 0.8 ? (1.1 - f.t) / 0.3 : 1;
-    if (f.big) { setFont(f.size, true); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; const xx = R2(x - ctx.measureText(f.text).width / 2), yy = R2(y); ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) ctx.fillText(f.text, xx + dx, yy + dy); ctx.fillStyle = f.col; ctx.fillText(f.text, xx, yy); }
+    if (f.big) { setFont(f.size, true); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; const xx = R2(x - ctx.measureText(f.text).width / 2), yy = R2(y); ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) ctx.fillText(f.text, xx + dx, yy + dy); ctx.fillStyle = f.t < 0.05 || (f.pop && gameTime - f.pop < 0.05) ? '#fffaf0' : f.col; ctx.fillText(f.text, xx, yy); }
     else txt(f.text, x, y, f.col, f.size, 'center', true, true);
     ctx.globalAlpha = 1;
   }

@@ -12,7 +12,7 @@ module.exports = async (t) => {
     for (let i = 0; i < 40; i++) {
       const c = await D(() => ({ imp: __dbg.FXM.filter(m => m.kind === 'impact').length, kill: __dbg.FXM.filter(m => m.kind === 'killline').length, slow: __dbg.FX.slowT || 0, kx: Math.abs(__dbg.FX.kx || 0) }));
       if (c.imp && !seen.imp) await t.shot(`${tag}_contact`);
-      if (c.kill && !seen.kill) await t.shot(`${tag}_kill`);
+      if (c.kill && !seen.kill) { await t.shot(`${tag}_kill`); await t.wait(60); await t.shot(`${tag}_kill2`); await t.wait(90); await t.shot(`${tag}_kill3`); }
       for (const k in c) seen[k] = Math.max(seen[k], c[k]);
       await t.wait(15);
     }
