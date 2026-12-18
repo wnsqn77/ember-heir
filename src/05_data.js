@@ -207,8 +207,8 @@ const exclOf = id => { for (const [a, b] of SKILL_EXCL) { if (a === id) return b
 
 // ---- Items ----
 const ITEMS = {
-  potion: { name: '회복 물약', desc: 'HP를 60 회복한다.', price: 20, kind: 'heal', v: 60, bt: 1, fd: 1 },
-  hipotion: { name: '고급 회복 물약', desc: 'HP를 200 회복한다.', price: 90, kind: 'heal', v: 200, bt: 1, fd: 1 },
+  potion: { name: '회복 물약', desc: 'HP를 60 회복한다.', price: 25, kind: 'heal', v: 60, bt: 1, fd: 1 },
+  hipotion: { name: '고급 회복 물약', desc: 'HP를 200 회복한다.', price: 100, kind: 'heal', v: 200, bt: 1, fd: 1 },
   megapotion: { name: '불사조의 눈물', desc: 'HP를 500 회복한다.', price: 300, kind: 'heal', v: 500, bt: 1, fd: 1 },
   ether: { name: '마나 물약', desc: 'MP를 30 회복한다.', price: 35, kind: 'mp', v: 30, bt: 1, fd: 1 },
   hiether: { name: '고급 마나 물약', desc: 'MP를 90 회복한다.', price: 120, kind: 'mp', v: 90, bt: 1, fd: 1 },

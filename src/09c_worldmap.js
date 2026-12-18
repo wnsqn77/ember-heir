@@ -5,8 +5,8 @@ const MAP_NODE = { // [x, y] in the 608x248 chart, lv = 권장 Lv (기획팀 잠
   village: [56, 176], plains: [152, 176], forest: [248, 176], ashpath: [344, 176], mines1: [344, 232 - 8], mines2: [440, 224], lair: [536, 224],
   trial: [56, 112], snow1: [200, 96], snow2: [296, 96], citadel1: [392, 64], citadel2: [488, 64], throne: [576, 64],
 };
-const MAP_LV = { village: null, plains: [1, 4], forest: [4, 8], ashpath: [11, 13], mines1: [9, 12], mines2: [12, 15], lair: [30, 35], trial: null,
-  snow1: [15, 18], snow2: [18, 21], citadel1: [20, 22], citadel2: [22, 24], throne: [24, 25] };
+const MAP_LV = { village: null, plains: [1, 4], forest: [5, 9], ashpath: [12, 14], mines1: [10, 13], mines2: [13, 17], lair: [32, 36], trial: null,
+  snow1: [17, 20], snow2: [20, 23], citadel1: [23, 25], citadel2: [25, 27], throne: [27, 28] }; // 2026-12-18 harder (REQ-DEV-008 C-5)
 const NODE_OF = { home: 'village', temple: 'village', inn: 'village', shop: 'village' }; // 실내는 마을 노드에 묶는다
 const BOSS_AT = () => isKael() ? { mines2: ['k_ifrit'], snow2: ['k_hardun'], throne: ['k_echo'] }
   : { forest: ['treant'], mines2: ['crystal'], lair: ['dragon'], snow2: ['giant'], citadel1: ['kaelR'], citadel2: ['sirin'], throne: ['kael', 'heart'] };

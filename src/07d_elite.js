@@ -1,7 +1,7 @@
 // ---------- Field elites ----------
 // On a map visit, one ordinary monster may come back as an elite with one affix.
 // Elites have more HP, one changed trait, triple rewards and a better drop, and they do not respawn.
-const ELITE_CHANCE = 0.35;
+const ELITE_CHANCE = 0.5; // 2026-12-18 harder (was 0.35)
 const ELITE_AFF = {
   gale:  { name: '질풍', col: '#8ad0ff', hp: 2.2, spd: 1.6, desc: '빠르다' },
   iron:  { name: '강철', col: '#d4cede', hp: 3.2, def: 1.6, kb: 0.25, desc: '단단하다' },

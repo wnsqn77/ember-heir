@@ -11,6 +11,7 @@ function newKael() {
     sp: 3, skills: { icebolt: 1 }, inv: { potion: 4, ether: 2 }, eq: { wpn: 'kaelstaff', arm: 'robe1', acc: 'frostring' }, owned: {}, map: 'temple',
   });
   for (const f of KAEL_PRESET) p.flags[f] = 1;
+  p.flags.spMile = 5;
   return p;
 }
 // boss variants: the heart's shards raise the old guardians again

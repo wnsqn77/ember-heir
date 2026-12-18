@@ -52,7 +52,7 @@ function gainExp(n) {
     P.exp -= expNext(P.lv); P.lv++;
     const g = CLASSES[P.cls].growth, before = stats();
     for (const k in g) P.base[k] += g[k] * (0.85 + Math.random() * 0.3);
-    P.sp += 1;
+    P.sp += 1; if (SP_MILE.includes(P.lv) && (P.flags.spMile || 0) < P.lv) { P.sp += 2; P.flags.spMile = P.lv; }
     const after = stats();
     P.hp += after.hp - before.hp; P.mp += after.mp - before.mp;
     ups.push({ lv: P.lv, d: Object.fromEntries(['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'].map(k => [k, after[k] - before[k]])) });
@@ -70,12 +70,17 @@ function sealedWhy(id) {
   if (s.tree !== 'base' && P.path && P.path !== s.tree) return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`;
   return null;
 }
+// level gates (2026-12-18 user: "레벨을 좀 더 높아야지 스킬트리를 늘릴 수 있게"): each row opens at a level, each rank costs more levels
+const ROW_LV = { base: [1, 3, 5, 9, 13], path: [7, 10, 15, 20], K: [8, 10, 15, 20] };
+function rowLv(s) { return s.lv ?? (ROW_LV[s.tree === 'base' ? 'base' : s.tree === 'K' ? 'K' : 'path'][s.y] || 1); }
+function needLv(id, rank) { const s = SKILLS[id], st = s.max >= 5 ? 2 : s.max >= 3 ? 3 : s.max >= 2 ? 4 : 0; return rowLv(s) + st * Math.max(0, rank - 1); }
+const SP_MILE = [5, 10, 15, 20, 25, 30, 35, 40];
+function payMilestones() { let n = 0; const top = P.flags.spMile || 0; for (const m of SP_MILE) if (m > top && m <= P.lv) { n += 2; P.flags.spMile = m; } P.sp += n; return n; }
 function canLearn(id) {
   const s = SKILLS[id], r = skillRank(id);
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
   const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
-  if (s.tree !== 'base' && P.lv < PATH_LV) return { ok: false, why: `Lv ${PATH_LV} 필요` };
-  if (s.tier === 2 && P.lv < DEEP_LV) return { ok: false, why: `Lv ${DEEP_LV} 필요` };
+  const nl = needLv(id, r + 1); if (P.lv < nl) return { ok: false, why: `Lv ${nl} 필요` };
   for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };
@@ -128,6 +133,7 @@ function migrateSkills() {
   for (const id in P.locked) if (!SKILLS[id]) delete P.locked[id];
   P.keys = P.keys.map(k => k && SKILLS[k] ? k : null);
   if (back) { P.sp += back; P.flags.spRefund = back; }
+  const ms = payMilestones(); if (ms) P.flags.spMilePaid = ms; // old saves: level-milestone SP paid once
 }
 
 // hotkeys A S D F: put a newly learned active skill in the first free slot

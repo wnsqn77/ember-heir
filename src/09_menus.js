@@ -92,7 +92,7 @@ function makeStatus() {
 function makeSkillTree() {
   const tabs = () => isKael() ? ['K'] : ['base', ...TREE_ORDER];
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
-  const NX = c => 60 + c * 120, NY = r => 76 + r * 56; // 40px nodes on a 4px grid; rank/pips sit to the right so links stay clean
+  let gapY = 56; const NX = c => 60 + c * 120, NY = r => 76 + r * gapY; // 40px nodes on a 4px grid; rank/pips sit to the right so links stay clean
   // orthogonal 2px-grid link segments with ink casing so connectors never cross node labels
   const seg = (x0, y0, x1, y1, col) => {
     const lx = R2(Math.min(x0, x1)), ly = R2(Math.min(y0, y1)), lw = Math.max(4, R2(Math.abs(x1 - x0)) + 4), lh = Math.max(4, R2(Math.abs(y1 - y0)) + 4);
@@ -175,18 +175,21 @@ function makeSkillTree() {
       const t = tb[this.tab];
 
       const ns = nodes(t);
+      gapY = ns.some(id => SKILLS[id].y >= 4) ? 44 : 56; // the base tree has 5 rows: tighten so row 4 clears the detail panel
       // deep tier band: rows 2-3, labelled in the left gutter
       if (t !== 'base') {
         const open = P.lv >= DEEP_LV, y = NY(2) - 8, h = NY(3) + 48 - y;
         ctx.fillStyle = UI.panel; ctx.fillRect(16, y, W - 32, h);
         ctx.fillStyle = open ? '#bf9058' : '#342a48'; ctx.fillRect(16, y, W - 32, 2);
         ctx.fillStyle = '#342a48'; ctx.fillRect(16, y + h - 2, W - 32, 2);
-        txt('깊은', 24, y + 10, open ? UI.accent : UI.dim, 20);
-        mini(`LV ${DEEP_LV}`, 24, y + 36, open ? UI.accent : UI.dim);
       }
+      // row level gates in the left gutter
+      { const rows = [...new Set(ns.map(id => SKILLS[id].y))];
+        for (const ry of rows) { const id0 = ns.find(id => SKILLS[id].y === ry && SKILLS[id].lv == null) || ns.find(id => SKILLS[id].y === ry), n = rowLv(SKILLS[id0]);
+          mini(`LV${n}`, 18, NY(ry) + 14, P.lv >= n ? UI.accent : '#6e6284'); } }
       // path subtitle + concise controls
       if (t === 'base') {
-        txt('기본 화염술 (Lv 7부터 길 선택)', 20, 52, UI.dim, 20);
+        txt('기본 화염술 · 줄마다 열리는 레벨', 20, 52, UI.dim, 20);
       } else {
         const closed = P.path && P.path !== t;
         if (t === 'K') txt(`${TREE_TITLE.K} — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else

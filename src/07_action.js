@@ -74,7 +74,7 @@ function heroUpdate(h, dt, control) {
   if (h.regenT >= 2) {
     h.regenT = 0;
     P.mp = Math.min(s.mp, P.mp + 1 + (p.mpRegen || 0) + Math.floor(s.mp * 0.02));
-    let hr = (p.regenPct || 0) * s.hp + (World.m.safe ? s.hp * 0.05 : 0) + (h.combatT > 5 ? s.hp * 0.03 : 0);
+    let hr = (p.regenPct || 0) * s.hp + (World.m.safe ? s.hp * 0.05 : 0) + (h.combatT > 8 ? s.hp * 0.02 : 0);
     if (hr > 0 && P.hp > 0) P.hp = Math.min(s.hp, P.hp + Math.max(1, Math.round(hr)));
   }
   h.combatT += dt; if (h.combatT > 8) h.heat = Math.max(0, h.heat - dt * 3);
@@ -420,7 +420,7 @@ function dmgMon(m, o) {
   return d;
 }
 function monTakeDmg(m, d, crit, col) {
-  m.hp -= d; m.hurtT = 0.12; m.angry = 7;
+  m.hp -= d; m.hurtT = 0.12; m.angry = 7; if (!m.boss && !m.packT) packAlert(m);
   // rapid hits on one monster add into the number already showing (for up to 0.5 s) instead of stacking a tower of numbers
   const f = m.dmgF;
   if (f && !col && f.t < 1 && gameTime - f.born < 0.5) {
@@ -518,7 +518,7 @@ function monUpdate(m, dt) {
     m.deadT += dt;
     if (m.boss) return;
     if (m.dvx != null && m.deadT < 0.5) { m.x += m.dvx * dt; m.y = Math.min(m.y + m.dvy * dt, m.deadY ?? (m.deadY = m.y)); m.dvy += 1100 * dt; m.dvx *= Math.pow(0.02, dt); }
-    if (m.respawn && m.deadT > 12 && !World.arena) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { dvx: null, deadY: null, alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
+    if (m.respawn && m.deadT > 18 && !World.arena) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { dvx: null, deadY: null, alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
     return;
   }
   m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.stun = Math.max(0, m.stun - dt); m.angry = Math.max(0, m.angry - dt); m.inv = Math.max(0, m.inv - dt); m.stkT = Math.max(0, (m.stkT || 0) - dt); if (m.spawnT) m.spawnT = Math.max(0, m.spawnT - dt);
@@ -538,6 +538,7 @@ function monUpdate(m, dt) {
   };
   switch (d.ai) {
     case 'walk': {
+      if (!d.shot && walkLunge(m, dt, sees, dx, dy)) break;
       if (sees) { m.face = Math.sign(dx) || m.face; const keep = d.shot ? 140 : 0; m.vx = Math.abs(dx) > keep ? m.face * sp * 1.25 : 0; if (m.onGround && !groundAhead(m, m.face)) m.vx = 0; }
       else patrol(sp);
       break;
@@ -632,7 +633,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   if (p.lowGuard && P.hp <= s.hp * 0.3) d *= 1 - p.lowGuard;
   if (h.buffs.bless) d *= 0.6;
   d = Math.max(1, Math.round(d));
-  P.hp = Math.max(0, P.hp - d); h.inv = 1.0; h.combatT = 0;
+  P.hp = Math.max(0, P.hp - d); h.inv = 0.7; h.combatT = 0;
   h.heat = Math.min(100, h.heat + 4 * (1 + (p.heatGain || 0)));
   floatW(heroCX(), h.y - 6, d, '#d08aff', 20, 1);
   Snd.sfx('hurt'); hitStop(0.05, true); if (d >= s.hp * 0.15) shake(4); // shake only for heavy blows

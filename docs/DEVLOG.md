@@ -186,6 +186,12 @@ Source fragments needed for the rewrite are in `wip/`.
   - REQ-DEV-001..005 written for the design team (burnt tileset/bg, monster sprites, exit arches, map UI icons, density props).
 - 22nd run: world map + map info (pause menu 지도, `src/09c_worldmap.js`): visited nodes, ??? for linked unvisited ones, chests/save/monsters/boss/links read from map data, kills from the existing `P.kills` counter. Ground decor (`src/08c_decor.js`): hashed per-tile pixel decor by theme (flowers, ferns, mushrooms, rocks, crystals, bones, ice shards, embers), ink outline, palette only. Fixes from the planner's review: a `killMon` wrapper that would have reset `P.kills` (wolf quest) was removed before release; the locked door plate is clamped on screen; the map screen masks the menu behind it. `tools/scenario_worldmap.js`.
 
+- 23rd run: fine-pixel monsters (25 enemies to `*_f` sheets, scale 1, same hitboxes), new 30-frame hero sheets (Rian + Kael file per look).
+- 24th run: user directive "맵 단층·난이도 쉬움·스킬트리 단조/레벨 조건·기본 스킬 + 텔레포트" → REQ-DEV-008.
+  - Planner spec A-D, applied in `src/06_player.js` (ROW_LV/needLv, milestone SP), `src/07h_newskills.js` (9 skills, double jump wraps heroUpdate, kindling wraps killMon), `src/07i_difficulty.js` (MAP_DIFF wraps spawnMon, walkLunge, packAlert, potion cooldown), `src/10c_layers.js` (deepen(): rows added at the bottom only, so old coordinates hold; camera keeps old framing on the surface).
+  - Why bottom-only: doors, saves, story triggers, the forest row-13 ashpath marker and old save positions all stay valid.
+  - Tests: `tools/scenario_newskills.js`, `tools/scenario_layers.js` (each map's tunnel + high route).
+
 ## 지난 개선 패스 요약 (원본 로그 4개를 합침)
 
 ### 그래픽 개선 (구 IMPROVEMENT_LOG.md)
