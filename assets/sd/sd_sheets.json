@@ -1,0 +1,64 @@
+{
+ "cell": [
+  64,
+  48
+ ],
+ "foot_y": 45,
+ "body_x": 28,
+ "facing": "right",
+ "anims": {
+  "idle": {
+   "frames": 4,
+   "fps": 6
+  },
+  "run": {
+   "frames": 6,
+   "fps": 12
+  },
+  "jump": {
+   "frames": 3,
+   "fps": 8
+  },
+  "attack": {
+   "frames": 4,
+   "fps": 14
+  },
+  "cast": {
+   "frames": 4,
+   "fps": 10
+  }
+ },
+ "rows": [
+  "idle",
+  "run",
+  "jump",
+  "attack",
+  "cast"
+ ],
+ "colours": [
+  "#0d0a14",
+  "#1e1830",
+  "#1e3458",
+  "#2a1a18",
+  "#2e5284",
+  "#342a48",
+  "#4a2e22",
+  "#4a7eb6",
+  "#4e4264",
+  "#5a1424",
+  "#6e4630",
+  "#82b6e2",
+  "#8e2230",
+  "#94663e",
+  "#9a90aa",
+  "#bf9058",
+  "#c4e8ff",
+  "#c63a34",
+  "#d4cede",
+  "#e6c48e",
+  "#ef6a3a",
+  "#ffa630",
+  "#ffe070",
+  "#fffaf0"
+ ]
+}
