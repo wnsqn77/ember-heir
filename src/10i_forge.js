@@ -13,7 +13,7 @@ function forgeCost(id, n) { const c = FORGE_COST[n], base = EQUIP[id].price || 8
     for (const sl of ['wpn', 'arm']) {
       const id = P.eq[sl], n = id && forgeLv(id); if (!n) continue;
       const e = EQUIP[id];
-      for (const k of FORGE_KEYS) if (e[k]) s[k] += Math.max(1, Math.floor(e[k] * 0.08 * n));
+      for (const k of FORGE_KEYS) if (e[k]) s[k] += Math.max(n, Math.floor(e[k] * 0.08 * n));
       if (n >= 3) s.crit += 0.03;
     }
     return s;
@@ -41,5 +41,7 @@ async function forgeTalk() {
     clampHP(); if (typeof autoSave === 'function') autoSave();
   }
 }
-placeObj('village', 71, 10, 'f', NPC('bern', 'miner', '베른', () => forgeTalk(), { face: -1 }).e);
+placeObj('village', 70, 10, 'f', NPC('bern', 'smith', '베른', () => forgeTalk(), { face: -1 }).e);
 MAPS.village.props.push(['brazier', 72, 10]);
+NPC_LOOK.smith = { k: 'npc_hatman', mode: 'hue330' }; // not Tom's colours: Bern stands two tiles from him
+if (typeof LOOKS !== 'undefined' && !LOOKS.smith && LOOKS.miner) LOOKS.smith = LOOKS.miner;
