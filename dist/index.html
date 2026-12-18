@@ -50,7 +50,7 @@ canvas{display:block;width:100%;aspect-ratio:4/3;margin:0 auto;image-rendering:p
   <div class="btns">
     <button data-k="s1" aria-label="스킬 1">1</button><button data-k="s2" aria-label="스킬 2">2</button><button data-k="s3" aria-label="스킬 3">3</button><button data-k="s4" aria-label="스킬 4">4</button>
     <button class="big" data-k="jump cancel" aria-label="점프 · 취소">점프<br>B</button><button class="big" data-k="atk ok" aria-label="공격 · 결정">공격<br>A</button>
-    <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="ws" aria-label="무기 기술">무기</button>
+    <button class="sm" data-k="hp" aria-label="회복 물약">HP</button><button class="sm" data-k="mpot" aria-label="마나 물약">MP</button><button class="sm" data-k="menu" aria-label="메뉴">메뉴</button><button class="sm" data-k="ws" aria-label="무기 기술">무기</button><button class="sm" data-k="roll" aria-label="구르기">구르기</button>
   </div>
 </div>
 <p class="help k"><kbd>←→</kbd> 이동 · <kbd>↑</kbd> 대화·문·조사 · <kbd>↓</kbd>+점프 발판 내려가기 · <kbd>Z</kbd> 공격·결정 · <kbd>X</kbd>/<kbd>Space</kbd> 점프 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 스킬 · <kbd>E</kbd> 무기 기술 · <kbd>Q</kbd>/<kbd>W</kbd> 물약 · <kbd>C</kbd> 메뉴·스킬 트리</p>
@@ -116,14 +116,14 @@ function tint(c, col, a) { const o = mk(c.width, c.height), g = o.getContext('2d
 const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1 };
 const KEYMAP = { ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'],
   KeyZ: ['atk', 'ok'], KeyX: ['jump', 'cancel'], Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Escape: ['cancel', 'menu'], Backspace: ['cancel'],
-  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'] };
+  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'], ShiftLeft: ['roll'], ShiftRight: ['roll'], KeyV: ['roll'] };
 function pressKey(a) { for (const k of [].concat(a)) { if (!Input.held[k]) Input.q[k] = true; Input.held[k] = true; } Input.any = true; Snd.unlock(); }
 function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
 addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
 addEventListener('keyup', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); releaseKey(a); } });
 addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; });
 // Gamepad (standard mapping): polled once a frame, edges turned into the same actions as the keyboard
-const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
+const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 10: ['roll'], 11: ['roll'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
 const padPrev = {};
 function padPoll() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;
@@ -1557,7 +1557,7 @@ function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
   if (h.poseT > 0 && h.pose === 'ult') return 19;
   if (h.climb) return 16 + (Math.floor((h.anim || 0) * 6) % 2);
-  if (h.dash) return 18;
+  if (h.dash || h.roll) return 18;
   if (h.castT > 0) { if (h.castAt != null && (h.anim || 0) - h.castAt < 0.05) return 25; return h.castT > 0.2 ? 12 : h.castT > 0.1 ? 13 : 14; }
   if (h.hurtT > 0 || h.inv > 0.75) return h.inv > 0.88 || h.hurtT > 0.1 ? 15 : 26;
   if (!h.onGround) { if (h.launchT > 0) return 20; if (h.vy < -260) return 10; if (h.vy < 140) return 21; return Math.floor((h.anim || 0) * 8) % 2 ? 22 : 11; }
@@ -2210,6 +2210,22 @@ function floorY(x, y) { const tx = Math.floor(x / TS); for (let ty = Math.max(0,
 function floatW(x, y, text, col, size = 20, big) { const f = { x, y, text: String(text), col, size, t: 0, w: 1, big }; floats.push(f); if (floats.length > 48) floats.shift(); return f; }
 
 // ---------- Hero ----------
+// ---------- 불씨 구르기 (dodge roll) ----------
+// Shift / V (pad: stick click, touch: 구르기). ~3 tiles, invulnerable for the first 0.22 s, 0.7 s between rolls, once per air time.
+// A hit that lands inside the invulnerable window is a perfect dodge: brief slow-mo and 「잔불」 — the next basic attack within 3 s hits ×1.5 and pierces.
+const ROLL = { dur: 0.28, sp: 470, inv: 0.22, cd: 0.42 };
+function startRoll(h, ax) {
+  h.roll = { t: 0, dir: ax || h.face, perfect: false }; h.face = h.roll.dir; h.vx = h.roll.dir * ROLL.sp; h.castT = 0;
+  if (!h.onGround) { h.airRolled = true; h.vy = Math.min(h.vy, 0) * 0.3; }
+  h.sqx = 1.18; h.sqy = 0.84; Snd.sfx('dash'); h.combatT = Math.min(h.combatT, 5);
+  for (const dir of [-1, 1]) emit(heroCX() - h.roll.dir * 6, h.y + h.h - 2, 3, { cols: ['#d4cede', '#9a90aa'], ang: dir < 0 ? Math.PI : 0, spread: 0.3, smin: 30, smax: 90, grav: -20, size: 4, lmax: 0.3, layer: 1 });
+}
+function perfectDodge(h) {
+  const R = h.roll; if (!R || R.perfect) return; R.perfect = true;
+  h.buffs.ember = { t: 3 }; slowMo(0.14, 0.35, 1); Snd.sfx('crit');
+  floatW(heroCX(), h.y - 20, '잔불!', '#ffa630', 20, 1);
+  emit(heroCX(), h.y + 32, 14, { cols: ['#fffaf0', '#ffa630', '#ef6a3a'], smin: 60, smax: 200, size: 4, lmax: 0.35, grav: 0, layer: 1 });
+}
 function makeHero(x, y) { return { x, y, w: 22, h: 64, vx: 0, vy: 0, face: 1, onGround: false, climb: false, inv: 0, cd: {}, castT: 0, kb: 0, drop: 0, coyote: 0, jumpBuf: 0, anim: 0, buffs: {}, st: {}, regenT: 0, safe: [x, y], heat: 0, combatT: 9, dash: null, auto: null, dead: false, featherT: 0, atkLock: true, poseT: 0 }; }
 const heroCX = () => World.hero.x + World.hero.w / 2;
 function heroUpdate(h, dt, control) {
@@ -2238,6 +2254,16 @@ function heroUpdate(h, dt, control) {
   if (h.dash) {
     const D = h.dash; D.t += dt; D.gt = (D.gt || 0) - dt; if (D.gt <= 0) { D.gt = 0.035; heroGhost('#ffe070', 0.22); } h.vx = D.dir * D.sp; h.vy = 0; h.inv = Math.max(h.inv, 0.15);
     physStep(h, dt); if (D.t >= D.dur || h.hitWall) { h.dash = null; h.vx *= 0.3; }
+    return;
+  }
+  h.rollCd = Math.max(0, (h.rollCd || 0) - dt); if (h.onGround) h.airRolled = false;
+  if (control && pr('roll') && !h.roll && !h.climb && !h.kb && !h.auto && h.rollCd <= 0 && !(h.airRolled && !h.onGround)) startRoll(h, ax);
+  if (h.roll) {
+    const R = h.roll; R.t += dt; R.gt = (R.gt || 0) - dt; if (R.gt <= 0) { R.gt = 0.05; heroGhost(R.perfect ? '#ffa630' : '#9a90aa', 0.18); }
+    h.vx = R.dir * ROLL.sp * (1 - 0.55 * R.t / ROLL.dur);
+    h.vy = Math.min(MAXFALL, h.vy + GRAV * dt * (h.onGround ? 1 : 0.6));
+    physStep(h, dt);
+    if (R.t >= ROLL.dur || h.hitWall) { h.roll = null; h.rollCd = ROLL.cd; h.vx *= 0.35; }
     return;
   }
   // ladders
@@ -2301,7 +2327,7 @@ function heroHazards(h) {
 function hstat(k) { const s = stats(), b = World.hero.buffs; let v = s[k]; if (k === 'mag' && b.mag) v *= 1 + b.mag.v; if (k === 'atk' && b.atk) v *= 1 + b.atk.v; if (b.bless && (k === 'mag' || k === 'atk')) v *= 1.5; return v; }
 const isBlade = () => CLASSES[P.cls].branch === 'C';
 function tryCast(id) {
-  const h = World.hero; if (!id || h.dead || h.dash || h.climb) return;
+  const h = World.hero; if (!id || h.dead || h.dash || h.climb || h.roll) return;
   const sk = SKILLS[id], r = skillRank(id); if (!sk || !r) return;
   if (h.cd[id] > 0) { if (!sk.basic) SLOT.busy[id] = gameTime; return; } // UI: shake the slot
   if (sk.basic) { if (h.castT > 0.08) return; }
@@ -2313,7 +2339,12 @@ function tryCast(id) {
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   skillPrep(id); // visual: gather → release ring (no delay added)
+  const n0 = World.hits.length;
   sk.cast(r);
+  if (sk.basic && h.buffs.ember) { // 잔불: this basic attack hits harder and pierces
+    for (let i = n0; i < World.hits.length; i++) { const o = World.hits[i]; o.pw = (o.pw || 1) * 1.5; o.pierce = Math.max(o.pierce || 0, 99); o.ember = 1; }
+    delete h.buffs.ember; emit(heroCX() + h.face * 18, h.y + 30, 10, { cols: ['#fffaf0', '#ffa630'], ang: h.face > 0 ? 0 : Math.PI, spread: 0.5, smin: 80, smax: 220, size: 4, lmax: 0.25, grav: 0, layer: 1 });
+  }
 }
 function quickPotion(kind) {
   const s = stats(), order = kind === 'hp' ? ['potion', 'hipotion', 'megapotion', 'elixir'] : ['ether', 'hiether', 'elixir'];
@@ -2751,7 +2782,9 @@ function shatter(o) {
   emit(o.x + o.w / 2, o.y + o.h / 2, 10, { cols, smin: 30, smax: 140, size: 4, lmax: 0.4, grav: 200, layer: 1 });
 }
 function hurtHero(atk, kind = 'phys', src, o = {}) {
-  const h = World.hero; if (h.inv > 0 || h.dead || h.dash || World.busy || P.hp <= 0) return;
+  const h = World.hero; if (h.dead || World.busy || P.hp <= 0) return;
+  if (h.roll && h.roll.t < ROLL.inv) { if (!o.pct) perfectDodge(h); return; }
+  if (h.inv > 0 || h.dash) return;
   const s = stats(), p = s.p;
   let d;
   if (o.pct) d = s.hp * o.pct;
@@ -3116,7 +3149,7 @@ function drawHUD() {
   ctx.fillStyle = '#bf9058'; ctx.fillRect(gx, Y + 32, R2(gw * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
   // status & buff icons in quiet framed chips below the housing
   let bx = X;
-  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'] };
+  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'], ember: ['up', '#ffa630'] };
   const drawChip = (ic, col) => {
     ctx.fillStyle = UI.ink; ctx.fillRect(bx, Y + 44, 16, 16);
     ctx.fillStyle = UI.panel; ctx.fillRect(bx + 2, Y + 46, 12, 12);
@@ -3430,6 +3463,7 @@ function skillPrep(id) {
 const HITDRAW = {
   bolt(o, x, y, k) { // firebolt: a dart with a 3-dot trail
     const c = fxCols('firebolt'), d = Math.sign(o.vx) || 1, ang = Math.atan2(o.vy || 0, o.vx || d);
+    if (o.ember) { for (let i = 1; i <= 5; i++) pxRect(x - Math.cos(ang) * (i * 9 + 6) - 2, y - Math.sin(ang) * (i * 9 + 6) - 2 + ((i + Math.floor(o.t * 30)) % 2) * 2, 4, 4, i < 3 ? '#fffaf0' : '#ffa630'); pxPoly([[x + d * 14, y], [x, y - 9], [x - d * 10, y], [x, y + 9]], '#ffa630'); } // 잔불: longer, wider dart
     for (let i = 3; i >= 1; i--) pxRect(x - Math.cos(ang) * i * 8 - 2, y - Math.sin(ang) * i * 8 - 2, 6 - i, 6 - i, c[Math.min(3, i)]);
     pxPoly([[x + d * 10, y], [x, y - 6], [x - d * 8, y], [x, y + 6]], c[2]); pxPoly([[x + d * 8, y], [x, y - 4], [x - d * 4, y], [x, y + 4]], c[1]); pxRect(x + d * 2 - 2, y - 2, 4, 4, c[0]);
   },
@@ -4734,7 +4768,7 @@ function makeQuests() {
   };
 }
 function makeSettings() {
-  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
+  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Shift · V', '구르기'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
   return {
     i: 0,
     update() {
@@ -4756,7 +4790,7 @@ function makeSettings() {
       ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 220 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
       win(264, 68, W - 280, 396);
       txt('조작', 280, 80, UI.dim, 20);
-      KEYS.forEach(([k, v], i) => { const y = 114 + i * 36; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
+      KEYS.forEach(([k, v], i) => { const y = 112 + i * 34; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
     }
   };
 }
@@ -5451,7 +5485,7 @@ async function introScene() {
     await say('엘다', '사원에 가서 성화 앞에 서거라. 성화가 너를 인정하면, 네 안의 작은 불씨도 진짜 불꽃이 될 게다.');
     await say('엘다', '가는 길에 이것도 챙겨 가렴. 만일을 위해서다.');
     await give('potion', 2);
-    await say('', '【조작】 ←→ 이동 · X/Space 점프 · Z 공격 · ↑ 대화·문 · A S D F 스킬 · Q/W 물약 · C/Esc 메뉴');
+    await say('', '【조작】 ←→ 이동 · X/Space 점프 · Z 공격 · ↑ 대화·문 · Shift 구르기 · A S D F 스킬 · Q/W 물약 · C/Esc 메뉴');
     P.flags.intro = 1;
   });
 }

@@ -42,6 +42,22 @@ function floorY(x, y) { const tx = Math.floor(x / TS); for (let ty = Math.max(0,
 function floatW(x, y, text, col, size = 20, big) { const f = { x, y, text: String(text), col, size, t: 0, w: 1, big }; floats.push(f); if (floats.length > 48) floats.shift(); return f; }
 
 // ---------- Hero ----------
+// ---------- 불씨 구르기 (dodge roll) ----------
+// Shift / V (pad: stick click, touch: 구르기). ~3 tiles, invulnerable for the first 0.22 s, 0.7 s between rolls, once per air time.
+// A hit that lands inside the invulnerable window is a perfect dodge: brief slow-mo and 「잔불」 — the next basic attack within 3 s hits ×1.5 and pierces.
+const ROLL = { dur: 0.28, sp: 470, inv: 0.22, cd: 0.42 };
+function startRoll(h, ax) {
+  h.roll = { t: 0, dir: ax || h.face, perfect: false }; h.face = h.roll.dir; h.vx = h.roll.dir * ROLL.sp; h.castT = 0;
+  if (!h.onGround) { h.airRolled = true; h.vy = Math.min(h.vy, 0) * 0.3; }
+  h.sqx = 1.18; h.sqy = 0.84; Snd.sfx('dash'); h.combatT = Math.min(h.combatT, 5);
+  for (const dir of [-1, 1]) emit(heroCX() - h.roll.dir * 6, h.y + h.h - 2, 3, { cols: ['#d4cede', '#9a90aa'], ang: dir < 0 ? Math.PI : 0, spread: 0.3, smin: 30, smax: 90, grav: -20, size: 4, lmax: 0.3, layer: 1 });
+}
+function perfectDodge(h) {
+  const R = h.roll; if (!R || R.perfect) return; R.perfect = true;
+  h.buffs.ember = { t: 3 }; slowMo(0.14, 0.35, 1); Snd.sfx('crit');
+  floatW(heroCX(), h.y - 20, '잔불!', '#ffa630', 20, 1);
+  emit(heroCX(), h.y + 32, 14, { cols: ['#fffaf0', '#ffa630', '#ef6a3a'], smin: 60, smax: 200, size: 4, lmax: 0.35, grav: 0, layer: 1 });
+}
 function makeHero(x, y) { return { x, y, w: 22, h: 64, vx: 0, vy: 0, face: 1, onGround: false, climb: false, inv: 0, cd: {}, castT: 0, kb: 0, drop: 0, coyote: 0, jumpBuf: 0, anim: 0, buffs: {}, st: {}, regenT: 0, safe: [x, y], heat: 0, combatT: 9, dash: null, auto: null, dead: false, featherT: 0, atkLock: true, poseT: 0 }; }
 const heroCX = () => World.hero.x + World.hero.w / 2;
 function heroUpdate(h, dt, control) {
@@ -70,6 +86,16 @@ function heroUpdate(h, dt, control) {
   if (h.dash) {
     const D = h.dash; D.t += dt; D.gt = (D.gt || 0) - dt; if (D.gt <= 0) { D.gt = 0.035; heroGhost('#ffe070', 0.22); } h.vx = D.dir * D.sp; h.vy = 0; h.inv = Math.max(h.inv, 0.15);
     physStep(h, dt); if (D.t >= D.dur || h.hitWall) { h.dash = null; h.vx *= 0.3; }
+    return;
+  }
+  h.rollCd = Math.max(0, (h.rollCd || 0) - dt); if (h.onGround) h.airRolled = false;
+  if (control && pr('roll') && !h.roll && !h.climb && !h.kb && !h.auto && h.rollCd <= 0 && !(h.airRolled && !h.onGround)) startRoll(h, ax);
+  if (h.roll) {
+    const R = h.roll; R.t += dt; R.gt = (R.gt || 0) - dt; if (R.gt <= 0) { R.gt = 0.05; heroGhost(R.perfect ? '#ffa630' : '#9a90aa', 0.18); }
+    h.vx = R.dir * ROLL.sp * (1 - 0.55 * R.t / ROLL.dur);
+    h.vy = Math.min(MAXFALL, h.vy + GRAV * dt * (h.onGround ? 1 : 0.6));
+    physStep(h, dt);
+    if (R.t >= ROLL.dur || h.hitWall) { h.roll = null; h.rollCd = ROLL.cd; h.vx *= 0.35; }
     return;
   }
   // ladders
@@ -133,7 +159,7 @@ function heroHazards(h) {
 function hstat(k) { const s = stats(), b = World.hero.buffs; let v = s[k]; if (k === 'mag' && b.mag) v *= 1 + b.mag.v; if (k === 'atk' && b.atk) v *= 1 + b.atk.v; if (b.bless && (k === 'mag' || k === 'atk')) v *= 1.5; return v; }
 const isBlade = () => CLASSES[P.cls].branch === 'C';
 function tryCast(id) {
-  const h = World.hero; if (!id || h.dead || h.dash || h.climb) return;
+  const h = World.hero; if (!id || h.dead || h.dash || h.climb || h.roll) return;
   const sk = SKILLS[id], r = skillRank(id); if (!sk || !r) return;
   if (h.cd[id] > 0) { if (!sk.basic) SLOT.busy[id] = gameTime; return; } // UI: shake the slot
   if (sk.basic) { if (h.castT > 0.08) return; }
@@ -145,7 +171,12 @@ function tryCast(id) {
   h.castT = sk.basic ? 0.2 : 0.32; h.castAt = sk.basic ? -9 : h.anim; h.poseT = 0.22; h.combatT = 0;
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   skillPrep(id); // visual: gather → release ring (no delay added)
+  const n0 = World.hits.length;
   sk.cast(r);
+  if (sk.basic && h.buffs.ember) { // 잔불: this basic attack hits harder and pierces
+    for (let i = n0; i < World.hits.length; i++) { const o = World.hits[i]; o.pw = (o.pw || 1) * 1.5; o.pierce = Math.max(o.pierce || 0, 99); o.ember = 1; }
+    delete h.buffs.ember; emit(heroCX() + h.face * 18, h.y + 30, 10, { cols: ['#fffaf0', '#ffa630'], ang: h.face > 0 ? 0 : Math.PI, spread: 0.5, smin: 80, smax: 220, size: 4, lmax: 0.25, grav: 0, layer: 1 });
+  }
 }
 function quickPotion(kind) {
   const s = stats(), order = kind === 'hp' ? ['potion', 'hipotion', 'megapotion', 'elixir'] : ['ether', 'hiether', 'elixir'];
@@ -583,7 +614,9 @@ function shatter(o) {
   emit(o.x + o.w / 2, o.y + o.h / 2, 10, { cols, smin: 30, smax: 140, size: 4, lmax: 0.4, grav: 200, layer: 1 });
 }
 function hurtHero(atk, kind = 'phys', src, o = {}) {
-  const h = World.hero; if (h.inv > 0 || h.dead || h.dash || World.busy || P.hp <= 0) return;
+  const h = World.hero; if (h.dead || World.busy || P.hp <= 0) return;
+  if (h.roll && h.roll.t < ROLL.inv) { if (!o.pct) perfectDodge(h); return; }
+  if (h.inv > 0 || h.dash) return;
   const s = stats(), p = s.p;
   let d;
   if (o.pct) d = s.hp * o.pct;
@@ -948,7 +981,7 @@ function drawHUD() {
   ctx.fillStyle = '#bf9058'; ctx.fillRect(gx, Y + 32, R2(gw * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
   // status & buff icons in quiet framed chips below the housing
   let bx = X;
-  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'] };
+  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'], rush: ['star', '#ef6a3a'], ember: ['up', '#ffa630'] };
   const drawChip = (ic, col) => {
     ctx.fillStyle = UI.ink; ctx.fillRect(bx, Y + 44, 16, 16);
     ctx.fillStyle = UI.panel; ctx.fillRect(bx + 2, Y + 46, 12, 12);

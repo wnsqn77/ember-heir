@@ -509,7 +509,7 @@ function makeQuests() {
   };
 }
 function makeSettings() {
-  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
+  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Shift · V', '구르기'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
   return {
     i: 0,
     update() {
@@ -531,7 +531,7 @@ function makeSettings() {
       ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 220 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
       win(264, 68, W - 280, 396);
       txt('조작', 280, 80, UI.dim, 20);
-      KEYS.forEach(([k, v], i) => { const y = 114 + i * 36; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
+      KEYS.forEach(([k, v], i) => { const y = 112 + i * 34; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
     }
   };
 }

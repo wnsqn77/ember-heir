@@ -54,14 +54,14 @@ function tint(c, col, a) { const o = mk(c.width, c.height), g = o.getContext('2d
 const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1 };
 const KEYMAP = { ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'],
   KeyZ: ['atk', 'ok'], KeyX: ['jump', 'cancel'], Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Escape: ['cancel', 'menu'], Backspace: ['cancel'],
-  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'] };
+  KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'], ShiftLeft: ['roll'], ShiftRight: ['roll'], KeyV: ['roll'] };
 function pressKey(a) { for (const k of [].concat(a)) { if (!Input.held[k]) Input.q[k] = true; Input.held[k] = true; } Input.any = true; Snd.unlock(); }
 function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
 addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
 addEventListener('keyup', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); releaseKey(a); } });
 addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; });
 // Gamepad (standard mapping): polled once a frame, edges turned into the same actions as the keyboard
-const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
+const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 10: ['roll'], 11: ['roll'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
 const padPrev = {};
 function padPoll() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;

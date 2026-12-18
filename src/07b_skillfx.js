@@ -189,6 +189,7 @@ function skillPrep(id) {
 const HITDRAW = {
   bolt(o, x, y, k) { // firebolt: a dart with a 3-dot trail
     const c = fxCols('firebolt'), d = Math.sign(o.vx) || 1, ang = Math.atan2(o.vy || 0, o.vx || d);
+    if (o.ember) { for (let i = 1; i <= 5; i++) pxRect(x - Math.cos(ang) * (i * 9 + 6) - 2, y - Math.sin(ang) * (i * 9 + 6) - 2 + ((i + Math.floor(o.t * 30)) % 2) * 2, 4, 4, i < 3 ? '#fffaf0' : '#ffa630'); pxPoly([[x + d * 14, y], [x, y - 9], [x - d * 10, y], [x, y + 9]], '#ffa630'); } // 잔불: longer, wider dart
     for (let i = 3; i >= 1; i--) pxRect(x - Math.cos(ang) * i * 8 - 2, y - Math.sin(ang) * i * 8 - 2, 6 - i, 6 - i, c[Math.min(3, i)]);
     pxPoly([[x + d * 10, y], [x, y - 6], [x - d * 8, y], [x, y + 6]], c[2]); pxPoly([[x + d * 8, y], [x, y - 4], [x - d * 4, y], [x, y + 4]], c[1]); pxRect(x + d * 2 - 2, y - 2, 4, 4, c[0]);
   },
