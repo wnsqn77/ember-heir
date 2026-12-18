@@ -1,5 +1,5 @@
 // ---------- 카엘: rival mid-boss → companion ----------
-// Story beats (STORY_KAEL.md):
+// Story beats (docs/STORY.md):
 //   1. 서리 봉우리 (snow2), right after 하르둔: Kael comes for the three embers — rival fight #1 (kaelR). He loses, the heart drags him away.
 //   2. 얼음 성채 입구 (citadel1, first entry): Kael waits, half frozen. Elda finally says the words she held back. Kael joins (P.flags.kaelAlly).
 //   3. From then until the heart falls, Kael walks with Rian in the citadel: ice lances, a frost ward when Rian is in danger.

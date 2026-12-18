@@ -993,7 +993,7 @@ function drawHUD() {
   for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawChip(ic, col); else bx += 18; }
   if (h.st.slow) drawChip('flake', '#82b6e2');
   if (h.st.poison) drawChip('drop', '#8cae52');
-  // skills + potions, bottom-right: [E] | A S D F | Q W  (SKILL_UI_LOG.md §1)
+  // skills + potions, bottom-right: [E] | A S D F | Q W  (docs/UI_GUIDE.md)
   const sz = SLOT_SZ, by = H - sz - 12, gap = 4, grp = 12;
   const xQ = W - 12 - 2 * sz - gap, x0 = xQ - grp - (4 * sz + 3 * gap);
   let hover = null;
@@ -1021,7 +1021,7 @@ function drawUltBanner() {
   for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? u.col : UI.panel; ctx.fillRect(R2((t * 900 + i * 120) % (W + 80) - 80), yy + 8 + (i % 3) * 12, 40, 2); } // speed lines
   txt(u.name, tx, yy + 6, t < 0.1 ? UI.text : UI.accent, 36, 'center', true, true);
 }
-// ---------- skill slots (SKILL_UI_LOG.md §1): bevel frame, dark well, corner key, sweep, 0.1-0.2 s feedback ----------
+// ---------- skill slots (docs/UI_GUIDE.md): bevel frame, dark well, corner key, sweep, 0.1-0.2 s feedback ----------
 const SLOT_SZ = 38;
 const SLOT = { prev: {}, ready: {}, deny: {}, busy: {}, press: {} };
 // 17x17 sweep cells (2px each) over the 34px icon: angle from 12 o'clock, clockwise, 0..1

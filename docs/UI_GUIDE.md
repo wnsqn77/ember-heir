@@ -1,27 +1,45 @@
-# 스킬 UI/UX 다시 만들기 로그
+# UI 가이드 — ui-ux 담당의 기준서
 
-## 요약
+화면을 고치기 전에 읽는다. 규칙을 바꾸려면 이유를 docs/DEVLOG.md에 적는다.
 
-**바뀐 것**
-- 아이콘: 직접 그린 10x10 도트 아이콘을 버렸다. 대신 CC0 팩 하나(7Soul1의 496 pixel art icons)에서 스킬 39개와 물약 2개 아이콘을 골라 게임의 2배 격자(17 아트 px → 34px)로 줄이고 외곽선을 UI 잉크색으로 맞췄다. 스킬바, 툴팁, 스킬 트리, 배울 때 확인 창, 장비 창의 무기 기술 줄, 일시정지 메뉴 모두 같은 아이콘을 쓴다.
-- 슬롯: 38px, 위·왼쪽은 밝은 1 아트 px, 아래·오른쪽은 어두운 1 아트 px, 안쪽은 어두운 단색, 왼쪽 위에 작은 단축키 탭. 배치는 오른쪽 아래 `E | A S D F | Q W`(간격 4px, 묶음 사이 12px). 물약 칸도 같은 틀을 쓴다.
-- 상태: 쿨타임은 잉크 덮개가 12시부터 시계방향으로 걷히고, 숫자는 3초 이하일 때만(잉크 외곽선 20px) 나온다. 자원 부족은 아이콘을 어둡게 하고 오른쪽 아래에 빨간 점을 찍는다. 누르면 90%로 작아졌다 돌아온다(0.12초). 준비되면 테두리가 한 번 번쩍인다(0.15초). 쿨타임 중이거나 자원이 모자랄 때 누르면 좌우로 흔들린다(0.18초).
-- 없앤 것: 빨간 칠 덮개, 모서리 별 반짝임, 궁극기 깜빡임, 상시 MP 숫자 태그, 0.5초 재시도 잠금이 쿨타임처럼 보이던 표시.
-- 스킬 수치와 게임 로직은 바꾸지 않았다. 바꾼 것은 표시용 기록(`SLOT.press`, `SLOT.busy`)뿐이다.
+## UI 규칙 (지금까지 확정된 것, 바꾸려면 로그에 이유를 적을 것)
+- **팔레트**: 32색(`src/02b_assets.js`의 `PALETTE`). 화면에 그리는 색은 이 안에서만 고릅니다.
+- **UI 5색**(`src/01_engine.js`의 `UI`): ink `#0d0a14`, panel `#1e1830`, frame `#9a90aa`(보조 글자 `UI.dim`도 같은 색), text `#fffaf0`, accent `#ffa630`.
+- **글꼴**: Galmuri 도트 글꼴, **20 / 24 / 36 / 48px만** 씁니다(다른 크기는 픽셀이 뭉개짐). 숫자와 키 표시는 3x5 미니 글꼴 `mini()`(2배).
+- **금지**: 그라데이션, 발광(blur·shadowBlur), 둥근 모서리, 이모지, 브라우저 기본 글꼴, 부드러운 알파 페이드. 투명도는 `qa()`처럼 계단식으로 씁니다.
+- **창**: 9-slice 틀 `nine(variant, x, y, w, h)` / `win(x, y, w, h, {border:'sel'|'dim'})`. 선택된 줄은 `selRow()`.
+- **스킬 슬롯**: 아래 「스킬 슬롯」 표를 따릅니다. 38px, 베벨 테두리, 쿨타임은 시계방향 덮개 + 3초 이하 숫자, 애니메이션 0.1~0.2초.
+- **애니메이션**: 짧게(0.1~0.2초). 크기 변화보다 위치·색 변화를 우선합니다(픽셀 격자 유지).
+- **에셋**: CC0이거나 상업적 이용이 가능한 것만 씁니다. 로그인·결제가 필요한 곳은 건너뛰고, 출처와 라이선스를 `CREDITS.md`에 적습니다.
 
-**최종 점수**(3회차, 10점 만점): 스타일 통일 8 · 아이콘 구분 8 · 화면 조화 8 · 쿨타임·사용 가능 여부 9 · 촌스러움 없음 9
+## 자주 쓰는 함수
+| 함수 | 위치 | 용도 |
+|---|---|---|
+| `txt(s, x, y, col, size, align, shadow, bold)` | 01_engine | 글자(크기는 20/24/36/48로 맞춰짐) |
+| `txtW(s, size)`, `wrap(str, maxW, size)` | 01_engine | 글자 폭, 줄바꿈 |
+| `mini(s, x, y, col, {align})` | 01_engine | 3x5 도트 숫자·영문 |
+| `nine`, `win`, `bar` | 01_engine | 창 틀, 막대 |
+| `drawPixIcon(name, cols, x, y)` | 01_engine | 8x8 도트 아이콘 |
+| `drawSkillIcon(id, x, y, alpha)` | 04b_icons | 스킬 아이콘(34px) |
+| `selRow`, `drawItemGlyph`, `drawEqIcon`, `drawEqDetail` | 09_menus | 메뉴 줄, 아이템·장비 아이콘 |
+| `gauge`, `drawSkillSlot`, `drawPotionSlot`, `drawSkillTip` | 07_action(HUD) | HUD 게이지, 슬롯, 툴팁 |
+| `pxRect`, `pxLine`, `pxDisc`, `pxRing`, `pxStar` | 07b_skillfx | 2px 격자 도형(읽기 전용으로 쓰세요) |
 
-**실패하거나 건너뛴 것**
-- Kenney(kenney.nl)는 이 환경의 네트워크 허용 목록에 없어서 열지 않았다(로그인·결제를 우회한 것이 아니라 접속 자체가 막힘). GitHub에서는 한 팩으로 39개를 채울 픽셀 스킬 아이콘 팩을 찾지 못했다.
-- 원본 34px를 17px로 줄이면서 몇몇 아이콘(화염구 혜성, 화산탄 봉우리, 열기 폭주 인물)은 디테일이 줄었다. 원본 크기(1배)로 그리면 더 섬세하지만, 게임 전체의 2배 픽셀 규칙과 어긋나서 택하지 않았다.
-- 90% 누름 효과는 0.12초 동안 픽셀이 고르지 않게 보인다(정수 배율이 아님). 요구대로 넣었고 짧아서 남겨 두었다.
+## 테스트 (고친 뒤 반드시)
+Playwright와 Chromium이 필요합니다(`require('playwright')`). 먼저 `cd dist && python3 -m http.server 8123`으로 서버를 띄운 상태에서 실행합니다.
+```bash
+node tools/capture_ui.js screenshots/ui/now         # 타이틀·HUD·대화창·메뉴 전부 스크린샷
+node tools/play.js /tmp/out tools/scenario_skillui2.js  # 스킬바 상태별 + 스킬 트리 + 일시정지 툴팁
+node tools/play.js /tmp/out tools/scenario_skillui.js
+node tools/play.js /tmp/out tools/scenario_weapons.js   # 장비·상점 화면
+node tools/play.js /tmp/out tools/scenario_pad.js       # 게임패드
+node tools/mobile_check.js /tmp/out                     # 모바일 터치 화면
+```
+- 각 실행의 마지막 줄 `--- errors (0) ---`가 0이어야 합니다(콘솔 오류도 실패로 셉니다).
+- 스크린샷을 직접 열어 겹침, 잘림, 글자 넘침을 눈으로 확인하세요.
+- 게임 로직 확인용(푸시 전에 한 번): `scenario_skills.js`, `scenario_path.js`, `scenario_intro.js`.
 
-**직접 하면 더 좋아질 것**
-- 17x17 크기에 맞춰 아이콘 몇 개(화염구, 화산탄, 열기 폭주, 용린)를 손으로 다듬기. 자동 축소로는 한계가 있다.
-- 실제 기기(특히 휴대폰 터치 화면)에서 슬롯 크기가 손가락과 눈에 맞는지 확인하기.
-- 스킬이 늘어나면, 같은 팩에서 남은 아이콘(불 8 · 성 10 · 검 17종 중 미사용분)으로 같은 방식(`tools/make_skill_icons.py`의 MAP에 한 줄)으로 추가하면 된다.
-
-## 1. 스타일 기준
+## 스킬 슬롯 (스타일 기준)
 
 참고한 것은 하데스, 데드 셀, 할로우 나이트의 **원리**뿐이다. 그림과 모양은 가져오지 않았다.
 - 슬롯은 아이콘을 담는 틀일 뿐이고 장식이 없다.
@@ -49,7 +67,7 @@
 - **누름**: 슬롯 전체가 90%로 작아졌다가 돌아온다(0.12초).
 - **막힘**(쿨타임 중이거나 자원 부족일 때 누름): 좌우로 흔들린다(±2px, 0.18초).
 
-## 2. 아이콘 에셋
+## 스킬 아이콘 (에셋과 매칭)
 
 후보는 모두 OpenGameArt의 CC0 팩이다. Kenney 사이트(kenney.nl)는 이 환경의 네트워크 허용 목록에 없어서 열지 않았다. GitHub에서는 같은 품질의 픽셀 스킬 아이콘 팩을 찾지 못했다.
 
@@ -116,28 +134,4 @@
 - 2회차: 화산탄(Fire06, 불붙은 바위)이 메테오(Fire05)와 비슷 → 화산탄 = Earth04(봉우리), 용암 분출 = Thunder06(솟구치는 불똥).
 - 물약 칸: 직접 그린 8px 물약 대신 같은 팩의 P_Red01, P_Blue01.
 
-## 3~4. 슬롯과 피드백 구현
-- `src/07_action.js`: `slotFrame`(베벨 틀), `slotKey`(단축키 탭), `slotXform`(90% 누름 + 흔들림), `drawSkillSlot`, `drawPotionSlot`, `txtInk`(쿨타임 숫자).
-- 쿨타임 덮개는 17x17칸(2px) 각도표 `SWEEP`으로, 아이콘과 같은 픽셀 격자에 맞춘다.
-- 표시용 기록만 추가: `tryCast`가 성공하면 `SLOT.press`, 쿨타임 중에 누르면 `SLOT.busy`, 물약은 `pot_hp`/`pot_mp`. 판정, 쿨타임, MP 계산은 그대로다.
-- `src/04b_icons.js`: `skillIcon`(시트에서 17px 잘라 씀, 없으면 예전 아이콘), `drawSkillIcon`(항상 2배).
-
-## 5. 검토와 채점
-
-`tools/scenario_skillui2.js`로 실제 플레이에서 각 상태를 찍었다: 누름 · 긴 쿨타임 · 3초 이하 · 쿨타임 중 누름 · MP 부족 · 준비 · 궁극기 · 전투 · 스킬 트리 · 일시정지 툴팁.
-
-| 항목 | 1회차 | 2회차 | 3회차 |
-|---|---|---|---|
-| 아이콘 스타일 통일 | 8 | 8 | 8 |
-| 아이콘만 보고 구분 | 6 | 7 | 8 |
-| 화면과 어울림·플레이 방해 없음 | 8 | 8 | 8 |
-| 쿨타임·사용 가능 여부 한눈에 | 7 | 8 | 9 |
-| 촌스러운 요소 없음 | 9 | 9 | 9 |
-
-- 1회차(screenshots/skill_ui/review_round1_states.png): 가장 낮은 **구분 6**. 밝은 원 아이콘이 겹치고, 열기 흡수 아이콘이 엉뚱했다. 쿨타임 숫자가 밝은 아이콘 위에서 안 읽혔다(7) → 아이콘을 다시 매칭하고, 숫자에 2px 잉크 외곽선을 넣었다.
-- 2회차(review_round2_states.png): **구분 7**. 화산탄과 메테오가 둘 다 '불붙은 바위' → 화산탄을 봉우리 아이콘으로 바꿨다. 일시정지 메뉴에서 선택한 슬롯이 보이지 않던 문제(`sel` 무시)도 고쳤다.
-- 3회차(after/review/): 모든 항목이 8점 이상이 되어 멈췄다. 마지막으로 MP 부족 후 0.5초 재시도 잠금이 쿨타임 '1'처럼 보이던 것을 없앴다.
-- 회귀 확인: skillui, skillui2, skills, skillfx, path, portrait, weapons, spam, pad, impact, mobile_check 모두 콘솔 오류 0.
-
-## 마무리
-- 전후 비교: `screenshots/skill_ui/compare_before_after.png`. 원본은 `before/`, `after/`, 검토 회차는 `review_round*_states.png`와 `after/review/`.
+이후 추가된 아이콘(소환사·용암법사·카엘 얼음술)은 `tools/make_skill_icons.py`의 MAP에 한 줄씩 있다. 새 아이콘은 같은 방식으로 MAP 끝에 붙인다(앞쪽 순서를 바꾸지 말 것).

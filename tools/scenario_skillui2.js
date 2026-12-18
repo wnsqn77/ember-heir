@@ -1,4 +1,4 @@
-// Skill UI review pass (SKILL_UI_LOG.md §5): every slot state in real play + skill tree + equipment, full-screen shots.
+// Skill UI review pass (docs/UI_GUIDE.md): every slot state in real play + skill tree + equipment, full-screen shots.
 module.exports = async (t) => {
   const D = (f, a) => t.ev(f, a);
   await t.wait(500); await D(() => localStorage.clear());

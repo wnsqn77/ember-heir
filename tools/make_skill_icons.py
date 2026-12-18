@@ -10,7 +10,7 @@ from PIL import Image
 SRC = 'assets/src/icons_7soul'
 OUT = 'assets/game/skill_icons.png'
 INK = (13, 10, 20, 255)
-# skill id -> pack icon (chosen for name + effect; see SKILL_UI_LOG.md §2)
+# skill id -> pack icon (chosen for name + effect; see docs/UI_GUIDE.md)
 MAP = {
     'firebolt': 'S_Fire03', 'mana': 'S_Magic02', 'ignite': 'S_Fire08', 'focus': 'S_Light01',
     'fireball': 'S_Fire01', 'flamewall': 'S_Fire02', 'absorb': 'S_Magic04', 'surge': 'S_Buff08',

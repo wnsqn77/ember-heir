@@ -1,15 +1,6 @@
-# 잿불의 계승자 (Ember Heir): work plan
+# DEVLOG — 개발 기록 (대빵·자동 작업)
 
-A side-scrolling, real-time action RPG with pixel art. The hero is a fire mage. Growth is one skill tree: at Lv 7 the first branch skill picks a path (the other two close), four skill pairs are pick-one-forever, and the path awakens at Lv 15. There is no class-change screen.
-Build: `python3 build.py` concatenates `src/*.js` into `template.html` → `dist/index.html`.
-
-## Rules from the user
-- Use only CC0 or commercial-use assets. The chosen asset family is **ansimuz Gothicvania**. Record every source and license in `CREDITS.md`.
-- Store the assets in `assets/`. The raw downloads go in `assets/_zips` and `assets/src`. Git ignores both. Re-download them from opengameart.org if they are missing.
-- Do not bypass download blocks.
-- After applying the assets, run the game with Playwright and verify it with screenshots.
-- Magic Cliffs ships with a CC-BY-3.0 license file, so avoid it. Avoid Hell-Hound for the same reason.
-- Do not use the Pascal Belisle music. It needs credit.
+큰 흐름 요약은 루트의 PROGRESS.md. 여기는 결정 근거와 회차별 플레이테스트 기록이다. 새 기록은 맨 아래 "Playtest log"에 한 회차씩 덧붙인다.
 
 ## Asset picks
 - Tiles and backgrounds come from these Gothicvania packs:
@@ -72,23 +63,6 @@ Source fragments needed for the rewrite are in `wip/`.
   - dragon → angel, fire tint
 - NPCs: town bearded (40x47, idle 5 / walk 6), hat-man (39x52, 4/6), oldman (34x42, 8/12), woman (37x46, 7/6). Tint them for variety.
 - FX: demon breath-fire (160x96, 5 frames) works as an explosion effect.
-
-## Remaining code work
-- [x] `08_core.js`: new side-scroller World (map format: rows with `#=H^~I.`, `<`/`>` spawn points, lowercase letters via m.mons, legend entities npc/door/portal/chest/sign/save/trig/sp/prop, m.props [[name,tx,tyBottom,flip,cond]], m.left/m.right edge exits [map, sp], m.dark, m.weather). Helpers: npcWalk/heroWalk/warpTo(map,sp)/battle(ids,o)/restSave/autoSave.
-- [~] `10_maps.js`: home, village, temple, inn, shop, plains and forest are done (`level()` builder). Still to do: levels (village, home, temple, plains, forest1/2, mines1/2, lair, snow1/2, citadel1/2, throne). Reuse the old NPC dialogs and quests.
-- [~] `03_stage.js`: switch the renderer to the Gothicvania assets. Done: `02b_assets.js` loader and recolour, plus ground and platform tiles for all 10 themes, verified with `tools/test_tiles.js` (needs `python3 -m http.server 8123` in dist/). To do: parallax drawBG from assets, image props such as houses and trees.
-- [x] `04_sprites.js`/`07_action.js`: asset-based monsters (ENEMIES[].sp), NPC_LOOK in 08_core, hero recoloured per class (HERO_LOOKS).
-- [x] `06_player.js`: P.keys hotkeys + autoKey, SAVE_KEY v2. Skill-tree binding with A/S/D/F is in 09_menus.
-- [x] `09_menus.js`: skill hotkey binding, help text, ascendFx.
-- [x] `11_story.js`: re-stage the scenes with spawnMon/fight/npcWalk/heroWalk (all main scenes done; the dragon scene needs a play check).
-- [x] `12_main.js`: touch buttons (jump/attack, skills 1-4, HP/MP potions, menu, cancel), `__dbg`.
-- [x] `template.html`: meta description, keyboard help, mobile layout.
-- [x] `build.py`: copy the used assets into dist.
-- [x] HP balance tweaks (boss HP rescaled; keep checking in play).
-- [x] `CREDITS.md`
-- [x] `tools/prep_assets.py` → `assets/game` (100 files + manifest.json)
-- [x] Playwright run with screenshots. Fix any console errors.
-- [x] Artifact '잿불의 계승자', slug 6127d6e9-c522-42f7-b380-26cd89527fe0, https://claude.ai/artifact/CzqYqg7F74gn1HAivpaxF1. Republish with publish_files: slug plus base_version from get_artifact, and the dist/ files. The fonts load from the jsdelivr fallback.
 
 ## Playtest log
 - Run a playtest with `cd dist && python3 -m http.server 8123 &`, then `node tools/play.js <outdir> tools/scenario_intro.js`.
@@ -174,14 +148,14 @@ Source fragments needed for the rewrite are in `wip/`.
   - Old saves with the removed phoenix skills get those points refunded on load, with a toast. Their hotkeys clear and the path stays B.
   - Elda's line, the quest log and the brazier text now name the four paths.
   - `scenario_skills.js` (all 6 new actives deal damage + go on cooldown), `scenario_path.js` (+ phoenix-save migration), and the full regression set all pass with 0 errors. The elite test's kill step was made deterministic.
-- 17th run (user request: rival mid-boss who later joins as a helper NPC). The arc is described in `STORY_KAEL.md` and lives in `src/11c_kael.js`.
+- 17th run (user request: rival mid-boss who later joins as a helper NPC). The arc is described in `docs/STORY.md` and lives in `src/11c_kael.js`.
   - Rival fight on the snow summit right after 하르둔 (`kaelR`, HP 4600, reduced patterns).
   - Kael is recruited at the citadel gate, where Elda delivers her withheld apology.
   - Kael as an ally (`World.allies` kind 'kael', citadel maps only): ice lance every 2.2 s that freezes non-bosses, and a frost ward when Rian is under 30% HP.
   - Sirin and throne scenes have ally variants; the heart is fought together.
   - Legacy saves: past 하르둔 → rival + recruit on citadel entry; already inside the citadel → original throne fight.
   - `scenario_kael.js` (new route to the ending), `scenario_north.js` (legacy route) and `scenario_saves.js`: 0 errors.
-- 18th run (user request: after the first clear, play as the ice mage with his own story). This is 「카엘의 이야기 — 서리골의 봄」; see `STORY_KAEL.md`.
+- 18th run (user request: after the first clear, play as the ice mage with his own story). This is 「카엘의 이야기 — 서리골의 봄」; see `docs/STORY.md`.
   - Separate save slot and a clear flag. The title gets 「카엘의 이야기」 and 「카엘 이어하기」.
   - New classes: icemage, which awakens into frostlord with a new `kael2` look.
   - K tree of 8 ice skills with icons from 7Soul S_Ice (CC0).
@@ -205,3 +179,98 @@ Source fragments needed for the rewrite are in `wip/`.
   - The cooldown is per monster.
   - Works in both runs: Kael's freeze + Rian's bolts, and Rian + ally Kael.
   - `tools/scenario_reso.js`.
+
+## 지난 개선 패스 요약 (원본 로그 4개를 합침)
+
+### 그래픽 개선 (구 IMPROVEMENT_LOG.md)
+**바뀐 것**
+- **정수배 확대 + 2px 아트 격자 정렬:**
+  - The pixel grid used to be uneven because the canvas was stretched 1.456x. It now shows at an exact 2x/3x, so pixels are the same size.
+  - Fractional sprite scales (2.5x, 4.5x, 1.7x, 1.6x) are gone.
+- **32색 단일 팔레트:**
+  - All assets and recoloured variants are quantized in CIELAB.
+  - Backgrounds have lower saturation and contrast, and the deep ground fill is darker, so the hero and enemies stand out.
+- **움직임:** pixel-exact squash and stretch on jumps and landings, and a slightly softer run start. Top speed, jump height and hitboxes are unchanged.
+- **분위기:**
+  - A dithered mist layer adds 3–4 layers of depth.
+  - New foreground silhouettes: grass, rocks, stalactites and the forest canopy.
+  - New per-theme ambient particles: leaves, fireflies, dust, embers.
+  - A faint vignette and a soft light around Igni.
+  - The forest's flat top band is now a dithered canopy.
+- **타격감:**
+  - Hit-stop 0.05 s, white flash when the hero is hit, enemy-colour death debris and two-sided landing dust.
+  - Screen shake only on heavy blows and big skills. Damage numbers stack without overlapping.
+- **비교:** `screenshots/compare_*.png` (left: before, right: after). The originals are in `screenshots/before` and `screenshots/after`.
+
+**실패하거나 건너뛴 것**
+- **새 에셋 다운로드:** not attempted on purpose. Kenney and similar CC0 packs don't match Gothicvania's pixel size or style, so mixing them would make the game look less consistent.
+- **화면 전체 팔레트 강제:** tried and rejected. Snapping the light and fade gradients to the palette every frame caused heavy banding, so only asset images are quantized.
+- **가로 모드 모바일:** the touch pad sitting below the screen in landscape is an existing layout issue and isn't fixed in this pass.
+
+**직접 해야 할 것**
+- Nothing is required. All assets in use are CC0 and listed in CREDITS.md.
+- To see the change, open the game at a large window size: the canvas only shows at 3x (960x720) when the browser window is at least about 1000 px wide.
+
+### 스킬·캐릭터 개선 (구 SKILL_CHAR_LOG.md)
+**바뀐 것**
+- 캐릭터: 주인공 시트 20 → 30프레임(점프 도약·정점·낙하 2·착지·방향 전환·공격 예비·피격 2·사망 3). idle 숨쉬기와 머리·망토 흔들림, 외곽선을 팔레트 잉크색으로 통일. 적 일부를 보라 계열로 바꿔 주인공(빨강·금색)과 색이 겹치지 않게 함. 사망 시 실제로 쓰러지는 동작.
+- 스킬 연출: 15개 스킬마다 고유 색·모양, 준비 → 발동 → 잔상 3단계, 모두 2px 픽셀 도형으로 다시 그림(흐릿한 원·그라데이션 제거). 흔들림·히트스톱·화면 번쩍임은 궁극기와 강한 스킬에만. 큰 이펙트는 캐릭터 뒤에 그림.
+- 연속 사용 정리: 한 몬스터에 0.5초 안에 들어간 피해는 숫자 하나로 합산, 옆 몬스터 숫자와 겹치면 위로 올림, 화면 숫자 최대 48개. 숫자 글자 크기 20/24px로 통일.
+- 스킬 UI: 스킬마다 다른 10x10 도트 아이콘 29종(+무기 기술 8종), 오른쪽 아래 스킬바, 시계방향 쿨타임 + 남은 초, 쿨 끝 반짝임, MP·열기 부족 시 붉게 물들고 누르면 흔들림, 모서리 단축키, 마우스를 올리거나 일시정지 메뉴에서 보는 툴팁.
+- 캐릭터 UI: HUD 도트 초상화와 표정 6종(평상·깜빡임·시전·피격·위기·쓰러짐), 상태 창·메뉴 카드 재배치.
+- (추가 요청) 전직 제거 → 스킬 트리 길 선택 + 택1 영구 봉인(§5-1). 무기 등급·스펙·고유 효과·무기 기술(PLAN.md 11th run).
+- (추가 요청) 주인공 외형 재디자인 + 타격감 패스, 카타나 제로·데드 셀의 '원리'만 참고(§5-2).
+- 스킬 수치(위력·MP·쿨타임·범위)는 그대로. 선행 조건 두 곳만 옮김(§5-1).
+
+**실패하거나 건너뛴 것**
+- '캐릭터 선택 시 동작'은 선택 화면이 원래 없어서 전직 선택 화면에 넣었다가, 전직 자체를 없애면서 사라짐. 대신 상태 창에서 대기 동작이 돈다.
+- 몬스터 스프라이트는 외부 CC0 에셋이라 프레임을 새로 그리지 않고 색 계열만 옮김.
+- 같은 자리에 몬스터가 6마리 이상 겹쳐 있으면 숫자가 아직 조금 겹친다(완전히 없애려면 숫자를 줄여야 해서 여기서 멈춤).
+
+**사용자가 직접 해야 할 것**
+- 직접 한 판 해 보고 손맛 확인: 특히 Lv 7 길 선택 확인창, 택1 봉인, E키 무기 기술.
+- 예전 세이브는 자동으로 길이 정해진다(전직했던 계열). 마음에 안 들면 새로 시작.
+
+
+원칙: 스킬 수치(위력·MP·쿨타임·범위·판정 타이밍)와 밸런스는 건드리지 않는다. 바꾸는 건 그림·연출·UI뿐.
+기존 규칙을 따른다: 32색 팔레트, 아트 1픽셀 = 화면 2x2, UI 5색(ink/panel/frame/text/accent), 9-slice 테두리, 20/24/36/48px 폰트.
+
+### 스킬 UI 다시 만들기 (구 SKILL_UI_LOG.md)
+**바뀐 것**
+- 아이콘: 직접 그린 10x10 도트 아이콘을 버렸다. 대신 CC0 팩 하나(7Soul1의 496 pixel art icons)에서 스킬 39개와 물약 2개 아이콘을 골라 게임의 2배 격자(17 아트 px → 34px)로 줄이고 외곽선을 UI 잉크색으로 맞췄다. 스킬바, 툴팁, 스킬 트리, 배울 때 확인 창, 장비 창의 무기 기술 줄, 일시정지 메뉴 모두 같은 아이콘을 쓴다.
+- 슬롯: 38px, 위·왼쪽은 밝은 1 아트 px, 아래·오른쪽은 어두운 1 아트 px, 안쪽은 어두운 단색, 왼쪽 위에 작은 단축키 탭. 배치는 오른쪽 아래 `E | A S D F | Q W`(간격 4px, 묶음 사이 12px). 물약 칸도 같은 틀을 쓴다.
+- 상태: 쿨타임은 잉크 덮개가 12시부터 시계방향으로 걷히고, 숫자는 3초 이하일 때만(잉크 외곽선 20px) 나온다. 자원 부족은 아이콘을 어둡게 하고 오른쪽 아래에 빨간 점을 찍는다. 누르면 90%로 작아졌다 돌아온다(0.12초). 준비되면 테두리가 한 번 번쩍인다(0.15초). 쿨타임 중이거나 자원이 모자랄 때 누르면 좌우로 흔들린다(0.18초).
+- 없앤 것: 빨간 칠 덮개, 모서리 별 반짝임, 궁극기 깜빡임, 상시 MP 숫자 태그, 0.5초 재시도 잠금이 쿨타임처럼 보이던 표시.
+- 스킬 수치와 게임 로직은 바꾸지 않았다. 바꾼 것은 표시용 기록(`SLOT.press`, `SLOT.busy`)뿐이다.
+
+**최종 점수**(3회차, 10점 만점): 스타일 통일 8 · 아이콘 구분 8 · 화면 조화 8 · 쿨타임·사용 가능 여부 9 · 촌스러움 없음 9
+
+**실패하거나 건너뛴 것**
+- Kenney(kenney.nl)는 이 환경의 네트워크 허용 목록에 없어서 열지 않았다(로그인·결제를 우회한 것이 아니라 접속 자체가 막힘). GitHub에서는 한 팩으로 39개를 채울 픽셀 스킬 아이콘 팩을 찾지 못했다.
+- 원본 34px를 17px로 줄이면서 몇몇 아이콘(화염구 혜성, 화산탄 봉우리, 열기 폭주 인물)은 디테일이 줄었다. 원본 크기(1배)로 그리면 더 섬세하지만, 게임 전체의 2배 픽셀 규칙과 어긋나서 택하지 않았다.
+- 90% 누름 효과는 0.12초 동안 픽셀이 고르지 않게 보인다(정수 배율이 아님). 요구대로 넣었고 짧아서 남겨 두었다.
+
+**직접 하면 더 좋아질 것**
+- 17x17 크기에 맞춰 아이콘 몇 개(화염구, 화산탄, 열기 폭주, 용린)를 손으로 다듬기. 자동 축소로는 한계가 있다.
+- 실제 기기(특히 휴대폰 터치 화면)에서 슬롯 크기가 손가락과 눈에 맞는지 확인하기.
+- 스킬이 늘어나면, 같은 팩에서 남은 아이콘(불 8 · 성 10 · 검 17종 중 미사용분)으로 같은 방식(`tools/make_skill_icons.py`의 MAP에 한 줄)으로 추가하면 된다.
+
+### UI "AI 티" 제거 (구 UI_LOG.md)
+**바뀐 것**
+- 글자: 픽셀 폰트 Galmuri(OFL)로 바꾸고 20/24/36/48px만 쓰도록 강제. 그림자는 흐림 없는 2px 잉크색.
+- 색과 틀: UI 5색(잉크·패널·테두리·글자·강조)만, 모든 창은 4px 격자에 맞춘 9-slice 테두리 하나로. 그라데이션·발광·둥근 모서리 제거(게임 안과 HTML 페이지 모두).
+- HUD: 하단 띠를 없애고 왼쪽 위에 초상화+게이지, 오른쪽 아래에 스킬·무기 기술·물약. 숫자는 3x5 도트 숫자, 이모지·글리프는 도트 아이콘으로. 피격 시 흔들림·흰 번쩍임·줄어드는 잔상 바, 위기 시 점멸. 보스 바는 오른쪽 위.
+- 화면 통일: 타이틀·메인 메뉴·상태·스킬 트리·아이템·장비·모험 일지·설정·상점·선택지·대화가 같은 제목 띠·패널·선택 막대 커서를 쓴다. 넘치던 글자 전부 정리.
+- 움직임: 창은 0.15초 동안 12px 올라오며 나타나고, 맵 이동은 도트 디더 페이드(0.2초), 맵 이름은 패널이 8px씩 열리고, 알림은 오른쪽에서 밀려 들어온다. 커서는 글자를 4px 밀고 값이 바뀌면 2px 튄다.
+- 조작: 게임패드 지원(표준 배치), 키 안내에 E(무기 기술) 추가. 모바일 터치 버튼도 같은 각진 스타일.
+- 버그: `win()`의 'dim' 테두리가 선택 테두리로 그려지던 문제 수정.
+
+**실패하거나 건너뛴 것**
+- 메뉴를 닫을 때의 퇴장 애니메이션은 넣지 않았다(닫기를 늦추면 조작이 둔해져서, 셀레스테처럼 즉시 닫힘).
+- 결정(Z) 순간 '눌림' 칸 표시는 화면이 바로 넘어가서 보이지 않음 → 대신 효과음과 다음 화면의 등장 애니메이션으로 대신함.
+- 게임오버 화면은 이야기 연출(검은 화면 내레이션)이라 그대로 두고 선택지 창만 통일.
+- 게임패드는 가짜 패드로만 시험했다(실제 기기 확인 못 함).
+
+**사용자가 직접 해야 할 것**
+- 실제 게임패드(엑스박스/플스 패드)를 꽂고 한 번 눌러 보기 — 배치가 어색하면 알려 주면 바꾼다.
+- 휴대폰에서 버튼 크기가 손에 맞는지 확인.
