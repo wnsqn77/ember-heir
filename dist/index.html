@@ -4706,7 +4706,7 @@ function drawItemGlyph(id, x, y) {
 }
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
-  const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '저장', '설정', '닫기'];
+  const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '지도', '저장', '설정', '닫기'];
   return {
     i: 0, s: 0,
     update() {
@@ -4724,6 +4724,7 @@ function makeMainMenu() {
         if (o === '아이템') Game.push(makeItems());
         if (o === '장비') Game.push(makeEquip());
         if (o === '퀘스트') Game.push(makeQuests());
+        if (o === '지도') Game.push(makeWorldMap());
         if (o === '저장') runScript(async () => { const ok = saveGame(); await say('', ok ? '모험의 기록을 남겼다. (이 브라우저에 저장됩니다)' : '저장에 실패했다… (브라우저 저장소를 사용할 수 없습니다)'); });
         if (o === '설정') Game.push(makeSettings());
       }
@@ -5312,6 +5313,111 @@ async function brazierTalk() {
   if (!P.flags.stolen) { await say('', '오래된 화로다. 지금은 차갑게 식어 있다.'); return; }
   if (P.path) { await say('', `화로의 불꽃이 ${CLASSES[P.cls].name}의 불꽃에 화답하듯 일렁인다.`); return; }
   await say('', P.lv >= PATH_LV ? '화로에 손을 얹자 몸 안의 불꽃이 네 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (Lv ${PATH_LV})`);
+}
+
+// ===================== 세계 지도 + 맵 정보 (사용자 지시: 맵별 정보와 지도) =====================
+// 정지 메뉴 「지도」. 간 곳만 노드로 보이고, 안 간 곳 중 이웃한 곳은 ??? 로 보인다(사용자 확인 3번 임시 기본값).
+// 상자·몬스터·세이브·연결은 맵 데이터에서 자동으로 센다. 노드 좌표와 권장 Lv만 이 표에 적는다.
+const MAP_NODE = { // [x, y] in the 608x248 chart, lv = 권장 Lv (기획팀 잠정치, docs/DEVLOG 21회차 참고)
+  village: [56, 176], plains: [152, 176], forest: [248, 176], ashpath: [344, 176], mines1: [344, 232 - 8], mines2: [440, 224], lair: [536, 224],
+  trial: [56, 112], snow1: [200, 96], snow2: [296, 96], citadel1: [392, 64], citadel2: [488, 64], throne: [576, 64],
+};
+const MAP_LV = { village: null, plains: [1, 4], forest: [4, 8], ashpath: [11, 13], mines1: [9, 12], mines2: [12, 15], lair: [30, 35], trial: null,
+  snow1: [15, 18], snow2: [18, 21], citadel1: [20, 22], citadel2: [22, 24], throne: [24, 25] };
+const NODE_OF = { home: 'village', temple: 'village', inn: 'village', shop: 'village' }; // 실내는 마을 노드에 묶는다
+const BOSS_AT = () => isKael() ? { mines2: ['k_ifrit'], snow2: ['k_hardun'], throne: ['k_echo'] }
+  : { forest: ['treant'], mines2: ['crystal'], lair: ['dragon'], snow2: ['giant'], citadel1: ['kaelR'], citadel2: ['sirin'], throne: ['kael', 'heart'] };
+const nodeOf = id => NODE_OF[id] || id;
+const mapsOfNode = n => Object.keys(MAPS).filter(id => nodeOf(id) === n);
+
+// ---- tracking: maps seen, monster kinds killed (both live in P, so they save) ----
+function markSeen(id) { P.seen = P.seen || {}; P.seen[nodeOf(id)] = 1; }
+function nodeSeen(n) {
+  const s = P.seen || {};
+  if (s[n]) return true;
+  // 이 기능 전에 만든 세이브: 스토리 진행으로 지나간 곳을 본 것으로 친다
+  const f = P.flags || {}, past = { village: 1, plains: f.stolen, trial: f.trialRuns, forest: f.ember1, mines1: f.ember1 && f.gateMine, mines2: f.ember2, snow1: f.gateSnow, snow2: f.ember3, citadel1: f.ember3 && f.sirinDone, citadel2: f.sirinDone, throne: f.ending };
+  return !!past[n];
+}
+{ const load0 = World.load; World.load = function (id, sp) { const r = load0.call(this, id, sp); if (this.id === id) markSeen(id); return r; }; }
+{ const kill0 = killMon; killMon = function (m) { if (m && m.alive && m.id) { P.kills = P.kills || {}; P.kills[m.id] = 1; } return kill0(m); }; }
+
+// ---- facts read straight from the map data ----
+function mapFacts(n) {
+  const chests = [], mons = new Set(), links = new Set(); let save = false;
+  for (const id of mapsOfNode(n)) {
+    const m = MAPS[id], used = new Set(m.rows.join(''));
+    for (const ch of used) {
+      const L = m.legend && m.legend[ch]; const e = L && (typeof L.e === 'function' ? null : L.e);
+      if (m.mons && m.mons[ch]) { let mid = m.mons[ch]; if (typeof mid === 'function') { try { mid = mid(); } catch (er) { mid = null; } } if (mid && ENEMIES[mid] && !ENEMIES[mid].boss) mons.add(mid); }
+      if (!e) continue;
+      if (e.type === 'chest') chests.push(e.id);
+      if (e.type === 'save') save = true;
+      if ((e.type === 'door' || e.type === 'portal') && e.to && MAPS[e.to[0]] && nodeOf(e.to[0]) !== n) links.add(nodeOf(e.to[0]));
+    }
+    for (const s of ['left', 'right']) if (m[s] && nodeOf(m[s][0]) !== n) links.add(nodeOf(m[s][0]));
+  }
+  return { chests, opened: chests.filter(c => P.flags['chest_' + c]).length, mons: [...mons], save, links: [...links].filter(l => MAP_NODE[l]) };
+}
+function nodeName(n) { return n === 'village' ? MAPS.village.name : MAPS[n] ? MAPS[n].name : n; }
+
+// ---- screen ----
+function makeWorldMap() {
+  const all = Object.keys(MAP_NODE);
+  const facts = {}; for (const n of all) facts[n] = mapFacts(n);
+  const seen = all.filter(nodeSeen);
+  // 안 간 곳 중 본 곳과 이어진 곳만 ??? 로 보인다
+  const hint = all.filter(n => !seen.includes(n) && seen.some(s => facts[s].links.includes(n) || facts[n].links.includes(s)));
+  const here = nodeOf(World.id || 'village');
+  const order = seen.slice().sort((a, b) => MAP_NODE[a][0] - MAP_NODE[b][0] || MAP_NODE[a][1] - MAP_NODE[b][1]);
+  const OX = 16, OY = 68, CW = W - 32, CH = 264; // chart window
+  const P0 = (n) => [OX + 16 + MAP_NODE[n][0], OY + 8 + MAP_NODE[n][1]];
+  return {
+    i: Math.max(0, order.indexOf(here)),
+    update() {
+      if (pr('cancel') || pr('menu') || pr('ok')) { consume('cancel'); consume('menu'); consume('ok'); Snd.sfx('cancel'); Game.pop(this); return; }
+      if (nav('left') || nav('up')) { this.i = (this.i + order.length - 1) % order.length; Snd.sfx('cur'); }
+      if (nav('right') || nav('down')) { this.i = (this.i + 1) % order.length; Snd.sfx('cur'); }
+    },
+    draw() {
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('세계 지도', 32, 26, UI.accent, 24); txt('←→ 고르기', W - 32, 30, UI.dim, 20, 'right');
+      win(OX, OY, CW, CH);
+      const sel = order[this.i];
+      // links: orthogonal 2 px lines (horizontal first), drawn once per pair
+      const drawn = new Set();
+      for (const a of seen.concat(hint)) for (const b of facts[a].links) {
+        if (!seen.includes(b) && !hint.includes(b)) continue; if (!seen.includes(a) && !seen.includes(b)) continue;
+        const k = [a, b].sort().join('|'); if (drawn.has(k)) continue; drawn.add(k);
+        const [x1, y1] = P0(a), [x2, y2] = P0(b); ctx.fillStyle = seen.includes(a) && seen.includes(b) ? UI.frame : '#4e4264';
+        ctx.fillRect(Math.min(x1, x2), y1 - 1, Math.abs(x2 - x1) + 2, 2); ctx.fillRect(x2 - 1, Math.min(y1, y2), 2, Math.abs(y2 - y1) + 2);
+      }
+      for (const n of hint) { const [x, y] = P0(n); ctx.fillStyle = UI.ink; ctx.fillRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#342a48'; ctx.fillRect(x - 8, y - 8, 16, 16); txt('?', x, y - 10, '#6e6284', 20, 'center'); }
+      for (const n of seen) {
+        const [x, y] = P0(n), th = THEMES[MAPS[n === 'village' ? 'village' : n].theme] || THEMES.town;
+        if (n === sel) { ctx.fillStyle = UI.accent; ctx.fillRect(x - 16, y - 16, 32, 32); ctx.fillStyle = UI.ink; ctx.fillRect(x - 14, y - 14, 28, 28); }
+        ctx.fillStyle = UI.ink; ctx.fillRect(x - 12, y - 12, 24, 24);
+        ctx.fillStyle = th.dirt; ctx.fillRect(x - 10, y - 10, 20, 20); ctx.fillStyle = th.top; ctx.fillRect(x - 10, y - 10, 20, 8); ctx.fillStyle = th.topL; ctx.fillRect(x - 10, y - 10, 20, 2);
+        if (n === here && Math.floor(gameTime * 3) % 2) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 6, y - 6, 12, 12); ctx.fillStyle = UI.accent; ctx.fillRect(x - 4, y - 4, 8, 8); } // 현재 위치: 깜빡이는 점
+        const f = facts[n], bx = x + 14; let by = y + 14;
+        if (f.chests.length && f.opened < f.chests.length) { ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, by - 2, 12, 10); ctx.fillStyle = '#c8843a'; ctx.fillRect(bx, by, 8, 6); ctx.fillStyle = '#ffe070'; ctx.fillRect(bx + 3, by + 2, 2, 2); }
+        if (f.save) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 22, by - 2, 10, 10); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(x - 20, by + 2, 6, 4); ctx.fillStyle = '#ffe070'; ctx.fillRect(x - 18, by, 2, 4); }
+      }
+      // info panel for the picked node
+      win(16, OY + CH + 8, W - 32, H - (OY + CH + 8) - 16);
+      if (!sel) return;
+      const f = facts[sel], lv = MAP_LV[sel], bx = 32; let y = OY + CH + 20;
+      txt(nodeName(sel), bx, y, UI.accent, 24); txt(lv ? `권장 Lv ${lv[0]}–${lv[1]}` : MAPS[sel === 'village' ? 'village' : sel].safe ? '안전 지대' : '', W - 32, y + 2, UI.text, 20, 'right'); y += 34;
+      const monTxt = f.mons.length ? f.mons.map(id => (P.kills && P.kills[id]) ? ENEMIES[id].name : '???').join(' · ') : '없음';
+      txt('몬스터', bx, y, UI.dim, 20); txt(monTxt, bx + 80, y, UI.text, 20); y += 26;
+      const boss = (BOSS_AT()[sel] || []).filter(b => ENEMIES[b]);
+      txt('상자', bx, y, UI.dim, 20); txt(f.chests.length ? `${f.opened} / ${f.chests.length}` : '없음', bx + 80, y, f.chests.length && f.opened === f.chests.length ? UI.dim : UI.text, 20);
+      txt('세이브', bx + 200, y, UI.dim, 20); txt(f.save ? '있음' : '없음', bx + 280, y, UI.text, 20);
+      if (boss.length) { txt('보스', bx + 380, y, UI.dim, 20); txt(boss.map(b => (P.kills && P.kills[b]) ? ENEMIES[b].name : '???').join(' · '), bx + 440, y, UI.text, 20); }
+      y += 26;
+      txt('연결', bx, y, UI.dim, 20); txt(f.links.map(l => nodeSeen(l) ? nodeName(l) : '???').join(' · ') || '없음', bx + 80, y, UI.text, 20);
+    }
+  };
 }
 
 // ===================== MAPS (side view) =====================
