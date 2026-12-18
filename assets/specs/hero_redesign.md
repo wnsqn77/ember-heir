@@ -17,25 +17,25 @@
 
 > **사용자 지시(2026-12-18): 그림을 불꽃 해골처럼 고운 도트(그림 1px = 화면 1px)로 통일.** 주인공에도 적용하면:
 > - 지금 시트를 고운 도트로 다듬은 `assets/design/out/fine/hero_f2.png`(96×96 × 30, 원래 키 색만 사용 → `HERO_LOOKS` 그대로 작동)를 먼저 쓸 수 있다. `drawHeroSprite`가 48칸·2배로 고정돼 있어 개발팀 코드 수정이 필요하다(칸 96, 배율 1). 미리보기 `assets/design/preview/fine_hero.png`.
-> - 아래 2·3단계의 크기(부착점·파츠·본체)는 고운 도트에서 **모두 2배**다(부착점 좌표 ×2, 파츠 크기 ×2, 본체 칸 96×96, 키 88). 주인공까지 바꿀지는 Q-DSN-004로 확인한다.
+> - 아래 2·3단계의 크기(부착점·파츠·본체)는 고운 도트에서 **모두 2배**다(부착점 좌표 ×2, 파츠 크기 ×2, 본체 칸 96×96, 키 88). 주인공도 고운 도트로 바꾸기로 확정했다(RES-DSN-009).
 
 세 단계로 나눈다. 1단계는 바로 적용할 수 있고, 2·3단계는 그림이 필요하다.
 
 | 단계 | 내용 | 필요한 것 | 효과 |
 |---|---|---|---|
-| **1. 색 교체 (즉시)** | `HERO_LOOKS` 색표를 `assets/specs/hero_looks_proposal.json`으로 교체 | 개발팀이 숫자만 바꿈 | 붉은 머리 + 주황 목도리 + 금색 장식. 화면에서 가장 따뜻하고 밝은 덩어리가 됨 |
+| **1. 색 교체 (즉시)** | `HERO_LOOKS` 색표를 `assets/specs/hero_looks_proposal.json`으로 교체 | 개발팀이 숫자만 바꿈 | 검은 머리 + 주황 목도리 + 금색 장식. 화면에서 가장 따뜻하고 밝은 덩어리가 됨 |
 | **2. 스킬트리 장식 파츠** | 계열마다 실루엣을 바꾸는 작은 파츠를 부착점에 겹쳐 그림 | 파츠 그림(아래 4절) + 개발팀의 겹쳐 그리기 코드 | 1차 전직부터 모양이 달라짐 |
 | **3. 본체 다시 그리기** | 5등신 비율로 30프레임 전체를 새로 그림 | 새 키 포즈(AI 콘셉트) + 프레임 제작 | NPC와 같은 세계의 사람이면서 장식으로 구분됨 |
 
 ### 1단계: 색표 제안 (`hero_looks_proposal.json`)
 
 모든 값은 32색 팔레트 안의 색이다. 바꾸는 원칙:
-- **머리를 붉게**(`hair0 #8e2230`, `hair1 #c63a34`). 불의 계승자라는 표시이고, 갈색 머리 NPC들과 구분된다. 초상화(`heroPortrait`)도 같은 키를 쓰므로 함께 바뀐다.
+- **머리색(사용자 지시 2026-12-18): 불 = 검정, 얼음 = 흰색.** 리안 9종은 `hair0 #1e1830`, `hair1 #342a48`(`#0d0a14`는 외곽선 색이라 한 단계 밝게), 카엘 2종은 `hair0 #d4cede`, `hair1 #fffaf0`. 초상화(`heroPortrait`)도 같은 키를 쓰므로 함께 바뀐다. `src/04_sprites.js` 위쪽 캐릭터 그림 표의 `hair` 값도 맞춘다(리안 `#1e1830`, 카엘 `#fffaf0`). 미리보기 `assets/design/preview/hero_looks_hair.png`.
 - **목도리를 한 단계 밝게**(`#c63a34`→`#ef6a3a`→`#ffa630`). 달릴 때 뒤로 휘날리는 목도리가 주인공의 '불꽃 꼬리'가 된다.
 - **장식은 금색 램프 끝까지**(`#ffa630`, `#ffe070`). 모자 띠, 단추, 지팡이 불꽃.
 - **로브는 어둡게 유지**. 밝은 목도리·머리와 대비를 만들기 위해서다.
 - 계열별 기본색: A(대마법사) 검붉은 로브 + 노란 장식 / B(소환사) 보라 로브 + 주황 목도리 / C(마검사) 강철 회색 + 빨강 / D(용암법사) 흑요석 검정 + 용암 주황.
-- `heroA2`·`heroB2`·`heroC2`·`heroD2`는 지금 색을 그대로 두고 **머리색만** 붉게 넣었다(안 넣으면 2차 전직 때 머리가 갈색으로 돌아감). `kael`·`kael2`는 바꾸지 않는다.
+- `heroA2`·`heroB2`·`heroC2`·`heroD2`는 지금 색을 그대로 두고 **머리색만** 넣었다(안 넣으면 2차 전직 때 머리가 갈색으로 돌아감). `kael`·`kael2`도 머리색만 바꿨다.
 
 ### 2단계: 스킬트리 장식 파츠
 
@@ -120,7 +120,7 @@
 young apprentice fire mage, about 16 years old, slim, 5 heads tall, standing idle,
 crimson knee-length coat with gold buttons, long orange scarf with two tails trailing behind,
 wide-brimmed pointed dark purple witch-style hat with a gold band, tip bent backward,
-short messy red hair, determined eyes, dark trousers, brown boots,
+short messy black hair, determined eyes, dark trousers, brown boots,
 holding a tall wooden staff with a small flame at the top in the back hand,
 warm colors on the character, small and readable silhouette, 44 pixels tall sprite
 ```

@@ -148,4 +148,4 @@ python3 assets/pipeline/sheet.py assets/design/out/fx_m_spore.png --cell 10x10 -
 
 - 개발팀: 1-1 적용(키 교체, 배율 1), 2·3의 '기존 그림 사용' 항목 연결(그리는 코드).
 - 디자인팀: `fx_light` 회전본(`fx_m_heart_laser.png`) 제작, AI 결과물이 들어오면 후처리.
-- 사용자: 팔레트 교체 여부(Q-DSN-002).
+- 팔레트 교체는 하지 않음(RES-DSN-009).
