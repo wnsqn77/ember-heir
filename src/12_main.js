@@ -65,9 +65,15 @@ function loop(t) {
   let start = 0;
   for (let i = Game.stack.length - 1; i >= 0; i--) if (Game.stack[i].opaque) { start = i; break; }
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  for (let i = start; i < Game.stack.length; i++) { try { Game.stack[i].draw(); } catch (e) { console.error(e); } }
+  for (let i = start; i < Game.stack.length; i++) {
+    const m = Game.stack[i], k = m.opaque ? 1 : clamp((gameTime - (m._openT ?? -9)) / 0.15, 0, 1);
+    // overlays pop in: 0.15 s, slide up 12 px with a two-step alpha (no scaling, so pixels stay square)
+    if (k < 1) { ctx.save(); ctx.translate(0, R2(12 * (1 - k) * (1 - k))); ctx.globalAlpha = k < 0.4 ? 0.5 : 1; }
+    try { m.draw(); } catch (e) { console.error(e); }
+    if (k < 1) ctx.restore();
+  }
   if (FX.flash > 0) { ctx.globalAlpha = Math.min(1, FX.flash); ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-  if (FX.fade > 0) { ctx.globalAlpha = FX.fade; ctx.fillStyle = FX.fadeCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  if (FX.fade > 0) ditherFade(FX.fade, FX.fadeCol);
   inputEnd();
   requestAnimationFrame(loop);
 }

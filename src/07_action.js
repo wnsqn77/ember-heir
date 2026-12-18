@@ -853,53 +853,70 @@ function drawDrops(cx, cy) {
 }
 
 // ---------- HUD ----------
+// HUD: a compact cluster top-left (gauges, no numbers) and skills/potions bottom-right.
+const HUD = { hp: -1, ghost: 0, shakeT: 0, flashT: 0 };
+function gauge(x, y, w, h, f, col, o = {}) { // pixel gauge: ink frame, dark track, flat fill, 1 art-px highlight
+  x = R2(x); y = R2(y);
+  ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = '#342a48'; ctx.fillRect(x, y, w, h);
+  if (o.ghost > f) { ctx.fillStyle = UI.text; ctx.fillRect(x + R2(w * f), y, R2(w * (o.ghost - f)), h); }
+  const fw = R2(w * clamp(f, 0, 1)); ctx.fillStyle = o.flash ? UI.text : col; ctx.fillRect(x, y, fw, h);
+  if (fw > 2 && h >= 6) { ctx.fillStyle = shade(col, 0.35); ctx.fillRect(x, y, fw, 2); }
+  if (o.ticks) { ctx.fillStyle = UI.ink; for (let t = o.ticks; t < w; t += o.ticks) ctx.fillRect(x + t, y, 2, h); }
+}
 function drawHUD() {
-  const h = World.hero, s = stats(), y = VIEW_H;
-  ctx.fillStyle = '#0b0610'; ctx.fillRect(0, y, W, H - y);
-  ctx.fillStyle = '#6a3418'; ctx.fillRect(0, y, W, 2); ctx.fillStyle = '#e8a44a'; ctx.fillRect(0, y + 2, W, 2);
-  ctx.fillStyle = '#1e1226'; ctx.fillRect(0, y + 4, W, H - y - 8);
-  txt(`Lv.${P.lv}`, 10, y + 8, '#ffe066', 20);
-  txt(CLASSES[P.cls].name, 10, y + 31, '#c8b8d8', 14);
-  const bx = 132, bw2 = 240;
-  bar(bx, y + 9, bw2, 12, P.hp, s.hp, P.hp < s.hp * 0.3 && Math.floor(gameTime * 4) % 2 ? '#ff8a6a' : '#e8504a'); txt(`HP ${P.hp}/${s.hp}`, bx + bw2 / 2, y + 7, '#fff', 14, 'center');
-  bar(bx, y + 25, bw2, 9, P.mp, s.mp, '#4a8af0'); txt(`MP ${P.mp}/${s.mp}`, bx + bw2 / 2, y + 22, '#e8f0ff', 12, 'center');
-  const hc = h.heat >= 100 ? (Math.floor(gameTime * 6) % 2 ? '#fff070' : '#ff7a1a') : '#ff9a2a';
-  bar(bx, y + 38, bw2, 5, h.heat, 100, hc, '#2a1414'); txt('열기', bx - 30, y + 34, h.heat >= 100 ? '#ffe066' : '#c88a5a', 12);
-  if (P.sp > 0 && Math.floor(gameTime * 2) % 2) txt(`SP ${P.sp}`, bx - 4, y + 34, '#ffb02e', 12, 'right');
-  // skill slots
-  const keys = ['A', 'S', 'D', 'F'];
+  const h = World.hero, s = stats(), dt = 1 / 60;
+  // hurt feedback: ghost segment that drains, a short shake and a white flash
+  const f = P.hp / s.hp;
+  if (HUD.hp < 0) HUD.hp = f;
+  if (f < HUD.hp - 0.001) { HUD.ghost = Math.max(HUD.ghost, HUD.hp); HUD.shakeT = 0.25; HUD.flashT = 0.1; }
+  HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt);
+  const sx = HUD.shakeT > 0 ? (Math.floor(gameTime * 40) % 2 ? 2 : -2) : 0;
+  const X = 12 + sx, Y = 12;
+  // level emblem
+  nine('panel', X, Y, 40, 40); drawPixIcon('flame', [UI.ink, UI.accent, '#ffe070'], X + 14, Y + 6);
+  mini(P.lv, X + 20, Y + 24, UI.text, { align: 'center' });
+  if (P.sp > 0) { ctx.fillStyle = Math.floor(gameTime * 2) % 2 ? UI.accent : UI.text; ctx.fillRect(R2(X + 34), Y + 2, 4, 4); }
+  // gauges
+  const low = f < 0.3 && Math.floor(gameTime * 4) % 2;
+  gauge(X + 48, Y + 4, 160, 12, f, low ? '#ef6a3a' : '#c63a34', { ghost: HUD.ghost, flash: HUD.flashT > 0, ticks: 16 });
+  gauge(X + 48, Y + 22, 112, 6, P.mp / s.mp, '#4a7eb6');
+  const full = h.heat >= 100, hc = full ? (Math.floor(gameTime * 6) % 2 ? '#ffe070' : '#ef6a3a') : '#ffa630';
+  gauge(X + 48, Y + 34, 112, 4, h.heat / 100, hc);
+  if (full) drawPixIcon('flame', [UI.ink, '#ef6a3a', '#ffe070'], X + 166, Y + 28);
+  // exp: hairline under the cluster
+  ctx.fillStyle = UI.ink; ctx.fillRect(X, Y + 46, 208, 4); ctx.fillStyle = UI.dim; ctx.fillRect(X, Y + 46, R2(208 * clamp(P.exp / expNext(P.lv), 0, 1)), 2);
+  // status icons under the exp line
+  let bx = X;
+  const BUFF_ICON = { wall: ['shield', '#ffa630'], mag: ['up', '#ef6a3a'], atk: ['up', '#c63a34'], def: ['shield', '#bf9058'], regen: ['plus', '#8cae52'], bless: ['star', '#ffe070'] };
+  for (const k in BUFF_ICON) if (h.buffs[k]) { const [ic, col] = BUFF_ICON[k]; const b = h.buffs[k]; if (b.t > 2 || Math.floor(gameTime * 6) % 2) drawPixIcon(ic, [col], bx, Y + 56); bx += 16; }
+  if (h.st.slow) { drawPixIcon('flake', ['#82b6e2'], bx, Y + 56); bx += 16; }
+  if (h.st.poison) { drawPixIcon('drop', ['#8cae52'], bx, Y + 56); bx += 16; }
+  // skills + potions, bottom-right
+  const keys = ['A', 'S', 'D', 'F'], sz = 36, by = H - sz - 12, x0 = W - 12 - (4 * (sz + 4) + 2 * (28 + 4)) + 4;
   for (let i = 0; i < 4; i++) {
-    const x = 384 + i * 44, yy = y + 7, id = P.keys[i];
-    ctx.fillStyle = '#0b0610'; ctx.fillRect(x, yy, 38, 38); ctx.fillStyle = '#3a2440'; ctx.fillRect(x + 2, yy + 2, 34, 34);
+    const x = x0 + i * (sz + 4), id = P.keys[i];
+    nine('dim', x, by, sz, sz);
     if (id && skillRank(id)) {
-      const sk = SKILLS[id]; const r = skillRank(id);
-      const lack = P.mp < sk.mp(r) || (sk.ult && h.heat < 100);
-      ctx.globalAlpha = lack ? 0.4 : 1; ctx.drawImage(icon(sk.icon, sk.col), x + 5, yy + 5, 28, 28); ctx.globalAlpha = 1;
+      const sk = SKILLS[id], r = skillRank(id), lack = P.mp < sk.mp(r) || (sk.ult && h.heat < 100);
+      ctx.globalAlpha = lack ? 0.35 : 1; ctx.drawImage(icon(sk.icon, sk.col), x + 6, by + 6, 24, 24); ctx.globalAlpha = 1;
       const cd = h.cd[id] || 0, tot = sk.cd(r);
-      if (cd > 0) { ctx.fillStyle = 'rgba(0,0,0,0.65)'; const hh = Math.round(34 * cd / tot); ctx.fillRect(x + 2, yy + 2 + 34 - hh, 34, hh); if (cd > 1) txt(String(Math.ceil(cd)), x + 19, yy + 11, '#fff', 14, 'center'); }
-      if (sk.ult && h.heat >= 100 && Math.floor(gameTime * 5) % 2) { ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, yy + 1, 36, 36); }
+      if (cd > 0) { ctx.fillStyle = 'rgba(13,10,20,0.7)'; const hh = R2(24 * cd / tot); ctx.fillRect(x + 6, by + 30 - hh, 24, hh); if (cd > 1) mini(Math.ceil(cd), x + sz / 2, by + 13, UI.text, { align: 'center' }); }
+      if (sk.ult && h.heat >= 100 && Math.floor(gameTime * 5) % 2) nine('sel', x, by, sz, sz), ctx.drawImage(icon(sk.icon, sk.col), x + 6, by + 6, 24, 24);
     }
-    txt(keys[i], x + 3, yy + 1, '#ffd08a', 12);
+    mini(keys[i], x + 4, by - 6, UI.dim);
   }
-  // potions
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
-  [[hp, 'Q', '#e8504a'], [mpi, 'W', '#4a8af0']].forEach(([id, k, col], i) => {
-    const x = 564 + i * 38, yy = y + 7; ctx.fillStyle = '#0b0610'; ctx.fillRect(x, yy, 34, 38); ctx.fillStyle = '#2a1a30'; ctx.fillRect(x + 2, yy + 2, 30, 34);
-    ctx.globalAlpha = id ? 1 : 0.3; ctx.fillStyle = col; ctx.fillRect(x + 11, yy + 14, 12, 14); ctx.fillStyle = '#e8e0d0'; ctx.fillRect(x + 14, yy + 9, 6, 5); ctx.globalAlpha = 1;
-    txt(k, x + 3, yy + 1, '#ffd08a', 12); if (id) txt(String(P.inv[id]), x + 31, yy + 23, '#fff', 12, 'right');
+  [[hp, 'Q', '#c63a34'], [mpi, 'W', '#4a7eb6']].forEach(([id, k, col], i) => {
+    const x = x0 + 4 * (sz + 4) + i * 32, yy = by + 4;
+    ctx.globalAlpha = id ? 1 : 0.35; drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x + 4, yy + 4); ctx.globalAlpha = 1;
+    mini(k, x + 2, by - 6, UI.dim); if (id) mini(P.inv[id], x + 26, yy + 18, UI.text, { align: 'right' });
   });
-  // exp
-  ctx.fillStyle = '#2a2a10'; ctx.fillRect(0, H - 4, W, 4); ctx.fillStyle = '#ffd34d'; ctx.fillRect(0, H - 4, Math.round(W * P.exp / expNext(P.lv)), 4);
-  // status icons
-  let sx = 132;
-  for (const [k, lab, col] of [['wall', '장막', '#ffb02e'], ['mag', '마력↑', '#ff8a3a'], ['atk', '공격↑', '#ff6a3a'], ['def', '방어↑', '#c8a080'], ['regen', '재생', '#fff0a0'], ['bless', '성화의 가호', '#fff3b0']]) if (h.buffs[k]) { txt(lab, sx, VIEW_H - 18, col, 12); sx += txtW(lab, 12) + 10; }
-  if (h.st.slow) { txt('빙결', sx, VIEW_H - 18, '#9ad8ff', 12); sx += 36; }
-  if (h.st.poison) { txt('중독', sx, VIEW_H - 18, '#b0f060', 12); sx += 36; }
 }
 function drawBossBar() {
   const F = World.fight; if (!F || !F.boss) return; const m = F.boss; if (!m.alive && m.deadT > 1) return;
-  win(60, 6, W - 120, 44, { bg: 'rgba(20,10,24,0.92)' });
-  txt(m.d.name, 76, 13, '#ffd08a', 14);
-  bar(76, 32, W - 152, 8, m.hp, m.max, m.phase >= 2 ? '#ff3a5a' : m.phase ? '#ff7a3a' : '#e8504a');
-  txt(`${Math.max(0, Math.ceil(m.hp / m.max * 100))}%`, W - 76, 13, '#fff', 14, 'right');
+  // top-right: name, then a long thin gauge. No percentage text.
+  const w = 240, x = W - 12 - w, y = 40; // top-right, opposite the hero cluster
+  txt(m.d.name, W - 12, 10, UI.text, 20, 'right');
+  gauge(x, y, w, 8, m.hp / m.max, m.phase >= 2 ? '#ef6a3a' : '#c63a34', { ticks: 32 });
 }

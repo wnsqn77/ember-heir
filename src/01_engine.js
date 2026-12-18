@@ -7,6 +7,8 @@ const FONT = 'Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
 const FONT9 = 'Galmuri9, Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return c; }
+// UI colours: five, all from the game palette (PALETTE in 02b_assets.js)
+const UI = { ink: '#0d0a14', panel: '#1e1830', frame: '#9a90aa', text: '#fffaf0', accent: '#ffa630' }; UI.dim = UI.frame; // secondary text shares the frame colour
 const R2 = v => Math.round(v / 2) * 2; // snap to the 2x art-pixel grid
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
@@ -111,7 +113,16 @@ function shake(a) { FX.shake = Math.max(FX.shake, a); }
 // hit-stop: freeze the world for a few frames on impact (rate-limited so rapid fire never stutters)
 function hitStop(t, force) { if (!force && FX.stopCd > 0) return; FX.stop = Math.max(FX.stop || 0, t); FX.stopCd = 0.14; }
 function flash(col = '#fff', a = 0.8) { FX.flash = a; FX.flashCol = col; }
-function fadeTo(v, speed = 3, col = '#000') { FX.fadeTarget = v; FX.fadeSpeed = speed; FX.fadeCol = col; return new Promise(r => { const chk = () => { if (Math.abs(FX.fade - v) < 0.001) r(); else timers.push({ t: 0.016, r: chk }); }; chk(); }); }
+// Pixel wipe: an ordered-dither (Bayer 4x4) dissolve in 8 px cells instead of an alpha fade.
+const BAYER4F = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], fadePat = {};
+function ditherFade(a, col = '#000') {
+  if (a >= 0.999) { ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); return; }
+  const lv = Math.round(a * 16); if (lv <= 0) return;
+  const key = col + lv; let pat = fadePat[key];
+  if (!pat) { const c = mk(32, 32), g = c.getContext('2d'); g.fillStyle = col; for (let i = 0; i < 16; i++) if (BAYER4F[i] < lv) g.fillRect((i % 4) * 8, Math.floor(i / 4) * 8, 8, 8); pat = fadePat[key] = ctx.createPattern(c, 'repeat'); }
+  ctx.fillStyle = pat; ctx.fillRect(0, 0, W, H);
+}
+function fadeTo(v, speed = 4, col = '#000') { FX.fadeTarget = v; FX.fadeSpeed = speed; FX.fadeCol = col; return new Promise(r => { const chk = () => { if (Math.abs(FX.fade - v) < 0.001) r(); else timers.push({ t: 0.016, r: chk }); }; chk(); }); }
 function fxUpdate(dt) {
   FX.shake = Math.max(0, FX.shake - dt * 30); FX.stopCd = Math.max(0, (FX.stopCd || 0) - dt);
   FX.flash = Math.max(0, FX.flash - dt * 3);
@@ -129,19 +140,24 @@ function floatsDraw(world, ox = 0, oy = 0) {
     const bounce = f.t < 0.25 ? -Math.sin(f.t / 0.25 * Math.PI) * 14 : 0;
     const y = f.y - f.t * 26 + bounce - oy, x = f.x - ox;
     ctx.globalAlpha = f.t > 0.8 ? (1.1 - f.t) / 0.3 : 1;
-    if (f.big) { setFont(f.size, true); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#1a0a10'; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) ctx.fillText(f.text, Math.round(x + dx), Math.round(y + dy)); ctx.fillStyle = f.col; ctx.fillText(f.text, Math.round(x), Math.round(y)); }
+    if (f.big) { setFont(f.size, true); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; const xx = R2(x - ctx.measureText(f.text).width / 2), yy = R2(y); ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) ctx.fillText(f.text, xx + dx, yy + dy); ctx.fillStyle = f.col; ctx.fillText(f.text, xx, yy); }
     else txt(f.text, x, y, f.col, f.size, 'center', true, true);
     ctx.globalAlpha = 1;
   }
 }
 
 // ---------- Text ----------
-function setFont(size, bold) { ctx.font = `${bold ? 'bold ' : ''}${size}px ${size <= 18 ? FONT9 : FONT}`; }
+// Pixel fonts only at sizes where every glyph pixel lands on the 2x art grid (measured in Chromium):
+// Galmuri9 @20 (10x2), Galmuri11 @24/36/48 (12x2/3/4). Any requested size snaps to the nearest of these.
+function fontPx(size) { return size <= 21 ? 20 : size <= 30 ? 24 : size <= 42 ? 36 : 48; }
+function setFont(size, bold) { const s = fontPx(size); ctx.font = `${bold && s > 20 ? 'bold ' : ''}${s}px ${s === 20 ? FONT9 : FONT}`; return s; }
 function txt(s, x, y, col = '#fff', size = 22, align = 'left', shadow = true, bold = false) {
   setFont(size, bold);
-  ctx.textAlign = align; ctx.textBaseline = 'top';
-  x = Math.round(x); y = Math.round(y);
-  if (shadow) { ctx.fillStyle = 'rgba(10,4,16,0.85)'; ctx.fillText(s, x + 2, y + 2); }
+  ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  // align by measuring, then snap the left edge to the art grid so glyphs stay crisp
+  if (align !== 'left') { const w = ctx.measureText(s).width; x -= align === 'center' ? w / 2 : w; }
+  x = R2(x); y = R2(y);
+  if (shadow) { ctx.fillStyle = UI.ink; ctx.fillText(s, x + 2, y + 2); } // hard 1-art-pixel drop, no blur
   ctx.fillStyle = col; ctx.fillText(s, x, y);
 }
 function txtW(s, size = 22, bold) { setFont(size, bold); return ctx.measureText(s).width; }
@@ -164,19 +180,30 @@ function wrap(str, maxW, size = 22) {
 }
 
 // ---------- Windows ----------
+// 9-slice pixel panel. Source art is 8x8 (drawn 2x): 1px ink outline, 1px frame ring, 1px ink inset, flat fill.
+// Corners 3px, edges and centre are stretched. Sizes snap to 4 px units. Variants: panel, sel (accent ring), press.
+const R4 = v => Math.round(v / 4) * 4;
+const nineCache = {};
+function nineSrc(v) {
+  if (nineCache[v]) return nineCache[v];
+  const c = mk(8, 8), g = c.getContext('2d'), F = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const ring = v === 'sel' ? UI.accent : v === 'dim' ? '#4e4264' : UI.frame, fill = v === 'press' ? '#342a48' : UI.panel;
+  F(0, 0, 8, 8, UI.ink); F(1, 1, 6, 6, ring); F(2, 2, 4, 4, UI.ink); F(3, 3, 2, 2, fill);
+  if (v === 'sel') { F(1, 1, 1, 1, UI.text); } // one bright corner pixel: the only ornament
+  return nineCache[v] = c;
+}
+function nine(v, x, y, w, h) {
+  const im = nineSrc(v), k = 3, K = k * 2; // corner in art px / screen px
+  const dw = w - K * 2, dh = h - K * 2;
+  ctx.drawImage(im, 0, 0, k, k, x, y, K, K); ctx.drawImage(im, 8 - k, 0, k, k, x + w - K, y, K, K);
+  ctx.drawImage(im, 0, 8 - k, k, k, x, y + h - K, K, K); ctx.drawImage(im, 8 - k, 8 - k, k, k, x + w - K, y + h - K, K, K);
+  if (dw > 0) { ctx.drawImage(im, k, 0, 8 - k * 2, k, x + K, y, dw, K); ctx.drawImage(im, k, 8 - k, 8 - k * 2, k, x + K, y + h - K, dw, K); }
+  if (dh > 0) { ctx.drawImage(im, 0, k, k, 8 - k * 2, x, y + K, K, dh); ctx.drawImage(im, 8 - k, k, k, 8 - k * 2, x + w - K, y + K, K, dh); }
+  if (dw > 0 && dh > 0) ctx.drawImage(im, k, k, 8 - k * 2, 8 - k * 2, x + K, y + K, dw, dh);
+}
 function win(x, y, w, h, o = {}) {
-  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const bg = o.bg || 'rgba(24,14,34,0.94)';
-  ctx.fillStyle = '#0b0610';
-  ctx.fillRect(x + 2, y, w - 4, h); ctx.fillRect(x, y + 2, w, h - 4);
-  ctx.fillStyle = o.border || '#e8a44a';
-  ctx.fillRect(x + 4, y + 2, w - 8, h - 4); ctx.fillRect(x + 2, y + 4, w - 4, h - 8);
-  ctx.fillStyle = '#6a3418';
-  ctx.fillRect(x + 6, y + 4, w - 12, h - 8); ctx.fillRect(x + 4, y + 6, w - 8, h - 12);
-  ctx.fillStyle = bg;
-  ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
-  ctx.fillStyle = 'rgba(255,255,255,0.05)';
-  ctx.fillRect(x + 6, y + 6, w - 12, 2);
+  x = R4(x); y = R4(y); w = R4(w); h = R4(h);
+  nine(o.v || (o.border && o.border !== '#8a5a3a' ? 'sel' : o.border ? 'dim' : 'panel'), x, y, w, h);
 }
 function bar(x, y, w, h, v, max, col, bg = '#2a1a2a') {
   x = Math.round(x); y = Math.round(y);
@@ -194,6 +221,47 @@ function cursorArrow(x, y, t = gameTime) {
   ctx.fillStyle = '#ffd34d';
   ctx.fillRect(x, y, 4, 12); ctx.fillRect(x + 4, y + 2, 4, 8); ctx.fillRect(x + 8, y + 4, 2, 4);
 }
+
+// ---------- Tiny pixel font (3x5, drawn at 2x) for HUD numbers and key labels ----------
+const MINI = {
+  '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
+  '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001111',
+  'A': '010101111101101', 'B': '110101110101110', 'C': '011100100100011', 'D': '110101101101110', 'E': '111100110100111',
+  'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101', 'I': '111010010010111', 'L': '100100100100111',
+  'M': '101111111101101', 'N': '110101101101101', 'O': '010101101101010', 'P': '110101110100100', 'Q': '010101101110011',
+  'R': '110101110101101', 'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010',
+  'W': '101101111111101', 'X': '101101010101101', 'Y': '101101010010010', 'Z': '111001010100111',
+  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000',
+};
+// s: string, x/y: top-left (snapped), col; k = scale per art pixel (2 = one font pixel per art pixel)
+function mini(s, x, y, col = UI.text, o = {}) {
+  s = String(s).toUpperCase(); const k = o.k || 2, adv = 4 * k; x = R2(x); y = R2(y);
+  if (o.align === 'right') x -= s.length * adv - k; else if (o.align === 'center') x = R2(x - (s.length * adv - k) / 2);
+  for (const pass of o.shadow === false ? [0] : [1, 0]) {
+    ctx.fillStyle = pass ? UI.ink : col;
+    for (let i = 0; i < s.length; i++) { const g = MINI[s[i]] || MINI[' ']; for (let p = 0; p < 15; p++) if (g[p] === '1') ctx.fillRect(x + i * adv + (p % 3) * k + pass * k, y + Math.floor(p / 3) * k + pass * k, k, k); }
+  }
+  return s.length * adv - k;
+}
+// Pixel icons (art px strings, '.' empty; letters index the given palette) drawn at 2x, cached.
+const PIXICON = {
+  potion: ['..aa..', '..bb..', '.cccc.', 'cddddc', 'cddddc', '.cccc.'],
+  up: ['..a...', '.aaa..', 'aaaaa.', '..a...', '..a...', '......'],
+  shield: ['aaaaa.', 'abbba.', 'abbba.', '.aba..', '..a...', '......'],
+  plus: ['..a...', '..a...', 'aaaaa.', '..a...', '..a...', '......'],
+  star: ['..a...', '.aaa..', 'aaaaa.', '.a.a..', 'a...a.', '......'],
+  flake: ['a.a.a.', '.aaa..', 'aaaaa.', '.aaa..', 'a.a.a.', '......'],
+  drop: ['..a...', '.aaa..', 'aaaaa.', 'aaaaa.', '.aaa..', '......'],
+  flame: ['..a...', '.aa...', '.aba..', 'abbba.', 'abcba.', '.aaa..'],
+};
+const pixIconCache = {};
+function pixIcon(name, cols) {
+  const k = name + cols.join(); if (pixIconCache[k]) return pixIconCache[k];
+  const rows = PIXICON[name], c = mk(rows[0].length, rows.length), g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = cols['abcd'.indexOf(ch)] || cols[0]; g.fillRect(x, y, 1, 1); } }));
+  return pixIconCache[k] = c;
+}
+function drawPixIcon(name, cols, x, y, k = 2) { const c = pixIcon(name, cols); ctx.drawImage(c, R2(x), R2(y), c.width * k, c.height * k); }
 
 // ---------- Audio ----------
 const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };

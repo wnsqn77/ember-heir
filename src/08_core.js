@@ -1,7 +1,7 @@
 // ===================== CORE: modes, dialog, world =====================
 const Game = {
   stack: [],
-  push(m) { this.stack.push(m); if (m.enter) m.enter(); },
+  push(m) { this.stack.push(m); m._openT = gameTime; if (m.enter) m.enter(); },
   pop(m) { const i = m ? this.stack.lastIndexOf(m) : this.stack.length - 1; if (i >= 0) this.stack.splice(i, 1); },
   top() { return this.stack[this.stack.length - 1]; },
   has(m) { return this.stack.includes(m); },

@@ -1,5 +1,5 @@
 // ===================== STAGE: side-view tiles, backgrounds, props =====================
-const VIEW_H = H - 52; // play area above the HUD
+const VIEW_H = H; // full-height play area: the HUD is a small overlay in the corners
 const THEMES = {
   town: { top: '#5ab048', topL: '#8ad060', topD: '#3a7a30', dirt: '#8a5a34', dirtL: '#a8744a', dirtD: '#5a3820', plat: 'wood', bg: 'town' },
   plains: { top: '#62b84a', topL: '#9ad868', topD: '#3a8030', dirt: '#7a5030', dirtL: '#9a6a40', dirtD: '#4a2e1a', plat: 'wood', bg: 'plains' },

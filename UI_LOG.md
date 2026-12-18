@@ -40,3 +40,12 @@
    - Menus appear instantly.
    - Fades are smooth alpha fades, which read as "video", not pixel.
    - There's no pressed state on buttons and no gamepad support.
+
+## 2~4. 폰트·디자인 규칙·HUD (진행분)
+- **폰트**: Galmuri11/Galmuri9(OFL) 사용. 흐릿함 테스트 결과 20/24/36/48px에서만 선명 → `setFont`가 이 크기로 강제 스냅, 굵게는 24px 이상만.
+- **글자 그림자**: 블러 없는 2px(1 아트픽셀) 잉크색 하드 그림자로 통일.
+- **색**: UI 5색 `ink #0d0a14 / panel #1e1830 / frame #9a90aa / text #fffaf0 / accent #ffa630`. HP·MP·열기 게이지 색은 그래픽 예외로 문서화.
+- **9-slice 테두리**: `nine()` 하나로 panel/sel/dim/press 4종. 모든 `win()`은 4px 그리드에 스냅.
+- **HUD**: 하단 52px 띠를 없애고(VIEW_H = H) 화면 전체를 플레이 영역으로. 좌상단에 레벨 엠블럼+HP(칸 눈금)/MP/열기 게이지, 숫자 없음. 우하단에 스킬 4칸+물약 2칸. 3x5 도트 숫자 폰트 `mini()`와 도트 아이콘 `PIXICON`을 새로 그림(이모지·글리프 대체).
+- **피격 피드백**: HP 감소 시 0.25초 ±2px 흔들림, 0.1초 흰 번쩍임, 깎인 만큼 흰 잔상 바가 천천히 줄어듦. HP 30% 이하에서 바 점멸.
+- **보스 바**: 처음엔 하단 중앙에 두었으나 스킬 칸과 겹쳐 → 우상단(히어로 클러스터 반대편)으로 이동. 퍼센트 숫자 제거.
