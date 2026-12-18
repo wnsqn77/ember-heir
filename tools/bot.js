@@ -11,12 +11,14 @@ module.exports = function install() {
     if (W.busy > 0 && !W.fight) { for (const k in held) press(k, false); return; }
     if (d.P.hp <= 0) return;
     const hx = h.x + h.w / 2, hy = h.y + h.h / 2;
-    const mons = W.mons.filter(m => m.alive && !(m.spawnT > 0) && Math.abs(m.x + m.w / 2 - hx) < 360 && Math.abs(m.y + m.h / 2 - hy) < 200);
+    B.ign = B.ign || new Map(); const mons = W.mons.filter(m => m.alive && !(m.spawnT > 0) && !((B.ign.get(m) || 0) > B.t) && Math.abs(m.x + m.w / 2 - hx) < 360 && Math.abs(m.y + m.h / 2 - hy) < 200);
     mons.sort((a, b) => Math.abs(a.x - hx) - Math.abs(b.x - hx));
     const s = d.stats ? d.stats() : null;
     if (s && d.P.hp < s.hp * 0.35 && (d.P.inv.potion || d.P.inv.hipotion) && B.t - (B.lastPot || 0) > 2) { tap('hp'); B.lastPot = B.t; B.potions++; }
     if (mons.length) {
       const m = mons[0], dx = m.x + m.w / 2 - hx, dir = Math.sign(dx) || 1;
+      // a target that takes no damage for 8 s is out of reach (across a step, behind a wall): skip it for 20 s
+      if (B.tgt !== m || m.hp < B.tgtHp) { B.tgt = m; B.tgtHp = m.hp; B.tgtT = B.t; } else if (B.t - B.tgtT > 8) { B.ign.set(m, B.t + 20); B.log.push('skip ' + m.id + ' at x' + Math.round(hx / 32)); B.tgt = null; }
       const close = Math.abs(dx) < 70 + m.w / 2;
       press('right', dir > 0 && Math.abs(dx) > 220); press('left', dir < 0 && Math.abs(dx) > 220);
       if (h.face !== dir && Math.abs(dx) <= 220) { press(dir > 0 ? 'right' : 'left', true); setTimeout(() => press(dir > 0 ? 'right' : 'left', false), 40); }
