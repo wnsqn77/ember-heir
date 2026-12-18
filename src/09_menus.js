@@ -82,7 +82,7 @@ function makeStatus() {
       ctx.fillStyle = '#342a48'; ctx.fillRect(32, 300, W - 64, 2);
       txt('장비', 32, 308, UI.accent, 20);
       [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
-        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? EQUIP[e].name : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
+        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? eqName(e) : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
         if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
       });
       wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
@@ -380,7 +380,7 @@ function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (
   win(x, y, w, hh);
   if (!id) { txt(cur === undefined ? '' : '장비 해제', x + 16, y + 16, UI.dim, 20); return; }
   const e = EQUIP[id], rr = rarOf(id);
-  drawEqIcon(id, x + 14, y + 14); const big = txtW(e.name, 24) <= w - 150; txt(e.name, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
+  drawEqIcon(id, x + 14, y + 14); const nm = eqName(id), big = txtW(nm, 24) <= w - 150; txt(nm, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
   txt(`${rr.name} ${{ wpn: '무기', arm: '방어구', acc: '장신구' }[e.slot]}`, x + w - 14, y + 16, UI.dim, 20, 'right');
   const sp = equipSpec(id), cw = (w - 28) / 2;
   sp.slice(0, 6).forEach(([k, v], i) => { const cx = x + 14 + (i % 2) * cw, cy = y + 48 + Math.floor(i / 2) * 24; txt(k, cx, cy, UI.dim, 20); txt(v, cx + cw - 12, cy, UI.text, 20, 'right'); });
@@ -443,7 +443,7 @@ function makeEquip() {
         if (on) nine(this.pick ? 'dim' : 'sel', 24, y - 4, 256, 40);
         const pop = this.popI === i && gameTime - this.popT < 0.2;
         if (e) drawEqIcon(e, 34, y + 4 - (pop ? 2 : 0)); else { ctx.fillStyle = '#342a48'; ctx.fillRect(36, y + 6, 20, 20); }
-        txt(e ? EQUIP[e].name : `${n} 없음`, 66, y + 6, e ? rarOf(e).col : '#4e4264', 20);
+        txt(e ? eqName(e) : `${n} 없음`, 66, y + 6, e ? rarOf(e).col : '#4e4264', 20);
       });
       // owned list when picking
       const L = this.pick ? this.opts(this.pick) : null;
@@ -453,7 +453,7 @@ function makeEquip() {
           const j = this.top + k, y = 222 + k * 24;
           if (j === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 256, 24); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 24); }
           if (id) drawEqIcon(id, 34, y - 2);
-          txt(id ? EQUIP[id].name : '(해제)', 66, y, id ? rarOf(id).col : UI.dim, 20);
+          txt(id ? eqName(id) : '(해제)', 66, y, id ? rarOf(id).col : UI.dim, 20);
           if (id && P.owned[id] > 1) mini(`x${P.owned[id]}`, 274, y + 6, UI.dim, { align: 'right' });
         });
         if (this.top > 0) pxRect(148, 214, 8, 2, UI.dim); if (this.top + 5 < L.length) pxRect(148, 344, 8, 2, UI.dim);

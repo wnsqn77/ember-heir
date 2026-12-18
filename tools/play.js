@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
-  await p.goto('http://localhost:8123/index.html');
+  await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html');
   await p.waitForFunction(() => window.__dbg && window.__dbg.Game.stack.length > 0, null, { timeout: 20000 });
   let n = 0;
   const api = {

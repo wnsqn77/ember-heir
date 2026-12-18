@@ -5327,7 +5327,7 @@ function makeStatus() {
       ctx.fillStyle = '#342a48'; ctx.fillRect(32, 300, W - 64, 2);
       txt('장비', 32, 308, UI.accent, 20);
       [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
-        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? EQUIP[e].name : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
+        const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? eqName(e) : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
         if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
       });
       wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
@@ -5625,7 +5625,7 @@ function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (
   win(x, y, w, hh);
   if (!id) { txt(cur === undefined ? '' : '장비 해제', x + 16, y + 16, UI.dim, 20); return; }
   const e = EQUIP[id], rr = rarOf(id);
-  drawEqIcon(id, x + 14, y + 14); const big = txtW(e.name, 24) <= w - 150; txt(e.name, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
+  drawEqIcon(id, x + 14, y + 14); const nm = eqName(id), big = txtW(nm, 24) <= w - 150; txt(nm, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
   txt(`${rr.name} ${{ wpn: '무기', arm: '방어구', acc: '장신구' }[e.slot]}`, x + w - 14, y + 16, UI.dim, 20, 'right');
   const sp = equipSpec(id), cw = (w - 28) / 2;
   sp.slice(0, 6).forEach(([k, v], i) => { const cx = x + 14 + (i % 2) * cw, cy = y + 48 + Math.floor(i / 2) * 24; txt(k, cx, cy, UI.dim, 20); txt(v, cx + cw - 12, cy, UI.text, 20, 'right'); });
@@ -5688,7 +5688,7 @@ function makeEquip() {
         if (on) nine(this.pick ? 'dim' : 'sel', 24, y - 4, 256, 40);
         const pop = this.popI === i && gameTime - this.popT < 0.2;
         if (e) drawEqIcon(e, 34, y + 4 - (pop ? 2 : 0)); else { ctx.fillStyle = '#342a48'; ctx.fillRect(36, y + 6, 20, 20); }
-        txt(e ? EQUIP[e].name : `${n} 없음`, 66, y + 6, e ? rarOf(e).col : '#4e4264', 20);
+        txt(e ? eqName(e) : `${n} 없음`, 66, y + 6, e ? rarOf(e).col : '#4e4264', 20);
       });
       // owned list when picking
       const L = this.pick ? this.opts(this.pick) : null;
@@ -5698,7 +5698,7 @@ function makeEquip() {
           const j = this.top + k, y = 222 + k * 24;
           if (j === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 256, 24); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 24); }
           if (id) drawEqIcon(id, 34, y - 2);
-          txt(id ? EQUIP[id].name : '(해제)', 66, y, id ? rarOf(id).col : UI.dim, 20);
+          txt(id ? eqName(id) : '(해제)', 66, y, id ? rarOf(id).col : UI.dim, 20);
           if (id && P.owned[id] > 1) mini(`x${P.owned[id]}`, 274, y + 6, UI.dim, { align: 'right' });
         });
         if (this.top > 0) pxRect(148, 214, 8, 2, UI.dim); if (this.top + 5 < L.length) pxRect(148, 344, 8, 2, UI.dim);
@@ -7238,10 +7238,10 @@ wrapGate('plains', 'K', async () => {
 // ======================= M3 「교단 집행자」 =======================
 // The citadel wall also needs the cult sigil, kept by an executor in a vault east of the shrine.
 mainQ.sigilNeeded = () => P.flags.ember3 && !P.flags.gateCit && !P.flags.citSigil && !P.flags.sirinDone && !P.flags.ending && !isKael();
-ENEMIES.executor = { name: '교단 집행자 베르크', sp: { key: 'm_wiz_f3', atk: 'm_wizcast_f3', fps: 8, mode: 'frost', fl: 1, scale: 1 }, look: 'priest', boss: 'sirin', scale: 2.5,
+ENEMIES.executor = { name: '교단 집행자 베르크', sp: { key: 'm_wiz_f3', atk: 'm_wizcast_f3', fps: 8, mode: 'violet', fl: 1, scale: 1 }, look: 'priest', boss: 'sirin', scale: 2.5,
   hp: 3200, atk: 50, def: 20, exp: 1200, gold: 500, fire: 1, epi: '서리 교단의 칼날' };
 MAPS.execvault = {
-  name: '서리 설원 · 집행자의 금고', theme: 'ice', bg: 'citadel', music: 'citadel', dark: 0.3, darkCol: '4,8,24',
+  name: '서리 설원 · 집행자의 금고', theme: 'ice', bg: 'citadel', music: 'citadel', dark: 0.12, darkCol: '4,8,24',
   rows: level(32, 14, A => {
     A.fill(0, 0, 31, 1, '#'); A.ground(0, 31, 11); A.plat(4, 9, 7); A.plat(22, 27, 7);
     A.put(1, 10, '<'); A.on(1, 'D'); A.on(8, 'Q'); A.on(16, 'B');
@@ -7326,6 +7326,52 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
     return q;
   };
 }
+
+// 2026-12-18 IDEAS 5차 TOP 1 「화로 단련」: the village smith Bern upgrades a weapon or armour +1..+5.
+// Each step: the item's own stats +8%. +3 and up: crit +3%. Costs gold + flame ore (+ frost wolf pelts from +3).
+const FORGE_MAX = 5;
+const FORGE_COST = [null, { g: 0.3, ore: 1, pelt: 0 }, { g: 0.5, ore: 2, pelt: 0 }, { g: 0.8, ore: 3, pelt: 1 }, { g: 1.2, ore: 4, pelt: 2 }, { g: 1.8, ore: 5, pelt: 3 }];
+const FORGE_KEYS = ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'];
+const forgeLv = id => (P.forge && P.forge[id]) || 0;
+function eqName(id) { const n = forgeLv(id); return (n >= 5 ? '불의 ' : '') + EQUIP[id].name + (n ? ` +${n}` : ''); }
+function forgeCost(id, n) { const c = FORGE_COST[n], base = EQUIP[id].price || 800; return { gold: Math.max(60 * n, Math.round(base * c.g / 10) * 10), ore: c.ore, pelt: c.pelt }; }
+{
+  const st = stats;
+  stats = function () {
+    const s = st();
+    for (const sl of ['wpn', 'arm']) {
+      const id = P.eq[sl], n = id && forgeLv(id); if (!n) continue;
+      const e = EQUIP[id];
+      for (const k of FORGE_KEYS) if (e[k]) s[k] += Math.max(1, Math.floor(e[k] * 0.08 * n));
+      if (n >= 3) s.crit += 0.03;
+    }
+    return s;
+  };
+}
+async function forgeTalk() {
+  P.forge = P.forge || {};
+  if (!P.flags.bernMet) { P.flags.bernMet = 1; await say('베른', '하르벤 대장장이 베른이다. 성화가 꺼진 뒤로 화덕도 식었지만… 불꽃 광석만 있으면 아직 쇠는 두드릴 수 있지.'); await say('베른', '무기나 방어구를 가져와. 돈과 광석, 늑대 가죽이면 한 단계씩 단련해 주마. 다섯 단계까지다.'); }
+  for (;;) {
+    const sl = ['wpn', 'arm'].filter(k => P.eq[k]);
+    if (!sl.length) return say('베른', '단련할 무기나 방어구를 차고 오너라.');
+    const opts = sl.map(k => { const id = P.eq[k], n = forgeLv(id); return n >= FORGE_MAX ? `${eqName(id)} (최고 단계)` : `${eqName(id)} → +${n + 1}`; });
+    opts.push('그만둔다');
+    const c = await choose(opts, { cancel: 1 });
+    if (c == null || c < 0 || c >= sl.length) return say('베른', '언제든 오너라. 불은 기다려 준다.');
+    const id = P.eq[sl[c]], n = forgeLv(id) + 1;
+    if (n > FORGE_MAX) { await say('베른', '이건 더 두드릴 데가 없다. 이미 불의 이름을 얻었어.'); continue; }
+    const k = forgeCost(id, n), ore = P.inv.ore || 0, pelt = P.inv.pelt || 0;
+    await say('베른', `+${n} 단련: ${k.gold} 골드, 불꽃 광석 ${k.ore}개${k.pelt ? `, 서리 늑대 가죽 ${k.pelt}장` : ''}. (가진 것: ${P.gold} 골드, 광석 ${ore}, 가죽 ${pelt})`);
+    if (P.gold < k.gold || ore < k.ore || pelt < k.pelt) { Snd.sfx('bad'); await say('베른', '재료가 모자라. 광석은 광산, 가죽은 설원 늑대가 갖고 있지.'); continue; }
+    if (await choose(['단련한다', '그만둔다'], { cancel: 1 }) !== 0) continue;
+    P.gold -= k.gold; P.inv.ore -= k.ore; if (k.pelt) P.inv.pelt -= k.pelt;
+    P.forge[id] = n; Snd.sfx('boom'); shake(4); flash('#ffa630', 0.3);
+    await say('', `쾅, 쾅! 「${eqName(id)}」이(가) 되었다.${n === 3 ? ' (치명 +3%)' : ''}${n === 5 ? ' 쇠 속에서 불꽃이 깨어났다!' : ''}`);
+    clampHP(); if (typeof autoSave === 'function') autoSave();
+  }
+}
+placeObj('village', 71, 10, 'f', NPC('bern', 'miner', '베른', () => forgeTalk(), { face: -1 }).e);
+MAPS.village.props.push(['brazier', 72, 10]);
 
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;

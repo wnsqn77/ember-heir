@@ -62,10 +62,10 @@ wrapGate('plains', 'K', async () => {
 // ======================= M3 「교단 집행자」 =======================
 // The citadel wall also needs the cult sigil, kept by an executor in a vault east of the shrine.
 mainQ.sigilNeeded = () => P.flags.ember3 && !P.flags.gateCit && !P.flags.citSigil && !P.flags.sirinDone && !P.flags.ending && !isKael();
-ENEMIES.executor = { name: '교단 집행자 베르크', sp: { key: 'm_wiz_f3', atk: 'm_wizcast_f3', fps: 8, mode: 'frost', fl: 1, scale: 1 }, look: 'priest', boss: 'sirin', scale: 2.5,
+ENEMIES.executor = { name: '교단 집행자 베르크', sp: { key: 'm_wiz_f3', atk: 'm_wizcast_f3', fps: 8, mode: 'violet', fl: 1, scale: 1 }, look: 'priest', boss: 'sirin', scale: 2.5,
   hp: 3200, atk: 50, def: 20, exp: 1200, gold: 500, fire: 1, epi: '서리 교단의 칼날' };
 MAPS.execvault = {
-  name: '서리 설원 · 집행자의 금고', theme: 'ice', bg: 'citadel', music: 'citadel', dark: 0.3, darkCol: '4,8,24',
+  name: '서리 설원 · 집행자의 금고', theme: 'ice', bg: 'citadel', music: 'citadel', dark: 0.12, darkCol: '4,8,24',
   rows: level(32, 14, A => {
     A.fill(0, 0, 31, 1, '#'); A.ground(0, 31, 11); A.plat(4, 9, 7); A.plat(22, 27, 7);
     A.put(1, 10, '<'); A.on(1, 'D'); A.on(8, 'Q'); A.on(16, 'B');

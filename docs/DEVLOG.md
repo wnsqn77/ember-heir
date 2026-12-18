@@ -297,3 +297,10 @@ Source fragments needed for the rewrite are in `wip/`.
   - Old saves that already opened a gate skip that step.
   - Regression: mainq, mainq2, mines, north, path, explore, saves, layers, worldmap, quests2, kaelrun all ran with 0 console errors.
   - The balance bot was not re-run this hour.
+- 27th run (2026-12-18 night): 「화로 단련」 (IDEAS 5차-1) in `src/10i_forge.js`; the executor is easier to see; IDEAS batch 6.
+  - The smith 베른 stands in Harben (x 71). Weapon or armour goes +1..+5: each step adds 8% of the item's own stats, and +3 adds crit 3%. Cost is gold (item price × 0.3–1.8, at least 60 per step) + flame ore 1–5 + frost wolf pelts 0–3. At +5 the name gets 「불의」. The equip menu shows "+n".
+  - Executor: colour mode violet, vault darkness 0.3 → 0.12. The sheet is a dark robe, so he still reads as a silhouette against the window [확인필요: ink outline or a lighter sheet].
+  - `tools/play.js` takes `PORT` so the balance bot can run on a copy of dist while dist is rebuilt.
+  - Balance bot (fresh save, ladder fix): the plains ladder is passed. Lv4 at 1:40, Lv5 at 3:20, Lv6 at 5:40 (33 kills). From 4:00 the bot is stuck in the forest at x 40, shooting a monster across a 2-tile step; the stuck check does not fire because it keeps "fighting". Bot gap, not a game bug.
+  - Regression: forge, char, explore, saves, quests2, content, mainq2 all ran with 0 console errors.
+
