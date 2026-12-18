@@ -286,3 +286,7 @@ Source fragments needed for the rewrite are in `wip/`.
 **사용자가 직접 해야 할 것**
 - 실제 게임패드(엑스박스/플스 패드)를 꽂고 한 번 눌러 보기 — 배치가 어색하면 알려 주면 바꾼다.
 - 휴대폰에서 버튼 크기가 손에 맞는지 확인.
+- 25th run (2026-12-18 evening): wide view, EXP pacing, path gate, unified hero, fx_v2, boss pass 1, 16 feedback fixes, 6 side quests.
+  - Regression: explore, char, skillui, newskills, saves, boss, fxv2, quests2, pacing, path, mines, north, bounty, content, kaelrun, layers, dragon, worldmap, trial, forest, skills all ran with 0 console errors.
+  - Balance bot from a fresh save: Lv5 after about 4 minutes and 22 kills. The bot then got stuck on the plains tunnel ladder (x 84): it climbs up and down forever. This is a gap in `tools/bot.js`, which knows nothing about ladders; it is not a game bug. Fix the bot next.
+  - Boss scenario: groggy after about 30 hits, the phase change clears hazards, and the record is saved (`P.bossRec`).
