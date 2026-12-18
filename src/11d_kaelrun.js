@@ -88,6 +88,7 @@ async function kaelPrologue() {
   toast('카엘의 이야기 — 서리골의 봄', '#9ad8ff');
   await say('', '[C] 스킬 트리에서 얼음술을 배울 수 있다. 얼음은 불의 마물에게 특히 아프고, 적을 얼려 붙인다.');
   await say('', '냉기는 싸울수록 차오른다. 가득 차면 궁극기 「절대영도」의 연료가 된다.');
+  await say('', '얼어붙은 적을 얼음으로 치면 파편이 번지고, 불로 치면 증기가 터진다. 「동결 공명」.');
   saveGame();
 }
 
@@ -165,6 +166,7 @@ async function kaelThroneEcho() {
     await say('리안', '스승님이 지키고 계세요. 길은 하르둔이 알려 줬고요!');
     await say('리안', '카엘의 얼음이 저 녀석 것이 아니라는 거, 내가 알아요. 같이 싸웠잖아요.');
     await say('카엘', '…그래. 얼음은 가두는 힘이자, 지키는 힘이다. 이번엔 지키는 쪽이다.');
+    await say('리안', '카엘이 얼리면, 제가 녹여 터뜨릴게요. 증기 폭발이요!');
     await say('겨울의 메아리', '불과 얼음이 나란히…? 있을 수 없는 일이다!');
     rn.cond = () => false; World.ents = World.ents.filter(e => e !== rn);
     P.flags.k_rian = 1; rianAllyCheck();

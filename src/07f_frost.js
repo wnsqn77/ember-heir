@@ -28,7 +28,26 @@ function iceDmgMul(m, o, p) {
   if (p.vsFrozen && isFrozen(m)) k *= 1 + p.vsFrozen;
   return k;
 }
+// 동결 공명: ice on a frozen foe bursts into shards that spread the cold; fire on a frozen foe flashes into a steam blast
+const STEAM = ['#fffaf0', '#d4cede', '#9a90aa', '#6e6284'];
+function frostResonance(m, o) {
+  if (!isFrozen(m) || o.reso || (m.resoT || 0) > gameTime) return;
+  const x = m.x + m.w / 2, y = m.y + m.h / 2;
+  if (o.el === 'ice') {
+    m.resoT = gameTime + 0.6; Snd.sfx('ishot');
+    for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.9; const sh = addHit({ x, y, w: 12, h: 10, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, grav: 600, life: 0.45, pw: 0.45, el: 'ice', pierce: 1, wall: 1, heat: 0.5, reso: 1, frz: 0.7, frzCh: 0.5, draw: 'icebolt' }); sh.hitSet.set(m, 0); }
+    fxMark('glint', x, y, 0.15, { id: 'shards', r: 10 });
+  } else if (o.el === 'fire') {
+    m.resoT = gameTime + 0.8; m.frzUntil = 0; m.stun = Math.min(m.stun || 0, 0.15);
+    Snd.sfx('boom'); shake(3);
+    addHit({ x, y, w: 130, h: 96, life: 0.1, pw: 1.3, fixed: o.fixed ? o.fixed * 1.3 : 0, pierce: 99, heat: 2, kb: 180, reso: 1 });
+    emit(x, y, 22, { cols: STEAM, smin: 40, smax: 200, size: 6, lmax: 0.7, grav: -120, drag: 1, layer: 1 });
+    fxMark('ring', x, y, 0.3, { cols: STEAM, r0: 16, r1: 70, th: 6, ci: 1 });
+    floatW(x, m.y - 44, '증기 폭발!', '#fffaf0', 20);
+  }
+}
 function iceOnHit(m, o, p) {
+  if (m.alive) frostResonance(m, o);
   if (o.el !== 'ice' || !m.alive) return;
   if (o.frz && (o.frzCh == null || Math.random() < o.frzCh)) freezeMon(m, o.frz);
   else if (p.freezeCh && Math.random() < p.freezeCh) freezeMon(m, 0.9);

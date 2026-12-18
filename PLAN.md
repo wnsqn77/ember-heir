@@ -199,3 +199,9 @@ Source fragments needed for the rewrite are in `wip/`.
     - K-tab subtitle fixed, and the useless 'C 탭' hint is hidden.
   - Lead: the title sky gradient became flat bands with a dither, to follow the no-gradient rule.
   - idea agent: four proposals added to IDEAS.md (top pick: 동결 공명).
+- 20th run: 동결 공명 (the idea agent's top pick), in `frostResonance` in `src/07f_frost.js`.
+  - Ice on a frozen foe: 4 arcing shards (pw 0.45, 50% chance to freeze; they do not chain).
+  - Fire on a frozen foe: a steam blast (130x96, pw 1.3 or fixed ×1.3) that thaws it.
+  - The cooldown is per monster.
+  - Works in both runs: Kael's freeze + Rian's bolts, and Rian + ally Kael.
+  - `tools/scenario_reso.js`.
