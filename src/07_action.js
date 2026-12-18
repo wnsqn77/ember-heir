@@ -105,7 +105,7 @@ function heroUpdate(h, dt, control) {
   physStep(h, dt);
   if (h.onGround && wasAir && vy0 > 250) { const k = clamp((vy0 - 250) / 600, 0.25, 1); h.sqx = 1 + 0.24 * k; h.sqy = 1 - 0.22 * k; }
   h.sqx = h.sqx ? h.sqx + (1 - h.sqx) * Math.min(1, dt * 13) : 1; h.sqy = h.sqy ? h.sqy + (1 - h.sqy) * Math.min(1, dt * 13) : 1;
-  if (h.onGround && wasAir && vy0 > 400) { Snd.sfx('step'); emit(heroCX(), h.y + h.h, 5, { cols: ['#fff', '#ccc'], ang: -Math.PI / 2, spread: 1.4, smin: 20, smax: 70, grav: 200, size: 4, lmax: 0.3, layer: 1 }); }
+  if (h.onGround && wasAir && vy0 > 300) { Snd.sfx('step'); for (const dir of [-1, 1]) emit(heroCX() + dir * 8, h.y + h.h - 2, 4, { cols: ['#d4cede', '#9a90aa', '#6e6284'], ang: dir < 0 ? Math.PI : 0, spread: 0.35, smin: 40, smax: 110, grav: -30, drag: 0.9, size: 4, lmax: 0.35, layer: 1 }); }
   if (h.onGround && !hazardUnder(h)) h.safe = [h.x, h.y];
 }
 function onPlatformOnly(h) { const ty = Math.floor((h.y + h.h + 2) / TS); let plat = false; for (let tx = Math.floor((h.x + 2) / TS); tx <= Math.floor((h.x + h.w - 2) / TS); tx++) { if (solidT(tx, ty)) return false; if (platT(tx, ty)) plat = true; } return plat; }
@@ -232,7 +232,7 @@ const A = {
     const h = World.hero; flash('#ffe890', 0.5); shake(4);
     const cx = World.cam.x + W / 2, top = World.cam.y - 60;
     addHit({ x: cx, y: top, w: 10, h: 10, vy: 260, life: 1.0, pw: 0, noDmg: 1, el: 'fire', draw: 'sun', light: 400,
-      fx: o => { emit(o.x + rnd(-50, 50), o.y + rnd(-50, 50), 4, { smin: 20, smax: 120, size: 12, lmax: 0.6, layer: 1 }); shake(2); },
+      fx: o => { emit(o.x + rnd(-50, 50), o.y + rnd(-50, 50), 4, { smin: 20, smax: 120, size: 12, lmax: 0.6, layer: 1 }); },
       onEnd: o => { Snd.sfx('bigboom'); flash('#ffffff', 1); shake(14); for (let i = 0; i < 160; i++) emit(o.x + rnd(-300, 300), o.y + rnd(-100, 200), 1, { smin: 100, smax: 400, size: 12, lmax: 1, layer: 1 }); addHit({ x: World.cam.x + W / 2, y: World.cam.y + VIEW_H / 2, w: W + 80, h: VIEW_H + 80, life: 0.15, pw: SKILLS.sunfall.pw(r), el: 'fire', pierce: 99, pierceAll: 1, heat: 0, kb: 300 }); } });
   },
   rekindle(r) {
@@ -377,14 +377,25 @@ function monTakeDmg(m, d, crit, col) {
   m.stk = m.stkT > 0 ? Math.min(5, (m.stk || 0) + 1) : 0; m.stkT = 0.35;
   floatW(m.x + m.w / 2 + rnd(-6, 6), m.y - 8 - m.stk * 20, d, col || (crit ? '#ff5a3a' : '#ffc04a'), crit ? 26 : 21, 1);
   if (!World.sfxT) { Snd.sfx(crit ? 'crit' : 'hit'); World.sfxT = 0.05; }
+  hitStop(0.05, crit || m.hp <= 0);
   if (m.hp <= 0) killMon(m);
+}
+const monColCache = {};
+function monColors(m) {
+  const sp = m.d.sp, k = sp && sp.key ? sp.key + (sp.mode || '') : m.id; if (monColCache[k]) return monColCache[k];
+  let cols = ['#9a90aa', '#6e6284', '#4e4264'];
+  const fr = sp && sp.key && ASSET_MAN[sp.key] ? animFrame(sp.key, 0, sp.mode) : null;
+  if (fr) { const d = fr.getContext('2d').getImageData(0, 0, fr.width, fr.height).data, cnt = {}; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const h = rgbToHex(d[i], d[i + 1], d[i + 2]); cnt[h] = (cnt[h] || 0) + 1; } const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0]); if (top.length) cols = top; }
+  return monColCache[k] = cols;
 }
 function killMon(m) {
   if (!m.alive) return;
   m.alive = false; m.deadT = 0; m.hp = 0; m.burn = null;
   if (m.boss) { bossDie(m); return; }
   Snd.sfx('mdie');
-  emit(m.x + m.w / 2, m.y + m.h / 2, 18, { cols: ['#ffffff', '#ffe0b0', '#c8b8a8', '#6a5a5a'], smin: 40, smax: 160, size: 6, lmax: 0.6, layer: 1 });
+  emit(m.x + m.w / 2, m.y + m.h / 2, 10, { cols: ['#fffaf0', '#d4cede', '#9a90aa', '#6e6284'], smin: 40, smax: 140, size: 6, lmax: 0.45, layer: 1 });
+  // debris in the monster's own colours: chunky bits that arc and fall
+  emit(m.x + m.w / 2, m.y + m.h * 0.45, 14, { cols: monColors(m), ang: -Math.PI / 2, spread: 1.3, smin: 90, smax: 260, size: 4, lmin: 0.5, lmax: 0.9, grav: 900, rx: m.w * 0.3, ry: m.h * 0.25, layer: 1, solid: 1 });
   if (!m.noReward) {
     const exp = m.d.exp; if (exp) gainExpW(exp);
     const g = Math.round(m.d.gold * rnd(0.7, 1.3)); if (g > 0) dropGold(m.x + m.w / 2, m.y + m.h / 2, g);
@@ -556,7 +567,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   P.hp = Math.max(0, P.hp - d); h.inv = 1.0; h.combatT = 0;
   h.heat = Math.min(100, h.heat + 4 * (1 + (p.heatGain || 0)));
   floatW(heroCX(), h.y - 6, d, '#d08aff', 21, 1);
-  Snd.sfx('hurt'); shake(3);
+  Snd.sfx('hurt'); hitStop(0.05, true); if (d >= s.hp * 0.15) shake(4); // shake only for heavy blows
   const sx = src ? (src.x + (src.w || 0) / 2) : heroCX() - h.face;
   const dir = Math.sign(heroCX() - sx) || -h.face;
   if (!h.climb) { h.vx = dir * 230; h.vy = -280; h.kb = 0.28; }

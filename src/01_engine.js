@@ -89,11 +89,11 @@ function emit(x, y, n, o = {}) {
     const a = o.ang != null ? o.ang + rnd(-(o.spread || 0.5), o.spread || 0.5) : rnd(0, Math.PI * 2);
     const sp = rnd(o.smin ?? 20, o.smax ?? 120);
     const life = rnd(o.lmin ?? 0.3, o.lmax ?? 0.9);
-    parts.push({ x: x + rnd(-(o.rx || 0), o.rx || 0), y: y + rnd(-(o.ry || 0), o.ry || 0), vx: Math.cos(a) * sp + (o.vx || 0), vy: Math.sin(a) * sp + (o.vy || 0), life, max: life, size: o.size ?? ri(2, 4) * 2, grav: o.grav ?? -60, cols: o.cols || FIRE, drag: o.drag ?? 0.96, layer: o.layer || 0, sq: o.sq });
+    parts.push({ x: x + rnd(-(o.rx || 0), o.rx || 0), y: y + rnd(-(o.ry || 0), o.ry || 0), vx: Math.cos(a) * sp + (o.vx || 0), vy: Math.sin(a) * sp + (o.vy || 0), life, max: life, size: o.size ?? ri(2, 4) * 2, grav: o.grav ?? -60, cols: o.cols || FIRE, drag: o.drag ?? 0.96, layer: o.layer || 0, sq: o.sq , solid: o.solid});
   }
 }
 function partsUpdate(dt) {
-  parts = parts.filter(p => { p.life -= dt; if (p.life <= 0) return false; p.vx *= p.drag; p.vy *= p.drag; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; return true; });
+  parts = parts.filter(p => { p.life -= dt; if (p.life <= 0) return false; p.vx *= p.drag; p.vy *= p.drag; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.solid && p.vy > 0 && typeof solidT === 'function' && (solidT(Math.floor(p.x / TS), Math.floor(p.y / TS)) || platT(Math.floor(p.x / TS), Math.floor(p.y / TS)))) { p.y = Math.floor(p.y / TS) * TS - 1; p.vy = -p.vy * 0.25; p.vx *= 0.5; } return true; });
   if (parts.length > 1500) parts.splice(0, parts.length - 1500);
 }
 function partsDraw(layer = 0, ox = 0, oy = 0) {
@@ -108,10 +108,12 @@ function partsDraw(layer = 0, ox = 0, oy = 0) {
 }
 const FX = { shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, fadeSpeed: 3, fadeCol: '#000' };
 function shake(a) { FX.shake = Math.max(FX.shake, a); }
+// hit-stop: freeze the world for a few frames on impact (rate-limited so rapid fire never stutters)
+function hitStop(t, force) { if (!force && FX.stopCd > 0) return; FX.stop = Math.max(FX.stop || 0, t); FX.stopCd = 0.14; }
 function flash(col = '#fff', a = 0.8) { FX.flash = a; FX.flashCol = col; }
 function fadeTo(v, speed = 3, col = '#000') { FX.fadeTarget = v; FX.fadeSpeed = speed; FX.fadeCol = col; return new Promise(r => { const chk = () => { if (Math.abs(FX.fade - v) < 0.001) r(); else timers.push({ t: 0.016, r: chk }); }; chk(); }); }
 function fxUpdate(dt) {
-  FX.shake = Math.max(0, FX.shake - dt * 30);
+  FX.shake = Math.max(0, FX.shake - dt * 30); FX.stopCd = Math.max(0, (FX.stopCd || 0) - dt);
   FX.flash = Math.max(0, FX.flash - dt * 3);
   if (FX.fade < FX.fadeTarget) FX.fade = Math.min(FX.fadeTarget, FX.fade + dt * FX.fadeSpeed);
   else if (FX.fade > FX.fadeTarget) FX.fade = Math.max(FX.fadeTarget, FX.fade - dt * FX.fadeSpeed);

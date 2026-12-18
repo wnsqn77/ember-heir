@@ -115,3 +115,20 @@
 - **조명/비네트:**
   - A faint vignette: darkest palette colour, 30% alpha (22% on already-dark maps).
   - A soft warm light around Igni on every map (dark maps already lit him).
+
+## 7. 타격감 ✅
+- **흰색 번쩍임:**
+  - Enemies already had it (hurtT 0.12 s). The hero now also flashes as a white silhouette for the first 0.1 s of a hit.
+- **넉백:** already there for both sides (`o.kb` for enemies, `h.kb` for the hero). Unchanged, so the feel and collision stay the same.
+- **히트스톱 0.05초:** new `hitStop()`. It freezes the world update only; drawing continues.
+  - Applies to: enemy hits, enemy deaths, crits and hits on the hero.
+  - Ordinary hits are rate-limited to one stop per 0.14 s, so rapid fire doesn't stutter. Kills, crits and hits on the hero always stop.
+- **착지 먼지:**
+  - Now a two-sided puff in palette greys from 300 px/s instead of 400, matching the landing squash. It used to be a white blob straight up.
+- **적 사망 파편:**
+  - New debris chunks in the enemy's own 4 most common sprite colours (`monColors()`, cached per sprite). They arc, bounce once on tiles and fall.
+  - The old white puff is smaller and now in palette greys.
+- **화면 흔들림은 강한 공격만:**
+  - Removed: the shake on every hit the hero takes (now only when one blow takes ≥15% max HP), and the per-tick shake of the storm skill.
+  - Kept: skill explosions, boss phases and boss slams.
+- **검증:** intro, forest, skills, dragon and trial scenarios all run with 0 errors.
