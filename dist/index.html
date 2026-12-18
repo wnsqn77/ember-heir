@@ -1026,19 +1026,19 @@ function drawProp(name, x, y, cx, cy, o = {}) {
 // ===================== CHARACTER SPRITES =====================
 // dir: 0 down, 1 left, 2 right, 3 up ; frame 0 idle, 1 stepA, 2 stepB
 const LOOKS = {
-  hero0: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'wizard', hatC: '#c8352a', band: '#f0c040', robe: '#c8352a', trim: '#f0c040', style: 'robe', wpn: 'staff', orb: '#ffb030' },
-  heroA1: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'wizard', hatC: '#7a1020', band: '#ffb030', robe: '#7a1020', trim: '#ffb030', style: 'robe', wpn: 'staff', orb: '#ff5020' },
-  heroA2: { skin: '#f2c49b', hair: '#ff9a3a', hs: 'spiky', hat: 'wizard', hatC: '#2a0c14', band: '#ff7a1a', robe: '#2a0c14', trim: '#ff7a1a', style: 'robe', wpn: 'staff', orb: '#fff070' },
-  heroB1: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'hood', hatC: '#f08a2a', robe: '#f4ead6', trim: '#ff9a2a', style: 'robe', wpn: 'staff', orb: '#ffe070' },
-  heroB2: { skin: '#f2c49b', hair: '#ffb04a', hs: 'spiky', hat: 'hood', hatC: '#e84a2a', robe: '#fff6e0', trim: '#ffd040', style: 'robe', wpn: 'staff', orb: '#fffbe0' },
-  heroD1: { skin: '#f2c49b', hair: '#8a4a2a', hs: 'spiky', hat: 'hood', hatC: '#6e4630', robe: '#52603a', trim: '#ef6a3a', style: 'robe', wpn: 'staff', orb: '#ef6a3a' },
-  heroD2: { skin: '#f2c49b', hair: '#5a2a1a', hs: 'spiky', hat: 'hood', hatC: '#4a3424', robe: '#3a3a1e', trim: '#ffa630', style: 'robe', wpn: 'staff', orb: '#ffe070' },
-  heroC1: { skin: '#f2c49b', hair: '#e8742a', hs: 'spiky', hat: 'band', band: '#c8352a', robe: '#a8b0bc', trim: '#c8352a', style: 'armor', wpn: 'sword' },
-  heroC2: { skin: '#f2c49b', hair: '#ff8a2a', hs: 'spiky', hat: 'helmet', hatC: '#7a2a2a', horns: 1, robe: '#7a2a2a', trim: '#ffb030', style: 'armor', wpn: 'sword' },
+  hero0: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'wizard', hatC: '#c8352a', band: '#f0c040', robe: '#c8352a', trim: '#f0c040', style: 'robe', wpn: 'staff', orb: '#ffb030' },
+  heroA1: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'wizard', hatC: '#7a1020', band: '#ffb030', robe: '#7a1020', trim: '#ffb030', style: 'robe', wpn: 'staff', orb: '#ff5020' },
+  heroA2: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'wizard', hatC: '#2a0c14', band: '#ff7a1a', robe: '#2a0c14', trim: '#ff7a1a', style: 'robe', wpn: 'staff', orb: '#fff070' },
+  heroB1: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'hood', hatC: '#f08a2a', robe: '#f4ead6', trim: '#ff9a2a', style: 'robe', wpn: 'staff', orb: '#ffe070' },
+  heroB2: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'hood', hatC: '#e84a2a', robe: '#fff6e0', trim: '#ffd040', style: 'robe', wpn: 'staff', orb: '#fffbe0' },
+  heroD1: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'hood', hatC: '#6e4630', robe: '#52603a', trim: '#ef6a3a', style: 'robe', wpn: 'staff', orb: '#ef6a3a' },
+  heroD2: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'hood', hatC: '#4a3424', robe: '#3a3a1e', trim: '#ffa630', style: 'robe', wpn: 'staff', orb: '#ffe070' },
+  heroC1: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'band', band: '#c8352a', robe: '#a8b0bc', trim: '#c8352a', style: 'armor', wpn: 'sword' },
+  heroC2: { skin: '#f2c49b', hair: '#1e1830', hs: 'spiky', hat: 'helmet', hatC: '#7a2a2a', horns: 1, robe: '#7a2a2a', trim: '#ffb030', style: 'armor', wpn: 'sword' },
   elda: { skin: '#e8b890', hair: '#e8e8f0', hs: 'bun', robe: '#8a3a5a', trim: '#e8b040', style: 'robe', wpn: 'staff', orb: '#ff7a3a', old: 1 },
   eldaWeak: { skin: '#d8b8a0', hair: '#e8e8f0', hs: 'bun', robe: '#6a4a5a', trim: '#a89070', style: 'robe', old: 1 },
-  kael2: { skin: '#e8c8b0', hair: '#f0f0f8', hs: 'long', robe: '#1e3458', trim: '#c8e08a', style: 'robe', wpn: 'staff', orb: '#e0fff0' },
-  kael: { skin: '#e8c8b0', hair: '#cfeaff', hs: 'long', robe: '#2a4a7a', trim: '#bfe4ff', style: 'robe', wpn: 'staff', orb: '#9ad8ff' },
+  kael2: { skin: '#e8c8b0', hair: '#fffaf0', hs: 'long', robe: '#1e3458', trim: '#c8e08a', style: 'robe', wpn: 'staff', orb: '#e0fff0' },
+  kael: { skin: '#e8c8b0', hair: '#fffaf0', hs: 'long', robe: '#2a4a7a', trim: '#bfe4ff', style: 'robe', wpn: 'staff', orb: '#9ad8ff' },
   cultist: { skin: '#d8b8a0', hair: '#2a2a3a', hs: 'short', hat: 'hood', hatC: '#3a5a8a', robe: '#2a3a5a', trim: '#8ac0f0', style: 'robe' },
   mina: { skin: '#f6d0b0', hair: '#7a3a1a', hs: 'pig', robe: '#e85a8a', trim: '#fff', style: 'dress' },
   tom: { skin: '#e8b890', hair: '#5a3a1a', hs: 'short', hat: 'helmet', hatC: '#8a8a9a', robe: '#8a8a9a', trim: '#3a6ac8', style: 'armor', wpn: 'spear' },
@@ -1530,18 +1530,18 @@ function icon(name, col) {
 // ---------- Hero (asset sheet assets/game/hero.png, drawn by tools/make_hero.py) ----------
 // key colours of the sheet -> per-look replacements
 const HERO_KEY = { hat0: '1e1830', hat1: '342a48', hat2: '4e4264', band: 'd8a040', band2: 'fad678', rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', tr0: 'b07830', tr1: 'e8be60', cp0: '801c28', cp1: 'c63a34', cp2: 'ef6a3a', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
-const HERO_LOOKS = {
-  hero0: {},
-  heroA1: { hat0: '1e0e12', hat1: '3a1418', hat2: '5a2024', rb0: '4a0e10', rb1: '7a1a18', rb2: 'a82e1e', cp0: '5a0e10', cp1: 'a01e18', cp2: 'd8401e', band: 'ffb030', band2: 'fff080' },
-  heroA2: { hat0: '120608', hat1: '2a0a0c', hat2: '481012', rb0: '3a0606', rb1: '6a0e08', rb2: 'a8200c', tr0: 'e8a020', tr1: 'fff070', cp0: '2a0a04', cp1: '5a1606', cp2: '8a2a0a', gm0: 'ff5010', gm1: 'ffd040', band: 'ffe060', band2: 'ffffff' },
-  heroB1: { hat0: '2a1a3a', hat1: '4a2e5e', hat2: '6e4a84', rb0: '2a1a3a', rb1: '4a2e5e', rb2: '6e4a84', tr0: 'c89030', tr1: 'f8d060', cp0: 'a83a1a', cp1: 'ef6a3a', cp2: 'ffa630' },
-  heroB2: { hat0: '1e1030', hat1: '3a1e52', hat2: '5e3a7e', rb0: '1e1030', rb1: '3a1e52', rb2: '5e3a7e', tr0: 'e8a020', tr1: 'fff070', cp0: 'd84a1a', cp1: 'ffa630', cp2: 'ffe070', gm0: 'ffa630', gm1: 'fffaf0' },
-  heroD1: { hat0: '2a1a18', hat1: '4a3424', hat2: '6e4630', rb0: '3a3a1e', rb1: '52603a', rb2: '7a8a4a', tr0: 'bf9058', tr1: 'e6c48e', cp0: '8e2230', cp1: 'c63a34', cp2: 'ef6a3a', gm0: 'ef6a3a', gm1: 'ffa630' },
-  heroD2: { hat0: '1a1214', hat1: '2a1a18', hat2: '4a3424', rb0: '1e1e14', rb1: '3a3a1e', rb2: '52603a', tr0: 'c63a34', tr1: 'ffa630', cp0: '5a1424', cp1: 'c63a34', cp2: 'ffa630', gm0: 'ff5010', gm1: 'ffe070', band: 'ffa630', band2: 'ffe070' },
-  heroC1: { hat0: '2a2a34', hat1: '4a4a58', hat2: '7a7a8a', rb0: '2e2e3a', rb1: '4e4e5e', rb2: '7a7a8a', tr0: 'c86020', tr1: 'f0a040', cp0: '5a1a10', cp1: '8a2a14', cp2: 'b8401c' },
-  heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030' },
-  kael2: { hat0: '0a1222', hat1: '16243e', hat2: '2a4066', rb0: '0e1830', rb1: '1e3458', rb2: '345a8e', tr0: '8cae52', tr1: 'd8f0b0', cp0: 'd8f0ff', cp1: 'fffaf0', cp2: 'ffffff', gm0: '8ad8ff', gm1: 'e0fff0', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: 'c8e08a', band2: 'ffffff' },
-  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '3a64a0', cp1: '6aa0d8', cp2: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'c8c8d8', hair1: 'f0f0f8', band: '8ab0d0', band2: 'ffffff' },
+const HERO_LOOKS = { // 색표: 디자인팀 RES-DSN-009 (assets/specs/hero_looks_proposal.json) — 리안 머리 검정, 카엘 흰색 (사용자 지시)
+  hero0: { rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', cp0: 'c63a34', cp1: 'ef6a3a', cp2: 'ffa630', tr0: 'bf9058', tr1: 'ffe070', band: 'ffa630', band2: 'ffe070', hair0: '342a48', hair1: '4e4264', gm0: 'ffa630', gm1: 'ffe070', gm2: 'fffaf0' },
+  heroA1: { hat0: '0d0a14', hat1: '2a1a18', hat2: '5a1424', rb0: '2a1a18', rb1: '5a1424', rb2: 'c63a34', cp0: 'ef6a3a', cp1: 'ffa630', cp2: 'ffe070', tr0: 'ffa630', tr1: 'ffe070', band: 'ffe070', band2: 'fffaf0', hair0: '342a48', hair1: '4e4264', gm0: 'ffe070', gm1: 'fffaf0', gm2: 'fffaf0' },
+  heroA2: { hat0: '120608', hat1: '2a0a0c', hat2: '481012', rb0: '3a0606', rb1: '6a0e08', rb2: 'a8200c', tr0: 'e8a020', tr1: 'fff070', cp0: '2a0a04', cp1: '5a1606', cp2: '8a2a0a', gm0: 'ff5010', gm1: 'ffd040', band: 'ffe060', band2: 'ffffff', hair0: '342a48', hair1: '4e4264' },
+  heroB1: { hat0: '1e1830', hat1: '3a2a5a', hat2: '8a6aa0', rb0: '1e1830', rb1: '3a2a5a', rb2: '8a6aa0', cp0: 'ef6a3a', cp1: 'ffa630', cp2: 'ffe070', tr0: 'ffa630', tr1: 'ffe070', band: 'ffa630', band2: 'ffe070', hair0: '342a48', hair1: '4e4264' },
+  heroB2: { hat0: '1e1030', hat1: '3a1e52', hat2: '5e3a7e', rb0: '1e1030', rb1: '3a1e52', rb2: '5e3a7e', tr0: 'e8a020', tr1: 'fff070', cp0: 'd84a1a', cp1: 'ffa630', cp2: 'ffe070', gm0: 'ffa630', gm1: 'fffaf0', hair0: '342a48', hair1: '4e4264' },
+  heroD1: { hat0: '2a1a18', hat1: '4a2e22', hat2: '6e4630', rb0: '0d0a14', rb1: '2a1a18', rb2: '4a2e22', cp0: 'c63a34', cp1: 'ef6a3a', cp2: 'ffa630', tr0: 'ef6a3a', tr1: 'ffa630', band: 'ef6a3a', band2: 'ffa630', hair0: '342a48', hair1: '4e4264', gm0: 'ef6a3a', gm1: 'ffa630' },
+  heroD2: { hat0: '1a1214', hat1: '2a1a18', hat2: '4a3424', rb0: '1e1e14', rb1: '3a3a1e', rb2: '52603a', tr0: 'c63a34', tr1: 'ffa630', cp0: '5a1424', cp1: 'c63a34', cp2: 'ffa630', gm0: 'ff5010', gm1: 'ffe070', band: 'ffa630', band2: 'ffe070', hair0: '342a48', hair1: '4e4264' },
+  heroC1: { hat0: '1e1830', hat1: '4e4264', hat2: '9a90aa', rb0: '342a48', rb1: '6e6284', rb2: '9a90aa', cp0: '8e2230', cp1: 'c63a34', cp2: 'ef6a3a', tr0: 'd4cede', tr1: 'fffaf0', band: 'c63a34', band2: 'ef6a3a', hair0: '342a48', hair1: '4e4264' },
+  heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030', hair0: '342a48', hair1: '4e4264' },
+  kael2: { hat0: '0a1222', hat1: '16243e', hat2: '2a4066', rb0: '0e1830', rb1: '1e3458', rb2: '345a8e', tr0: '8cae52', tr1: 'd8f0b0', cp0: 'd8f0ff', cp1: 'fffaf0', cp2: 'ffffff', gm0: '8ad8ff', gm1: 'e0fff0', gm2: 'ffffff', hair0: 'd4cede', hair1: 'fffaf0', band: 'c8e08a', band2: 'ffffff' },
+  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '3a64a0', cp1: '6aa0d8', cp2: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'd4cede', hair1: 'fffaf0', band: '8ab0d0', band2: 'ffffff' },
 };
 const heroSheetCache = {};
 function heroSheet(look) {
