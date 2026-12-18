@@ -360,8 +360,18 @@ const World = {
     drawHUD();
     if (this.fight && this.fight.boss) drawBossBar();
     if (this.shout) { const a = Math.min(1, this.shout.t * 4, (2.2 - this.shout.t) * 3); ctx.globalAlpha = a; const tw = txtW(this.shout.text, 22); win(W / 2 - tw / 2 - 20, 70, tw + 40, 44, { bg: 'rgba(40,8,8,0.9)' }); txt(this.shout.text, W / 2 - tw / 2, 80, '#ffd0a0', 22); ctx.globalAlpha = 1; }
-    if (this.banner) { const b = this.banner, a = Math.min(1, b.t * 3, (3 - b.t) * 2); ctx.globalAlpha = Math.max(0, a); const tw = txtW(b.text, 24, true); ctx.fillStyle = 'rgba(10,4,8,0.75)'; ctx.fillRect(W / 2 - tw / 2 - 40, 30, tw + 80, 46); ctx.fillStyle = '#c89a50'; ctx.fillRect(W / 2 - tw / 2 - 40, 30, tw + 80, 2); ctx.fillRect(W / 2 - tw / 2 - 40, 74, tw + 80, 2); txt(b.text, W / 2 - tw / 2, 40, '#ffe8c0', 24, 'left', true, true); ctx.globalAlpha = 1; }
-    this.toasts.forEach((t, i) => { const a = Math.min(1, (2.6 - t.t) * 2); ctx.globalAlpha = a; const tw = txtW(t.text, 16); ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(W - tw - 26, 90 + i * 28, tw + 16, 24); txt(t.text, W - tw - 18, 93 + i * 28, t.col, 16); ctx.globalAlpha = 1; });
+    if (this.banner) { // map name: the panel opens from the centre in 8px steps (0.2 s), text lands, then a two-step fade out
+      const b = this.banner, tw = txtW(b.text, 24), fw = R4(tw + 64), k = Math.min(1, b.t / 0.2), w = Math.max(16, Math.floor(fw * k / 8) * 8);
+      if (b.t > 2.6) ctx.globalAlpha = b.t > 2.8 ? 0.35 : 0.7;
+      nine('panel', R4(W / 2 - w / 2), 16, R4(w), 44);
+      if (k >= 1) txt(b.text, W / 2, 26 - (b.t < 0.28 ? 2 : 0), UI.text, 24, 'center');
+      ctx.globalAlpha = 1;
+    }
+    this.toasts.forEach((t, i) => { // notices slide in from the right edge (0.15 s, 8px steps) and leave the same way
+      const tw = R4(txtW(t.text, 20) + 24), inK = Math.min(1, t.t / 0.15), outK = Math.min(1, Math.max(0, (2.6 - t.t) / 0.15));
+      const off = Math.floor((1 - Math.min(inK, outK)) * (tw + 16) / 8) * 8, x = W - 12 - tw + off, y = 72 + i * 40;
+      nine('panel', x, y, tw, 32); ctx.fillStyle = t.col; ctx.fillRect(x, y + 4, 4, 24); txt(t.text, x + 14, y + 6, t.col, 20);
+    });
   }
 };
 const lightCv = mk(W, H), lctx = lightCv.getContext('2d');
