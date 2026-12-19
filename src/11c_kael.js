@@ -62,6 +62,13 @@ async function kaelGateScene() {
   await say('엘다', '미안하다, 카엘. 15년 동안 너를 곁에 두면서, 이 한마디를 하지 못했다.');
   await say('카엘', '…15년 늦으셨습니다.');
   await say('카엘', '하지만… 들었습니다.');
+  if (P.flags.archiveDone) { // M7 payoff: the order from the archive
+    await say('엘다', '그리고 이것도 보아야 한다. 북방 기록관에서 찾은 명령서다. 그날 밤 내 손에 들려 있던 것과 같은 문장이지.');
+    await say('', '카엘이 두루마리를 펼친다. 화로지기회의 문장 아래 한 줄. 「세린의 일을 되풀이할 수는 없다.」');
+    await say('카엘', '…세린. 서리골 아이들은 그 이름으로 자장가를 불렀습니다. 누구 이름인지도 모른 채.');
+    await say('카엘', '그럼 그 밤은… 천 년 전부터 정해져 있던 겁니까.');
+    await say(R_(), '아니요. 이제 다 알았으니까, 여기서 끊을 수 있어요. 우리가.');
+  }
   await say('카엘', '성채의 심장은 내 슬픔을 먹고 자라 왔다. 내가 불을 끄려 했던 마음까지 전부. 이제는 내가 놈을 부리는 게 아니라, 놈이 나를 부린다.');
   await say('카엘', '시린과 교단원들도 심장에 묶여 있다. 놈을 깨부수려면 성채의 길을 아는 사람이 필요할 거다.');
   const c = await choose(['같이 가요, 카엘', '…믿어도 되는 거죠?']);
@@ -148,6 +155,10 @@ async function kaelThroneAlly() {
   for (let i = 0; i < 60; i++) { emit(hx, hy, 6, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 0.5, smin: 100, smax: 300, layer: 1 }); await frame(); }
   await say('', '세 불씨가 리안의 불꽃과 하나가 되었다! 「성화의 가호」 — 모든 능력 상승, HP·MP·열기 최대!');
   await say('카엘', '…불과 얼음이 나란히라. 스승님이 보셨으면 웃으셨겠군. 간다, 리안!');
+  if (P.flags.archiveDone) {
+    await say(R_(), '아르텐이랑 세린이 하던 걸, 이번엔 우리가 하는 거예요. 불이 몰아넣고—');
+    await say('카엘', '—얼음이 덮는다. 불은 데우고, 얼음은 지킨다. …서리골 자장가의 마지막 줄이다.');
+  }
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   h.heat = 100; h.buffs.mag = { t: 90, v: 0.5 }; h.buffs.def = { t: 90, v: 0.5 };
   el.cond = () => false;

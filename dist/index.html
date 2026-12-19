@@ -8778,6 +8778,87 @@ async function archiveScene() {
   };
 }
 
+// ======================= 본편 서브퀘 S8·S9 (2026-12-19 user: "계속 본편 스토리 늘려줘") =======================
+// Side stories that grow out of the new main steps: the raid (M6) and the archive (M7). Rian's run only.
+
+// S8 「순찰대의 마지막 보고」: Tom asks for the badges of three patrolmen frozen on the raid road; the last one is an ambush
+const BADGES = [['plains', 40, 9], ['forest', 92, 8], ['ashpath', 62, 10]];
+BADGES.forEach(([id, x, y], i) => placeObj(id, x, y, '¤', { type: 'obj', id: 'badge' + (i + 1), prop: null,
+  cond: () => P.flags.badgeQ && !P.flags['badge' + (i + 1)] && !isKael(),
+  talk: async () => {
+    const n0 = [1, 2, 3].filter(k => P.flags['badge' + k]).length;
+    if (n0 === 2) { // the last badge: the cult left someone behind
+      await say('', '그을린 흙 속에 순찰대 휘장이 반쯤 묻혀 있다. 손을 뻗는 순간, 덤불 뒤에서 교단 잔당이 뛰쳐나온다!');
+      const r = await battle(['raidcult', 'raidhound', 'raidcult'], { canLose: 1 });
+      if (r !== 'win') return;
+    }
+    P.flags['badge' + (i + 1)] = 1; Snd.sfx('item');
+    const n = [1, 2, 3].filter(k => P.flags['badge' + k]).length;
+    await say('', ['얼어붙은 순찰대 휘장이다. 뒷면에 「하르벤 순찰대 — 마르코」라고 새겨져 있다.', '얼어붙은 순찰대 휘장이다. 뒷면에 「하르벤 순찰대 — 제니」라고 새겨져 있다.', '얼어붙은 순찰대 휘장이다. 뒷면에 「하르벤 순찰대 — 대장 올렌」이라고 새겨져 있다.'][i]);
+    toast(`순찰대 휘장 ${n}/3`, UI.accent);
+  } }));
+wrapTalk('village', 'T', async () => {
+  const f = P.flags; if (isKael() || !f.havenRaid || f.badgeDone) return false;
+  const n = [1, 2, 3].filter(k => f['badge' + k]).length;
+  if (!f.badgeQ) {
+    await say('톰', '리안… 부탁이 하나 있어. 습격 날 순찰대 셋이 교단을 막으러 나갔다가 돌아오지 못했어.');
+    await say('톰', '마르코, 제니, 그리고 대장님. 교단이 지나간 길—평원, 숲, 그을린 오솔길 어딘가에 쓰러져 있을 거야.');
+    await say('톰', '살아 있을 거라곤 생각 안 해. 그래도… 휘장만이라도 가족들한테 돌려주고 싶어.');
+    if (await choose(['찾아 올게', '나중에'], { cancel: 1 }) !== 0) return;
+    f.badgeQ = 1; toast('퀘스트: 순찰대의 마지막 보고'); return;
+  }
+  if (n < 3) return say('톰', `${n}/3. …교단이 지나간 길을 따라가 봐. 평원, 숲, 오솔길.`);
+  f.badgeDone = 1;
+  await say('톰', '…다 찾아 왔구나. 대장님 휘장까지.');
+  await say('톰', '대장님이 늘 그랬어. 순찰대는 불을 쓰지 못해도, 불 곁을 지키는 사람들이라고.');
+  await say('톰', '이건 대장님 칼집에 달려 있던 거야. 너한테 주라고… 아마 대장님도 그러셨을 거야.');
+  P.gold += 400; await give('hiether', 2); await give('heatgem', 1); gainExpW(1100);
+});
+
+// S9 「세린의 자장가」: the old refugee hums a Frostvale lullaby with lines missing; three verses are frozen in the north
+const VERSES = [
+  ['snow1', 112, 6, '「눈이 오면 불을 지펴라, 아가야. 밤은 길고 바람은 차단다.」'],
+  ['snow2', 50, 5, '「불이 너무 뜨거우면 얼음이 그 손을 잡아 주리라.」'],
+  ['archive', 30, 12, '「불은 데우고, 얼음은 지킨다— 세린이 그렇게 노래했단다.」'],
+];
+VERSES.forEach(([id, x, y, line], i) => placeObj(id, x, y, '¥', { type: 'obj', id: 'verse' + (i + 1), prop: null,
+  cond: () => P.flags.verseQ && !P.flags['verse' + (i + 1)] && !isKael(),
+  talk: async () => {
+    P.flags['verse' + (i + 1)] = 1; Snd.sfx('item');
+    await say('', '얼음 표면에 손톱으로 긁은 듯한 글씨가 남아 있다. 누군가 잊지 않으려고 새겨 둔 노랫말이다.');
+    await say('노랫말', line);
+    toast(`자장가 ${[1, 2, 3].filter(k => P.flags['verse' + k]).length}/3`, UI.accent);
+  } }));
+wrapTalk('snow1', 'E', async () => {
+  const f = P.flags; if (isKael() || !f.archiveDone || f.verseDone) return false;
+  const n = [1, 2, 3].filter(k => f['verse' + k]).length;
+  if (!f.verseQ) {
+    await say('피난민 노인', '흠, 흐음… 아, 화로지기 아가씨인가. 서리골 자장가를 흥얼거리고 있었다네.');
+    await say('피난민 노인', '어머니가 불러 주던 노래인데, 나이를 먹으니 가사가 자꾸 빠져. 「세린」이라는 이름이 나왔던 것만 기억나.');
+    await say(R_(), '세린…! 그 노래, 끝까지 듣고 싶어요.');
+    await say('피난민 노인', '서리골 사람들은 잊지 않으려고 얼음 벽에 가사를 새기곤 했지. 야영지 높은 곳, 사당 근처, 그리고 사당 아래 어딘가에.');
+    f.verseQ = 1; toast('퀘스트: 세린의 자장가'); return;
+  }
+  if (n < 3) return say('피난민 노인', `${n}/3절이로군. 높은 곳과 얼음 벽을 잘 살펴보게.`);
+  f.verseDone = 1;
+  await say('피난민 노인', '그래, 그래… 이거였어. 「불은 데우고, 얼음은 지킨다」.');
+  await say('피난민 노인', '화로지기한테서 이 노래를 듣게 될 줄은 몰랐군. …고맙네. 어머니 목소리가 들리는 것 같아.');
+  await say('이그니', '(…천 년 동안 비석에서는 지워졌는데, 노래로는 남아 있었구나.)');
+  await give('elixir', 1); await give('megapotion', 3); gainExpW(1500);
+});
+
+{ // quest log
+  const ql = questList;
+  questList = function () {
+    const q = ql(), f = P.flags;
+    if (!isKael()) {
+      if (f.badgeQ) q.push(['순찰대의 마지막 보고', f.badgeDone ? '완료' : `교단이 지나간 평원·숲·그을린 오솔길에서 순찰대 휘장을 찾아 톰에게 (${[1, 2, 3].filter(k => f['badge' + k]).length}/3)`, !!f.badgeDone]);
+      if (f.verseQ) q.push(['세린의 자장가', f.verseDone ? '완료' : `설원 야영지 높은 곳·사당 근처·기록관의 얼음 벽에서 노랫말을 찾아 피난민 노인에게 (${[1, 2, 3].filter(k => f['verse' + k]).length}/3)`, !!f.verseDone]);
+    }
+    return q;
+  };
+}
+
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;
 async function introScene() {
@@ -8998,6 +9079,12 @@ async function sirinScene() {
   await say('시린', '나는 서리골에서 가족을 잃었다. 카엘님은 그런 우리에게 처음으로 「다시는 불타지 않아도 된다」고 말해준 분이다.');
   await say(R_(), '하지만 이 눈보라 때문에 북쪽 사람들도 얼어 죽어 가고 있어요!');
   await say('시린', '…알고 있다. 그래도 나는, 카엘님을 믿는다!');
+  if (P.flags.archiveDone) { // M7 payoff: Sirin's name
+    await say(R_(), '시린… 당신 이름, 세린에서 온 거죠? 첫 불을 함께 지킨 서리골의 얼음술사.');
+    await say('시린', '…어떻게 그 이름을. 화로지기들이 비석에서 깎아 낸 이름을.');
+    await say(R_(), '기록관에서 봤어요. 지운 건 잘못이었어요. 그러니까 이번엔 같이 바로잡아요. 얼려서가 아니라.');
+    await say('시린', '…늦었다. 심장은 그 이름의 슬픔까지 먹고 자랐어. 나도, 이미….');
+  }
   if (P.flags.kaelAlly) {
     await say('카엘', '시린. 이제 그만해라.');
     await say('시린', '카엘님…? 왜 그 화로지기 곁에…');
@@ -9119,6 +9206,7 @@ async function endingScene() {
     await narrate([
       '그해 겨울, 하르벤에는 다시 성화가 타올랐고,',
       '북쪽의 폐허 서리골에는 15년 만에 처음으로 굴뚝 연기가 피어올랐다.',
+      ...(P.flags.archiveDone ? ['봄이 오기 전, 사원 아래 첫 화로지기의 비석 옆에 천 년 만에 이름 하나가 다시 새겨졌다. 「서리골의 세린」.'] : []),
       '불은 태우기도 하고, 데우기도 한다.',
       '그것을 쥔 손이 무엇을 택하느냐에 따라.',
       '— 잿불의 계승자 · 끝 —',
@@ -9288,6 +9376,13 @@ async function kaelGateScene() {
   await say('엘다', '미안하다, 카엘. 15년 동안 너를 곁에 두면서, 이 한마디를 하지 못했다.');
   await say('카엘', '…15년 늦으셨습니다.');
   await say('카엘', '하지만… 들었습니다.');
+  if (P.flags.archiveDone) { // M7 payoff: the order from the archive
+    await say('엘다', '그리고 이것도 보아야 한다. 북방 기록관에서 찾은 명령서다. 그날 밤 내 손에 들려 있던 것과 같은 문장이지.');
+    await say('', '카엘이 두루마리를 펼친다. 화로지기회의 문장 아래 한 줄. 「세린의 일을 되풀이할 수는 없다.」');
+    await say('카엘', '…세린. 서리골 아이들은 그 이름으로 자장가를 불렀습니다. 누구 이름인지도 모른 채.');
+    await say('카엘', '그럼 그 밤은… 천 년 전부터 정해져 있던 겁니까.');
+    await say(R_(), '아니요. 이제 다 알았으니까, 여기서 끊을 수 있어요. 우리가.');
+  }
   await say('카엘', '성채의 심장은 내 슬픔을 먹고 자라 왔다. 내가 불을 끄려 했던 마음까지 전부. 이제는 내가 놈을 부리는 게 아니라, 놈이 나를 부린다.');
   await say('카엘', '시린과 교단원들도 심장에 묶여 있다. 놈을 깨부수려면 성채의 길을 아는 사람이 필요할 거다.');
   const c = await choose(['같이 가요, 카엘', '…믿어도 되는 거죠?']);
@@ -9374,6 +9469,10 @@ async function kaelThroneAlly() {
   for (let i = 0; i < 60; i++) { emit(hx, hy, 6, { cols: [...HOLY, ...FIRE.slice(1, 4)], ang: -Math.PI / 2, spread: 0.5, smin: 100, smax: 300, layer: 1 }); await frame(); }
   await say('', '세 불씨가 리안의 불꽃과 하나가 되었다! 「성화의 가호」 — 모든 능력 상승, HP·MP·열기 최대!');
   await say('카엘', '…불과 얼음이 나란히라. 스승님이 보셨으면 웃으셨겠군. 간다, 리안!');
+  if (P.flags.archiveDone) {
+    await say(R_(), '아르텐이랑 세린이 하던 걸, 이번엔 우리가 하는 거예요. 불이 몰아넣고—');
+    await say('카엘', '—얼음이 덮는다. 불은 데우고, 얼음은 지킨다. …서리골 자장가의 마지막 줄이다.');
+  }
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   h.heat = 100; h.buffs.mag = { t: 90, v: 0.5 }; h.buffs.def = { t: 90, v: 0.5 };
   el.cond = () => false;
