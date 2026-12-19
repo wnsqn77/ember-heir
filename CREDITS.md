@@ -40,4 +40,11 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 - Rian and Kael illustrations supplied by the game's owner (2026-12-19) for use in this game.
   Busts were cropped, reduced to 108×122 and fitted to the game palette → `assets/game/por_rian.png`, `assets/game/por_kael.png` (dialog portraits, `src/08d_portrait.js`).
   The full-size originals are not kept in the repository.
-- The in-game hero sheets were redrawn after them as original pixel art (`tools/draw_heroes.py` → `assets/game/hero.png`, `assets/game/hero_kael.png`, 30 frames): Rian with the maroon wizard hat, black hair, long red coat and twisted staff; Kael with white hair, open white coat and ice staff. The Gothicvania-based hero sheets are no longer used.
+- 2026-12-19: the in-game hero sheets now come from PixelLab stills (see below). The hand-drawn version (`tools/draw_heroes.py`) and the Gothicvania-based sheets (`tools/base/hero_gothic.png`, `hero_kael_gothic.png`) are kept only as fallbacks.
+
+## PixelLab.ai (AI pixel art)
+- PixelLab.ai 생성(체험판 계정, 요금제 없음 — 2026-12-19). [확인필요] PixelLab's commercial-use rights are tied to paid plans; these were made on the trial. Re-make on a paid plan or confirm the terms before a commercial release (see handoff/dev_outbox.md REQ-DEV-021).
+- Stills in `assets/design/raw/pl_*.png`. All motion is made by our own scripts (`tools/pl_hero_anim.py`, `tools/pl_mob_anim.py`, `tools/pl_fx_anim.py`) with whole-pixel moves.
+- In the game: `hero.png`, `hero_kael.png`; monsters `pl_m_spider`, `pl_m_wolf`, `pl_m_wraith`, `pl_m_cultist(_atk)`, `pl_m_swamp(_atk)`, `pl_m_miner(_atk)`; town folk `pl_n_bearded/hatman/oldman/woman_idle/_walk`; effects `pl_fx_firebolt`, `pl_fx_icebolt`, `pl_fx_firebolt_hit`, `pl_fx_icebolt_hit`, `pl_fx_fireboom`.
+- Rian's still was made with Kael's still as the init image (same proportions) and the user's illustrations as the description; the neckline was edited by hand.
+

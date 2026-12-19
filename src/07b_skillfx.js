@@ -194,9 +194,9 @@ function fxDraw(cx, cy, back) {
 }
 // draw one frame of a hero-shaped sheet at feet (fx, fy)
 function drawHeroSpriteRaw(src, fi, fx, fy, face) {
-  const x = R2(fx - 48), y = R2(fy - 96 + 4);
-  if (face < 0) { ctx.save(); ctx.translate(x + 96, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * 48, 0, 48, 48, 0, 0, 96, 96); ctx.restore(); }
-  else ctx.drawImage(src, fi * 48, 0, 48, 48, x, y, 96, 96);
+  const b = heroBox(src), x = R2(fx - b / 2), y = R2(fy - b + (b === 96 ? 4 : 2)), c = src.height;
+  if (face < 0) { ctx.save(); ctx.translate(x + b, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * c, 0, c, c, 0, 0, b, b); ctx.restore(); }
+  else ctx.drawImage(src, fi * c, 0, c, c, x, y, b, b);
 }
 
 // ---------- prep (gather) + release (muzzle) for every active skill ----------

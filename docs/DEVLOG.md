@@ -327,3 +327,10 @@ Source fragments needed for the rewrite are in `wip/`.
   - The first test picked a fixed elite on the plains upper layer (10% rule). The test now picks a normal monster.
   - Regression: reap, mainq, raid, beaconpath, explore, kaelrun, saves, boss all ran with 0 console errors.
 
+- **35회차 (2026-12-19 06:00) PixelLab 주인공·몬스터·NPC·이펙트**
+  - 사용자 지시: 리안을 카엘 비율로, PixelLab으로 몬스터·NPC·스킬 이펙트 교체.
+  - 리안 init 실험: 강도 300은 카엘 복사, 80은 여자처럼 보임, 160은 흰 코트(카엘 색). 80 결과가 리안 일러스트와 가장 닮아 목선만 손봄.
+  - animate-with-text 8번 시험: 리안이 2~3등신으로 바뀌고 모자가 사라지거나 정면이 됨, 큰 베기 궤적이 섞임 → 쓰지 않음. 정지 그림 하나를 스크립트로 움직이는 방식이 생김새를 지킴.
+  - 크기: 64칸 1배(키 약 58px, 히트박스 64) / 2배 116px(너무 큼) / 48칸으로 줄임(얼굴이 뭉개짐) 비교 → 1배. NPC도 1배로 바꿔 주인공보다 커 보이지 않게 함.
+  - 몬스터 크기는 옛 시트와 비슷하거나 조금 작음(거미 57×48, 늑대 58×48, 망령 48×62 등). 늑대 그림은 왼쪽을 봐서 뒤집음.
+  - 회귀: char·kael·roll·bigportrait·explore·mainq·intro·forest·skillfx·kaelrun·boss·bossphase·raid 오류 0.

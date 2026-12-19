@@ -43,5 +43,5 @@ async function forgeTalk() {
 }
 placeObj('village', 70, 10, 'f', NPC('bern', 'smith', '베른', () => forgeTalk(), { face: -1 }).e);
 MAPS.village.props.push(['brazier', 72, 10]);
-NPC_LOOK.smith = { k: 'npc_hatman', mode: 'hue330' }; // not Tom's colours: Bern stands two tiles from him
+NPC_LOOK.smith = { k: 'pl_n_hatman', mode: 'hue330' }; // not Tom's colours: Bern stands two tiles from him
 if (typeof LOOKS !== 'undefined' && !LOOKS.smith && LOOKS.miner) LOOKS.smith = LOOKS.miner;

@@ -523,7 +523,7 @@ function heroSheet(look) {
   if (heroSheetCache[look]) return heroSheetCache[look];
   const im = (/^kael/.test(look) && IMG.hero_kael) || IMG.hero; if (!im) return null;
   const rep = HERO_LOOKS[look] || {}; const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
-  if (Object.keys(rep).length) {
+  if (Object.keys(rep).length && im.height < 64) { // 64-cell PixelLab sheets are already in their final colours
     const map = {}; for (const k in rep) map[HERO_KEY[k]] = hexRgb('#' + rep[k]);
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const hx = ((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]).toString(16).padStart(6, '0'); const r = map[hx]; if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; } }
@@ -535,6 +535,9 @@ function heroSheet(look) {
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT, dead, deadT, turnT, landT, launchT}
 // sheet: 0-3 idle, 4-9 run, 10 rise, 11 fall, 12-14 cast, 15 hurt, 16-17 climb, 18 dash, 19 ult,
 //        20 launch, 21 apex, 22 fall2, 23 land, 24 turn, 25 windup, 26 hurt2, 27-29 death
+function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
+// on-screen size of one hero cell: 48 art px at 2x, or a 64 PixelLab cell at 1x (same pixel size as the 1x monster sheets)
+const heroBox = src => src.height >= 64 ? src.height : src.height * 2;
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
   if (h.poseT > 0 && h.pose === 'ult') return 19;
@@ -545,7 +548,7 @@ function heroFrame(h) {
   if (!h.onGround) { if (h.launchT > 0) return 20; if (h.vy < -260) return 10; if (h.vy < 140) return 21; return Math.floor((h.anim || 0) * 8) % 2 ? 22 : 11; }
   if (h.landT > 0) return 23;
   if (h.turnT > 0) return 24;
-  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * 12) % 6;
+  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * 10) % (heroCell() === 64 ? 4 : 6);
   return Math.floor((h.anim || 0) * 4) % 4;
 }
 // ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------
@@ -587,20 +590,20 @@ const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
   const fi = o.frame != null ? o.frame : heroFrame(h), flip = h.face < 0;
-  const w = 96, hh = 96, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + 4);
+  const w = heroBox(sh), hh = w, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + (w === 96 ? 4 : 2));
   let src = sh;
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
   const sqx = h.sqx || 1, sqy = h.sqy || 1;
   if (Math.abs(sqx - 1) > 0.03 || Math.abs(sqy - 1) > 0.03) {
     // squash & stretch at art resolution (nearest), then the usual 2x: pixels stay on the 2x2 grid
-    const aw = Math.round(48 * sqx), ah = Math.round(48 * sqy);
+    const HC = src.height, aw = Math.round(HC * sqx), ah = Math.round(HC * sqy);
     if (sqCv.width < aw) sqCv.width = aw + 8; sqg.clearRect(0, 0, sqCv.width, sqCv.height); sqg.imageSmoothingEnabled = false;
-    sqg.drawImage(src, fi * 48, 0, 48, 48, 0, 0, aw, ah);
-    const dw = aw * 2, dh = ah * 2, dx = x + w / 2 - aw, dy = y + hh - dh;
+    sqg.drawImage(src, fi * HC, 0, HC, HC, 0, 0, aw, ah);
+    const dw = aw * w / HC, dh = ah * w / HC, dx = x + w / 2 - aw, dy = y + hh - dh;
     if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(sqCv, 0, 0, aw, ah, 0, 0, dw, dh); ctx.restore(); }
     else ctx.drawImage(sqCv, 0, 0, aw, ah, dx, dy, dw, dh);
-  } else if (flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * 48, 0, 48, 48, 0, 0, w, hh); ctx.restore(); }
-  else ctx.drawImage(src, fi * 48, 0, 48, 48, x, y, w, hh);
+  } else if (flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * src.height, 0, src.height, src.height, 0, 0, w, hh); ctx.restore(); }
+  else ctx.drawImage(src, fi * src.height, 0, src.height, src.height, x, y, w, hh); // cells are square: 48 (2x) or 64 (1x, PixelLab sheets)
   ctx.globalAlpha = 1;
 }

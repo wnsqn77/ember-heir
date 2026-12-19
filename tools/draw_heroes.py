@@ -20,7 +20,7 @@ def figure(p, kind):
     bob = p.get('bob', 0); lean = p.get('lean', 0); cx = 23 + lean * 0.5
     hip = 32 + bob; sh = 20 + bob; cape = p.get('cape', 0); fl = p.get('flare', 0)
     # ---------- staff (held in the back hand)
-    sx = cx - 7 + lean + p.get('staffdx', 0); stop = 3 + bob + p.get('staffdy', 0); tl = p.get('stafftilt', 0)
+    sx = cx - 9 + lean + p.get('staffdx', 0); stop = 3 + bob + p.get('staffdy', 0); tl = p.get('stafftilt', 0)
     if p.get('staff', True):
         if K:   # ice crystal staff: pale shaft, crystal head
             s.line(sx, stop + 6, sx - tl, stop + 40, 'st0', 1); s.line(sx + 1, stop + 6, sx + 1 - tl, stop + 39, 'st1', 1)
@@ -37,7 +37,7 @@ def figure(p, kind):
             t = p.get('hattip', 0)
             s.put(sx, stop - 1, 'gm1'); s.put(sx - 1 + (t % 2), stop - 3, 'gm0'); s.put(sx + 1, stop - 2, 'gm0')
     # ---------- long coat, back tail (behind legs)
-    tail = mask_poly([(cx - 4 + lean * .5, hip - 4), (cx + 1, hip - 4), (cx, hip + 10 + bob * .3), (cx - 7 - cape * .7, hip + 12 - cape * .45), (cx - 6 - cape * .3, hip + 1)])
+    tail = mask_poly([(cx - 7 + lean * .5, hip - 5), (cx + 1, hip - 5), (cx, hip + 11 + bob * .3), (cx - 11 - cape * .8, hip + 13 - cape * .5), (cx - 9 - cape * .3, hip)])
     s.shade(tail, 'rb0', 'rb0', 'rb1')
     if K:
         for (x, y) in tail:
@@ -47,19 +47,19 @@ def figure(p, kind):
         hx = cx + (-1 if side == 0 else 2) + lean * .3
         knee = (hx + kx, hip + 6 + min(0, fy) * .5); foot = (hx + fx, 45 + fy)
         pc = 'pn0' if side == 0 else 'pn1'
-        s.line(hx, hip, knee[0], knee[1], pc, 3); s.line(knee[0], knee[1], foot[0], foot[1] - 2, pc, 3)
+        s.line(hx, hip, knee[0], knee[1], pc, 4); s.line(knee[0], knee[1], foot[0], foot[1] - 2, pc, 4)
         mx, my = (knee[0] * .4 + foot[0] * .6), (knee[1] * .4 + foot[1] * .6)
-        s.line(mx, my, foot[0], foot[1] - 2, 'bt0', 3); s.rect(foot[0] - 1, foot[1] - 2, 5, 2, 'bt0')
+        s.line(mx, my, foot[0], foot[1] - 2, 'bt0', 4); s.rect(foot[0] - 2, foot[1] - 2, 7, 2, 'bt0')
         if side == 1: s.line(mx + 1, my, foot[0] + 1, foot[1] - 3, 'bt1', 1); s.put(foot[0] + 3, foot[1] - 2, 'bt1')
         if K: s.put(mx, my + 1, 'tr1')   # silver boot strap
     # ---------- coat front panel (long, to the shins) with gold / navy hem
-    front = mask_poly([(cx - 1, hip - 4), (cx + 5 + lean * .5, hip - 4), (cx + 7 + fl, hip + 10 + bob * .3), (cx + 1 + fl * .5, hip + 11 + bob * .3)])
+    front = mask_poly([(cx - 2, hip - 5), (cx + 7 + lean * .5, hip - 5), (cx + 10 + fl, hip + 11 + bob * .3), (cx + fl * .5, hip + 12 + bob * .3)])
     s.shade(front, 'rb0', 'rb1', 'rb2')
     for (x, y) in front:
         if (x, y + 1) not in front or (x, y + 2) not in front: s.put(x, y, 'tr0')
         if not K and (x, y + 3) not in front and (x + y) % 3 == 0: s.put(x, y, 'tr1')   # flame-curl trim
     # ---------- torso
-    torso = mask_poly([(cx - 5 + lean, sh), (cx + 5 + lean, sh), (cx + 6 + lean * .5, hip - 3), (cx - 5 + lean * .5, hip - 3)])
+    torso = mask_poly([(cx - 7 + lean, sh), (cx + 6 + lean, sh), (cx + 7 + lean * .5, hip - 3), (cx - 6 + lean * .5, hip - 3)])
     s.shade(torso, 'rb0', 'rb1', 'rb2')
     if K:   # open coat: black shirt down the middle, belts, navy lapels
         for y in range(int(sh + 1), int(hip - 2)):
@@ -76,13 +76,19 @@ def figure(p, kind):
             s.rect(x - 2, y, 5, 1, 'rb0'); s.put(x - 2, y, 'tr1'); s.put(x + 2, y, 'tr1')
         s.rect(cx - 5 + lean * .5, hip - 4, 11, 1, 'rb0')
     # ---------- back arm (to the staff)
-    bax, bay = cx - 4 + lean, sh + 2
-    s.line(bax, bay, sx + 1, stop + 18 if p.get('staff', True) else bay + 9, 'rb0', 3)
+    bax, bay = cx - 6 + lean, sh + 2
+    s.line(bax, bay, sx + 1, stop + 18 if p.get('staff', True) else bay + 9, 'rb0', 4)
     if p.get('staff', True): s.rect(sx, stop + 17, 3, 2, 'sk0')
     # ---------- standing collar
     s.rect(cx - 3 + lean, sh - 2, 8, 3, 'rb1' if not K else 'rb2'); s.rect(cx - 3 + lean, sh - 2, 8, 1, 'tr1' if not K else 'tr0')
     s.put(cx - 4 + lean, sh - 3, 'rb2'); s.put(cx + 5 + lean, sh - 3, 'rb2')
     s.rect(cx + 1 + lean, sh - 1, 2, 2, 'in0')
+    # ---------- shoulder caps (broad, like the other characters)
+    for side, x0 in ((0, cx - 9 + lean), (1, cx + 3 + lean)):
+        cap = mask_poly([(x0, sh + 1), (x0 + 2, sh - 1), (x0 + 5, sh - 1), (x0 + 7, sh + 1), (x0 + 7, sh + 4), (x0, sh + 4)])
+        s.shade(cap, 'rb0', 'rb1', 'rb2')
+        for (x, y) in cap:
+            if (x, y + 1) not in cap: s.put(x, y, 'tr0')
     # ---------- head
     hx, hy = cx + 1 + lean, sh - 10
     head = mask_poly([(hx - 3, hy), (hx + 6, hy), (hx + 6, hy + 7), (hx + 4, hy + 9), (hx - 2, hy + 9), (hx - 3, hy + 7)])
@@ -109,10 +115,10 @@ def figure(p, kind):
         s.rect(hx - 5, hy - 3, 11, 2, 'bt1'); s.rect(hx + 1, hy - 3, 2, 2, 'band'); s.put(hx + 1, hy - 3, 'band2')
         s.put(hx - 8 - tip, hy - 9, 'hat1'); s.put(hx - 9 - tip, hy - 8, 'hat0')
     # ---------- front arm + hand (+ fire / ice in the hand)
-    arm = p.get('arm', 'down'); fx0, fy0 = cx + 2 + lean, sh + 2
+    arm = p.get('arm', 'down'); fx0, fy0 = cx + 4 + lean, sh + 2
     hand = {'down': (fx0 + 2, fy0 + 9), 'swing': (fx0 + p.get('armdx', 2), fy0 + 8), 'cast': (fx0 + 9, fy0 + 1),
             'raise': (fx0 + 6, fy0 - 6), 'up': (fx0 + 1, fy0 - 9)}.get(arm, (fx0 + 4, fy0 + 7))
-    s.line(fx0, fy0, hand[0], hand[1], 'rb1', 3); s.line(fx0 + 1, fy0, hand[0] + 1, hand[1], 'rb2', 1)
+    s.line(fx0, fy0, hand[0], hand[1], 'rb1', 4); s.line(fx0 + 1, fy0 - 1, hand[0] + 1, hand[1] - 1, 'rb2', 1); s.line(fx0 - 1, fy0 + 1, hand[0] - 1, hand[1] + 1, 'rb0', 1)
     s.rect(hand[0] - 1, hand[1] - 1, 2, 2, 'tr0' if not K else 'tr1')
     if K: s.put(hand[0] - 2, hand[1] - 2, 'in1')   # dark cuff strap
     s.rect(hand[0], hand[1] - 1, 2, 2, 'sk1')

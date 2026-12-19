@@ -595,8 +595,8 @@
  },
  "hero": {
   "file": "hero.png",
-  "fw": 48,
-  "fh": 48,
+  "fw": 64,
+  "fh": 64,
   "n": 30
  },
  "skicons": {
@@ -841,26 +841,26 @@
  },
  "hero_kael": {
   "file": "hero_kael.png",
-  "fw": 48,
-  "fh": 48,
+  "fw": 64,
+  "fh": 64,
   "n": 30
  },
  "fx_s_firebolt": {
-  "file": "fx_s_firebolt.png",
-  "fw": 24,
-  "fh": 12,
+  "file": "pl_fx_firebolt.png",
+  "fw": 39,
+  "fh": 21,
   "n": 4
  },
  "fx_s_firebolt_hit": {
-  "file": "fx_s_firebolt_hit.png",
-  "fw": 24,
-  "fh": 24,
+  "file": "pl_fx_firebolt_hit.png",
+  "fw": 56,
+  "fh": 58,
   "n": 6
  },
  "fx_s_fireball_boom": {
-  "file": "fx_s_fireball_boom.png",
-  "fw": 64,
-  "fh": 64,
+  "file": "pl_fx_fireboom.png",
+  "fw": 56,
+  "fh": 58,
   "n": 8
  },
  "fx_s_slash": {
@@ -894,15 +894,15 @@
   "n": 5
  },
  "fx_s_icebolt": {
-  "file": "fx_s_icebolt.png",
-  "fw": 24,
-  "fh": 12,
+  "file": "pl_fx_icebolt.png",
+  "fw": 56,
+  "fh": 18,
   "n": 4
  },
  "fx_s_icebolt_hit": {
-  "file": "fx_s_icebolt_hit.png",
-  "fw": 32,
-  "fh": 32,
+  "file": "pl_fx_icebolt_hit.png",
+  "fw": 45,
+  "fh": 42,
   "n": 6
  },
  "fx_s_heatwave": {
@@ -958,5 +958,107 @@
   "fw": 108,
   "fh": 122,
   "n": 1
+ },
+ "pl_m_spider": {
+  "file": "pl_m_spider.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_wolf": {
+  "file": "pl_m_wolf.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_wraith": {
+  "file": "pl_m_wraith.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_cultist": {
+  "file": "pl_m_cultist.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_cultist_atk": {
+  "file": "pl_m_cultist_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_swamp": {
+  "file": "pl_m_swamp.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_swamp_atk": {
+  "file": "pl_m_swamp_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_miner": {
+  "file": "pl_m_miner.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_miner_atk": {
+  "file": "pl_m_miner_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_n_bearded_idle": {
+  "file": "pl_n_bearded_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_bearded_walk": {
+  "file": "pl_n_bearded_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_hatman_idle": {
+  "file": "pl_n_hatman_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_hatman_walk": {
+  "file": "pl_n_hatman_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_oldman_idle": {
+  "file": "pl_n_oldman_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_oldman_walk": {
+  "file": "pl_n_oldman_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_woman_idle": {
+  "file": "pl_n_woman_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_woman_walk": {
+  "file": "pl_n_woman_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
  }
 }

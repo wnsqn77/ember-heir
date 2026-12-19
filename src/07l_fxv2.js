@@ -2,16 +2,17 @@
 // Sheets are drawn at scale 2 (same pixel size as the hero and tiles). Falls back to the old vector draw when a sheet is missing.
 const FXV2 = {
   // key: [fps, pivotX, pivotY] in art pixels
-  fx_s_firebolt: [12, 12, 6], fx_s_icebolt: [12, 12, 6],
-  fx_s_firebolt_hit: [20, 12, 12], fx_s_icebolt_hit: [20, 16, 16],
-  fx_s_fireball_boom: [16, 32, 36], fx_s_slash: [24, 12, 24],
+  // 2026-12-19: bolts, hits and the fireball blast are PixelLab stills moved by tools/pl_fx_anim.py, drawn at 1x (4th value; the blast stays 2x so it still covers its hit area)
+  fx_s_firebolt: [12, 19, 10, 1], fx_s_icebolt: [12, 28, 9, 1],
+  fx_s_firebolt_hit: [20, 28, 29, 1], fx_s_icebolt_hit: [20, 22, 21, 1],
+  fx_s_fireball_boom: [16, 28, 32, 2], fx_s_slash: [24, 12, 24],
   fx_s_blink_out: [20, 16, 46], fx_s_blink_in: [20, 16, 46], fx_s_frostblink_out: [20, 16, 46], fx_s_frostblink_in: [20, 16, 46],
   fx_s_heatwave: [18, 48, 40], fx_levelup: [12, 24, 92],
 };
 // draw frame i of a sheet so that its pivot lands on (x, y) in screen space
 function fxv2(key, i, x, y, flip) {
   const M = ASSET_MAN[key], P2 = FXV2[key]; if (!M || !P2) return false;
-  return drawAnim(key, Math.min(M.n - 1, Math.max(0, Math.floor(i))), x, y, { scale: 2, flip, ox: M.fw / 2 - P2[1], oy: M.fh - P2[2] });
+  return drawAnim(key, Math.min(M.n - 1, Math.max(0, Math.floor(i))), x, y, { scale: P2[3] || 2, flip, ox: M.fw / 2 - P2[1], oy: M.fh - P2[2] });
 }
 function fxv2Play(key, x, y, o = {}) { const M = ASSET_MAN[key], P2 = FXV2[key]; if (!M || !P2) return false; fxMark('anim', x, y, M.n / P2[0], Object.assign({ key }, o)); return true; }
 

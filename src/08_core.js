@@ -99,11 +99,11 @@ function toast(text, col = '#ffe0a0') { World.toasts.push({ text, t: 0, col }); 
 const MAPS = {};
 // NPC looks -> asset sprites. key: town sprite base (idle/walk) or monster strip; hero: recoloured hero sheet
 const NPC_LOOK = {
-  tom: { k: 'npc_bearded' }, inn: { k: 'npc_bearded', mode: 'hue40' }, shop: { k: 'npc_hatman' }, merchant: { k: 'npc_hatman', mode: 'hue200' },
-  granny: { k: 'npc_oldman', mode: 'hue300' }, farmer: { k: 'npc_oldman' }, miner: { k: 'npc_bearded', mode: 'hue330' }, hunter: { k: 'npc_hatman', mode: 'hue100' },
-  woman: { k: 'npc_woman', mode: 'hue200' }, mina: { k: 'npc_woman', mode: 'hue320' }, refugee: { k: 'npc_oldman', mode: 'pale' }, boy: { k: 'npc_hatman', mode: 'hue60', scale: 1.6 },
-  child2: { k: 'npc_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'm_wiz', mode: 'frost', fl: 1 }, cultist: { mon: 'm_wiz', mode: 'ice', fl: 1 },
-  elda: { k: 'npc_woman' }, eldaWeak: { k: 'npc_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
+  tom: { k: 'pl_n_bearded' }, inn: { k: 'pl_n_bearded', mode: 'hue40' }, shop: { k: 'pl_n_hatman' }, merchant: { k: 'pl_n_hatman', mode: 'hue200' },
+  granny: { k: 'pl_n_oldman', mode: 'hue300' }, farmer: { k: 'pl_n_oldman' }, miner: { k: 'pl_n_bearded', mode: 'hue330' }, hunter: { k: 'pl_n_hatman', mode: 'hue100' },
+  woman: { k: 'pl_n_woman', mode: 'hue200' }, mina: { k: 'pl_n_woman', mode: 'hue320' }, refugee: { k: 'pl_n_oldman', mode: 'pale' }, boy: { k: 'pl_n_hatman', mode: 'hue60', scale: 1.6 },
+  child2: { k: 'pl_n_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'pl_m_cultist', mode: 'frost' }, cultist: { mon: 'pl_m_cultist' },
+  elda: { k: 'pl_n_woman' }, eldaWeak: { k: 'pl_n_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
   kael: { hero: 'kael' }, kael2: { hero: 'kael2' }, rian: { hero: 'hero0' },
 };
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
@@ -113,10 +113,10 @@ function drawNPC(e, cx, cy) {
   if (!L) { const s = charSprite(e.look || 'tom', e.face > 0 ? 2 : 1, 0); ctx.drawImage(s, Math.round(e.x - 18 - cx), Math.round(e.y - 44 - cy), 36, 44); return; }
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
-  const fi = Math.floor((e.t || 0) * 7), s = 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
+  const pl = /^pl_/.test(key), fi = Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = pl ? 1 : 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
   drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode });
 }
-function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2); }
+function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 : 1); }
 
 const AMBIENT = {
   forest: { n: 14, fall: 1, w: 4, a: 0.9, cols: ['#52783a', '#94663e', '#bf9058', '#8cae52'] },
@@ -415,7 +415,7 @@ function drawLighting(dark, lights, col = '6,4,14') {
 function drawPortrait(look, x, y, w, h) {
   const L = NPC_LOOK[look] || (HERO_LOOKS[look] ? { hero: look } : null); if (!L) return false;
   let src, sx, sy, sw, sh, flip = false;
-  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; sx = 10; sy = 0; sw = 28; sh = 30; }
+  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; if (src.height >= 64) { sx = 18; sy = 2; sw = 28; sh = 30; } else { sx = 10; sy = 0; sw = 28; sh = 30; } }
   else { const key = npcAnimKey(look, false), man = ASSET_MAN[key]; if (!man) return false; src = recolor(key, L.mode); const bb = animBBox(key); const side = Math.max(bb.w, Math.round(bb.h * 0.6)); sx = Math.round(bb.x + bb.w / 2 - side / 2); sy = bb.y - 2; sw = side; sh = Math.round(side * h / w); flip = !!L.fl; }
   const k = Math.min(w / sw, h / sh) | 0 || 1, dw = sw * k, dh = sh * k, dx = x + (w - dw) / 2, dy = y + 4;
   if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, sx, sy, sw, sh, 0, 0, dw, dh); ctx.restore(); }
