@@ -88,6 +88,7 @@ async function archiveScene() {
   if (r !== 'win') return;
   P.flags.archiveDone = 1;
   await say('', '갑주가 무너지며 두루마리가 바닥을 구른다. 봉인 위에 왕궁 화로지기회의 문장이 찍혀 있다.');
+  if (P.flags.vaylenDone) await say(R_(), '…이 문장. 봉화 길에서 베일런이 떨어뜨린 인장이랑 똑같아. 불꽃 셋을 둘러싼 고리.');
   Snd.sfx('item');
   await say('봉인된 두루마리', '「서리골에 얼음술사의 피가 다시 돈다는 보고가 있었다. 세린의 일을 되풀이할 수는 없다. 불로 정리하라. — 왕궁 화로지기회」');
   await say('이그니', '…15년 전 날짜야.');
