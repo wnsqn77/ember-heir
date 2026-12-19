@@ -20,4 +20,17 @@ module.exports = async (t) => {
   for (let i = 0; i < 12; i++) { await t.key('ok'); await t.wait(150); }
   await t.shot('relit');
   console.log('after', await D(() => [__dbg.P.raid, __dbg.P.inv.ore, __dbg.P.inv.pelt, __dbg.P.flags.raidsDone, __dbg.pathNodes().map(n => n[2]).join('/')].join(' | ')));
+  // failure: warmth runs out while a raider stands at the beacon
+  await D(() => { __dbg.P.raid = 0; __dbg.startRaid('boss'); }); await t.wait(1500);
+  const bi = await D(() => __dbg.P.raid);
+  const map = ['plains', 'forest', 'ashpath'][bi - 1];
+  await D(([m]) => { const d = __dbg; d.World.hero = null; d.World.load(m, 'L'); }, [map]); await t.wait(800);
+  await D(([i]) => { const e = __dbg.World.ents.find(o => o.id === 'beacon' + i); __dbg.World.hero.x = e.x - 40; __dbg.World.hero.y = e.y - 64; e.talk(); }, [bi]);
+  for (let i = 0; i < 20 && !(await D(() => !!__dbg.World.fight)); i++) { await t.key('ok'); await t.wait(200); }
+  await t.wait(1200); await t.shot('warm_bar');
+  console.log('warm', await D(() => __dbg.World.raidB && Math.round(__dbg.World.raidB.warm)));
+  await D(() => { const B = __dbg.World.raidB; B.warm = 3; const m = __dbg.World.fight.mons.find(o => o.alive); m.x = B.x - m.w / 2; m.y = B.y - m.h; __dbg.World.hero.x = B.x + 300; });
+  await t.wait(2500);
+  for (let i = 0; i < 10; i++) { await t.key('ok'); await t.wait(150); }
+  console.log('fail', await D(() => [__dbg.P.raid, !!__dbg.World.fight, !!__dbg.World.raidB].join(' | ')));
 };
