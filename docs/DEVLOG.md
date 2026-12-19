@@ -410,3 +410,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - 「재의 장막」 정지 판정: 영웅 vx<8·착지 상태가 1초 이상(passives 호출 때 gameTime 비교). 테스트 `tools/scenario_oath.js`.
 - **53회차 (2026-12-19 22시) 정기: 수호자장 보스 (IDEAS 20차-3)**
   - BOSS.giant를 복사하고 pats를 ['sentence'] 하나로 둬서(덱이 섞지 않게) 패턴 안에서 룬 순서대로 하위 공격을 부름. 문장 표시는 fxDraw 감싸기, 화면 위로 나가지 않게 y ≥ 72.
+- **54회차 (2026-12-19 23시) 정기: 「출정 전야」 (IDEAS 21차-1)**
+  - 왕좌 문(citadel2 V) lock을 한 번 더 감쌈: rootsDone 뒤 eveDone 전에는 잠김. 마을 onEnter 감싸기로 장면 시작, `MAPS.village.dark`를 함수로(밤 0.5, 다시 들어오면 eveLeft로 낮).
+  - 08_core의 비네트가 `m.dark`(함수면 항상 참)를 보던 것을 계산된 `dark`로 바꿈.
+  - 엔딩 조건부 줄을 `ENDING_LINES` 표 하나로 모음(`endingLines()`는 전역 함수라 page eval에서도 부를 수 있음).
+  - 테스트 `tools/scenario_eve.js`: 문 잠김 → 밤 광장 7명 → 엘다 → eveDone, 휘장·장갑 받음, 문 열림, 엔딩 줄 8개, 다시 들어오면 낮. scenario_kael은 eveDone을 함께 세움. 회귀 roots·kael·north·intro·saves·chief·worldmap·mainq 오류 0.
+

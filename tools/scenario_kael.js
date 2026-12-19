@@ -25,6 +25,6 @@ module.exports = async (t) => {
   await D(() => { __dbg.World.hero = null; __dbg.World.load('citadel2', 'L'); }); await t.wait(1000); await t.shot('citadel2');
   await D(() => { __dbg.World.hero.x = 41 * 32; }); await t.wait(300); await t.hold('right', 700); await t.skip(80); await t.wait(600);
   await stat('sirin'); await t.shot('sirin_with_kael'); await fightOut('sirin'); await t.skip(200); await stat('after sirin');
-  await D(() => { Object.assign(__dbg.P.flags, { cell1: 1, cell2: 1, cell3: 1, rootsDone: 1 }); __dbg.World.hero.x = 90 * 32 + 5; }); await t.wait(300); await t.key('up'); await t.skip(120); await t.wait(800); await t.skip(300); await t.wait(500); await stat('throne'); await t.shot('heart_start');
+  await D(() => { Object.assign(__dbg.P.flags, { cell1: 1, cell2: 1, cell3: 1, rootsDone: 1, eveDone: 1 }); __dbg.World.hero.x = 90 * 32 + 5; }); await t.wait(300); await t.key('up'); await t.skip(120); await t.wait(800); await t.skip(300); await t.wait(500); await stat('throne'); await t.shot('heart_start');
   await fightOut('heart'); await t.skip(500); await stat('after heart'); await t.shot('ending');
 };

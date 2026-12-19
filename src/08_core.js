@@ -374,7 +374,7 @@ const World = {
       for (const o of this.haz) if (o.draw === 'fire' || o.draw === 'lava') L.push([o.x - cx, o.y - cy, { r: 60, col: 'rgba(255,120,40,' }]);
       drawLighting(dark, L, m.darkCol);
     }
-    drawVignette(m.dark ? 0.22 : 0.3);
+    drawVignette(dark ? 0.22 : 0.3);
     floatsDraw(true, cx, cy);
     ctx.restore();
     drawHUD();

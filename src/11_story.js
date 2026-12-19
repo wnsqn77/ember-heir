@@ -309,6 +309,13 @@ async function kaelScene() {
   await wait(1);
   await endingScene();
 }
+// conditional ending lines live in one table: [condition, line]. Later chapters push their own rows (11f_eve: kept promises).
+const ENDING_LINES = [
+  [() => P.flags.archiveDone, '봄이 오기 전, 사원 아래 첫 화로지기의 비석 옆에 천 년 만에 이름 하나가 다시 새겨졌다. 「서리골의 세린」.'],
+  [() => P.flags.runeDone, '하르벤의 늙은 룬새김꾼은 그해 봄, 새 비석에 수호자들의 이름을 하나씩 새겼다. 맨 마지막 줄은 비워 두었다. 돌아올 사람을 위해.'],
+  [() => P.flags.pilgrimDone, '북쪽 순례길의 봉인 비석 다섯은 그 뒤로 한 번도 갈라지지 않았다. 봉인은 다시 지켜졌다.'],
+];
+function endingLines() { return ENDING_LINES.filter(r => r[0]()).map(r => r[1]); }
 async function endingScene() {
   await fadeTo(1, 1);
   Snd.music('ending');
@@ -350,9 +357,7 @@ async function endingScene() {
     await narrate([
       '그해 겨울, 하르벤에는 다시 성화가 타올랐고,',
       '북쪽의 폐허 서리골에는 15년 만에 처음으로 굴뚝 연기가 피어올랐다.',
-      ...(P.flags.archiveDone ? ['봄이 오기 전, 사원 아래 첫 화로지기의 비석 옆에 천 년 만에 이름 하나가 다시 새겨졌다. 「서리골의 세린」.'] : []),
-      ...(P.flags.runeDone ? ['하르벤의 늙은 룬새김꾼은 그해 봄, 새 비석에 수호자들의 이름을 하나씩 새겼다. 맨 마지막 줄은 비워 두었다. 돌아올 사람을 위해.'] : []),
-      ...(P.flags.pilgrimDone ? ['북쪽 순례길의 봉인 비석 다섯은 그 뒤로 한 번도 갈라지지 않았다. 봉인은 다시 지켜졌다.'] : []),
+      ...endingLines(),
       '불은 태우기도 하고, 데우기도 한다.',
       '그것을 쥔 손이 무엇을 택하느냐에 따라.',
       '— 잿불의 계승자 · 끝 —',
