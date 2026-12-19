@@ -88,11 +88,12 @@ function drawAllies(cx, cy) {
       // PixelLab lava golem: walk strip, wind-up = atk frames 0-2, slam follow-through = 3-5
       const key = a.st === 'wind' || a.slamT > 0 ? 'pl_s_golem_atk' : 'pl_s_golem';
       const fi = a.st === 'wind' ? Math.min(2, Math.floor((0.35 - a.wT) / 0.35 * 3)) : a.slamT > 0 ? 3 + Math.min(2, Math.floor((0.3 - a.slamT) / 0.1)) : Math.abs(a.vx) > 5 ? Math.floor(a.t * 8) : 0;
-      const bx = a.x + a.w / 2 - cx + (a.st === 'wind' ? (Math.floor(gameTime * 30) % 2 ? 1 : -1) : 0), by = a.y + a.h - cy + 2, y = R2(by - 60);
+      const bx = a.x + a.w / 2 - cx + (a.st === 'wind' ? (Math.floor(gameTime * 30) % 2 ? 1 : -1) : 0), by = a.y + a.h - cy + 2, y = R2(by - 86);
       if (fade) ctx.globalAlpha = 0.5;
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(a.x - cx + 4), R2(a.y + a.h - cy - 3), a.w - 8, 4);
-      if (a.hitT > 0) { const fr = animFrame(key, fi); ctx.save(); ctx.translate(R2(bx - 32) + (a.face < 0 ? 64 : 0), R2(by - 64)); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0); ctx.restore(); }
-      else drawAnim(key, fi, bx, by, { scale: 1, flip: a.face < 0 });
+      const gs = (window.FXW && FXW.golemScale) || 1; // drawn bigger than its hitbox so it reads as heavier than a spider
+      if (a.hitT > 0) { const fr = animFrame(key, fi); ctx.save(); ctx.translate(R2(bx - 32 * gs) + (a.face < 0 ? 64 * gs : 0), R2(by - 64 * gs)); ctx.scale(a.face < 0 ? -gs : gs, gs); ctx.drawImage(whiteOf(fr), 0, 0); ctx.restore(); }
+      else drawAnim(key, fi, bx, by, { scale: gs, flip: a.face < 0 });
       ctx.globalAlpha = 1;
       // life bar in the ally colour
       const bw = 36, f = clamp(a.life / a.max, 0, 1); ctx.fillStyle = UI.ink; ctx.fillRect(R2(a.x + a.w / 2 - cx - bw / 2 - 2), y - 10, bw + 4, 6); ctx.fillStyle = '#8cae52'; ctx.fillRect(R2(a.x + a.w / 2 - cx - bw / 2), y - 8, R2(bw * f), 2);

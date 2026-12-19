@@ -349,3 +349,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 월드 그리기 시작(클립 직후)에 확대 변환 하나만 넣음. 초점을 W/(2z)~W−W/(2z) 안에 가둬 맵 바깥이 안 보이게 함.
   - 사슬 ×3은 거두기 감싸기 안에서 `h.reapChain.n`으로 구분. 그로기는 보스 상태를 보고 한 번만.
   - 회귀: camzoom·reap·breath·intro·boss·bigportrait·worldmap 오류 0.
+
+- **39회차 (2026-12-19 06:30) 「무게 있는 불」**
+  - 스크린샷 비교: 화염구는 가는 원 선만 남았고, 불의 장막은 벽이 안 보였고, 골렘은 거미와 같은 크기였다. 태양 붕괴는 원형 그라데이션이라 UI 규칙에도 어긋났다.
+  - fxMark·fxDraw·golemSlam·allyUpdate·A.golem을 감싸고 drawWallAura를 갈아 끼움. 마크 종류 4개 추가(blast·soot·crack·rune).
+  - 회귀: fxweight·skillfx·boss·reap 오류 0.

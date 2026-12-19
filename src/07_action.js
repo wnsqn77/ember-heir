@@ -269,8 +269,8 @@ const A = {
   },
   sunfall(r) {
     const h = World.hero; flash('#ffe890', 0.5); shake(4);
-    const cx = World.cam.x + W / 2, top = World.cam.y - 60;
-    addHit({ x: cx, y: top, w: 10, h: 10, vy: 260, life: 1.0, pw: 0, noDmg: 1, el: 'fire', draw: 'sun', light: 400,
+    const cx = World.cam.x + W / 2, top = World.cam.y + 90; // starts inside the view, below the HUD
+    addHit({ x: cx, y: top, w: 10, h: 10, vy: 380, life: 1.0, pw: 0, noDmg: 1, el: 'fire', draw: 'sun', light: 400,
       fx: o => { emit(o.x + rnd(-50, 50), o.y + rnd(-50, 50), 1, { cols: fxCols('sunfall'), smin: 20, smax: 100, size: 4, lmax: 0.5, layer: 0 }); },
       onEnd: o => { Snd.sfx('bigboom'); flash('#fffaf0', 1); shake(14); hitStop(0.1, true); fxMark('ring', o.x, o.y, 0.5, { id: 'sunfall', r0: 40, r1: 360, th: 16, ci: 1 }); for (let i = 0; i < 60; i++) emit(o.x + rnd(-300, 300), o.y + rnd(-100, 200), 1, { cols: fxCols('sunfall'), smin: 100, smax: 360, size: 6, lmax: 0.9, layer: 1 }); for (let i = 0; i < 24; i++) emit(World.cam.x + rnd(0, W), World.cam.y + rnd(-20, VIEW_H * 0.5), 1, { cols: ['#d4cede', '#9a90aa', '#6e6284'], ang: Math.PI / 2, spread: 0.3, smin: 10, smax: 40, grav: 20, size: 2, lmin: 1.2, lmax: 2.2, layer: 1 }); addHit({ x: World.cam.x + W / 2, y: World.cam.y + VIEW_H / 2, w: W + 80, h: VIEW_H + 80, life: 0.15, pw: SKILLS.sunfall.pw(r), el: 'fire', pierce: 99, pierceAll: 1, heat: 0, kb: 300 }); } });
   },
@@ -883,7 +883,10 @@ function drawHits(cx, cy, back) {
         ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = o.draw === 'dragonslash' ? 10 : 3; ctx.stroke(); ctx.globalAlpha = 1; break;
       }
       case 'crescent': { const d = o.dir || 1; ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 8; ctx.beginPath(); if (d > 0) ctx.arc(x - 16, y, 28, -1.1, 1.1); else ctx.arc(x + 16, y, 28, Math.PI - 1.1, Math.PI + 1.1); ctx.stroke(); ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 3; ctx.stroke(); break; }
-      case 'sun': { const r = 50 + Math.sin(o.t * 20) * 4; const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8); g.addColorStop(0, 'rgba(255,255,220,1)'); g.addColorStop(0.4, 'rgba(255,200,60,0.9)'); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); break; }
+      case 'sun': { // flat stepped sun that swells as it falls (no gradient)
+        const r = R2(34 + o.t * 30 + (Math.floor(o.t * 12) % 2) * 3);
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + o.t * 1.5, r1 = r * (i % 2 ? 1.5 : 1.8); pxLine(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, x + Math.cos(a) * r1, y + Math.sin(a) * r1, i % 2 ? '#ef6a3a' : '#ffa630', 4); }
+        pxDisc(x, y, r * 1.12, '#ef6a3a'); pxDisc(x, y, r, '#ffa630'); pxDisc(x, y, r * 0.72, '#ffe070'); pxDisc(x, y, r * 0.4, '#fffaf0'); break; }
       case 'phoenix': { ctx.save(); ctx.translate(x, y); const fl = Math.sin(o.t * 24) * 0.5; ctx.fillStyle = '#ff9a2a'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-80, s * (90 + fl * 30)); ctx.lineTo(-20, s * 20); ctx.fill(); } ctx.fillStyle = '#fff3b0'; ctx.fillRect(-30, -10, 60, 20); ctx.fillRect(20, -16, 20, 16); ctx.fillStyle = '#ffd050'; ctx.fillRect(-90, -6, 60, 12); ctx.restore(); break; }
     }
   }
