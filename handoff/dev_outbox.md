@@ -351,6 +351,8 @@
   - 발견: kael·north 테스트가 M3·M4 추가 뒤로 성채 결계·왕좌 문에서 멈춰 있었음(오류 0이라 놓침) → 플래그 보정으로 다시 엔딩까지 감.
   - [완료] 16차 TOP 1 「바람의 사당 안쪽」(`src/10q_windshrine.js`, 새 맵 windshrine·등불 셋·벽화 복선). 테스트 `tools/scenario_windshrine.js`. 바람 통로는 [확인필요]였던 분출구 대신 발판으로 정함(새 조작 없이 초반 난도 유지).
   - [완료] 그림 없는 줍는 물건(S8 휘장·S9 노랫말·엘다의 일기)에 반짝임 표시.
+  - [완료] 프롤로그 「의식 전날의 하르벤」(`src/10r_prologue.js`, 새 게임만, 과제 셋) · 「누가 문을 열었나」(`src/10s_doorcase.js`, 싸움 없는 조사, 문지기 브람). 테스트 `tools/scenario_prologue.js`, `tools/scenario_doorcase.js`. 사용자 추가 지시 "계속 본편 스토리 늘려줘"(3번째).
+  - 결정: 프롤로그 과제 경험치는 8/10/8로 낮춤(처음 20/30/20이면 첫 전투 전에 Lv 3).
   - 결정: 두 이야기를 「지워진 서리골의 이름」으로 묶어 시린의 동기와 2회차 엔딩 문구로 이어지게 함. 다음: 서브퀘(S8~)와 남은 장면.
   - 발견: 해골 그림(m_skel_f2)에 ice/frost/ember 색조를 입히면 어두운 맵에서 거의 안 보임 → 새 보스는 원래 색·fire 색조로. [확인필요: 15차 [화면] 「시린이 실루엣으로 보임」도 같은 원인(violet 색조 + 어두운 성채)일 수 있음]
   - 테스트: `tools/scenario_tomb.js`, `tools/scenario_havenraid.js`, `tools/scenario_archive.js`, mainq(플래그 보정)·mainq2·intro·kael·north 오류 0.

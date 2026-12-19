@@ -382,3 +382,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 보스를 옮기지 않고 숲 'Q' 트리거만 감쌈(장벽이 밀어냄) → 보스 테스트들은 그대로. scenario_forest는 shrineDone 플래그 추가.
   - 숲 테마는 안이 바깥처럼 보여 temple 테마로(묘와는 어둠 색으로 구분). 실내라 나무·덤불 소품은 뺌.
   - 반짝임: prop이 null인 obj 위에 1.2초마다 별 + 상시 주황 점(fxDraw 앞 레이어).
+- **46회차 (2026-12-19 17:30) 본편: 프롤로그 과제 + 누가 문을 열었나**
+  - introScene을 감싸 새 게임에만 proQ를 줌 → 옛 세이브는 영향 없음. 사원 문(village 't')에 lock을 두 겹: 프롤로그 → 문 조사.
+  - 사원 안 onEnter도 감쌈(순간이동으로 들어가면 고백 장면이 조사를 건너뛰었음).
+  - 테스트 팁: 대사 중에 다른 talk를 runScript로 부르면 두 스크립트가 겹침 → 앞 대화를 끝까지 넘긴 뒤 다음 talk.
+  - 테스트 보정: scenario_intro(proDone), scenario_havenraid(doorDone).

@@ -15,7 +15,7 @@ module.exports = async (t) => {
   await okN(20);
   console.log('state', await D(() => [__dbg.P.flags.havenRaid, __dbg.MAPS.village.safe, __dbg.questList()[0][1]].join(' | ')));
   await t.shot('raid_end');
-  await D(() => { __dbg.runScript(() => __dbg.warpTo('temple', 'start')); }); await t.wait(1500);
+  await D(() => { __dbg.P.flags.doorDone = 1; __dbg.runScript(() => __dbg.warpTo('temple', 'start')); }); // the door case is covered by scenario_doorcase await t.wait(1500);
   await okN(40); await t.shot('temple');
   console.log('confess', await D(() => __dbg.P.flags.confess));
 };
