@@ -110,7 +110,7 @@ function fxDraw(cx, cy, back) {
     const k = (now - m.t0) / m.life, x = m.x - cx, y = m.y - cy, c = m.cols || fxCols(m.id);
     switch (m.kind) {
       case 'ghost': {
-        const sh = heroSheet(m.look); if (!sh) break; const key = m.look + m.col; if (!ghostCache[key]) ghostCache[key] = silhouette(sh, m.col);
+        const sh = heroSheet(m.look); if (!sh) break; const key = m.look + m.col; if (!ghostCache[key]) { ghostCache[key] = silhouette(sh, m.col); ghostCache[key].facesLeft = sh.facesLeft; }
         ctx.globalAlpha = qa(0.6 * (1 - k)); if (!ctx.globalAlpha) break;
         drawHeroSpriteRaw(ghostCache[key], m.frame, x + m.w / 2, y + m.h, m.face); ctx.globalAlpha = 1; break;
       }
@@ -195,7 +195,7 @@ function fxDraw(cx, cy, back) {
 // draw one frame of a hero-shaped sheet at feet (fx, fy)
 function drawHeroSpriteRaw(src, fi, fx, fy, face) {
   const b = heroBox(src), x = R2(fx - b / 2), y = R2(fy - b + (b === 96 ? 4 : 2)), c = src.height;
-  if (face < 0) { ctx.save(); ctx.translate(x + b, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * c, 0, c, c, 0, 0, b, b); ctx.restore(); }
+  if ((face < 0) !== !!src.facesLeft) { ctx.save(); ctx.translate(x + b, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * c, 0, c, c, 0, 0, b, b); ctx.restore(); }
   else ctx.drawImage(src, fi * c, 0, c, c, x, y, b, b);
 }
 

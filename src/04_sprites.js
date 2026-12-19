@@ -530,6 +530,7 @@ function heroSheet(look) {
     g.putImageData(d, 0, 0);
   }
   quantizeCanvas(c);
+  c.facesLeft = im === IMG.hero; // 2026-12-19 user: 주인공이 뒤로 걷는 것 같다 -> Rian's PixelLab sheet is drawn facing left, so flip it the other way
   return heroSheetCache[look] = c;
 }
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT, dead, deadT, turnT, landT, launchT}
@@ -589,7 +590,7 @@ const heroWhite = {};
 const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
-  const fi = o.frame != null ? o.frame : heroFrame(h), flip = h.face < 0;
+  const fi = o.frame != null ? o.frame : heroFrame(h), flip = (h.face < 0) !== !!sh.facesLeft;
   const w = heroBox(sh), hh = w, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + (w === 96 ? 4 : 2));
   let src = sh;
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }

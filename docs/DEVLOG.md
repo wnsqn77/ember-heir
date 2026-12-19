@@ -395,3 +395,6 @@ Source fragments needed for the rewrite are in `wip/`.
   - 무작위 장비는 `P.gen`에 저장하고 `EQUIP['g_…']`로 등록 → 장비·상점·대장간 화면은 그대로 동작. 판 장비는 저장할 때 `P.gen`에서 지움.
   - 테스트 팁: 블록 안에서 다시 넣은 함수(tryCast·addItem·applySave 등)는 page eval에서 옛 함수로 보임 → `__loot.*`, `__dbg.*`로 부를 것.
   - 테스트 `tools/scenario_loot.js`: 드롭 33개 획득, 룬 문장(dmgHi 0.06), 세트 3개(dmgRed 0.08), 특화 위력 pw 1.12, 화맥 연결 규칙, 초기화, 저장→불러오기 유지, 정예 처치 드롭. 오류 0.
+- **49회차 (2026-12-19) 사용자 지시: 이야기 늘리기 + 주인공 방향**
+  - 리안 시트는 왼쪽을 보고 있었음(얼굴 옆모습 확대로 확인). heroSheet가 시트에 facesLeft를 달고, drawHeroSprite·잔상이 그것을 보고 뒤집음.
+  - 「재의 룬」: placeObj 칸 ①~⑤. 시린 장면과 엔딩에 runeDone 대사. 테스트 scenario_runes(대사 한 줄에 확인 2번 필요).
