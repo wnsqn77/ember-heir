@@ -45,6 +45,7 @@ async function towerPedestal(k) {
   await say('', '세 룬이 차례로 불을 머금는다. 위층으로 가는 문의 사슬이 풀렸다. 룬은 다시 손에 돌아왔다.');
   f['ct' + k] = 1; gainExpW(80 + k * 40);
   toast(`다섯 사슬의 탑 ${k + 1}/5층 문 열림`, UI.accent);
+  if (k < 4) setTimeoutW(1.2, () => toast(`새 맹세 「${OATHS[k].name}」 — 메뉴 특성 → 맹세`, '#ffe070'));
 }
 async function towerTop() {
   const f = P.flags;

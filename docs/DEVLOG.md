@@ -405,3 +405,6 @@ Source fragments needed for the rewrite are in `wip/`.
   - 세로 맵은 ground 대신 fill로 층 바닥판(2칸)을 쌓음. 층 사이는 같은 맵 안 DOOR(lock = 받침대 플래그)로 이동.
   - 받침대는 choose 세 번으로 룬을 고르고 가방 개수만 확인(소모 없음). 틀리면 towerguard 전투.
   - 주의: 11c의 const KAEL_MAPS를 앞 파일에서 typeof로 건드리면 TDZ 오류 → 쓰지 않음.
+- **52회차 (2026-12-19 21시) 정기: 수호자의 맹세 (IDEAS 20차-2)**
+  - passives 감싸기로 맹세 효과를 더함. 「마지막 수호자」는 HP 비율을 보려고 stats() 안에서 다시 stats()를 부르지 않게, 감싼 stats가 맹세 전 최대 HP를 _oathHp에 남김.
+  - 「재의 장막」 정지 판정: 영웅 vx<8·착지 상태가 1초 이상(passives 호출 때 gameTime 비교). 테스트 `tools/scenario_oath.js`.

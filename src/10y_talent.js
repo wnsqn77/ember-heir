@@ -72,14 +72,15 @@ function makeTalent() {
       P.spec = P.spec || {}; P.tal = P.tal || {};
       if (this.msgT) this.msgT = Math.max(0, this.msgT - dt);
       if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); if (this.confirm) { this.confirm = 0; return; } Game.pop(this); return; }
-      if (pr('s1')) { consume('s1'); this.tab = 1 - this.tab; this.confirm = 0; Snd.sfx('cur'); return; }
+      if (pr('s1')) { consume('s1'); this.tab = (this.tab + 1) % 3; this.confirm = 0; Snd.sfx('cur'); return; }
       if (pr('s2')) { // reset this tab's points for gold (press twice)
-        consume('s2'); const n = this.tab ? talSpent() : specSpent(), c = resetCost(n);
+        consume('s2'); if (this.tab === 2) { Snd.sfx('bad'); this.say('맹세는 언제든 켜고 끌 수 있다'); return; } const n = this.tab ? talSpent() : specSpent(), c = resetCost(n);
         if (!n) { Snd.sfx('bad'); this.say('되돌릴 포인트가 없다'); return; }
         if (!this.confirm) { this.confirm = 1; Snd.sfx('cur'); this.say(`S를 한 번 더 누르면 ${c}G로 초기화한다`); return; }
         this.confirm = 0; if (P.gold < c) { Snd.sfx('bad'); this.say('골드가 모자란다'); return; }
         P.gold -= c; if (this.tab) P.tal = {}; else P.spec = {}; clampHP(); Snd.sfx('coin'); this.say('포인트를 되돌렸다'); return;
       }
+      if (this.tab === 2) { oathUpdate(this); return; }
       if (this.tab === 0) {
         const L = specable(); if (!L.length) return; this.i = clamp(this.i, 0, L.length - 1);
         if (nav('up')) { this.i = (this.i + L.length - 1) % L.length; Snd.sfx('cur'); }
@@ -112,9 +113,9 @@ function makeTalent() {
     draw() {
       ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
       win(16, 16, W - 32, 44); txt('특성', 32, 26, UI.accent, 24);
-      ['스킬 특화', '화맥도'].forEach((t, i) => { const x = 120 + i * 160; if (i === this.tab) nine('sel', x - 8, 20, 148, 36); txt(t, x + 66, 26, i === this.tab ? UI.accent : UI.dim, 20, 'center'); });
+      ['스킬 특화', '화맥도', '맹세'].forEach((t, i) => { const x = 120 + i * 160; if (i === this.tab) nine('sel', x - 8, 20, 148, 36); txt(t, x + 66, 26, i === this.tab ? UI.accent : UI.dim, 20, 'center'); });
       txt('A 탭 · S 초기화 · Z 찍기 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
-      if (this.tab === 0) this.drawSpec(); else this.drawGrid();
+      if (this.tab === 0) this.drawSpec(); else if (this.tab === 1) this.drawGrid(); else oathDraw(this);
       if (this.msgT) { win(W / 2 - 300, H - 76, 600, 52); txt(this.msg, W / 2, H - 62, UI.accent, 20, 'center'); }
     },
     drawSpec() {
@@ -175,3 +176,59 @@ function makeTalent() {
   };
 }
 window.__loot = { GEM_FX, LOOT_SETS, RUNEWORDS, TAL_GRID, tryCast: id => tryCast(id), addItem: (i, n) => addItem(i, n), saveData: () => saveData(), applySave: d => applySave(d) }; // test hooks: page eval sees the pre-wrap globals
+
+// ===================== 수호자의 맹세 (IDEAS 20차-2): story-unlocked oaths, each with a gain and a cost, two at a time =====================
+const OATHS = [
+  { id: 'veil', name: '재의 장막', from: '탑 1층', unlock: f => f.ct0, gain: '1초 동안 멈춰 서 있으면 받는 피해 -20%', cost: '치명타 -5%', p: () => Object.assign({ crit: -0.05 }, heroStill() ? { dmgRed: 0.2 } : {}) },
+  { id: 'undying', name: '꺼지지 않는 불', from: '탑 2층', unlock: f => f.ct1, gain: '화상 확률 +15%, 화상 피해 +50%', cost: '마력 -10%', p: () => ({ burnCh: 0.15, burnDmg: 0.5, magPct: -0.1 }) },
+  { id: 'last', name: '마지막 수호자', from: '탑 3층', unlock: f => f.ct2, gain: 'HP 30% 아래에서 재사용 대기 -25%', cost: '최대HP -10%', p: () => Object.assign({ hpPct: -0.1 }, P.hp <= stats0hp() * 0.3 ? { cdr: 0.25 } : {}) },
+  { id: 'twin', name: '두 불의 서약', from: '탑 4층', unlock: f => f.ct3, gain: '치명타 +6%, 치명 피해 +20%', cost: '마방 -15%', p: () => ({ crit: 0.06, critDmg: 0.2, resPct: -0.15 }) },
+  { id: 'carver', name: '이름을 새기는 손', from: '수호자장', unlock: f => f.chiefDone, gain: '끼운 룬 문장의 효과 +30%', cost: '최대MP -15%', p: () => Object.assign({ mpPct: -0.15 }, runewordBoost(0.3)) },
+];
+const OATH_MAX = 2;
+let _oathHp = 0; // max HP without oath effects, refreshed by stats() so "last guardian" does not recurse
+function stats0hp() { return _oathHp || 1; }
+function heroStill() { const h = World.hero; if (!h) return false; if (Math.abs(h.vx) > 8 || !h.onGround) { h._mvT = gameTime; return false; } return gameTime - (h._mvT || 0) >= 1; }
+function runewordBoost(k) { const o = {}; for (const sl of ['wpn', 'arm', 'acc']) { const g = P.gen && P.gen[P.eq[sl]]; const rw = g && runewordOf(g); if (rw) for (const q in rw.pass) o[q] = (o[q] || 0) + rw.pass[q] * k; } return o; }
+const oathOn = id => !!(P.oath && P.oath[id]);
+{
+  const pv = passives;
+  passives = function () {
+    const o = pv();
+    if (!P || !P.oath || isKael()) return o;
+    for (const O of OATHS) if (P.oath[O.id] && O.unlock(P.flags)) { const p = O.p(); for (const q in p) o[q] = (o[q] || 0) + p[q]; }
+    if (o.cdr) o.cdr = Math.min(0.4, o.cdr); if (o.dmgRed) o.dmgRed = Math.min(0.35, o.dmgRed);
+    return o;
+  };
+  const st = stats;
+  stats = function () { const s = st(); if (!(P.oath && P.oath.last)) _oathHp = s.hp; else _oathHp = Math.round(s.hp / 0.9); return s; };
+  const ap = applySave;
+  applySave = function (d) { ap(d); P.oath = P.oath || {}; };
+}
+function oathUpdate(m) {
+  P.oath = P.oath || {};
+  if (nav('up')) { m.oi = ((m.oi || 0) + OATHS.length - 1) % OATHS.length; Snd.sfx('cur'); }
+  if (nav('down')) { m.oi = ((m.oi || 0) + 1) % OATHS.length; Snd.sfx('cur'); }
+  if (pr('ok')) {
+    consume('ok'); const O = OATHS[m.oi || 0];
+    if (!O.unlock(P.flags)) { Snd.sfx('bad'); m.say(`아직 모르는 맹세다 (${O.from})`); return; }
+    if (P.oath[O.id]) { delete P.oath[O.id]; Snd.sfx('cancel'); m.say(`「${O.name}」을 내려놓았다`); clampHP(); return; }
+    if (Object.keys(P.oath).length >= OATH_MAX) { Snd.sfx('bad'); m.say(`맹세는 동시에 ${OATH_MAX}개까지`); return; }
+    P.oath[O.id] = 1; Snd.sfx('ult'); flash('#ffa630', 0.2); m.say(`「${O.name}」을 맹세했다`); clampHP();
+  }
+}
+function oathDraw(m) {
+  P.oath = P.oath || {}; const sel = m.oi || 0, n = Object.keys(P.oath).length;
+  win(16, 68, W - 32, 56); txt(`맹세 ${n} / ${OATH_MAX}`, 32, 84, n ? UI.accent : UI.dim, 24);
+  txt('수호자의 탑에서 하나씩 깨어난다 · 얻는 것과 잃는 것이 함께 온다', W - 32, 86, UI.dim, 20, 'right');
+  win(16, 132, W - 32, H - 148);
+  OATHS.forEach((O, i) => {
+    const y = 148 + i * 100, open = O.unlock(P.flags), on = !!P.oath[O.id];
+    if (i === sel) nine('sel', 24, y - 6, W - 48, 92);
+    pxRect(40, y + 6, 44, 44, UI.ink); pxRect(42, y + 8, 40, 40, on ? '#c63a34' : open ? '#4e4264' : '#1e1830'); pxRect(46, y + 12, 32, 32, on ? '#ffa630' : open ? '#6e6284' : '#342a48');
+    if (open) pxStar(62, y + 28, 10, on ? '#fffaf0' : '#9a90aa'); else txt('?', 62, y + 14, '#6e6284', 24, 'center');
+    txt(open ? O.name : '???', 104, y + 2, on ? UI.accent : open ? UI.text : '#4e4264', 24);
+    txt(on ? '맹세 중' : open ? 'Z 맹세하기' : `잠김 — ${O.from}`, W - 40, y + 4, on ? UI.accent : UI.dim, 20, 'right');
+    if (open) { txt(`+ ${O.gain}`, 104, y + 34, '#8cae52', 20); txt(`- ${O.cost}`, 104, y + 58, '#ef6a3a', 20); }
+  });
+}
