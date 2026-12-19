@@ -365,3 +365,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - M5: 광산 문 wrapGate를 한 겹 더(가장 바깥) 씌워 묘 → 인장 → 녹이기 순서. 묘지기는 BOSS.treant를 복사하고 소환만 묘지 적으로 바꿈.
   - M6: 마을 onEnter를 감싸 습격 진행 중엔 safe를 꺼서 마을 회복을 막음. 고갯길(K) wrapGate에 습격 검사.
   - 테스트는 warpTo로 들어가야 onEnter가 돈다(World.load만으론 안 됨).
+
+- **42회차 (2026-12-19 14:40) 본편 확장 2: 기록관**
+  - 성채 결계(snow2 'G')를 한 겹 더 감싸 기록관 → 교단 인장 → 녹이기 순서. snow2는 deepen으로 'J'를 이미 써서 문 칸은 'Ж'로 둠(겹치면 상자가 사라짐).
+  - 보스 그림 색조: ice·frost는 파란 벽에, ember는 어두운 묘에 묻힘 → 원래 색과 fire 색조로 바꿈.
+  - 회귀: archive·mainq2(플래그 보정, 4번 중 1번 오류 1 — 재현 안 됨 [확인필요])·kael·north 오류 0.

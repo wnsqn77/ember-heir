@@ -6,7 +6,7 @@ mainQ.tombNeeded = () => P.flags.ember1 && !P.flags.gateMine && !P.flags.ember2 
 
 ENEMIES.tombskel = { name: '재 해골병', sp: { key: 'm_skel_f2', fps: 8, mode: 'ember', fl: 1, scale: 1 }, art: 'knight', pal: 'knight', ai: 'walk', hp: 150, atk: 16, def: 7, spd: 45, exp: 16, gold: 9, fire: 0.9 };
 ENEMIES.tombwisp = { name: '묘지 불티', sp: { key: 'm_sghost_f2', fps: 8, mode: 'ember', scale: 1 }, art: 'moth', pal: 'moth', ai: 'fly', hp: 110, atk: 15, def: 5, spd: 85, exp: 14, gold: 8, fire: 0.8 };
-ENEMIES.tombwarden = { name: '묘지기 그을린 기사', sp: { key: 'm_skel_f2', fps: 8, mode: 'ember', fl: 1, scale: 2 }, art: 'knight', pal: 'knight', boss: 'tombwarden', scale: 3,
+ENEMIES.tombwarden = { name: '묘지기 그을린 기사', sp: { key: 'm_skel_f2', fps: 8, mode: 'fire', fl: 1, scale: 2 }, art: 'knight', pal: 'knight', boss: 'tombwarden', scale: 3,
   hp: 2600, atk: 20, def: 8, exp: 520, gold: 200, fire: 0.9, epi: '첫 화로지기의 묘를 지키는 자' };
 BOSS.tombwarden = Object.assign({}, BOSS.treant, { phases: [{ hp: 0.5, say: '묘지기: …맹세를… 증명하라… 불을 든 자여…!' }],
   async summon(m) { Snd.sfx('roar'); for (let i = 0; i < 2; i++) addMon(m.phase ? 'tombwisp' : 'tombskel', m.x - 40 - i * 70, World.arenaFloor, m); await bwA(m, 0.8); } }); // its own adds, not the forest ones

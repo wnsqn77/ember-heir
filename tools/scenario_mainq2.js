@@ -4,7 +4,7 @@ module.exports = async (t) => {
   const run = async (fn, arg, n = 10) => { await D(fn, arg); for (let i = 0; i < n; i++) { await t.key('ok'); await t.wait(120); } await t.wait(300); };
   await t.wait(500); await D(() => localStorage.clear());
   await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
-  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, ember2: 1, ember3: 1, gateMine: 1, gateSnow: 1, kaelRival: 1 }); d.P.lv = 20; Object.assign(d.P.base, { hp: 3000, mag: 300 }); d.P.hp = 3000; d.World.hero = null; d.World.load('snow2', 'L'); });
+  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, ember2: 1, ember3: 1, gateMine: 1, gateSnow: 1, kaelRival: 1, archiveDone: 1 }); d.P.lv = 20; Object.assign(d.P.base, { hp: 3000, mag: 300 }); d.P.hp = 3000; d.World.hero = null; d.World.load('snow2', 'L'); });
   await t.wait(700);
   console.log('E cell', await D(() => __dbg.MAPS.snow2.rows.map((r, y) => [r.indexOf('E'), y]).filter(a => a[0] >= 0).join(' ')));
   await run(() => { __dbg.MAPS.snow2.legend.G.e.locked(); });
