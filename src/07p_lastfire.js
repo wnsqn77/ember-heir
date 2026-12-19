@@ -101,7 +101,6 @@ const LF = window.LF_PATS = {
     _lfUpd(m, dt);
     if (m.lf && (m.phase || 0) > p0 && bossFinal(m)) {
       m.deckKey = m.boss.pats(m).join(); m.deck = [m.lf];
-      setTimeoutW(1.2, () => { if (m.alive) floatW(m.x + m.w / 2, m.y - 56, '마지막 장작', UI.accent, 24, 1.4); });
     }
   };
   // new hazard looks: root wall, lava column (vertical)

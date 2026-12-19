@@ -733,7 +733,7 @@ const BOSS = {
   treant: {
     phases: [{ hp: 0.5, say: '썩은뿌리: 끄으으… 차가워… 불… 꺼져라…!' }],
     init(m) { m.face = -1; },
-    move(m, dt) { m.vy = Math.min(MAXFALL, m.vy + GRAV * dt); m.vx = 0; physStep(m, dt); m.face = -1; },
+    move(m, dt) { m.vy = Math.min(MAXFALL, m.vy + GRAV * dt); m.vx = 0; physStep(m, dt); m.face = Math.sign(heroCX() - m.x - m.w / 2) || m.face; },
     pats: m => m.phase ? ['roots', 'spores', 'frost', 'roots', 'summon'] : ['roots', 'spores', 'roots', 'summon'],
     async roots(m) { const n = m.phase ? 5 : 3; for (let i = 0; i < n; i++) { spike(heroCX(), 56, 84, m.phase ? 0.6 : 0.8, m, 1.2, 'root'); if (!await bwA(m, m.phase ? 0.35 : 0.5)) return; } await bwA(m, 0.6); },
     async spores(m) { Snd.sfx('throw'); const x = m.x + 30, y = m.y + 40; for (let i = 0; i < (m.phase ? 7 : 5); i++) { const tx = heroCX() + (i - 2) * 50, t = 1.0, vx = (tx - x) / t, vy = (World.arenaFloor - 10 - y - 0.5 * 700 * t * t) / t; haz({ x: x - 9, y: y - 9, w: 18, h: 18, vx, vy, grav: 700, life: 3, atk: m.d.atk, pw: 0.9, kind: 'mag', draw: 'spore', solid: 1, poison: 0.5, one: 1 }); } await bwA(m, 1); },

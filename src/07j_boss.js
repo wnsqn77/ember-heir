@@ -133,7 +133,7 @@ drawBossBar = function () {
   const w = 320, x = W - 16 - w, y = 40;
   txt(m.d.name, W - 16, 10, m.enraged ? '#ef6a3a' : UI.text, 20, 'right');
   gauge(x, y, w, 10, m.hp / m.max, m.enraged ? '#ef6a3a' : m.phase ? '#ef6a3a' : '#c63a34', { bg: '#2a1a18', bottom: '#8e2230', ghost: m.lag });
-  ctx.fillStyle = UI.ink; for (const p of (m.boss.phases || [])) ctx.fillRect(R2(x + w * p.hp) - 1, y - 2, 2, 14);
+  // phase ticks on the bar removed (user, 2026-12-19)
   gauge(x, y + 16, w, 4, (m.stg || 0) / (m.stgMax || 100), m.groggy > 0 ? '#fffaf0' : '#ffe070', { bg: '#1e1830' });
   if (m.groggy > 0) txt('그로기', x, y + 24, '#ffe070', 20);
   else if (m.open > 0) txt('틈', x, y + 24, '#ffe070', 20);

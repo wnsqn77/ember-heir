@@ -54,8 +54,7 @@ bossUpdate = function (m, dt) {
   _bphUpd(m, dt);
   if ((m.phase || 0) > p0 && m.d) {
     m.d.atk = Math.round(m.d.atk * (1 + BPH.atkStep));
-    const n = (m.boss.phases || []).length + 1;
-    floatW(m.x + m.w / 2, m.y - 30, `${m.phase + 1} / ${n} 페이즈`, UI.accent, 24, 1);
+    // 2026-12-19 user: phase counter text removed ("보스 페이즈 표시 빼줘")
   }
 };
 function bossGap(m) { return BPH.gap[Math.min(BPH.gap.length - 1, m.phase || 0)]; }
