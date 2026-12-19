@@ -344,3 +344,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 보스 움직임 8종(`src/07q_bossmove.js`). 땅 보스는 `m.gm`이 있는 동안 자기 move()를 대신하는 물리(중력 + 경기장 안 가두기 + 착지 콜백).
   - 소환수 3종 PixelLab. 정령 64칸 결과는 받침 달린 모닥불이라 32칸으로 다시 만듦.
   - 회귀: bossmove·boss·bossphase·lastfire·skillfx 오류 0.
+
+- **38회차 (2026-12-19 05:30) 「다가서는 카메라」**
+  - 월드 그리기 시작(클립 직후)에 확대 변환 하나만 넣음. 초점을 W/(2z)~W−W/(2z) 안에 가둬 맵 바깥이 안 보이게 함.
+  - 사슬 ×3은 거두기 감싸기 안에서 `h.reapChain.n`으로 구분. 그로기는 보스 상태를 보고 한 번만.
+  - 회귀: camzoom·reap·breath·intro·boss·bigportrait·worldmap 오류 0.

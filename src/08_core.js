@@ -294,6 +294,7 @@ const World = {
     const cx = R2(this.cam.x + (FX.kx || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.ky || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
     const m = this.m, th = m.theme;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VIEW_H); ctx.clip();
+    if (typeof camZoomApply === 'function') { camZoomApply(this, cx, cy, Math.min(0.05, gameTime - (this.camT ?? gameTime))); this.camT = gameTime; }
     drawBG(m, cx, cy);
     if (typeof drawUnder === 'function') drawUnder(cx, cy);
     // props behind
