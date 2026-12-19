@@ -22,6 +22,9 @@ module.exports = async (t) => {
   await t.shot('bp_phase2');
   await D(() => { const m = __dbg.World.mons.find(m => m.boss); m.inv = 0; m.hp = m.max * 0.2; });
   await t.wait(2500); console.log('p2', JSON.stringify(await b()));
+  console.log('final pats', await D(() => { const m = __dbg.World.mons.find(m => m.boss); return m.boss.pats(m).join(','); }));
+  await D(() => { const m = __dbg.World.mons.find(m => m.boss); m.busy = true; m.boss.pincer(m).finally(() => { m.busy = false; window.__pin = 1; }); });
+  await t.wait(1500); await t.shot('bp_pincer'); await t.wait(3000); console.log('pincer done', await D(() => window.__pin));
   await D(() => { __dbg.World.warns.length = 0; });
   await t.wait(6000); console.log('warnsMin', await D(() => Math.min(99, ...__dbg.World.warns.map(w => w.dur))));
   await t.shot('bp_final');

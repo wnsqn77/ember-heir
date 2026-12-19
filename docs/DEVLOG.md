@@ -320,6 +320,7 @@ Source fragments needed for the rewrite are in `wip/`.
   - Regression: raid (success + failure), beaconpath, mainq, boss, saves, explore, bounty, content all ran with 0 console errors.
 - 31st run (2026-12-19 night): 「불씨 거두기」 (IDEAS 9차-1) in `src/07m_reap.js`; the plains beacon moved down.
 - 32nd run (2026-12-19): user directive. View 1280x720 (zoom out), backdrop layers at 3x, world map chart scales. Bosses: 3+ phases, HP x1.35, faster decks per phase, chained patterns in the last phase, whole-roll invulnerability and roll-through in boss fights, warnings >= 0.75 s, arenas widened up to 8 tiles a side (`src/07n_bossphase.js`, REQ-DEV-018). IDEAS 10차 committed.
+- 33rd run (2026-12-19): IDEAS 10차 TOP 1 — 「불씨 들이쉬기」 (hold down: heat 30 -> 22% HP) + 「불씨 사슬」 (reap resets roll, chain bonuses, whirl at 3) in `src/07o_breath.js`; ember mark never blanks; REQ-DEV-019.
   - Rolling through a reapable monster finishes it. Reapable means a normal monster at 20% HP or less, an elite at 10% or less, never a boss; on the Kael run, a frozen monster at 40% or less. A finish gives MP +5, heat +6, a short hit-stop and one extra drop roll (25%). One finish per roll. A blinking ember marks reapable monsters.
   - The plains beacon moved from (64,2) to (76,4). The old spot sat at the very top of the map, behind the HUD.
   - The first test picked a fixed elite on the plains upper layer (10% rule). The test now picks a normal monster.

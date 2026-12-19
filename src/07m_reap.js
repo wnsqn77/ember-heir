@@ -13,7 +13,7 @@ function reap(h, m) {
   const s = stats(); P.mp = Math.min(s.mp, P.mp + REAP.mp);
   h.heat = Math.min(100, h.heat + REAP.heat);
   hitStop(0.08, 1); shake(3); Snd.sfx(isKael() ? 'ishot' : 'crit');
-  floatW(x, m.y - 14, isKael() ? '깨뜨림!' : '거둠!', isKael() ? '#9ad8ff' : '#ffa630', 24, 1);
+  floatW(x, m.y - 30, isKael() ? '깨뜨림!' : '거둠!', isKael() ? '#9ad8ff' : '#ffa630', 24, 1);
   emit(x, y, 18, { cols: isKael() ? ['#fffaf0', '#cfeaff', '#7ab8f0'] : ['#fffaf0', '#ffa630', '#ef6a3a'], smin: 80, smax: 260, size: 5, lmax: 0.45, grav: 300, layer: 1 });
   if (!m.noReward && Math.random() < REAP.drop) for (const [id] of (m.d.drop || [])) { dropItem(x, y, id); break; }
   if (isKael() && typeof frostResonance === 'function') { m.frzUntil = gameTime + 1; frostResonance(m, { el: 'ice' }); }
@@ -35,9 +35,9 @@ function reap(h, m) {
   drawMon = function (m, cx, cy) {
     dm(m, cx, cy);
     if (!reapable(m) || World.busy > 0) return;
-    if (Math.floor(gameTime * 6) % 2) return;
+    const on = Math.floor(gameTime * 6) % 2; // 10차 확인: never blank, swap two colours instead
     const x = Math.round(m.x + m.w / 2 - cx), y = Math.round(m.y - 22 - cy);
     ctx.fillStyle = UI.ink; ctx.fillRect(x - 4, y - 4, 8, 8);
-    ctx.fillStyle = isKael() ? '#9ad8ff' : UI.accent; ctx.fillRect(x - 2, y - 2, 4, 4);
+    ctx.fillStyle = on ? UI.text : isKael() ? '#9ad8ff' : UI.accent; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
 }

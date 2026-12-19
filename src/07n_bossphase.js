@@ -36,6 +36,9 @@ fight = function (mons, o = {}) {
     m.bph = 1;
     const B = m.boss, nb = Object.assign(Object.create(Object.getPrototypeOf(B)), B);
     nb.phases = bossPhases(m); m.boss = nb;
+    // last phase adds 「협공」: shockwaves from both arena walls, then drops aimed at the hero
+    nb.pats = mm => { const l = B.pats.call(nb, mm); return bossFinal(mm) && World.arena ? l.concat(['pincer']) : l; };
+    nb.pincer = bossPincer;
     m.max = m.hp = Math.round(m.max * BPH.hpMul);
     m.d = Object.assign({}, m.d);
     const A = o.arena;
@@ -84,3 +87,13 @@ heroUpdate = function (h, dt, ...a) {
     if (!b || h.hitWall) { h.roll = null; h.rollCd = ROLL.cd; h.vx *= 0.35; h.thruT = 0.35; }
   }
 };
+
+async function bossPincer(m) {
+  const [x0, x1] = World.arena, fy = World.arenaFloor, fire = /crystal|forgekeeper|dragon|k_ifrit|executor/.test(m.id);
+  World.shout = { text: '양쪽에서 충격파! 뛰어넘거나 굴러라', t: 0 }; Snd.sfx('roar');
+  warn(x0, fy - 30, 48, 30, 0.8, () => { if (m.alive) shockwave(x0 + 24, fy, 1, m, 1.2, 300, fire ? 'firewave' : 'wave'); });
+  warn(x1 - 48, fy - 30, 48, 30, 1.3, () => { if (m.alive) shockwave(x1 - 24, fy, -1, m, 1.2, 300, fire ? 'firewave' : 'wave'); });
+  if (!await bwA(m, 2.0)) return;
+  for (let i = 0; i < 4; i++) { icicle(clamp(heroCX() + rnd(-70, 70), x0 + 20, x1 - 20), m, 0.75, 1.0, fire ? 'firedrop' : undefined); if (!await bwA(m, 0.3)) return; }
+  await bwA(m, 0.8);
+}
