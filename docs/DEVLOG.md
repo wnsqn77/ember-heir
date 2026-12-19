@@ -408,3 +408,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - **52회차 (2026-12-19 21시) 정기: 수호자의 맹세 (IDEAS 20차-2)**
   - passives 감싸기로 맹세 효과를 더함. 「마지막 수호자」는 HP 비율을 보려고 stats() 안에서 다시 stats()를 부르지 않게, 감싼 stats가 맹세 전 최대 HP를 _oathHp에 남김.
   - 「재의 장막」 정지 판정: 영웅 vx<8·착지 상태가 1초 이상(passives 호출 때 gameTime 비교). 테스트 `tools/scenario_oath.js`.
+- **53회차 (2026-12-19 22시) 정기: 수호자장 보스 (IDEAS 20차-3)**
+  - BOSS.giant를 복사하고 pats를 ['sentence'] 하나로 둬서(덱이 섞지 않게) 패턴 안에서 룬 순서대로 하위 공격을 부름. 문장 표시는 fxDraw 감싸기, 화면 위로 나가지 않게 y ≥ 72.

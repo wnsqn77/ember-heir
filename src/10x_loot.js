@@ -125,7 +125,7 @@ function dropGemRune(x, y) { dropItem(x, y, Math.random() < 0.6 ? ['gem_fire', '
     const x = m.x + m.w / 2, y = m.y + m.h / 2;
     km(m);
     if (!was || P.map === 'trial') return;
-    if (boss) setTimeoutW(1.8, () => { dropGen(x, y - 20, 2); dropGen(x, y - 20, 1); dropGemRune(x, y - 20); if (Math.random() < 0.4) { const s = Object.values(LOOT_SETS)[rndi(0, 1)]; dropItem(x, y - 20, s.parts[rndi(0, 2)]); } });
+    if (boss) setTimeoutW(1.8, () => { dropGen(x, y - 20, 2); dropGen(x, y - 20, 1); dropGemRune(x, y - 20); if (Math.random() < 0.4) { const SL = Object.values(LOOT_SETS).filter(s => !s.story || P.flags.chiefDone), s = SL[rndi(0, SL.length - 1)]; dropItem(x, y - 20, s.parts[rndi(0, 2)]); } });
     else if (elite) { dropGen(x, y, 1); if (Math.random() < 0.25) dropGemRune(x, y); }
     else { if (Math.random() < 0.05) dropGen(x, y, 0); if (Math.random() < 0.03) dropGemRune(x, y); }
   };

@@ -49,6 +49,7 @@ async function towerPedestal(k) {
 }
 async function towerTop() {
   const f = P.flags;
+  if (f.towerDone && f.chiefTold && !f.chiefDone) return chiefScene();
   if (f.towerDone) return say('', f.chiefDone ? '사슬이 풀린 자리. 돌가루만 남아 있다.' : '사슬을 감은 석상. 가슴의 룬 셋이 아주 느리게 깜빡인다. …오린을 기다리는 것 같다.');
   await say('', '탑 꼭대기. 거대한 석상이 굵은 사슬을 온몸에 감고 서 있다. 사슬 끝은 바닥을 뚫고 북쪽, 성채 쪽으로 이어진다.');
   await say('이그니', '이게… 다섯 번째 사슬. 아직 심장을 붙들고 있어!');
