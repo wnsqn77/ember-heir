@@ -334,3 +334,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 크기: 64칸 1배(키 약 58px, 히트박스 64) / 2배 116px(너무 큼) / 48칸으로 줄임(얼굴이 뭉개짐) 비교 → 1배. NPC도 1배로 바꿔 주인공보다 커 보이지 않게 함.
   - 몬스터 크기는 옛 시트와 비슷하거나 조금 작음(거미 57×48, 늑대 58×48, 망령 48×62 등). 늑대 그림은 왼쪽을 봐서 뒤집음.
   - 회귀: char·kael·roll·bigportrait·explore·mainq·intro·forest·skillfx·kaelrun·boss·bossphase·raid 오류 0.
+
+- **36회차 (2026-12-19 04:10) 「마지막 장작」**
+  - 보스 6종 전용 패턴. 3페이즈 진입 첫 패턴을 덱 맨 위에 고정(`m.deck = [sig]`, 덱 키를 새 목록으로 맞춤).
+  - 이그나르 장막은 처음 안이 "빈틈을 따라 걷기"인데, 빈틈이 고정이면 가만히 서 있어도 되므로 두 걸음마다 한 칸씩 옮김.
+  - 회귀: lastfire·boss·bossphase·kael·dragon 오류 0.
