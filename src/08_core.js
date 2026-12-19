@@ -39,9 +39,9 @@ function makeDialog(name, text, o = {}) {
       let tx = 36;
       if (this.look || this.igni) {
         ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(30, y + 18, 84, 94);
-        const s = this.igni ? igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1) : charSprite(this.look, 0, 0);
+        const s = this.igni ? igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1) : null;
         if (this.igni) ctx.drawImage(s, 44, y + 28, 56, 64);
-        else { ctx.save(); ctx.beginPath(); ctx.rect(30, y + 18, 84, 94); ctx.clip(); if (!drawPortrait(this.look, 30, y + 18, 84, 94)) ctx.drawImage(s, 18, y + 2, 108, 132); ctx.restore(); }
+        else { ctx.save(); ctx.beginPath(); ctx.rect(30, y + 18, 84, 94); ctx.clip(); if (!drawPortrait(this.look, 30, y + 18, 84, 94) && LOOKS[this.look] && LOOKS[this.look].skin) ctx.drawImage(charSprite(this.look, 0, 0), 18, y + 2, 108, 132); ctx.restore(); }
         tx = 132;
       }
       if (this.name) { win(tx - 12, y - 30, txtW(this.name, 18) + 32, 38, { bg: 'rgba(60,24,20,0.96)' }); txt(this.name, tx + 4, y - 20, '#ffd08a', 18); }

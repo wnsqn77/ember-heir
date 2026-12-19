@@ -35,3 +35,9 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
   https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg
   59 of the `S_*` skill icons (incl. S_Ice01–08 for Kael's frost tree) (originals in `assets/src/icons_7soul/`), halved to the game's 2x art grid and
   edge-snapped to the UI ink by `tools/make_skill_icons.py` → `assets/game/skill_icons.png`.
+
+## Character illustrations (user-provided)
+- Rian and Kael illustrations supplied by the game's owner (2026-12-19) for use in this game.
+  Busts were cropped, reduced to 108×122 and fitted to the game palette → `assets/game/por_rian.png`, `assets/game/por_kael.png` (dialog portraits, `src/08d_portrait.js`).
+  The full-size originals are not kept in the repository.
+- The in-game hero sheets were redrawn after them as original pixel art (`tools/draw_heroes.py` → `assets/game/hero.png`, `assets/game/hero_kael.png`, 30 frames): Rian with the maroon wizard hat, black hair, long red coat and twisted staff; Kael with white hair, open white coat and ice staff. The Gothicvania-based hero sheets are no longer used.

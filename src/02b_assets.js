@@ -54,7 +54,7 @@ function paletteAssets() {
   if (typeof BG_SPEC !== 'undefined') for (const k in BG_SPEC) { const S = BG_SPEC[k]; (S.layers || []).forEach((l, i) => bgKeys.add(l[0] + '|' + i + '|' + S.layers.length)); if (S.panels) bgKeys.add(S.panels[0] + '|0|1'); }
   const bgMute = {}; for (const e of bgKeys) { const [k, i, n] = e.split('|'); const v = 0.75 - 0.4 * (+i / Math.max(1, +n - 1)); bgMute[k] = Math.max(bgMute[k] || 0, v); }
   for (const k in IMG) {
-    if (k === 'hero') continue; // recoloured per class by exact colours first (heroSheet quantises its output)
+    if (k === 'hero' || k === 'hero_kael') continue; // recoloured per class by exact colours first (heroSheet quantises its output)
     const im = IMG[k]; if (!im || !im.width) continue;
     const c = mk(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0);
     IMG[k] = quantizeCanvas(c, { mute: bgMute[k] || 0 });

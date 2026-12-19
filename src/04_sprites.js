@@ -504,9 +504,9 @@ function icon(name, col) {
 
 // ---------- Hero (asset sheet assets/game/hero.png, drawn by tools/make_hero.py) ----------
 // key colours of the sheet -> per-look replacements
-const HERO_KEY = { hat0: '1e1830', hat1: '342a48', hat2: '4e4264', band: 'd8a040', band2: 'fad678', rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', tr0: 'b07830', tr1: 'e8be60', cp0: '801c28', cp1: 'c63a34', cp2: 'ef6a3a', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24' };
+const HERO_KEY = { hat0: '1e1830', hat1: '342a48', hat2: '4e4264', band: 'd8a040', band2: 'fad678', rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', tr0: 'b07830', tr1: 'e8be60', cp0: '801c28', cp1: 'c63a34', cp2: 'ef6a3a', gm0: 'f07828', gm1: 'ffdc78', gm2: 'ffffdc', hair0: '3c1c1e', hair1: '682c24', eye: '1e141e', pn0: '241c28', pn1: '3c2e3c', bt0: '281a1a', bt1: '4e3228', st0: '4e2e1e', st1: '825432', in0: '14101a', in1: '2c2438' };
 const HERO_LOOKS = { // 색표: 디자인팀 RES-DSN-009 (assets/specs/hero_looks_proposal.json) — 리안 머리 검정, 카엘 흰색 (사용자 지시)
-  hero0: { rb0: '2a1a18', rb1: '5a1424', rb2: '8e2230', cp0: 'c63a34', cp1: 'ef6a3a', cp2: 'ffa630', tr0: 'bf9058', tr1: 'ffe070', band: 'ffa630', band2: 'ffe070', hair0: '342a48', hair1: '4e4264', gm0: 'ffa630', gm1: 'ffe070', gm2: 'fffaf0' },
+  hero0: { hat0: '2a1a18', hat1: '5a1424', hat2: '8e2230', band: 'bf9058', band2: 'ffe070', rb0: '5a1424', rb1: '8e2230', rb2: 'c63a34', tr0: 'bf9058', tr1: 'ffe070', hair0: '0d0a14', hair1: '1e1830', eye: '5a1424', pn0: '0d0a14', pn1: '1e1830', bt0: '2a1a18', bt1: '6e4630', st0: '2a1a18', st1: '4a2e22', gm0: 'ef6a3a', gm1: 'ffa630', gm2: 'ffe070', in0: '0d0a14', in1: '1e1830' }, // 2026-12-19 user illustration (tools/draw_heroes.py)
   heroA1: { hat0: '0d0a14', hat1: '2a1a18', hat2: '5a1424', rb0: '2a1a18', rb1: '5a1424', rb2: 'c63a34', cp0: 'ef6a3a', cp1: 'ffa630', cp2: 'ffe070', tr0: 'ffa630', tr1: 'ffe070', band: 'ffe070', band2: 'fffaf0', hair0: '342a48', hair1: '4e4264', gm0: 'ffe070', gm1: 'fffaf0', gm2: 'fffaf0' },
   heroA2: { hat0: '120608', hat1: '2a0a0c', hat2: '481012', rb0: '3a0606', rb1: '6a0e08', rb2: 'a8200c', tr0: 'e8a020', tr1: 'fff070', cp0: '2a0a04', cp1: '5a1606', cp2: '8a2a0a', gm0: 'ff5010', gm1: 'ffd040', band: 'ffe060', band2: 'ffffff', hair0: '342a48', hair1: '4e4264' },
   heroB1: { hat0: '1e1830', hat1: '3a2a5a', hat2: '8a6aa0', rb0: '1e1830', rb1: '3a2a5a', rb2: '8a6aa0', cp0: 'ef6a3a', cp1: 'ffa630', cp2: 'ffe070', tr0: 'ffa630', tr1: 'ffe070', band: 'ffa630', band2: 'ffe070', hair0: '342a48', hair1: '4e4264' },
@@ -516,7 +516,7 @@ const HERO_LOOKS = { // 색표: 디자인팀 RES-DSN-009 (assets/specs/hero_look
   heroC1: { hat0: '1e1830', hat1: '4e4264', hat2: '9a90aa', rb0: '342a48', rb1: '6e6284', rb2: '9a90aa', cp0: '8e2230', cp1: 'c63a34', cp2: 'ef6a3a', tr0: 'd4cede', tr1: 'fffaf0', band: 'c63a34', band2: 'ef6a3a', hair0: '342a48', hair1: '4e4264' },
   heroC2: { hat0: '1a1a22', hat1: '34343e', hat2: '5a5a66', rb0: '24242c', rb1: '3e3e48', rb2: '62626e', tr0: 'e86a10', tr1: 'ffb030', cp0: '7a1406', cp1: 'b0240a', cp2: 'e8401a', gm0: 'ff4010', gm1: 'ffc030', hair0: '342a48', hair1: '4e4264' },
   kael2: { hat0: '0a1222', hat1: '16243e', hat2: '2a4066', rb0: '0e1830', rb1: '1e3458', rb2: '345a8e', tr0: '8cae52', tr1: 'd8f0b0', cp0: 'd8f0ff', cp1: 'fffaf0', cp2: 'ffffff', gm0: '8ad8ff', gm1: 'e0fff0', gm2: 'ffffff', hair0: 'd4cede', hair1: 'fffaf0', band: 'c8e08a', band2: 'ffffff' },
-  kael: { hat0: '10182a', hat1: '1e2e4e', hat2: '345078', rb0: '142038', rb1: '24406a', rb2: '3a64a0', tr0: '8ab0d0', tr1: 'd8f0ff', cp0: '3a64a0', cp1: '6aa0d8', cp2: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', hair0: 'd4cede', hair1: 'fffaf0', band: '8ab0d0', band2: 'ffffff' },
+  kael: { rb0: '9a90aa', rb1: 'd4cede', rb2: 'fffaf0', tr0: '1e3458', tr1: 'd4cede', hair0: 'd4cede', hair1: 'fffaf0', eye: '1e1830', pn0: '0d0a14', pn1: '1e1830', bt0: '1e1830', bt1: '4e4264', st0: '6aa0d8', st1: 'bfe4ff', gm0: '5ab0ff', gm1: 'c8f0ff', gm2: 'ffffff', in0: '0d0a14', in1: '1e1830' }, // user illustration: white coat, navy trim, black shirt, white hair
 };
 const heroSheetCache = {};
 function heroSheet(look) {
