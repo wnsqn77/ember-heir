@@ -387,3 +387,6 @@ Source fragments needed for the rewrite are in `wip/`.
   - 사원 안 onEnter도 감쌈(순간이동으로 들어가면 고백 장면이 조사를 건너뛰었음).
   - 테스트 팁: 대사 중에 다른 talk를 runScript로 부르면 두 스크립트가 겹침 → 앞 대화를 끝까지 넘긴 뒤 다음 talk.
   - 테스트 보정: scenario_intro(proDone), scenario_havenraid(doorDone).
+- **47회차 (2026-12-19 18:20) 본편: 벨라 + 화롯가 이야기**
+  - 벨라 트리거는 placeObj로 type 'trig'를 둠(바닥 줄을 짐작해 patchCell 하지 않음). 첫 두 번은 바람 불씨 전, 세 번째는 습격 뒤.
+  - 화롯가: restSave를 감싸 대화가 남았을 때만 메뉴 한 줄 추가. 성채 화로(obj)는 talk를 감쌈. 말풍선은 9-slice 대신 사각 테두리 + 점 셋(둥근 모서리 없음).

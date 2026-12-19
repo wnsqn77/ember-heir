@@ -353,6 +353,8 @@
   - [완료] 그림 없는 줍는 물건(S8 휘장·S9 노랫말·엘다의 일기)에 반짝임 표시.
   - [완료] 프롤로그 「의식 전날의 하르벤」(`src/10r_prologue.js`, 새 게임만, 과제 셋) · 「누가 문을 열었나」(`src/10s_doorcase.js`, 싸움 없는 조사, 문지기 브람). 테스트 `tools/scenario_prologue.js`, `tools/scenario_doorcase.js`. 사용자 추가 지시 "계속 본편 스토리 늘려줘"(3번째).
   - 결정: 프롤로그 과제 경험치는 8/10/8로 낮춤(처음 20/30/20이면 첫 전투 전에 Lv 3).
+  - [완료] 교단 척후 벨라 3회 만남(`src/10t_bella.js`) · 화롯가 이야기 13장면(`src/10u_firetalk.js`). 테스트 `tools/scenario_bella.js`. 사용자 추가 지시 "계속 본편 스토리 늘려줘"(4번째).
+  - 결정: 벨라는 보라 색조가 어두운 평원에서 묻혀서 교단원 원래 색으로.
   - 결정: 두 이야기를 「지워진 서리골의 이름」으로 묶어 시린의 동기와 2회차 엔딩 문구로 이어지게 함. 다음: 서브퀘(S8~)와 남은 장면.
   - 발견: 해골 그림(m_skel_f2)에 ice/frost/ember 색조를 입히면 어두운 맵에서 거의 안 보임 → 새 보스는 원래 색·fire 색조로. [확인필요: 15차 [화면] 「시린이 실루엣으로 보임」도 같은 원인(violet 색조 + 어두운 성채)일 수 있음]
   - 테스트: `tools/scenario_tomb.js`, `tools/scenario_havenraid.js`, `tools/scenario_archive.js`, mainq(플래그 보정)·mainq2·intro·kael·north 오류 0.
