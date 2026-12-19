@@ -45,6 +45,6 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 ## PixelLab.ai (AI pixel art)
 - PixelLab.ai 생성 (2026-12-19). PixelLab Terms of Service (2025-11-23 version) give the user ownership of generated images and allow commercial use on any plan (only training other AI models on them is forbidden). Re-check the terms before adding a big new batch.
 - Stills in `assets/design/raw/pl_*.png`. All motion is made by our own scripts (`tools/pl_hero_anim.py`, `tools/pl_mob_anim.py`, `tools/pl_fx_anim.py`) with whole-pixel moves.
-- In the game: `hero.png`, `hero_kael.png`; monsters `pl_m_spider`, `pl_m_wolf`, `pl_m_wraith`, `pl_m_cultist(_atk)`, `pl_m_swamp(_atk)`, `pl_m_miner(_atk)`; town folk `pl_n_bearded/hatman/oldman/woman_idle/_walk`; effects `pl_fx_firebolt`, `pl_fx_icebolt`, `pl_fx_firebolt_hit`, `pl_fx_icebolt_hit`, `pl_fx_fireboom`.
+- In the game: `hero.png`, `hero_kael.png`; monsters `pl_m_spider`, `pl_m_wolf`, `pl_m_wraith`, `pl_m_cultist(_atk)`, `pl_m_swamp(_atk)`, `pl_m_miner(_atk)`; town folk `pl_n_bearded/hatman/oldman/woman_idle/_walk`; summons `pl_s_golem(_atk)`, `pl_s_spirit2`, `pl_s_phoenix`; effects `pl_fx_firebolt`, `pl_fx_icebolt`, `pl_fx_firebolt_hit`, `pl_fx_icebolt_hit`, `pl_fx_fireboom`.
 - Rian's still was made with Kael's still as the init image (same proportions) and the user's illustrations as the description; the neckline was edited by hand.
 

@@ -44,7 +44,8 @@ function allyUpdate(dt) {
     } else if (a.kind === 'golem') {
       const m = nearestMon(a.x + a.w / 2, a.y + a.h / 2, 420);
       a.atkT -= dt;
-      if (a.st === 'wind') { a.vx = 0; a.wT -= dt; if (a.wT <= 0) { a.st = 'move'; a.atkT = 1.3; golemSlam(a); } }
+      if (a.slamT > 0) a.slamT -= dt;
+      if (a.st === 'wind') { a.vx = 0; a.wT -= dt; if (a.wT <= 0) { a.st = 'move'; a.atkT = 1.3; a.slamT = 0.3; golemSlam(a); } }
       else if (m) {
         const dx = m.x + m.w / 2 - (a.x + a.w / 2); a.face = Math.sign(dx) || a.face;
         if (Math.abs(dx) < m.w / 2 + 50 && a.atkT <= 0) { a.st = 'wind'; a.wT = 0.35; }
@@ -80,20 +81,18 @@ function drawAllies(cx, cy) {
     if (a.kind === 'kael') { drawHeroSprite(a, cx, cy, 'kael'); continue; }
     if (a.kind === 'rian') { drawHeroSprite(a, cx, cy, a.look || 'hero0'); continue; }
     if (a.kind === 'spirit') {
-      const x = R2(a.x - cx), y = R2(a.y - cy), f = Math.floor(a.t * 8) % 2, c = fxCols('firebolt');
       if (fade) ctx.globalAlpha = 0.5;
-      // a hovering ember diamond with two orbiting sparks (Igni is the round flame with a face; this must read differently)
-      pxPoly([[x, y - 12 - f * 2], [x + 8, y], [x, y + 10], [x - 8, y]], c[3]); pxPoly([[x, y - 8 - f * 2], [x + 5, y], [x, y + 6], [x - 5, y]], c[2]);
-      pxRect(x - 2, y - 4, 4, 6, c[1]); pxRect(x - 2, y - 2, 4, 2, c[0]);
-      for (let k = 0; k < 2; k++) { const an = a.t * 5 + k * Math.PI; pxRect(x + Math.cos(an) * 12 - 1, y + Math.sin(an) * 5 - 1, 2, 2, c[k ? 1 : 0]); }
+      if (ASSET_MAN.pl_s_spirit2) drawAnim('pl_s_spirit2', a.t * 8 + a.slot, a.x - cx, a.y - cy + 26, { scale: 2, flip: World.hero.face < 0 }); // PixelLab ember wisp, 2x like the other spell effects
       ctx.globalAlpha = 1;
     } else if (a.kind === 'golem') {
-      const spr = monSprite('golem', 'golem_r'), n = a.hitT > 0 ? spr.w : spr.n, sc = 2;
-      const sw = n.width * sc, sh = n.height * sc, x = R2(a.x + a.w / 2 - sw / 2 - cx) + (a.st === 'wind' ? (Math.floor(gameTime * 30) % 2 ? 2 : -2) : 0), y = R2(a.y + a.h - sh - cy);
+      // PixelLab lava golem: walk strip, wind-up = atk frames 0-2, slam follow-through = 3-5
+      const key = a.st === 'wind' || a.slamT > 0 ? 'pl_s_golem_atk' : 'pl_s_golem';
+      const fi = a.st === 'wind' ? Math.min(2, Math.floor((0.35 - a.wT) / 0.35 * 3)) : a.slamT > 0 ? 3 + Math.min(2, Math.floor((0.3 - a.slamT) / 0.1)) : Math.abs(a.vx) > 5 ? Math.floor(a.t * 8) : 0;
+      const bx = a.x + a.w / 2 - cx + (a.st === 'wind' ? (Math.floor(gameTime * 30) % 2 ? 1 : -1) : 0), by = a.y + a.h - cy + 2, y = R2(by - 60);
       if (fade) ctx.globalAlpha = 0.5;
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(a.x - cx + 4), R2(a.y + a.h - cy - 3), a.w - 8, 4);
-      const fl = (img) => { if (a.face < 0) { ctx.save(); ctx.translate(x + sw, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, sw, sh); ctx.restore(); } else ctx.drawImage(img, x, y, sw, sh); };
-      fl(n); if (!(a.hitT > 0)) { ctx.globalAlpha *= Math.floor(gameTime * 4) % 2 ? 0.35 : 0.25; fl(tintFire(n)); } // ember-lit stone
+      if (a.hitT > 0) { const fr = animFrame(key, fi); ctx.save(); ctx.translate(R2(bx - 32) + (a.face < 0 ? 64 : 0), R2(by - 64)); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(whiteOf(fr), 0, 0); ctx.restore(); }
+      else drawAnim(key, fi, bx, by, { scale: 1, flip: a.face < 0 });
       ctx.globalAlpha = 1;
       // life bar in the ally colour
       const bw = 36, f = clamp(a.life / a.max, 0, 1); ctx.fillStyle = UI.ink; ctx.fillRect(R2(a.x + a.w / 2 - cx - bw / 2 - 2), y - 10, bw + 4, 6); ctx.fillStyle = '#8cae52'; ctx.fillRect(R2(a.x + a.w / 2 - cx - bw / 2), y - 8, R2(bw * f), 2);

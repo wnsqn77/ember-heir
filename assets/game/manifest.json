@@ -1060,5 +1060,29 @@
   "fw": 64,
   "fh": 64,
   "n": 4
+ },
+ "pl_s_golem": {
+  "file": "pl_s_golem.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_s_golem_atk": {
+  "file": "pl_s_golem_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_s_spirit2": {
+  "file": "pl_s_spirit2.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_s_phoenix": {
+  "file": "pl_s_phoenix.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
  }
 }

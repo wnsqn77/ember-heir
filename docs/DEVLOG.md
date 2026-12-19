@@ -339,3 +339,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 보스 6종 전용 패턴. 3페이즈 진입 첫 패턴을 덱 맨 위에 고정(`m.deck = [sig]`, 덱 키를 새 목록으로 맞춤).
   - 이그나르 장막은 처음 안이 "빈틈을 따라 걷기"인데, 빈틈이 고정이면 가만히 서 있어도 되므로 두 걸음마다 한 칸씩 옮김.
   - 회귀: lastfire·boss·bossphase·kael·dragon 오류 0.
+
+- **37회차 (2026-12-19 05:10) 사용자 지시: 보스 페이즈 표시 제거·움직임 패턴, 소환수 그림**
+  - 보스 움직임 8종(`src/07q_bossmove.js`). 땅 보스는 `m.gm`이 있는 동안 자기 move()를 대신하는 물리(중력 + 경기장 안 가두기 + 착지 콜백).
+  - 소환수 3종 PixelLab. 정령 64칸 결과는 받침 달린 모닥불이라 32칸으로 다시 만듦.
+  - 회귀: bossmove·boss·bossphase·lastfire·skillfx 오류 0.

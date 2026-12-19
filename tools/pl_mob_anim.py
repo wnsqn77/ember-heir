@@ -24,6 +24,9 @@ MOBS = {
     'm_cultist': dict(kind='walk', leg=50, atk='staff', staff=44),
     'm_swamp': dict(kind='walk', leg=46, atk='lunge'),
     'm_miner': dict(kind='walk', leg=46, atk='lunge'),
+    's_golem': dict(kind='walk', leg=44, atk='lunge'),
+    's_spirit2': dict(kind='float', leg=56),
+    's_phoenix': dict(kind='flap', leg=34),
     'n_bearded': dict(kind='walk', leg=46, npc=True),
     'n_hatman': dict(kind='walk', leg=46, npc=True),
     'n_oldman': dict(kind='walk', leg=46, npc=True),
@@ -36,8 +39,8 @@ def load(name, cfg):
     if cfg.get('mirror'):
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     p = im.load()
-    for y in range(C):  # alpha 0/255
-        for x in range(C):
+    for y in range(im.height):  # alpha 0/255
+        for x in range(im.width):
             r, g, b, a = p[x, y]
             p[x, y] = (r, g, b, 255) if a >= 128 else (0, 0, 0, 0)
     bb = im.getbbox()
@@ -104,6 +107,8 @@ def frames(name, cfg):
         fr = [walk(src, cfg['leg'], i, 0 if i % 2 == 0 else -1) for i in range(4)]
     elif cfg['kind'] == 'hop':
         fr = [hop(src, cfg['leg'], i) for i in range(4)]
+    elif cfg['kind'] == 'flap':  # wings (rows above `leg`) fold down and back up, body bobs
+        fr = [move(src, lambda x, y, k=k, b=b: (x, (y + round(k * (cfg['leg'] - y)) if y < cfg['leg'] else y) + b)) for k, b in ((0, 0), (0.18, 1), (0.36, 2), (0.18, 1))]
     else:
         fr = [float_(src, cfg['leg'], i) for i in range(4)]
     atk = None

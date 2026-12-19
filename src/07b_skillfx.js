@@ -259,7 +259,8 @@ const HITDRAW = {
     for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4, l = i % 2 ? 62 : 80; pxLine(x + Math.cos(a) * 40, y + Math.sin(a) * 40, x + Math.cos(a) * l, y + Math.sin(a) * l, c[i % 2 ? 2 : 1], 4); }
     pxDisc(x, y, 46 + p, c[3]); pxDisc(x, y, 38, c[2]); pxDisc(x, y, 28 + p, c[1]); pxDisc(x - 6, y - 6, 14, c[0]);
   },
-  phoenix(o, x, y, k) { // descent: a pixel phoenix gliding right, far wing darker, wings beat in 2 poses
+  phoenix(o, x, y, k) { // descent: PixelLab phoenix at 3x with two fading afterimages (2026-12-19 user: 소환수 이펙트 고쳐줘)
+    if (ASSET_MAN.pl_s_phoenix) { const fi = o.t * 12; for (const [dx, al] of [[-150, 0.25], [-75, 0.5], [0, 1]]) drawAnim('pl_s_phoenix', fi, x + dx, y + 90, { scale: 3, alpha: al }); return; }
     const c = fxCols('descent'), up = Math.floor(o.t * 10) % 2, wy = up ? -1 : 1;
     pxPoly([[x - 20, y - 2], [x - 50, y + wy * 46 - 10], [x - 28, y + wy * 30], [x + 4, y]], c[3]); // far wing
     for (let i = 0; i < 3; i++) pxPoly([[x - 50, y - 4 + i * 4], [x - 110 - i * 8, y - 18 + i * 16], [x - 96 - i * 8, y - 8 + i * 12]], c[i === 1 ? 2 : 3]); // 3 tail plumes
