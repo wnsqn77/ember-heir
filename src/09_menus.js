@@ -17,7 +17,7 @@ function drawItemGlyph(id, x, y) {
 }
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
-  const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '지도', '저장', '설정', '닫기'];
+  const opts = ['상태', '스킬 트리', '특성', '아이템', '장비', '세공', '퀘스트', '지도', '저장', '설정', '닫기'];
   return {
     i: 0, s: 0,
     update() {
@@ -34,6 +34,8 @@ function makeMainMenu() {
         if (o === '스킬 트리') Game.push(makeSkillTree());
         if (o === '아이템') Game.push(makeItems());
         if (o === '장비') Game.push(makeEquip());
+        if (o === '특성') Game.push(makeTalent());
+        if (o === '세공') Game.push(makeSocket());
         if (o === '퀘스트') Game.push(makeQuests());
         if (o === '지도') Game.push(makeWorldMap());
         if (o === '저장') runScript(async () => { const ok = saveGame(); await say('', ok ? '모험의 기록을 남겼다. (이 브라우저에 저장됩니다)' : '저장에 실패했다… (브라우저 저장소를 사용할 수 없습니다)'); });

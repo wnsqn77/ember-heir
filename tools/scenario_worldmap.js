@@ -4,7 +4,7 @@ module.exports = async (t) => {
   await t.wait(500); await D(() => localStorage.clear());
   await t.key('ok'); await t.wait(300); await t.key('ok'); await t.wait(300); await t.skip(400);
   const open = async () => { await D(() => { const d = __dbg; d.Game.stack = [d.WorldMode]; d.World.busy = 0; }); await t.key('menu'); await t.wait(200);
-    for (let i = 0; i < 5; i++) await t.key('down', 60); await t.key('ok'); await t.wait(300); };
+    for (let i = 0; i < 7; i++) await t.key('down', 60); await t.key('ok'); await t.wait(300); };
   await open(); await t.shot('map_new');
   console.log('seen', JSON.stringify(await D(() => __dbg.P.seen)));
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, ember1: 1, gateMine: 1, chest_f1: 1, chest_a1: 1 }); d.P.lv = 12; d.P.kills = { wolf: 1, moth: 1, ashwolf: 1, treant: 1 };

@@ -6141,7 +6141,7 @@ function drawItemGlyph(id, x, y) {
 }
 function openMenu() { Game.push(makeMainMenu()); }
 function makeMainMenu() {
-  const opts = ['상태', '스킬 트리', '아이템', '장비', '퀘스트', '지도', '저장', '설정', '닫기'];
+  const opts = ['상태', '스킬 트리', '특성', '아이템', '장비', '세공', '퀘스트', '지도', '저장', '설정', '닫기'];
   return {
     i: 0, s: 0,
     update() {
@@ -6158,6 +6158,8 @@ function makeMainMenu() {
         if (o === '스킬 트리') Game.push(makeSkillTree());
         if (o === '아이템') Game.push(makeItems());
         if (o === '장비') Game.push(makeEquip());
+        if (o === '특성') Game.push(makeTalent());
+        if (o === '세공') Game.push(makeSocket());
         if (o === '퀘스트') Game.push(makeQuests());
         if (o === '지도') Game.push(makeWorldMap());
         if (o === '저장') runScript(async () => { const ok = saveGame(); await say('', ok ? '모험의 기록을 남겼다. (이 브라우저에 저장됩니다)' : '저장에 실패했다… (브라우저 저장소를 사용할 수 없습니다)'); });
@@ -9489,6 +9491,423 @@ placeObj('snow2', 80, 13, 'Щ', { type: 'door', to: ['pilgrim', 'D'], sp: 'pilJ'
     return q;
   };
 }
+
+// ===================== LOOT (2026-12-19 user: "히어로 시즈 게임알지? 거기 아이템이랑 스킬트리 방식 적용해줘") =====================
+// Principles taken (no names or art copied): tiers above legendary, random affixes, 0-3 sockets with gems and runes,
+// rune sequences that form a "rune word", small set bonuses, and the top tiers only after the ending (a "nightmare"-like gate).
+// Generated items live in P.gen and are registered into EQUIP under ids that start with "g_", so every old screen keeps working.
+function rndi(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
+RARITY.push({ name: '신화', col: '#8a6aa0' }, { name: '마염', col: '#c63a34' }, { name: '성화', col: '#ffe070' });
+const RAR_MUL = [1, 1.08, 1.16, 1.25, 1.35, 1.45, 1.6];
+// item bases: look, main stats as a function of item level
+const LOOT_BASE = {
+  staff: { slot: 'wpn', name: '지팡이', look: lv => lv >= 28 ? 'staff3' : lv >= 14 ? 'staff2' : 'staff', ramp: lv => lv >= 28 ? 'staff5' : lv >= 14 ? 'staff3' : 'staff1', st: lv => ({ mag: 3 + lv * 1.15, mp: lv * 0.6 }) },
+  sword: { slot: 'wpn', name: '검', look: () => 'sword', ramp: lv => lv >= 20 ? 'sword3' : 'sword1', st: lv => ({ atk: 5 + lv * 1.0, mag: 1 + lv * 0.3 }) },
+  great: { slot: 'wpn', name: '대검', look: () => 'great', ramp: () => 'sword2', st: lv => ({ atk: 6 + lv * 1.15, hp: lv }) },
+  dagger: { slot: 'wpn', name: '단검', look: () => 'dagger', ramp: () => 'dagger', st: lv => ({ atk: 4 + lv * 0.8, crit: 4 }) },
+  robe: { slot: 'arm', name: '로브', st: lv => ({ def: 2 + lv * 0.45, res: 3 + lv * 0.8 }) },
+  armor: { slot: 'arm', name: '갑옷', st: lv => ({ def: 3 + lv * 0.85, res: 1 + lv * 0.4 }) },
+  ring: { slot: 'acc', name: '반지', st: lv => ({ luk: 3 + lv * 0.2, mag: 1 + lv * 0.15 }) },
+  neck: { slot: 'acc', name: '목걸이', st: lv => ({ mp: 10 + lv }) },
+  charm: { slot: 'acc', name: '부적', st: lv => ({ def: 2 + lv * 0.2, res: 2 + lv * 0.2 }) },
+};
+const LOOT_BASE_W = [['staff', 5], ['sword', 2], ['great', 1], ['dagger', 1], ['robe', 3], ['armor', 2], ['ring', 2], ['neck', 1], ['charm', 1]];
+// affixes: [key, value(lv), prefix]; pass.* keys go to passives()
+const LOOT_AFX = [
+  ['mag', lv => 1 + lv * 0.25, '타오르는'], ['atk', lv => 1 + lv * 0.25, '사나운'], ['hp', lv => 5 + lv * 1.5, '튼튼한'], ['mp', lv => 3 + lv, '맑은'],
+  ['def', lv => 1 + lv * 0.3, '단단한'], ['res', lv => 1 + lv * 0.3, '고요한'], ['spd', lv => 1 + lv * 0.15, '날랜'], ['luk', lv => 1 + lv * 0.2, '행운의'],
+  ['crit', () => rndi(1, 4), '날카로운'], ['cdr', () => rndi(1, 3), '재빠른'], ['heatGain', () => rndi(5, 12), '뜨거운'],
+  ['pass.burnCh', () => rndi(3, 6) / 100, '불씨 깃든'], ['pass.dmgHi', () => rndi(3, 5) / 100, '용맹한'], ['pass.hpPct', () => rndi(2, 4) / 100, '굳건한'],
+  ['pass.absorb', () => rndi(1, 2) / 100, '흡혈의', 3], ['pass.critDmg', () => rndi(8, 15) / 100, '잔혹한', 3],
+];
+const PASS_KO = { burnCh: ['화상 확률', v => `+${Math.round(v * 100)}%`], dmgHi: ['HP 절반 이상 피해', v => `+${Math.round(v * 100)}%`], hpPct: ['최대HP', v => `+${Math.round(v * 100)}%`],
+  absorb: ['피해 흡수', v => `${Math.round(v * 100)}%`], critDmg: ['치명 피해', v => `+${Math.round(v * 100)}%`], magPct: ['마력', v => `+${Math.round(v * 100)}%`],
+  defPct: ['방어', v => `+${Math.round(v * 100)}%`], dmgRed: ['받는 피해', v => `-${Math.round(v * 100)}%`], burnDmg: ['화상 피해', v => `+${Math.round(v * 100)}%`] };
+const AFX_N = [0, 1, 2, 3, 4, 4, 5];
+// gems give a different bonus by slot; runes are small alone but spell a rune word in order
+ITEMS.gem_fire = { name: '홍염석', desc: '세공(메뉴 → 세공)으로 소켓에 박는다. 무기 마력+5 · 방어구 HP+20 · 장신구 열기 +5%', price: 120, kind: 'gem' };
+ITEMS.gem_ice = { name: '청빙석', desc: '세공으로 소켓에 박는다. 무기 치명타 +2% · 방어구 마방+6 · 장신구 MP+15', price: 120, kind: 'gem' };
+ITEMS.gem_leaf = { name: '녹엽석', desc: '세공으로 소켓에 박는다. 무기 공격+5 · 방어구 방어+6 · 장신구 행운+4', price: 120, kind: 'gem' };
+ITEMS.rune_hwa = { name: '화(火)의 룬', desc: '소켓에 박으면 마력+2. 룬을 순서대로 박으면 룬 문장이 깨어난다.', price: 150, kind: 'gem' };
+ITEMS.rune_hoe = { name: '회(灰)의 룬', desc: '소켓에 박으면 방어+2. 룬을 순서대로 박으면 룬 문장이 깨어난다.', price: 150, kind: 'gem' };
+ITEMS.rune_myeong = { name: '명(明)의 룬', desc: '소켓에 박으면 마방+2. 룬을 순서대로 박으면 룬 문장이 깨어난다.', price: 150, kind: 'gem' };
+ITEM_GLYPH.gem = ['star', '#82b6e2'];
+const GEM_FX = {
+  gem_fire: { wpn: { mag: 5 }, arm: { hp: 20 }, acc: { heatGain: 5 } },
+  gem_ice: { wpn: { crit: 2 }, arm: { res: 6 }, acc: { mp: 15 } },
+  gem_leaf: { wpn: { atk: 5 }, arm: { def: 6 }, acc: { luk: 4 } },
+  rune_hwa: { any: { mag: 2 } }, rune_hoe: { any: { def: 2 } }, rune_myeong: { any: { res: 2 } },
+};
+const GEM_COL = { gem_fire: '#ef6a3a', gem_ice: '#82b6e2', gem_leaf: '#8cae52', rune_hwa: '#ffa630', rune_hoe: '#9a90aa', rune_myeong: '#fffaf0' };
+const RUNEWORDS = [
+  { name: '잿불의 맹세', seq: ['rune_hwa', 'rune_hoe'], st: {}, pass: { dmgHi: 0.06, burnCh: 0.05 }, desc: 'HP 절반 이상일 때 피해 +6%, 화상 확률 +5%' },
+  { name: '새벽불', seq: ['rune_myeong', 'rune_hwa', 'rune_myeong'], st: { cdr: 5, heatGain: 15 }, pass: { hpPct: 0.05 }, desc: '재사용 -5%, 열기 획득 +15%, 최대HP +5%' },
+  { name: '재의 장막', seq: ['rune_hoe', 'rune_hoe', 'rune_myeong'], st: { def: 10 }, pass: { dmgRed: 0.06 }, desc: '방어 +10, 받는 피해 -6%' },
+];
+// two small sets, dropped by bosses
+const LOOT_SETS = {
+  ashguard: { name: '재의 수호자', parts: ['ash_w', 'ash_a', 'ash_c'], b2: { pass: { defPct: 0.1 }, d: '방어 +10%' }, b3: { pass: { dmgRed: 0.08 }, d: '받는 피해 -8%' } },
+  emberseer: { name: '잿불 예언자', parts: ['see_w', 'see_a', 'see_c'], b2: { pass: { magPct: 0.06 }, d: '마력 +6%' }, b3: { pass: { burnCh: 0.1, burnDmg: 0.3 }, d: '화상 확률 +10%, 화상 피해 +30%' } },
+};
+Object.assign(EQUIP, {
+  ash_w: { slot: 'wpn', name: '재수호자의 대검', rar: 4, atk: 30, def: 8, hp: 40, price: 900, look: 'great', set: 'ashguard' },
+  ash_a: { slot: 'arm', name: '재수호자의 갑주', rar: 4, def: 30, res: 14, hp: 60, price: 900, set: 'ashguard' },
+  ash_c: { slot: 'acc', name: '재수호자의 인장', rar: 4, def: 10, res: 10, hp: 30, price: 700, set: 'ashguard' },
+  see_w: { slot: 'wpn', name: '예언자의 지팡이', rar: 4, mag: 34, mp: 20, crit: 4, price: 900, look: 'staff2', set: 'emberseer' },
+  see_a: { slot: 'arm', name: '예언자의 법의', rar: 4, def: 14, res: 26, mp: 30, price: 900, set: 'emberseer' },
+  see_c: { slot: 'acc', name: '예언자의 눈', rar: 4, mag: 10, heatGain: 15, price: 700, set: 'emberseer' },
+});
+if (typeof WPN_RAMP !== 'undefined') { WPN_RAMP.ash_w = WPN_RAMP.sword2; WPN_RAMP.see_w = WPN_RAMP.staff3; }
+function setCount(set) { return ['wpn', 'arm', 'acc'].filter(sl => P.eq[sl] && EQUIP[P.eq[sl]] && EQUIP[P.eq[sl]].set === set).length; }
+
+// ---------- generation ----------
+const LOOT_PENDING = {};
+const isGen = id => typeof id === 'string' && id.startsWith('g_');
+function lootGate() { return !!(P.flags.ending || P.flags.kaelDone); } // "after the story": the two top tiers can drop
+function rollRarity(src) { // src: 0 monster, 1 elite, 2 boss
+  const r = Math.random(), late = lootGate();
+  if (src === 2) { if (late && r < 0.06) return 6; if (late && r < 0.3) return 5; if (r < 0.55) return 4; return 3; }
+  if (src === 1) { if (late && r < 0.01) return 6; if (late && r < 0.06) return 5; if (r < 0.12) return 4; if (r < 0.35) return 3; if (r < 0.75) return 2; return 1; }
+  if (late && r < 0.004) return 5; if (r < 0.01) return 4; if (r < 0.04) return 3; if (r < 0.14) return 2; if (r < 0.42) return 1; return 0;
+}
+function wpick(L) { let t = 0; for (const [, w] of L) t += w; let r = Math.random() * t; for (const [k, w] of L) { if ((r -= w) <= 0) return k; } return L[0][0]; }
+function genItem(rar, ilvl) {
+  const bk = wpick(LOOT_BASE_W), B = LOOT_BASE[bk], m = RAR_MUL[rar], st = {}, pass = {};
+  const add = (k, v) => { if (k.startsWith('pass.')) { const p = k.slice(5); pass[p] = Math.round(((pass[p] || 0) + v) * 100) / 100; } else st[k] = (st[k] || 0) + Math.max(1, Math.round(v)); };
+  const main = B.st(ilvl); for (const k in main) if (main[k]) st[k] = Math.max(1, Math.round(k === 'crit' ? main[k] : main[k] * m * rnd(0.92, 1.08)));
+  const pool = LOOT_AFX.filter(a => !a[3] || rar >= a[3]).slice(); let pre = null;
+  for (let i = 0; i < AFX_N[rar] && pool.length; i++) { const a = pool.splice(rndi(0, pool.length - 1), 1)[0]; add(a[0], a[1](ilvl)); if (!pre) pre = a[2]; }
+  const sMax = rar <= 1 ? 1 : rar <= 3 ? 2 : 3, sMin = rar >= 4 ? 1 : 0, ns = rndi(sMin, sMax);
+  const name = (pre ? pre + ' ' : '') + B.name;
+  return { b: bk, rar, ilvl, st, pass, sock: Array(ns).fill(null), name };
+}
+function genMaterialize(id) {
+  const g = (P.gen && P.gen[id]) || LOOT_PENDING[id]; if (!g) return;
+  const B = LOOT_BASE[g.b], e = { slot: B.slot, name: g.name, rar: g.rar, gen: 1, price: Math.round((20 + g.ilvl * 15) * (1 + g.rar * 0.6)) };
+  if (B.look) e.look = B.look(g.ilvl);
+  for (const k in g.st) e[k] = g.st[k];
+  const pass = Object.assign({}, g.pass);
+  for (const gm of g.sock) { if (!gm) continue; const fx = GEM_FX[gm]; const o = fx.any || fx[B.slot] || {}; for (const k in o) e[k] = (e[k] || 0) + o[k]; }
+  const rw = runewordOf(g);
+  if (rw) { for (const k in rw.st) e[k] = (e[k] || 0) + rw.st[k]; for (const k in rw.pass) pass[k] = (pass[k] || 0) + rw.pass[k]; e.uniq = [`룬 문장 「${rw.name}」`, rw.desc]; }
+  if (Object.keys(pass).length) e.pass = pass;
+  EQUIP[id] = e;
+  if (typeof WPN_RAMP !== 'undefined' && B.ramp) { WPN_RAMP[id] = WPN_RAMP[B.ramp(g.ilvl)] || WPN_RAMP.staff0; if (typeof wpIconCache !== 'undefined') delete wpIconCache[id]; }
+}
+function runewordOf(g) { return g.sock.length && g.sock.every(Boolean) ? RUNEWORDS.find(w => w.seq.length === g.sock.length && w.seq.every((r, i) => g.sock[i] === r)) : null; }
+function newGenId() { return 'g_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function dropGen(x, y, src) {
+  const id = newGenId(), rar = rollRarity(src), ilvl = clamp(P.lv + (src === 2 ? 2 : src === 1 ? 1 : 0) + rndi(-1, 1), 1, 42);
+  LOOT_PENDING[id] = genItem(rar, ilvl); genMaterialize(id); dropItem(x, y, id); return id;
+}
+function dropGemRune(x, y) { dropItem(x, y, Math.random() < 0.6 ? ['gem_fire', 'gem_ice', 'gem_leaf'][rndi(0, 2)] : ['rune_hwa', 'rune_hoe', 'rune_myeong'][rndi(0, 2)]); }
+{
+  const np = newPlayer;
+  newPlayer = function () { const p = np(); p.gen = {}; p.spec = {}; p.tal = {}; return p; };
+  const ai = addItem;
+  addItem = function (id, n = 1) { if (isGen(id) && LOOT_PENDING[id]) { P.gen = P.gen || {}; P.gen[id] = LOOT_PENDING[id]; delete LOOT_PENDING[id]; } return ai(id, n); };
+  const ap = applySave;
+  applySave = function (d) { ap(d); P.gen = P.gen || {}; for (const id in P.gen) genMaterialize(id); };
+  const sd = saveData;
+  saveData = function () { // forget generated items that were sold or thrown away
+    if (P.gen) for (const id in P.gen) if (!(P.owned[id] > 0) && !Object.values(P.eq).includes(id)) delete P.gen[id];
+    return sd();
+  };
+  const km = killMon;
+  killMon = function (m) {
+    const was = m.alive && !m.noReward && !isKael(), boss = !!m.boss, elite = !!m.elite;
+    const x = m.x + m.w / 2, y = m.y + m.h / 2;
+    km(m);
+    if (!was || P.map === 'trial') return;
+    if (boss) setTimeoutW(1.8, () => { dropGen(x, y - 20, 2); dropGen(x, y - 20, 1); dropGemRune(x, y - 20); if (Math.random() < 0.4) { const s = Object.values(LOOT_SETS)[rndi(0, 1)]; dropItem(x, y - 20, s.parts[rndi(0, 2)]); } });
+    else if (elite) { dropGen(x, y, 1); if (Math.random() < 0.25) dropGemRune(x, y); }
+    else { if (Math.random() < 0.05) dropGen(x, y, 0); if (Math.random() < 0.03) dropGemRune(x, y); }
+  };
+  // passives: set bonuses
+  const pv = passives;
+  passives = function () {
+    const o = pv();
+    for (const k in LOOT_SETS) {
+      const n = setCount(k), S = LOOT_SETS[k];
+      if (n >= 2) for (const q in S.b2.pass) o[q] = (o[q] || 0) + S.b2.pass[q];
+      if (n >= 3) for (const q in S.b3.pass) o[q] = (o[q] || 0) + S.b3.pass[q];
+    }
+    if (o.absorb) o.absorb = Math.min(0.06, o.absorb); if (o.dmgRed) o.dmgRed = Math.min(0.35, o.dmgRed);
+    return o;
+  };
+  // item card: pass lines, sockets, set bonus
+  const es = equipSpec;
+  equipSpec = function (id) {
+    const o = es(id), d = EQUIP[id]; if (!d) return o;
+    if (d.gen && d.pass) for (const k in d.pass) if (PASS_KO[k]) o.push([PASS_KO[k][0], PASS_KO[k][1](d.pass[k])]);
+    return o;
+  };
+  const ed = drawEqDetail;
+  drawEqDetail = function (id, x, y, w, hh, cur) {
+    const e = id && EQUIP[id]; let restore;
+    if (e && e.set) { const S = LOOT_SETS[e.set], n = setCount(e.set); restore = e.uniq; e.uniq = [`세트 · ${S.name} (${n}/3)`, `2개: ${S.b2.d} · 3개: ${S.b3.d}`]; }
+    ed(id, x, y, w, hh, cur);
+    if (e && e.set) e.uniq = restore;
+    const g = id && P.gen && P.gen[id];
+    if (g && g.sock.length) { // socket row along the bottom of the card
+      const sy = y + hh - 34; txt('소켓', x + 14, sy + 4, UI.dim, 20);
+      g.sock.forEach((s, i) => { const sx = x + 76 + i * 32; pxRect(sx, sy + 2, 24, 24, UI.ink); pxRect(sx + 2, sy + 4, 20, 20, s ? GEM_COL[s] : '#342a48'); if (s) pxRect(sx + 6, sy + 8, 4, 4, '#fffaf0'); });
+    }
+  };
+  // gems and runes on the ground: a small coloured diamond
+  const dd = drawDrops;
+  drawDrops = function (cx, cy) {
+    const keep = World.drops; World.drops = keep.filter(d => !(d.kind === 'item' && GEM_COL[d.id])); dd(cx, cy); World.drops = keep;
+    for (const d of keep) if (d.kind === 'item' && GEM_COL[d.id]) {
+      const x = Math.round(d.x - cx), y = Math.round(d.y - cy + Math.sin(d.t * 4) * (d.onGround ? 2 : 0)), c = GEM_COL[d.id];
+      pxPoly([[x + 8, y - 2], [x + 16, y + 6], [x + 8, y + 16], [x, y + 6]], UI.ink); pxPoly([[x + 8, y + 1], [x + 13, y + 6], [x + 8, y + 13], [x + 3, y + 6]], c); pxRect(x + 6, y + 4, 2, 2, '#fffaf0');
+      if (Math.floor(d.t * 3) % 2) pxStar(x + 8, y - 6, 3, c);
+    }
+  };
+}
+
+// ---------- 세공 (socketing) screen: pick an item with an empty socket, then a gem ----------
+function makeSocket() {
+  const owned = () => { const L = []; for (const sl of ['wpn', 'arm', 'acc']) if (isGen(P.eq[sl])) L.push(P.eq[sl]); for (const id in P.owned) if (P.owned[id] > 0 && isGen(id) && !L.includes(id)) L.push(id); const eq = L.filter(id => Object.values(P.eq).includes(id)), rest = L.filter(id => !eq.includes(id)).sort((a, b) => P.gen[b].rar - P.gen[a].rar); return [...eq, ...rest].filter(id => P.gen[id]); };
+  const gems = () => Object.keys(GEM_FX).filter(k => P.inv[k] > 0);
+  return {
+    i: 0, j: 0, mode: 0, top: 0, msg: '', msgT: 0,
+    update(dt = 1 / 60) {
+      const L = owned(); if (this.msgT) this.msgT = Math.max(0, this.msgT - dt);
+      if (this.mode === 0) {
+        if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
+        if (!L.length) return; this.i = clamp(this.i, 0, L.length - 1);
+        if (nav('up')) { this.i = (this.i + L.length - 1) % L.length; Snd.sfx('cur'); }
+        if (nav('down')) { this.i = (this.i + 1) % L.length; Snd.sfx('cur'); }
+        this.top = clamp(this.top, this.i - 9, this.i);
+        if (pr('s1')) { consume('s1'); const id = L[this.i]; if (Object.values(P.eq).includes(id)) { Snd.sfx('bad'); this.msg = '장착 중인 장비는 분해할 수 없다'; this.msgT = 1.5; return; }
+          const v = Math.round(EQUIP[id].price * 0.6); P.owned[id]--; if (P.owned[id] <= 0) delete P.owned[id]; P.gold += v; Snd.sfx('coin'); this.msg = `분해했다 (+${v}G)`; this.msgT = 1.5; return; }
+        if (pr('ok')) { consume('ok'); const g = P.gen[L[this.i]]; if (!g.sock.includes(null)) { Snd.sfx('bad'); this.msg = g.sock.length ? '빈 소켓이 없다' : '소켓이 없는 장비다'; this.msgT = 1.5; return; }
+          if (!gems().length) { Snd.sfx('bad'); this.msg = '박을 보석이나 룬이 없다'; this.msgT = 1.5; return; } this.mode = 1; this.j = 0; Snd.sfx('ok'); }
+      } else {
+        const G = gems();
+        if (pr('cancel') || !G.length) { consume('cancel'); Snd.sfx('cancel'); this.mode = 0; return; }
+        if (nav('up')) { this.j = (this.j + G.length - 1) % G.length; Snd.sfx('cur'); }
+        if (nav('down')) { this.j = (this.j + 1) % G.length; Snd.sfx('cur'); }
+        if (pr('ok')) { consume('ok'); this.socket(L[this.i], G[this.j]); this.mode = 0; }
+      }
+    },
+    socket(id, gm) {
+      const g = P.gen[id], k = g.sock.indexOf(null); if (k < 0) return;
+      g.sock[k] = gm; P.inv[gm]--; genMaterialize(id); clampHP();
+      const rw = runewordOf(g); Snd.sfx(rw ? 'ult' : 'learn');
+      if (rw) { flash('#ffa630', 0.3); this.msg = `룬 문장 「${rw.name}」이 깨어났다!`; } else this.msg = `${ITEMS[gm].name}을 박았다`;
+      this.msgT = 2;
+    },
+    draw() {
+      const L = owned();
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('세공', 32, 26, UI.accent, 24);
+      txt(this.mode ? 'Z 박기 · X 뒤로' : 'Z 보석 박기 · A 분해 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      win(16, 68, 420, 300);
+      if (!L.length) txt('무작위 옵션 장비가 아직 없다', 226, 200, UI.dim, 20, 'center');
+      L.slice(this.top, this.top + 11).forEach((id, k) => {
+        const j = this.top + k, y = 80 + k * 26; selRow(24, y - 2, 404, 26, j === this.i);
+        drawEqIcon(id, 34, y - 2); txt(eqName(id), 66, y, rarOf(id).col, 20);
+        const g = P.gen[id]; g.sock.forEach((s, q) => pxRect(404 - (g.sock.length - 1 - q) * 14, y + 6, 10, 10, s ? GEM_COL[s] : '#4e4264'));
+        if (Object.values(P.eq).includes(id)) mini('E', 340, y + 6, UI.accent);
+      });
+      if (L.length) drawEqDetail(L[this.i], 444, 68, W - 460, 300);
+      // gem bag
+      win(16, 376, W - 32, H - 392, { border: this.mode ? 'sel' : 'dim' });
+      txt('보석 · 룬', 32, 388, UI.accent, 20);
+      const G = gems();
+      if (!G.length) txt('없음 — 몬스터·정예·보스가 떨어뜨린다', 32, 420, UI.dim, 20);
+      G.forEach((gm, k) => {
+        const cx = 32 + (k % 3) * 400, cy = 420 + Math.floor(k / 3) * 60;
+        if (this.mode && k === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(cx - 8, cy - 6, 392, 56); ctx.fillStyle = UI.accent; ctx.fillRect(cx - 8, cy - 6, 4, 56); }
+        pxRect(cx, cy, 20, 20, GEM_COL[gm]); txt(`${ITEMS[gm].name} x${P.inv[gm]}`, cx + 30, cy, UI.text, 20);
+        const fx = GEM_FX[gm], s = Object.entries(fx.any || fx.wpn).map(([k2, v]) => `${STAT_KO[k2] || { crit: '치명', heatGain: '열기' }[k2]}+${v}`).join(' ');
+        txt(fx.any ? s : '슬롯마다 다름', cx + 30, cy + 24, UI.dim, 20);
+      });
+      const rwY = H - 56; txt('룬 문장: ' + RUNEWORDS.map(w => `${w.name}(${w.seq.map(r => ITEMS[r].name[0]).join('-')})`).join(' · '), 32, rwY, '#8a6aa0', 20);
+      if (this.msgT) txt(this.msg, W - 40, 388, UI.accent, 20, 'right');
+    }
+  };
+}
+
+// ===================== TALENTS (2026-12-19 user: 히어로 시즈식 스킬트리) =====================
+// Principles taken: "specialization" points that bend an active skill (power / speed / embers), and a passive node grid
+// bought with points from levels, grown outward from a start node, resettable for gold. The 4-path skill tree stays as it is.
+const specTotal = () => Math.floor(P.lv / 2);
+const specSpent = () => { let n = 0; for (const id in (P.spec || {})) for (const k in P.spec[id]) n += P.spec[id][k]; return n; };
+const SPEC_MAX = 3;
+const SPEC_MODS = [
+  { k: 'pw', name: '위력', d: r => `이 스킬의 피해 +${r * 6}%` },
+  { k: 'cd', name: '신속', basicName: '절약', d: (r, b) => b ? `MP 소모 -${r * 10}%` : `재사용 대기 -${r * 6}%` },
+  { k: 'em', name: '잔불', d: r => `화상 확률 +${r * 6}%, 열기 획득 +${r * 25}%` },
+];
+const specOf = id => (P.spec && P.spec[id]) || {};
+const specable = () => Object.keys(P.skills).filter(id => P.skills[id] > 0 && SKILLS[id] && SKILLS[id].act && !SKILLS[id].wsk && !SKILLS[id].pass);
+// talent grid "화맥도": 7 x 5, start in the middle
+const TAL_TYPES = {
+  S: { name: '잿불의 씨앗', p: { hpPct: 0.02, mpPct: 0.02 } },
+  m: { name: '불길', p: { magPct: 0.02 } }, a: { name: '완력', p: { atkPct: 0.02 } }, h: { name: '생명', p: { hpPct: 0.02 } },
+  d: { name: '갑주', p: { defPct: 0.03 } }, r: { name: '고요', p: { resPct: 0.03 } }, p: { name: '샘', p: { mpPct: 0.03 } },
+  c: { name: '예리함', p: { crit: 0.01 } }, b: { name: '불씨', p: { burnCh: 0.02 } }, g: { name: '열기', p: { heatGain: 0.05 } },
+  K1: { name: '불의 심장', key: 1, p: { dmgHi: 0.06 } }, K2: { name: '흡혈의 불꽃', key: 1, p: { absorb: 0.015 } },
+  K3: { name: '잿빛 갑주', key: 1, p: { dmgRed: 0.06 } }, K4: { name: '재빠른 손', key: 1, p: { cdr: 0.06 } },
+};
+const TAL_GRID = [
+  ['K1', 'm', 'c', 'b', 'c', 'm', 'K2'],
+  ['h', 'm', 'g', 'a', 'g', 'p', 'h'],
+  ['d', 'r', 'h', 'S', 'h', 'r', 'd'],
+  ['h', 'p', 'b', 'c', 'b', 'm', 'h'],
+  ['K3', 'd', 'a', 'r', 'a', 'd', 'K4'],
+];
+const TAL_KO = { hpPct: ['최대HP', '%'], mpPct: ['최대MP', '%'], magPct: ['마력', '%'], atkPct: ['공격', '%'], defPct: ['방어', '%'], resPct: ['마방', '%'], crit: ['치명타', '%'], burnCh: ['화상 확률', '%'], heatGain: ['열기 획득', '%'], dmgHi: ['HP 절반 이상일 때 피해', '%'], absorb: ['준 피해 흡수', '%'], dmgRed: ['받는 피해 감소', '%'], cdr: ['재사용 대기 감소', '%'] };
+const talDesc = t => Object.entries(TAL_TYPES[t].p).map(([k, v]) => `${TAL_KO[k][0]} +${Math.round(v * 1000) / 10}%`).join(', ');
+const talKey = (x, y) => x + ',' + y;
+const talTotal = () => Math.max(0, P.lv - 1);
+const talSpent = () => Object.keys(P.tal || {}).length;
+function talCanBuy(x, y) {
+  P.tal = P.tal || {}; if (P.tal[talKey(x, y)]) return false;
+  if (TAL_GRID[y][x] === 'S') return true;
+  return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => P.tal[talKey(x + dx, y + dy)]);
+}
+const resetCost = n => n * 30;
+{
+  const pv = passives;
+  passives = function () {
+    const o = pv();
+    if (P && P.tal) for (const k in P.tal) { const [x, y] = k.split(',').map(Number), t = TAL_GRID[y] && TAL_GRID[y][x]; if (!t) continue; const p = TAL_TYPES[t].p; for (const q in p) o[q] = (o[q] || 0) + p[q]; }
+    if (o.cdr) o.cdr = Math.min(0.4, o.cdr); if (o.absorb) o.absorb = Math.min(0.06, o.absorb); if (o.dmgRed) o.dmgRed = Math.min(0.35, o.dmgRed);
+    return o;
+  };
+  const tc = tryCast;
+  tryCast = function (id) {
+    const h = World.hero, sp = id && P.spec && P.spec[id];
+    if (!sp || !h) return tc(id);
+    const before = SLOT.press[id], n0 = World.hits.length, mp0 = P.mp;
+    SLOT.press[id] = -1; tc(id);
+    if (SLOT.press[id] === -1) { SLOT.press[id] = before; return; } // not cast
+    const sk = SKILLS[id];
+    for (let i = n0; i < World.hits.length; i++) {
+      const o = World.hits[i];
+      if (sp.pw && !o.fixed) o.pw = (o.pw || 1) * (1 + 0.06 * sp.pw);
+      if (sp.em) { o.burnBonus = (o.burnBonus || 0) + 0.06 * sp.em; o.heat = (o.heat ?? 1) * (1 + 0.25 * sp.em); }
+    }
+    if (sp.cd) { if (sk.basic) P.mp = Math.min(stats().mp, P.mp + Math.round((mp0 - P.mp) * 0.1 * sp.cd)); else h.cd[id] *= 1 - 0.06 * sp.cd; }
+  };
+  const ap = applySave;
+  applySave = function (d) { ap(d); P.spec = P.spec || {}; P.tal = P.tal || {}; };
+}
+
+function makeTalent() {
+  return {
+    tab: 0, i: 0, k: 0, gx: 3, gy: 2, msg: '', msgT: 0, confirm: 0,
+    update(dt = 1 / 60) {
+      P.spec = P.spec || {}; P.tal = P.tal || {};
+      if (this.msgT) this.msgT = Math.max(0, this.msgT - dt);
+      if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); if (this.confirm) { this.confirm = 0; return; } Game.pop(this); return; }
+      if (pr('s1')) { consume('s1'); this.tab = 1 - this.tab; this.confirm = 0; Snd.sfx('cur'); return; }
+      if (pr('s2')) { // reset this tab's points for gold (press twice)
+        consume('s2'); const n = this.tab ? talSpent() : specSpent(), c = resetCost(n);
+        if (!n) { Snd.sfx('bad'); this.say('되돌릴 포인트가 없다'); return; }
+        if (!this.confirm) { this.confirm = 1; Snd.sfx('cur'); this.say(`S를 한 번 더 누르면 ${c}G로 초기화한다`); return; }
+        this.confirm = 0; if (P.gold < c) { Snd.sfx('bad'); this.say('골드가 모자란다'); return; }
+        P.gold -= c; if (this.tab) P.tal = {}; else P.spec = {}; clampHP(); Snd.sfx('coin'); this.say('포인트를 되돌렸다'); return;
+      }
+      if (this.tab === 0) {
+        const L = specable(); if (!L.length) return; this.i = clamp(this.i, 0, L.length - 1);
+        if (nav('up')) { this.i = (this.i + L.length - 1) % L.length; Snd.sfx('cur'); }
+        if (nav('down')) { this.i = (this.i + 1) % L.length; Snd.sfx('cur'); }
+        if (nav('left')) { this.k = (this.k + 2) % 3; Snd.sfx('cur'); }
+        if (nav('right')) { this.k = (this.k + 1) % 3; Snd.sfx('cur'); }
+        if (pr('ok')) {
+          consume('ok'); const id = L[this.i], m = SPEC_MODS[this.k].k, cur = specOf(id)[m] || 0;
+          if (specTotal() - specSpent() <= 0) { Snd.sfx('bad'); this.say('특화 포인트가 없다 (레벨 2마다 1)'); return; }
+          if (cur >= SPEC_MAX) { Snd.sfx('bad'); this.say('이미 최대다'); return; }
+          P.spec[id] = P.spec[id] || {}; P.spec[id][m] = cur + 1; Snd.sfx('learn'); this.popT = gameTime;
+        }
+      } else {
+        if (nav('up')) { this.gy = (this.gy + 4) % 5; Snd.sfx('cur'); }
+        if (nav('down')) { this.gy = (this.gy + 1) % 5; Snd.sfx('cur'); }
+        if (nav('left')) { this.gx = (this.gx + 6) % 7; Snd.sfx('cur'); }
+        if (nav('right')) { this.gx = (this.gx + 1) % 7; Snd.sfx('cur'); }
+        if (pr('ok')) {
+          consume('ok');
+          if (P.tal[talKey(this.gx, this.gy)]) { Snd.sfx('bad'); this.say('이미 깨운 맥이다'); return; }
+          if (talTotal() - talSpent() <= 0) { Snd.sfx('bad'); this.say('화맥 포인트가 없다 (레벨마다 1)'); return; }
+          if (!talCanBuy(this.gx, this.gy)) { Snd.sfx('bad'); this.say('깨운 맥과 이어진 곳만 깨울 수 있다'); return; }
+          P.tal[talKey(this.gx, this.gy)] = 1; clampHP(); Snd.sfx(TAL_TYPES[TAL_GRID[this.gy][this.gx]].key ? 'ult' : 'learn'); this.popT = gameTime;
+          emit(this.nx(this.gx) + 28, this.ny(this.gy) + 28, 14, { cols: ['#fffaf0', '#ffe070', '#ffa630'], smax: 120, size: 4, layer: 3 });
+        }
+      }
+    },
+    say(s) { this.msg = s; this.msgT = 2; },
+    nx(x) { return 64 + x * 104; }, ny(y) { return 156 + y * 100; },
+    draw() {
+      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
+      win(16, 16, W - 32, 44); txt('특성', 32, 26, UI.accent, 24);
+      ['스킬 특화', '화맥도'].forEach((t, i) => { const x = 120 + i * 160; if (i === this.tab) nine('sel', x - 8, 20, 148, 36); txt(t, x + 66, 26, i === this.tab ? UI.accent : UI.dim, 20, 'center'); });
+      txt('A 탭 · S 초기화 · Z 찍기 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      if (this.tab === 0) this.drawSpec(); else this.drawGrid();
+      if (this.msgT) { win(W / 2 - 300, H - 76, 600, 52); txt(this.msg, W / 2, H - 62, UI.accent, 20, 'center'); }
+    },
+    drawSpec() {
+      const L = specable(), left = specTotal() - specSpent();
+      win(16, 68, W - 32, 56); txt(`특화 포인트 ${left} / ${specTotal()}`, 32, 84, left ? UI.accent : UI.dim, 24);
+      txt('익힌 스킬 하나에 위력 · 신속 · 잔불을 최대 3단계씩 더한다', W - 32, 86, UI.dim, 20, 'right');
+      win(16, 132, W - 32, H - 148);
+      if (!L.length) { txt('아직 익힌 공격 스킬이 없다', W / 2, 300, UI.dim, 20, 'center'); return; }
+      const rows = 11, top = clamp(this.i - 5, 0, Math.max(0, L.length - rows));
+      L.slice(top, top + rows).forEach((id, j) => {
+        const n = top + j, y = 144 + j * 48, sk = SKILLS[id], sp = specOf(id), on = n === this.i;
+        selRow(24, y - 4, W - 48, 46, on);
+        drawSkillIcon(id, 36, y); txt(sk.name, 84, y + 8, on ? UI.accent : UI.text, 20);
+        SPEC_MODS.forEach((M, q) => {
+          const x = 300 + q * 300, r = sp[M.k] || 0, sel = on && q === this.k;
+          if (sel) nine('sel', x - 8, y - 2, 288, 42);
+          txt(sk.basic && M.basicName ? M.basicName : M.name, x + 4, y + 8, sel ? UI.accent : UI.text, 20);
+          for (let p = 0; p < SPEC_MAX; p++) { pxRect(x + 70 + p * 20, y + 12, 14, 14, UI.ink); pxRect(x + 72 + p * 20, y + 14, 10, 10, p < r ? UI.accent : '#342a48'); }
+          if (sel) txt(M.d(Math.max(1, r + (r < SPEC_MAX ? 1 : 0)), sk.basic), x + 140, y + 8, UI.dim, 20);
+        });
+      });
+    },
+    drawGrid() {
+      const left = talTotal() - talSpent();
+      win(16, 68, 760, H - 84);
+      txt(`화맥 포인트 ${left} / ${talTotal()}`, 32, 84, left ? UI.accent : UI.dim, 24);
+      // links
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 7; x++) {
+        const a = P.tal[talKey(x, y)];
+        if (x < 6) { const b = P.tal[talKey(x + 1, y)]; pxRect(this.nx(x) + 56, this.ny(y) + 26, 48, 4, a && b ? '#bf9058' : '#342a48'); }
+        if (y < 4) { const b = P.tal[talKey(x, y + 1)]; pxRect(this.nx(x) + 26, this.ny(y) + 56, 4, 44, a && b ? '#bf9058' : '#342a48'); }
+      }
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 7; x++) {
+        const t = TAL_GRID[y][x], T = TAL_TYPES[t], own = P.tal[talKey(x, y)], can = !own && talCanBuy(x, y), sel = x === this.gx && y === this.gy;
+        const X = this.nx(x), Y = this.ny(y), sz = 56;
+        if (sel) pxRect(X - 6, Y - 6, sz + 12, sz + 12, UI.accent);
+        pxRect(X - 2, Y - 2, sz + 4, sz + 4, UI.ink);
+        pxRect(X, Y, sz, sz, own ? (T.key ? '#c63a34' : '#8e2230') : can ? '#4e4264' : '#1e1830');
+        pxRect(X + 4, Y + 4, sz - 8, sz - 8, own ? (T.key ? '#ffa630' : '#ef6a3a') : can ? '#6e6284' : '#342a48');
+        if (T.key) { pxStar(X + 28, Y + 28, 12, own ? '#fffaf0' : '#9a90aa'); }
+        else if (t === 'S') pxPoly([[X + 28, Y + 12], [X + 40, Y + 28], [X + 28, Y + 44], [X + 16, Y + 28]], own ? '#ffe070' : '#9a90aa');
+        else txt(T.name[0], X + 28, Y + 14, own ? '#fffaf0' : can ? UI.text : '#6e6284', 24, 'center');
+      }
+      // detail
+      const t = TAL_GRID[this.gy][this.gx], T = TAL_TYPES[t], own = P.tal[talKey(this.gx, this.gy)];
+      win(784, 68, W - 800, H - 84);
+      txt(T.name, 800, 84, T.key ? UI.accent : UI.text, 36);
+      txt(T.key ? '핵심 맥' : t === 'S' ? '시작 맥' : '맥', W - 32, 96, UI.dim, 20, 'right');
+      wrap(talDesc(t), W - 832, 24).forEach((l, i) => txt(l, 800, 140 + i * 30, UI.text, 24));
+      txt(own ? '깨움' : talCanBuy(this.gx, this.gy) ? 'Z — 깨우기 (포인트 1)' : '이어진 맥을 먼저 깨워야 한다', 800, 220, own ? '#8cae52' : UI.dim, 20);
+      // totals
+      const sum = {}; for (const k in P.tal) { const [x, y] = k.split(',').map(Number); const p = TAL_TYPES[TAL_GRID[y][x]].p; for (const q in p) sum[q] = (sum[q] || 0) + p[q]; }
+      txt('합계', 800, 272, UI.accent, 24);
+      Object.entries(sum).slice(0, 12).forEach(([k, v], i) => { txt(TAL_KO[k][0], 800, 308 + i * 28, UI.dim, 20); txt(`+${Math.round(v * 1000) / 10}%`, W - 32, 308 + i * 28, UI.text, 20, 'right'); });
+      if (!Object.keys(sum).length) txt('아직 깨운 맥이 없다', 800, 308, '#4e4264', 20);
+      txt(`초기화 ${resetCost(talSpent())}G`, 800, H - 52, UI.dim, 20);
+    }
+  };
+}
+window.__loot = { GEM_FX, LOOT_SETS, RUNEWORDS, TAL_GRID, tryCast: id => tryCast(id), addItem: (i, n) => addItem(i, n), saveData: () => saveData(), applySave: d => applySave(d) }; // test hooks: page eval sees the pre-wrap globals
 
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;
