@@ -354,3 +354,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 스크린샷 비교: 화염구는 가는 원 선만 남았고, 불의 장막은 벽이 안 보였고, 골렘은 거미와 같은 크기였다. 태양 붕괴는 원형 그라데이션이라 UI 규칙에도 어긋났다.
   - fxMark·fxDraw·golemSlam·allyUpdate·A.golem을 감싸고 drawWallAura를 갈아 끼움. 마크 종류 4개 추가(blast·soot·crack·rune).
   - 회귀: fxweight·skillfx·boss·reap 오류 0.
+
+- **40회차 (2026-12-19 07:20) 「무게 있는 땅·얼음」**
+  - impactFx·fxMark·fxDraw·drawHits·A.quake·A.absolutezero를 감쌈. 'pillar'는 그리기 직전 이름을 바꿔 기본 그림을 건너뛰고 같은 층(HIT_BACK)에 새 기둥을 그림.
+  - 성에는 화면 좌표로 그려서 카메라 당김 중이면 조금 어긋날 수 있음 [확인필요: 둘이 겹치는 일은 드묾].
+  - 회귀: fxweight·skillfx·kael·boss·reap 오류 0.

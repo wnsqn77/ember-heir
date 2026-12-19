@@ -64,7 +64,7 @@ function allyUpdate(dt) {
 function golemSlam(a) {
   Snd.sfx('quake'); shake(3);
   const x = a.x + a.w / 2 + a.face * 40;
-  sumHit({ x, y: a.y + a.h - 24, w: 110, h: 60, life: 0.1, pw: SKILLS.golem.pw(a.r), el: 'fire', pierce: 99, kb: 220, heat: 1 });
+  sumHit({ x, y: a.y + a.h - 24, w: 110, h: 60, life: 0.1, pw: SKILLS.golem.pw(a.r), el: 'fire', pierce: 99, kb: 220, heat: 1, mat: 'earth' });
   fxMark('ring', x, a.y + a.h - 4, 0.25, { id: 'golem', r0: 10, r1: 56, th: 4, ci: 1 });
   emit(x, a.y + a.h, 14, { cols: ['#bf9058', '#6e4630', '#ef6a3a'], ang: -Math.PI / 2, spread: 1.2, smin: 60, smax: 200, grav: 600, size: 4, lmax: 0.5, solid: 1, layer: 1 });
 }
@@ -117,7 +117,7 @@ Object.assign(A, {
     const h = World.hero, f = h.face; Snd.sfx('quake');
     for (let i = 0; i < 4; i++) setTimeoutW(0.04 + i * 0.07, () => {
       const x = heroCX() + f * (60 + i * 52), fy = floorY(x, h.y + 20);
-      addHit({ x, y: fy - 30, w: 46, h: 60, life: 0.1, pw: SKILLS.spikes.pw(r), pierce: 99, heat: 3, kb: 60 });
+      addHit({ x, y: fy - 30, w: 46, h: 60, life: 0.1, pw: SKILLS.spikes.pw(r), pierce: 99, heat: 3, kb: 60, mat: 'earth' });
       fxMark('rockspike', x, fy, 0.45, { id: 'spikes', s: 0.8 + i * 0.12 });
       emit(x, fy, 6, { cols: ['#d4cede', '#bf9058', '#6e4630'], ang: -Math.PI / 2, spread: 0.9, smin: 60, smax: 180, grav: 700, size: 4, lmax: 0.5, solid: 1, layer: 1 });
       if (i === 0) shake(2);
@@ -137,8 +137,8 @@ Object.assign(A, {
     const h = World.hero; Snd.sfx('bigboom'); shake(8); kick(0, 4);
     const fy = h.y + h.h;
     for (const m of World.mons) if (m.alive && !m.fly && Math.abs(m.x + m.w / 2 - heroCX()) < 330 && Math.abs(m.y + m.h - fy) < 80) m.stun = Math.max(m.stun, m.boss ? 0 : 0.8);
-    addHit({ x: heroCX(), y: fy - 40, w: 660, h: 80, life: 0.12, pw: SKILLS.quake.pw(r), pierce: 99, heat: 4, kb: 120, ground: 1, grounded: 1 });
-    for (const d of [-1, 1]) for (let i = 1; i <= 6; i++) setTimeoutW(i * 0.03, () => { const x = heroCX() + d * i * 52; fxMark('rockspike', x, floorY(x, h.y + 20), 0.35, { id: 'spikes', s: 0.5 }); });
+    addHit({ x: heroCX(), y: fy - 40, w: 660, h: 80, life: 0.12, pw: SKILLS.quake.pw(r), pierce: 99, heat: 4, kb: 120, ground: 1, grounded: 1, mat: 'earth' });
+    for (const d of [-1, 1]) for (let i = 1; i <= 6; i++) setTimeoutW(i * 0.03, () => { const x = heroCX() + d * i * 52; fxMark('rockspike', x, floorY(x, h.y + 20), 0.35, { id: 'spikes', s: 0.85 }); }); // quake hit is 80 tall
     fxMark('ring', heroCX(), fy - 4, 0.3, { id: 'quake', r0: 20, r1: 150, th: 6, ci: 1 });
   },
   volcano(r) {
