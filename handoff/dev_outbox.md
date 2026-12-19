@@ -356,6 +356,8 @@
   - [완료] 교단 척후 벨라 3회 만남(`src/10t_bella.js`) · 화롯가 이야기 13장면(`src/10u_firetalk.js`). 테스트 `tools/scenario_bella.js`. 사용자 추가 지시 "계속 본편 스토리 늘려줘"(4번째).
   - 결정: 벨라는 보라 색조가 어두운 평원에서 묻혀서 교단원 원래 색으로.
   - [완료] 재의 감찰관 베일런(`src/10v_vaylen.js`, 봉화 길 보스, 기록관 대사와 연결). 테스트 `tools/scenario_vaylen.js`. 봉화대 턱이 좁아 장면 시작 때 아래 바닥으로 내려 싸우게 함. scenario_mainq는 vaylenDone 플래그 추가.
+  - [완료] 「봉인지기의 순례길」(`src/10w_pilgrim.js`, 새 맵 pilgrim·비석 다섯·세린의 일기, 심장 HP −5%·엔딩 한 줄). 테스트 `tools/scenario_pilgrim.js`. 사용자 지시 "ㄱㄱ"(계속).
+  - [확인필요] scenario_mainq2에서 가끔(약 4번에 1번) 나는 오류 1은 테스트 스크립트 안의 page.evaluate(대상 없음)였음 → 게임 오류가 아니라 테스트 타이밍.
   - 결정: 두 이야기를 「지워진 서리골의 이름」으로 묶어 시린의 동기와 2회차 엔딩 문구로 이어지게 함. 다음: 서브퀘(S8~)와 남은 장면.
   - 발견: 해골 그림(m_skel_f2)에 ice/frost/ember 색조를 입히면 어두운 맵에서 거의 안 보임 → 새 보스는 원래 색·fire 색조로. [확인필요: 15차 [화면] 「시린이 실루엣으로 보임」도 같은 원인(violet 색조 + 어두운 성채)일 수 있음]
   - 테스트: `tools/scenario_tomb.js`, `tools/scenario_havenraid.js`, `tools/scenario_archive.js`, mainq(플래그 보정)·mainq2·intro·kael·north 오류 0.
