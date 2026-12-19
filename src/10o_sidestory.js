@@ -78,3 +78,19 @@ wrapTalk('snow1', 'E', async () => {
     return q;
   };
 }
+
+// pickups with no prop (S8 badges, S9 verses, Elda's diary pages) were invisible: a small pulsing sparkle over each one
+{
+  const _fxDrawPick = fxDraw;
+  fxDraw = function (cx, cy, back) {
+    _fxDrawPick(cx, cy, back);
+    if (back || !World.ents) return;
+    const ph = gameTime % 1.2, k = Math.min(1, ph / 0.7), r = ph < 0.7 ? Math.max(4, R2(14 * (k < 0.5 ? k * 2 : 2 - k * 2))) : 0;
+    for (const e of World.ents) if (e.type === 'obj' && e.prop === null && World.vis(e)) {
+      const x = R2(e.x - cx), y = R2(e.y - cy - 20 - 2 * Math.round(Math.sin(gameTime * 3)));
+      if (x < -20 || x > W + 20) continue;
+      if (r) pxStar(x, y, r, '#fffaf0');
+      pxRect(x - 3, y - 3, 6, 6, UI.accent);
+    }
+  };
+}

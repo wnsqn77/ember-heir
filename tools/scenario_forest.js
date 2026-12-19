@@ -1,7 +1,7 @@
 module.exports = async (t) => {
   await t.wait(500); await t.ev(() => localStorage.clear());
   await t.key('ok'); await t.wait(300); await t.key('ok'); await t.wait(300); await t.skip(400);
-  await t.ev(() => { const d = __dbg; d.P.flags.stolen = 1; d.P.flags.intro = 1; d.World.hero = null; d.World.load('plains', 'L'); });
+  await t.ev(() => { const d = __dbg; d.P.flags.stolen = 1; d.P.flags.intro = 1; d.P.flags.shrineDone = 1; d.World.hero = null; d.World.load('plains', 'L'); });
   await t.wait(1200); await t.shot('plains_bg');
   await t.ev(() => { __dbg.World.hero = null; __dbg.World.load('forest', 'L'); }); await t.wait(1200); await t.shot('forest_bg');
   await t.ev(() => { const h = __dbg.World.hero; h.x = 123 * 32; h.y = 300; __dbg.P.lv = 8; __dbg.P.base.hp = 400; __dbg.P.hp = 400; __dbg.P.base.mag = 60; }); await t.wait(400);

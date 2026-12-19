@@ -378,3 +378,7 @@ Source fragments needed for the rewrite are in `wip/`.
   - 왕좌 문 lock/locked를 한 겹 더 감쌈: 감옥(M4) → 뿌리(M8) 순서. 뿌리 굴은 KAEL_MAPS에 넣어 카엘이 따라옴(11c 뒤에 로드되게 파일명 11e).
   - 뿌리 물건: icecolumn은 벽에 묻혀 안 보임 → 제단 + 불꽃(태우기 전 푸른색, 뒤 주황).
   - 회귀 테스트 구멍: scenario_kael·north가 M3·M4 이후 왕좌에 못 가고 있었는데 오류 0이라 통과로 보였음. 플래그(citSigil, cell1~3, rootsDone) 보정 → 다시 엔딩까지 감. 앞으로 테스트는 오류 수만이 아니라 마지막 상태(엔딩 플래그)도 본다.
+- **45회차 (2026-12-19 16:20) 초반 보강: 바람의 사당 안쪽 + 줍는 물건 반짝임**
+  - 보스를 옮기지 않고 숲 'Q' 트리거만 감쌈(장벽이 밀어냄) → 보스 테스트들은 그대로. scenario_forest는 shrineDone 플래그 추가.
+  - 숲 테마는 안이 바깥처럼 보여 temple 테마로(묘와는 어둠 색으로 구분). 실내라 나무·덤불 소품은 뺌.
+  - 반짝임: prop이 null인 obj 위에 1.2초마다 별 + 상시 주황 점(fxDraw 앞 레이어).
