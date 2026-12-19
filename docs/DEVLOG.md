@@ -314,4 +314,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - Lit beacons now draw a flame. While a raid is on, 「서리 습격」 is the first quest line, so the HUD goal line shows it.
   - Known gap: wave monsters spawn on the floor under the high beacon platforms, not beside the beacon (`battle()` uses `floorY` from the hero). Planner 8차-1 「봉화 온기」 would fix this.
   - Regression: raid, beaconpath, mainq, mainq2, boss, saves, explore, kaelrun, quests2 all ran with 0 console errors.
+- 30th run (2026-12-19 after midnight): 「봉화 온기」 (IDEAS 8차-1) in `src/10k_raid.js`, IDEAS batch 9.
+  - A raided beacon has 100 warmth. Raiders spawn on the beacon's ledge, both ends in turn (`raidBattle`). When the hero is more than 4 tiles away they walk to the beacon; within 1.2 tiles they switch back to normal AI, so the stand-in target never takes contact damage. Each raider at the beacon drains 6 per second and each enemy shot that hits it drains 4. The hero standing by it restores 2 per second, and each wave break restores 15. At 0 the raid fails (raiders vanish, no penalty). The reward scales with the warmth left. A 「온기」 bar shows above the beacon. A relit flame is drawn large for 3 s.
+  - The plains beacon (63,2) sits at the top of the map, behind the HUD goal line [확인필요].
+  - Regression: raid (success + failure), beaconpath, mainq, boss, saves, explore, bounty, content all ran with 0 console errors.
 
