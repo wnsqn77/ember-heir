@@ -202,6 +202,7 @@ function makeSocket() {
       const g = P.gen[id], k = g.sock.indexOf(null); if (k < 0) return;
       g.sock[k] = gm; P.inv[gm]--; genMaterialize(id); clampHP();
       const rw = runewordOf(g); Snd.sfx(rw ? 'ult' : 'learn');
+      if (rw) P.flags['rw' + RUNEWORDS.indexOf(rw)] = 1;
       if (rw) { flash('#ffa630', 0.3); this.msg = `룬 문장 「${rw.name}」이 깨어났다!`; } else this.msg = `${ITEMS[gm].name}을 박았다`;
       this.msgT = 2;
     },
@@ -231,8 +232,24 @@ function makeSocket() {
         const fx = GEM_FX[gm], s = Object.entries(fx.any || fx.wpn).map(([k2, v]) => `${STAT_KO[k2] || { crit: '치명', heatGain: '열기' }[k2]}+${v}`).join(' ');
         txt(fx.any ? s : '슬롯마다 다름', cx + 30, cy + 24, UI.dim, 20);
       });
-      const rwY = H - 56; txt('룬 문장: ' + RUNEWORDS.map(w => `${w.name}(${w.seq.map(r => ITEMS[r].name[0]).join('-')})`).join(' · '), 32, rwY, '#8a6aa0', 20);
+      const rwY = H - 56; txt('룬 문장: ' + RUNEWORDS.map((w, i) => rwKnown(i) ? `${w.name}(${w.seq.map(r => ITEMS[r].name[0]).join('-')})` : `???(룬 ${w.seq.length}개)`).join(' · '), 32, rwY, '#8a6aa0', 20);
       if (this.msgT) txt(this.msg, W - 40, 388, UI.accent, 20, 'right');
     }
+  };
+}
+
+// IDEAS 19차-3: rune words stay hidden until a story beat teaches them or the player finds one by luck
+function rwKnown(i) { const f = P.flags; return !!(f['rw' + i] || (i === 0 && f.runeQ) || (i === 2 && f.runeMid) || (i === 1 && f.runeDone)); }
+// IDEAS 19차-5: pickups of common/fine gear fold into one line, and at most 6 notices stay on screen
+{
+  const tt = toast;
+  toast = function (text, col) {
+    const T = World.toasts, gem = Object.keys(GEM_FX).some(k => text === `${ITEMS[k].name} 획득`), low = gem ? 'gem' : /^\[(일반|고급)\] .* 획득$/.test(text) ? 'gear' : null;
+    if (low) {
+      const o = T.find(x => x.low === low && x.t < 1.8);
+      if (o) { o.n++; o.text = low === 'gem' ? `보석·룬 ${o.n}개 획득` : `장비 ${o.n}개 획득 (일반·고급)`; o.t = Math.min(o.t, 0.2); return; }
+      tt(text, col); T[T.length - 1].low = low; T[T.length - 1].n = 1;
+    } else tt(text, col);
+    while (T.length > 6) { const k = T.findIndex(x => x.low); T.splice(k >= 0 ? k : 0, 1); }
   };
 }
