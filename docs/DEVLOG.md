@@ -318,4 +318,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - A raided beacon has 100 warmth. Raiders spawn on the beacon's ledge, both ends in turn (`raidBattle`). When the hero is more than 4 tiles away they walk to the beacon; within 1.2 tiles they switch back to normal AI, so the stand-in target never takes contact damage. Each raider at the beacon drains 6 per second and each enemy shot that hits it drains 4. The hero standing by it restores 2 per second, and each wave break restores 15. At 0 the raid fails (raiders vanish, no penalty). The reward scales with the warmth left. A 「온기」 bar shows above the beacon. A relit flame is drawn large for 3 s.
   - The plains beacon (63,2) sits at the top of the map, behind the HUD goal line [확인필요].
   - Regression: raid (success + failure), beaconpath, mainq, boss, saves, explore, bounty, content all ran with 0 console errors.
+- 31st run (2026-12-19 night): 「불씨 거두기」 (IDEAS 9차-1) in `src/07m_reap.js`; the plains beacon moved down.
+  - Rolling through a reapable monster finishes it. Reapable means a normal monster at 20% HP or less, an elite at 10% or less, never a boss; on the Kael run, a frozen monster at 40% or less. A finish gives MP +5, heat +6, a short hit-stop and one extra drop roll (25%). One finish per roll. A blinking ember marks reapable monsters.
+  - The plains beacon moved from (64,2) to (76,4). The old spot sat at the very top of the map, behind the HUD.
+  - The first test picked a fixed elite on the plains upper layer (10% rule). The test now picks a normal monster.
+  - Regression: reap, mainq, raid, beaconpath, explore, kaelrun, saves, boss all ran with 0 console errors.
 

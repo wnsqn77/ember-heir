@@ -35,7 +35,7 @@ wrapGate('plains', 'K', async () => {
   else await say('', `빙벽이 미지근하게 떨린다. 봉화의 열기가 더 필요하다. (${n}/3)`);
   return true;
 });
-[['plains', 64, 2], ['forest', 44, 3], ['ashpath', 34, 3]].forEach(([id, x, y], i) => placeObj(id, x, y, '$', { type: 'obj', id: 'beacon' + (i + 1), prop: 'brazier', cond: () => P.flags.ember2 && !isKael(),
+[['plains', 76, 4], ['forest', 44, 3], ['ashpath', 34, 3]].forEach(([id, x, y], i) => placeObj(id, x, y, '$', { type: 'obj', id: 'beacon' + (i + 1), prop: 'brazier', cond: () => P.flags.ember2 && !isKael(),
   light: 0, talk: async () => {
     const k = 'beacon' + (i + 1);
     if (P.flags[k]) return say('', '봉화가 힘차게 타오르고 있다.');
