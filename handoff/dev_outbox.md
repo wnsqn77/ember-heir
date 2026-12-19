@@ -347,6 +347,8 @@
   - [완료] M6 「하르벤 습격」(`src/10m_havenraid.js`, 마을 습격 2파·미나 구출·보스 교단 부관 이스카).
   - [완료] M7 「얼어붙은 기록관」(`src/10n_archive.js`, 새 맵 archive·기록 세 장·보스 오르덴). 사용자 추가 지시 "계속 본편 스토리 늘려줘".
   - [완료] 기록관 후속 장면(카엘 성채 앞·시린·카엘 동행전·엔딩 문구)과 서브퀘 S8 「순찰대의 마지막 보고」·S9 「세린의 자장가」(`src/10o_sidestory.js`, 테스트 `tools/scenario_sidestory.js`).
+  - [완료] M8 「심장의 뿌리」(`src/11e_roots.js`, 새 맵 roots·뿌리 셋·기억 장면·보스 심장의 뿌리, 카엘 동행). 테스트 `tools/scenario_roots.js`.
+  - 발견: kael·north 테스트가 M3·M4 추가 뒤로 성채 결계·왕좌 문에서 멈춰 있었음(오류 0이라 놓침) → 플래그 보정으로 다시 엔딩까지 감.
   - 결정: 두 이야기를 「지워진 서리골의 이름」으로 묶어 시린의 동기와 2회차 엔딩 문구로 이어지게 함. 다음: 서브퀘(S8~)와 남은 장면.
   - 발견: 해골 그림(m_skel_f2)에 ice/frost/ember 색조를 입히면 어두운 맵에서 거의 안 보임 → 새 보스는 원래 색·fire 색조로. [확인필요: 15차 [화면] 「시린이 실루엣으로 보임」도 같은 원인(violet 색조 + 어두운 성채)일 수 있음]
   - 테스트: `tools/scenario_tomb.js`, `tools/scenario_havenraid.js`, `tools/scenario_archive.js`, mainq(플래그 보정)·mainq2·intro·kael·north 오류 0.
