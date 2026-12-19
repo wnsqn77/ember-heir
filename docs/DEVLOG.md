@@ -359,3 +359,9 @@ Source fragments needed for the rewrite are in `wip/`.
   - impactFx·fxMark·fxDraw·drawHits·A.quake·A.absolutezero를 감쌈. 'pillar'는 그리기 직전 이름을 바꿔 기본 그림을 건너뛰고 같은 층(HIT_BACK)에 새 기둥을 그림.
   - 성에는 화면 좌표로 그려서 카메라 당김 중이면 조금 어긋날 수 있음 [확인필요: 둘이 겹치는 일은 드묾].
   - 회귀: fxweight·skillfx·kael·boss·reap 오류 0.
+
+- **41회차 (2026-12-19 13:40) 본편 확장 1: 묘·습격**
+  - 사용자 지시로 카엘 쪽 작업 보류(dev_outbox REQ-DEV-028). 기획팀은 사용량 제한으로 중단돼 대빵이 설계.
+  - M5: 광산 문 wrapGate를 한 겹 더(가장 바깥) 씌워 묘 → 인장 → 녹이기 순서. 묘지기는 BOSS.treant를 복사하고 소환만 묘지 적으로 바꿈.
+  - M6: 마을 onEnter를 감싸 습격 진행 중엔 safe를 꺼서 마을 회복을 막음. 고갯길(K) wrapGate에 습격 검사.
+  - 테스트는 warpTo로 들어가야 onEnter가 돈다(World.load만으론 안 됨).
