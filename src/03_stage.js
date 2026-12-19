@@ -132,7 +132,7 @@ function drawBG(m, cx, cy) {
   const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
-    const w = im.width * 2, h = im.height * 2; const yb = bottomAt(f, lift);
+    const BGS = 3, w = im.width * BGS, h = im.height * BGS; /* 1280x720: backdrop art at 3x so it fills the taller view */ const yb = bottomAt(f, lift);
     let x = -R2((cx * f) % w); if (x > 0) x -= w;
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);

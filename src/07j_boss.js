@@ -79,7 +79,9 @@ bossUpdate = function (m, dt) {
       const pk = bossDeck(m, B.pats(m)); m.last = pk; m.busy = true; m.nPat++;
       Promise.resolve(B[pk](m)).catch(e => console.error(e)).finally(() => {
         m.busy = false;
-        let g = (B.gap || 1.1) * (m.phase ? 0.8 : 1) * (m.enraged ? 0.7 : 1) * rnd(0.8, 1.2);
+        let g = (B.gap || 1.1) * (typeof bossGap === 'function' ? bossGap(m) : m.phase ? 0.8 : 1) * (m.enraged ? 0.7 : 1) * rnd(0.8, 1.2);
+        // last phase: patterns chain (short breath, then the next one)
+        if (typeof bossFinal === 'function' && bossFinal(m) && Math.random() < BPH.chain && m.nPat % 3 !== 0) { m.next = 0.35; return; }
         // every third pattern ends in an opening: the boss pants for a moment and takes more damage
         if (m.nPat % 3 === 0 && m.alive && !(m.groggy > 0)) { m.open = BOSS_T.open; g += BOSS_T.open * 0.8; floatW(m.x + m.w / 2, m.y - 10, '틈!', '#ffe070', 24, 1); }
         m.next = g;

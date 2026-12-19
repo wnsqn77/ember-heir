@@ -1,6 +1,7 @@
 // ===================== ENGINE =====================
-const W = 960, H = 540, TS = 32; // 2026-12-18 wider view (was 640x480)
+const W = 1280, H = 720, TS = 32; // 2026-12-19 user: zoom out more (was 960x540, before that 640x480)
 const cv = document.getElementById('cv');
+cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const FONT = 'Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';

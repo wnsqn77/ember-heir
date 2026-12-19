@@ -53,8 +53,9 @@ function makeWorldMap() {
   const hint = all.filter(n => !seen.includes(n) && seen.some(s => facts[s].links.includes(n) || facts[n].links.includes(s)));
   const here = nodeOf(World.id || 'village');
   const order = seen.slice().sort((a, b) => MAP_NODE[a][0] - MAP_NODE[b][0] || MAP_NODE[a][1] - MAP_NODE[b][1]);
-  const OX = 16, OY = 68, CW = W - 32, CH = 264; // chart window
-  const P0 = (n) => [OX + 16 + MAP_NODE[n][0], OY + 8 + MAP_NODE[n][1]];
+  const OX = 16, OY = 68, CW = W - 32, CH = Math.round(H * 0.52); // chart window (scales with the 1280x720 view)
+  const SX = Math.floor((CW - 64) / 608 * 4) / 4, SY = Math.floor((CH - 40) / 248 * 4) / 4, PX = OX + (CW - 608 * SX) / 2, PY = OY + (CH - 248 * SY) / 2;
+  const P0 = (n) => [R2(PX + MAP_NODE[n][0] * SX), R2(PY + MAP_NODE[n][1] * SY)];
   return {
     i: Math.max(0, order.indexOf(here)),
     update() {

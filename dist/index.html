@@ -44,7 +44,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;margin:0 auto;image-rendering:
 <body>
 <div id="wrap">
 <header><h1>잿불의 계승자</h1><span>꺼진 성화와 세 개의 불씨 · 횡스크롤 액션 RPG</span></header>
-<div id="screen"><canvas id="cv" width="960" height="540" aria-label="게임 화면"></canvas></div>
+<div id="screen"><canvas id="cv" width="1280" height="720" aria-label="게임 화면"></canvas></div>
 <div id="pad">
   <div id="dpad" aria-label="방향 패드"><i class="h"></i><i class="v"></i><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b></div>
   <div class="btns">
@@ -61,8 +61,9 @@ canvas{display:block;width:100%;aspect-ratio:16/9;margin:0 auto;image-rendering:
 {
 const ASSET_MAN = {"town_bg":{"file":"town_bg.png","fw":384,"fh":288,"n":1},"town_mid":{"file":"town_mid.png","fw":384,"fh":288,"n":1},"town_tiles":{"file":"town_tiles.png","fw":592,"fh":192,"n":1},"town_barrel":{"file":"town_barrel.png","fw":24,"fh":30,"n":1},"town_crate":{"file":"town_crate.png","fw":39,"fh":35,"n":1},"town_crate_stack":{"file":"town_crate_stack.png","fw":73,"fh":68,"n":1},"town_house_a":{"file":"town_house_a.png","fw":168,"fh":183,"n":1},"town_house_b":{"file":"town_house_b.png","fw":210,"fh":244,"n":1},"town_house_c":{"file":"town_house_c.png","fw":221,"fh":183,"n":1},"town_sign":{"file":"town_sign.png","fw":37,"fh":45,"n":1},"town_street_lamp":{"file":"town_street_lamp.png","fw":35,"fh":108,"n":1},"town_wagon":{"file":"town_wagon.png","fw":93,"fh":75,"n":1},"town_well":{"file":"town_well.png","fw":65,"fh":65,"n":1},"tw_ground":{"file":"tw_ground.png","fw":16,"fh":48,"n":1},"tw_wall":{"file":"tw_wall.png","fw":16,"fh":16,"n":1},"tw_wall_b":{"file":"tw_wall_b.png","fw":16,"fh":16,"n":1},"tw_top_wood":{"file":"tw_top_wood.png","fw":16,"fh":16,"n":1},"tw_wood_legs":{"file":"tw_wood_legs.png","fw":32,"fh":16,"n":1},"tw_window":{"file":"tw_window.png","fw":32,"fh":64,"n":1},"tw_window_bars":{"file":"tw_window_bars.png","fw":32,"fh":64,"n":1},"church_tiles":{"file":"church_tiles.png","fw":336,"fh":224,"n":1},"church_bg":{"file":"church_bg.png","fw":624,"fh":192,"n":1},"church_column":{"file":"church_column.png","fw":114,"fh":190,"n":1},"cem_tiles":{"file":"cem_tiles.png","fw":448,"fh":160,"n":1},"cem_bg":{"file":"cem_bg.png","fw":384,"fh":224,"n":1},"cem_mountains":{"file":"cem_mountains.png","fw":192,"fh":179,"n":1},"cem_graveyard":{"file":"cem_graveyard.png","fw":384,"fh":123,"n":1},"cem_bush_large":{"file":"cem_bush_large.png","fw":76,"fh":65,"n":1},"cem_bush_small":{"file":"cem_bush_small.png","fw":34,"fh":29,"n":1},"cem_statue":{"file":"cem_statue.png","fw":63,"fh":75,"n":1},"cem_stone_1":{"file":"cem_stone_1.png","fw":27,"fh":39,"n":1},"cem_stone_2":{"file":"cem_stone_2.png","fw":27,"fh":40,"n":1},"cem_stone_3":{"file":"cem_stone_3.png","fw":27,"fh":33,"n":1},"cem_stone_4":{"file":"cem_stone_4.png","fw":19,"fh":38,"n":1},"cem_tree_1":{"file":"cem_tree_1.png","fw":166,"fh":117,"n":1},"cem_tree_2":{"file":"cem_tree_2.png","fw":166,"fh":117,"n":1},"cem_tree_3":{"file":"cem_tree_3.png","fw":176,"fh":171,"n":1},"cav_tiles":{"file":"cav_tiles.png","fw":512,"fh":288,"n":1},"cav_bg":{"file":"cav_bg.png","fw":192,"fh":288,"n":1},"cav_walls":{"file":"cav_walls.png","fw":512,"fh":288,"n":1},"forest_back":{"file":"forest_back.png","fw":272,"fh":160,"n":1},"forest_middle":{"file":"forest_middle.png","fw":272,"fh":160,"n":1},"forest_front":{"file":"forest_front.png","fw":272,"fh":160,"n":1},"forest_lights":{"file":"forest_lights.png","fw":272,"fh":160,"n":1},"mtn_bg":{"file":"mtn_bg.png","fw":272,"fh":160,"n":1},"mtn_far":{"file":"mtn_far.png","fw":272,"fh":160,"n":1},"mtn_mtn":{"file":"mtn_mtn.png","fw":544,"fh":160,"n":1},"mtn_trees":{"file":"mtn_trees.png","fw":544,"fh":160,"n":1},"mtn_fg":{"file":"mtn_fg.png","fw":544,"fh":160,"n":1},"castle_bg":{"file":"castle_bg.png","fw":480,"fh":336,"n":1},"castle_tiles":{"file":"castle_tiles.png","fw":336,"fh":240,"n":1},"oldc_bg":{"file":"oldc_bg.png","fw":960,"fh":304,"n":1},"oldc_tiles":{"file":"oldc_tiles.png","fw":832,"fh":240,"n":1},"night_sky":{"file":"night_sky.png","fw":96,"fh":224,"n":1},"night_mountains":{"file":"night_mountains.png","fw":96,"fh":224,"n":1},"night_far":{"file":"night_far.png","fw":320,"fh":80,"n":1},"night_town":{"file":"night_town.png","fw":512,"fh":99,"n":1},"night_forest":{"file":"night_forest.png","fw":64,"fh":96,"n":1},"swamp_trees":{"file":"swamp_trees.png","fw":288,"fh":208,"n":1},"npc_bearded_idle":{"file":"npc_bearded_idle.png","fw":40,"fh":47,"n":5},"npc_bearded_walk":{"file":"npc_bearded_walk.png","fw":40,"fh":47,"n":6},"npc_hatman_idle":{"file":"npc_hatman_idle.png","fw":39,"fh":52,"n":4},"npc_hatman_walk":{"file":"npc_hatman_walk.png","fw":39,"fh":52,"n":6},"npc_oldman_idle":{"file":"npc_oldman_idle.png","fw":34,"fh":42,"n":8},"npc_oldman_walk":{"file":"npc_oldman_walk.png","fw":34,"fh":42,"n":12},"npc_woman_idle":{"file":"npc_woman_idle.png","fw":37,"fh":46,"n":7},"npc_woman_walk":{"file":"npc_woman_walk.png","fw":37,"fh":46,"n":6},"npc_monk":{"file":"npc_monk.png","fw":82,"fh":60,"n":4},"m_skel":{"file":"m_skel.png","fw":44,"fh":52,"n":8},"m_skelc":{"file":"m_skelc.png","fw":44,"fh":52,"n":8},"m_skelrise":{"file":"m_skelrise.png","fw":44,"fh":52,"n":6},"m_ghosth":{"file":"m_ghosth.png","fw":37,"fh":65,"n":4},"m_gato":{"file":"m_gato.png","fw":96,"fh":53,"n":4},"m_ghoul":{"file":"m_ghoul.png","fw":57,"fh":60,"n":8},"m_wiz":{"file":"m_wiz.png","fw":81,"fh":66,"n":5},"m_wizcast":{"file":"m_wizcast.png","fw":81,"fh":66,"n":10},"m_angel":{"file":"m_angel.png","fw":122,"fh":117,"n":8},"m_angelatk":{"file":"m_angelatk.png","fw":122,"fh":117,"n":3},"m_spider":{"file":"m_spider.png","fw":32,"fh":21,"n":4},"m_thing":{"file":"m_thing.png","fw":33,"fh":45,"n":4},"m_sghost":{"file":"m_sghost.png","fw":31,"fh":44,"n":4},"m_wolf":{"file":"m_wolf.png","fw":56,"fh":32,"n":4},"m_wolfs":{"file":"m_wolfs.png","fw":56,"fh":32,"n":4},"m_skull":{"file":"m_skull.png","fw":96,"fh":112,"n":8},"m_demon":{"file":"m_demon.png","fw":160,"fh":144,"n":6},"m_demonatk":{"file":"m_demonatk.png","fw":240,"fh":192,"n":11},"m_beast":{"file":"m_beast.png","fw":55,"fh":67,"n":6},"m_beastbr":{"file":"m_beastbr.png","fw":64,"fh":64,"n":4},"m_night":{"file":"m_night.png","fw":128,"fh":96,"n":4},"m_nightrun":{"file":"m_nightrun.png","fw":144,"fh":96,"n":4},"m_ghost":{"file":"m_ghost.png","fw":64,"fh":80,"n":7},"m_ghostsh":{"file":"m_ghostsh.png","fw":64,"fh":80,"n":4},"fx_breath":{"file":"fx_breath.png","fw":160,"fh":96,"n":5},"fx_beastball":{"file":"fx_beastball.png","fw":19,"fh":16,"n":3},"fx_fireball":{"file":"fx_fireball.png","fw":26,"fh":26,"n":3},"fx_death":{"file":"fx_death.png","fw":81,"fh":66,"n":9},"fx_bomb":{"file":"fx_bomb.png","fw":64,"fh":64,"n":15},"fx_spark":{"file":"fx_spark.png","fw":32,"fh":32,"n":8},"fx_light":{"file":"fx_light.png","fw":64,"fh":128,"n":11},"hero":{"file":"hero.png","fw":48,"fh":48,"n":36},"skicons":{"file":"skill_icons.png","fw":17,"fh":17,"n":61},"burnt_back":{"file":"burnt_back.png","fw":272,"fh":160,"n":1},"burnt_middle":{"file":"burnt_middle.png","fw":272,"fh":160,"n":1},"burnt_front":{"file":"burnt_front.png","fw":272,"fh":160,"n":1},"burnt_lights":{"file":"burnt_lights.png","fw":272,"fh":160,"n":1},"m_beast_f2":{"file":"m_beast_f2.png","fw":110,"fh":134,"n":6},"m_beast_f4":{"file":"m_beast_f4.png","fw":220,"fh":268,"n":6},"m_beastbr_f4":{"file":"m_beastbr_f4.png","fw":256,"fh":256,"n":4},"m_gato_f2":{"file":"m_gato_f2.png","fw":192,"fh":106,"n":4},"m_angelatk_f3":{"file":"m_angelatk_f3.png","fw":366,"fh":351,"n":3},"m_demon_f17":{"file":"m_demon_f17.png","fw":272,"fh":245,"n":6},"m_ghosth_f2":{"file":"m_ghosth_f2.png","fw":74,"fh":130,"n":4},"m_ghost_f2":{"file":"m_ghost_f2.png","fw":128,"fh":160,"n":7},"m_ghostsh_f2":{"file":"m_ghostsh_f2.png","fw":128,"fh":160,"n":4},"m_ghoul_f2":{"file":"m_ghoul_f2.png","fw":114,"fh":120,"n":8},"m_night_f2":{"file":"m_night_f2.png","fw":256,"fh":192,"n":4},"m_nightrun_f2":{"file":"m_nightrun_f2.png","fw":288,"fh":192,"n":4},"m_sghost_f2":{"file":"m_sghost_f2.png","fw":62,"fh":88,"n":4},"m_skelc_f2":{"file":"m_skelc_f2.png","fw":88,"fh":104,"n":8},"m_spider_f2":{"file":"m_spider_f2.png","fw":64,"fh":42,"n":4},"m_spider_f3":{"file":"m_spider_f3.png","fw":96,"fh":63,"n":4},"m_thing_f2":{"file":"m_thing_f2.png","fw":66,"fh":90,"n":4},"m_skel_f25":{"file":"m_skel_f25.png","fw":110,"fh":130,"n":8},"m_wiz_f2":{"file":"m_wiz_f2.png","fw":162,"fh":132,"n":5},"m_gato_f45":{"file":"m_gato_f45.png","fw":432,"fh":238,"n":4},"m_wizcast_f2":{"file":"m_wizcast_f2.png","fw":162,"fh":132,"n":10},"m_wiz_f4":{"file":"m_wiz_f4.png","fw":324,"fh":264,"n":5},"m_wiz_f25":{"file":"m_wiz_f25.png","fw":202,"fh":165,"n":5},"m_wolf_f2":{"file":"m_wolf_f2.png","fw":112,"fh":64,"n":4},"m_wizcast_f4":{"file":"m_wizcast_f4.png","fw":324,"fh":264,"n":10},"m_wolfs_f2":{"file":"m_wolfs_f2.png","fw":112,"fh":64,"n":4},"fx_bomb_f2":{"file":"fx_bomb_f2.png","fw":128,"fh":128,"n":15},"fx_breath_f2":{"file":"fx_breath_f2.png","fw":320,"fh":192,"n":5},"m_angel_f3":{"file":"m_angel_f3.png","fw":366,"fh":351,"n":8},"fx_fireball_f2":{"file":"fx_fireball_f2.png","fw":52,"fh":52,"n":3},"fx_light_f2":{"file":"fx_light_f2.png","fw":128,"fh":256,"n":11},"fx_beastball_f2":{"file":"fx_beastball_f2.png","fw":38,"fh":32,"n":3},"fx_spark_f2":{"file":"fx_spark_f2.png","fw":64,"fh":64,"n":8},"fx_death_f2":{"file":"fx_death_f2.png","fw":162,"fh":132,"n":9},"m_wizcast_f25":{"file":"m_wizcast_f25.png","fw":202,"fh":165,"n":10},"hero_kael":{"file":"hero_kael.png","fw":48,"fh":48,"n":36},"fx_s_firebolt":{"file":"fx_s_firebolt.png","fw":24,"fh":12,"n":4},"fx_s_firebolt_hit":{"file":"fx_s_firebolt_hit.png","fw":24,"fh":24,"n":6},"fx_s_fireball_boom":{"file":"fx_s_fireball_boom.png","fw":64,"fh":64,"n":8},"fx_s_slash":{"file":"fx_s_slash.png","fw":48,"fh":48,"n":5},"fx_s_blink_out":{"file":"fx_s_blink_out.png","fw":32,"fh":48,"n":5},"fx_s_blink_in":{"file":"fx_s_blink_in.png","fw":32,"fh":48,"n":5},"fx_s_frostblink_out":{"file":"fx_s_frostblink_out.png","fw":32,"fh":48,"n":5},"fx_s_frostblink_in":{"file":"fx_s_frostblink_in.png","fw":32,"fh":48,"n":5},"fx_s_icebolt":{"file":"fx_s_icebolt.png","fw":24,"fh":12,"n":4},"fx_s_icebolt_hit":{"file":"fx_s_icebolt_hit.png","fw":32,"fh":32,"n":6},"fx_s_heatwave":{"file":"fx_s_heatwave.png","fw":96,"fh":80,"n":6},"fx_levelup":{"file":"fx_levelup.png","fw":48,"fh":96,"n":8},"m_demon_f2":{"file":"m_demon_f2.png","fw":320,"fh":288,"n":6},"m_skel_f2":{"file":"m_skel_f2.png","fw":88,"fh":104,"n":8},"m_gato_f4":{"file":"m_gato_f4.png","fw":384,"fh":212,"n":4},"m_wiz_f3":{"file":"m_wiz_f3.png","fw":243,"fh":198,"n":5},"m_wizcast_f3":{"file":"m_wizcast_f3.png","fw":243,"fh":198,"n":10}};
 // ===================== ENGINE =====================
-const W = 960, H = 540, TS = 32; // 2026-12-18 wider view (was 640x480)
+const W = 1280, H = 720, TS = 32; // 2026-12-19 user: zoom out more (was 960x540, before that 640x480)
 const cv = document.getElementById('cv');
+cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const FONT = 'Galmuri11, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
@@ -840,7 +841,7 @@ function drawBG(m, cx, cy) {
   const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
-    const w = im.width * 2, h = im.height * 2; const yb = bottomAt(f, lift);
+    const BGS = 3, w = im.width * BGS, h = im.height * BGS; /* 1280x720: backdrop art at 3x so it fills the taller view */ const yb = bottomAt(f, lift);
     let x = -R2((cx * f) % w); if (x > 0) x -= w;
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
@@ -4472,7 +4473,9 @@ bossUpdate = function (m, dt) {
       const pk = bossDeck(m, B.pats(m)); m.last = pk; m.busy = true; m.nPat++;
       Promise.resolve(B[pk](m)).catch(e => console.error(e)).finally(() => {
         m.busy = false;
-        let g = (B.gap || 1.1) * (m.phase ? 0.8 : 1) * (m.enraged ? 0.7 : 1) * rnd(0.8, 1.2);
+        let g = (B.gap || 1.1) * (typeof bossGap === 'function' ? bossGap(m) : m.phase ? 0.8 : 1) * (m.enraged ? 0.7 : 1) * rnd(0.8, 1.2);
+        // last phase: patterns chain (short breath, then the next one)
+        if (typeof bossFinal === 'function' && bossFinal(m) && Math.random() < BPH.chain && m.nPat % 3 !== 0) { m.next = 0.35; return; }
         // every third pattern ends in an opening: the boss pants for a moment and takes more damage
         if (m.nPat % 3 === 0 && m.alive && !(m.groggy > 0)) { m.open = BOSS_T.open; g += BOSS_T.open * 0.8; floatW(m.x + m.w / 2, m.y - 10, '틈!', '#ffe070', 24, 1); }
         m.next = g;
@@ -4682,6 +4685,93 @@ function reap(h, m) {
     ctx.fillStyle = isKael() ? '#9ad8ff' : UI.accent; ctx.fillRect(x - 2, y - 2, 4, 4);
   };
 }
+
+// 2026-12-19 user: "보스 오른쪽으로 갈 수가 없고 보스 스킬을 못 피해. 너무 쉬워, 페이즈 좀 나눠줘"
+// 1) every boss fights in at least three phases; each phase speeds up the deck, hits harder, and the last one chains patterns
+// 2) rolling through a boss: the roll keeps going (invulnerable) until the hero is clear of the boss body
+// 3) in boss fights the whole roll is invulnerable and every warning lasts at least 0.75 s
+// 4) the boss never starts hugging an arena wall, so both sides are reachable
+const BPH = { hpMul: 1.35, atkStep: 0.1, gap: [1, 0.78, 0.6, 0.5], chain: 0.45, warnMin: 0.75, wallGap: 5 };
+const BPH_SAY = {
+  treant: '악몽마의 갈기에서 서리가 폭풍처럼 터져 나온다!', crystal: '이프리트: 크르르… 마지막 용암까지 토해내마!', giant: '하르둔이 땅을 내려치며 미쳐 날뛴다!',
+  sirin: '시린: 교단의 이름으로… 여기서 끝을 낸다!', forgekeeper: '파수꾼의 용광로가 터질 듯 붉게 달아오른다!', dragon: '이그나르: 하하하! 이것이 진짜 불이다!',
+  executor: '집행자: 판결은 이미 내려졌다.', k_ifrit: '얼어붙은 이프리트가 마지막 숨을 토한다!', k_hardun: '하르둔: 노래를… 끝내야 한다…!'
+};
+function bossPhases(m) {
+  const ph = ((m.boss && m.boss.phases) || []).map(p => Object.assign({}, p));
+  if (ph.length >= 2) return ph;
+  const name = m.d.name;
+  if (!ph.length) return [{ hp: 0.6, say: `${name}이(가) 분노한다!` }, { hp: 0.3, say: BPH_SAY[m.id] || `${name}: 마지막 불꽃이다!` }];
+  const p = ph[0].hp;
+  if (p >= 0.45) ph.push({ hp: Math.min(0.25, p - 0.2), say: BPH_SAY[m.id] || `${name}: 마지막 불꽃이다!` });
+  else ph.unshift({ hp: Math.min(0.75, p + 0.3), say: `${name}이(가) 분노한다!` });
+  return ph;
+}
+// wider view (1280 px) -> boss arenas grow up to BPH.widen tiles per side where the floor runs on flat and open
+BPH.widen = 8;
+function bossWiden(A) {
+  const fr = Math.floor((World.arenaFloor || 0) / TS); if (!fr) return;
+  const open = tx => tx > 0 && tx < World.w - 1 && (solidT(tx, fr) || platT(tx, fr)) && !solidT(tx, fr - 1) && !solidT(tx, fr - 2) && !solidT(tx, fr - 3);
+  for (const side of [-1, 1]) {
+    let tx = side < 0 ? Math.floor(A[0] / TS) - 1 : Math.ceil(A[1] / TS), n = 0;
+    while (n < BPH.widen && open(tx)) { n++; tx += side; }
+    if (side < 0) A[0] -= n * TS; else A[1] += n * TS;
+  }
+}
+const _bphFight = fight;
+fight = function (mons, o = {}) {
+  for (const m of mons) if (m.boss && !m.bph) {
+    m.bph = 1;
+    const B = m.boss, nb = Object.assign(Object.create(Object.getPrototypeOf(B)), B);
+    nb.phases = bossPhases(m); m.boss = nb;
+    m.max = m.hp = Math.round(m.max * BPH.hpMul);
+    m.d = Object.assign({}, m.d);
+    const A = o.arena;
+    if (A && !o.noWiden) bossWiden(A);
+    if (A && !B.fly) { const g = BPH.wallGap * TS; m.x = clamp(m.x, A[0] + g, A[1] - g - m.w); }
+  }
+  return _bphFight(mons, o);
+};
+// phase effects: atk +10% per phase, banner text names the phase
+const _bphUpd = bossUpdate;
+bossUpdate = function (m, dt) {
+  const p0 = m.phase || 0;
+  _bphUpd(m, dt);
+  if ((m.phase || 0) > p0 && m.d) {
+    m.d.atk = Math.round(m.d.atk * (1 + BPH.atkStep));
+    const n = (m.boss.phases || []).length + 1;
+    floatW(m.x + m.w / 2, m.y - 30, `${m.phase + 1} / ${n} 페이즈`, UI.accent, 24, 1);
+  }
+};
+function bossGap(m) { return BPH.gap[Math.min(BPH.gap.length - 1, m.phase || 0)]; }
+function bossFinal(m) { return (m.phase || 0) >= ((m.boss && m.boss.phases) || []).length; }
+// warnings: never shorter than 0.75 s while a boss is up
+const _bphWarn = warn;
+warn = function (x, y, w, h, dur, then, o) { if (World.fight && World.fight.boss) dur = Math.max(dur, BPH.warnMin); return _bphWarn(x, y, w, h, dur, then, o); };
+// roll: fully invulnerable in boss fights; rolling into the boss carries the hero through
+const _bphHurt = hurtHero;
+hurtHero = function (atk, kind, src, o = {}) {
+  const h = World.hero;
+  if (h && h.roll && (h.roll.thru || (World.fight && World.fight.boss && !o.pct))) { if (h.roll.t < ROLL.inv && !o.pct) perfectDodge(h); return; }
+  if (h && h.thruT > 0 && src && src.boss) return;
+  return _bphHurt(atk, kind, src, o);
+};
+function bossBodyHit(h) { const F = World.fight, b = F && F.boss; return b && b.alive && !b.noTouch && ov(shrink(b, 0.18), h) ? b : null; }
+const _bphHero = heroUpdate;
+heroUpdate = function (h, dt, ...a) {
+  if (h.thruT > 0) h.thruT -= dt;
+  const R = h.roll, dir = R ? R.dir : 0;
+  _bphHero(h, dt, ...a);
+  if (R && !h.roll && !h.dead && !h.hitWall) { // the roll just ended: still inside the boss? keep sliding through
+    const b = bossBodyHit(h);
+    if (b) { h.roll = R; R.thru = 1; R.t = ROLL.dur * 0.5; h.vx = dir * ROLL.sp * 0.8; }
+  }
+  if (h.roll && h.roll.thru) {
+    const b = bossBodyHit(h);
+    h.vx = h.roll.dir * ROLL.sp * 0.8; h.roll.t = Math.min(h.roll.t, ROLL.dur * 0.5);
+    if (!b || h.hitWall) { h.roll = null; h.rollCd = ROLL.cd; h.vx *= 0.35; h.thruT = 0.35; }
+  }
+};
 
 // ===================== CORE: modes, dialog, world =====================
 const Game = {
@@ -5979,8 +6069,9 @@ function makeWorldMap() {
   const hint = all.filter(n => !seen.includes(n) && seen.some(s => facts[s].links.includes(n) || facts[n].links.includes(s)));
   const here = nodeOf(World.id || 'village');
   const order = seen.slice().sort((a, b) => MAP_NODE[a][0] - MAP_NODE[b][0] || MAP_NODE[a][1] - MAP_NODE[b][1]);
-  const OX = 16, OY = 68, CW = W - 32, CH = 264; // chart window
-  const P0 = (n) => [OX + 16 + MAP_NODE[n][0], OY + 8 + MAP_NODE[n][1]];
+  const OX = 16, OY = 68, CW = W - 32, CH = Math.round(H * 0.52); // chart window (scales with the 1280x720 view)
+  const SX = Math.floor((CW - 64) / 608 * 4) / 4, SY = Math.floor((CH - 40) / 248 * 4) / 4, PX = OX + (CW - 608 * SX) / 2, PY = OY + (CH - 248 * SY) / 2;
+  const P0 = (n) => [R2(PX + MAP_NODE[n][0] * SX), R2(PY + MAP_NODE[n][1] * SY)];
   return {
     i: Math.max(0, order.indexOf(here)),
     update() {
