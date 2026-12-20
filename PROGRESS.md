@@ -19,7 +19,7 @@
 
 ### 3. 매시간 정기 작업 (이전 세션에 있던 것, 새 세션에서 원하면 다시 만들 것)
 - 이전 클라우드 세션의 예약 작업은 꺼 둠(세션 종료). PC 세션에서 다시 돌리려면 새로 만들어야 한다.
-- 2026-12-20: 클라우드 예약 작업 「ember-heir 매시간 개발 (클라우드)」 새로 만듦(매시 30분, 서울 시간, Sonnet 5.5, 외부 연결 없음). PC가 꺼져 있어도 이 순서로 개발·푸시한다. exe 빌드는 하지 않는다. 관리: claude.ai/code/routines
+- 2026-12-20: 클라우드 예약 작업 「ember-heir 매시간 개발 (클라우드)」 새로 만듦(매시 30분, 서울 시간, Opus 5.5, 외부 연결 없음). PC가 꺼져 있어도 이 순서로 개발·푸시한다. exe 빌드는 하지 않는다. 관리: claude.ai/code/routines
 - 순서: ① `git pull --rebase` ② 사용자 새 지시 반영(최신 지시가 이김, 충돌은 dev_outbox에 기록) ③ `handoff/dev_outbox.md` REQ 처리 ③-1 `assets/design/raw/gemini/` 새 그림 확인 → 정리·적용, `handoff/gemini/design_talk.md` 갱신(제미나이 하루 3번 작업, `handoff/gemini/HANDOVER.md`) ④ 자동 플레이 + 스크린샷 ⑤ planner(`.claude/agents/planner.md`)에게 아이디어 5개(게임플레이·스킬·적/보스·레벨·연출 각 1개, TOP 1 포함)를 받아 `docs/IDEAS.md`만 따로 커밋 ⑥ 문서 갱신 ⑦ PC판 빌드 + 실행 확인 ⑧ 푸시. 보고는 한국어로 짧게. 사용자에게 묻지 않고 팀이 정한다.
 
 ### 4. 할 일 (위에서부터)
