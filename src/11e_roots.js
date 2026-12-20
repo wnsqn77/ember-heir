@@ -134,3 +134,46 @@ async function rootsScene() {
     return q;
   };
 }
+
+// ---- IDEAS 28차-4 rewards: each freed Frostvale prisoner makes the root hollow easier (Rian's run, Kael as ally) ----
+// 1+: a crack the prisoner marked links the hollow entrance to the second root. 2+: the hollow campfire joins the beacon path.
+// 3: the heart's root starts 5% weaker (like the pilgrim stones). No new flags: all of it reads cell1~3.
+const cellReward = n => P.flags.kaelAlly && !isKael() && mainQ.cellsFreed() >= n;
+{ // the marked crack: two ends, both shown once one prisoner is free
+  const crack = (key, to) => ({ type: 'door', to: ['roots', to], sp: key, prop: 'gate', r: 40, cond: () => cellReward(1) && !P.flags.rootsDone });
+  placeObj('roots', 4, 13, 'ㅅ', crack('rtA', 'rtB'));
+  placeObj('roots', 55, 12, 'ㅆ', crack('rtB', 'rtA'));
+  placeObj('roots', 9, 13, 'ㅇ', { type: 'sign', cond: () => cellReward(1) && !P.flags.rootsDone,
+    text: '얼음 벽에 숯으로 그린 작은 불꽃 표시가 있다. 「이 틈으로 가면 둘째 뿌리 곁이다. — 풀려난 서리골 사람」' });
+}
+{ // 2+: the hollow campfire on the beacon path
+  const pn = pathNodes;
+  pathNodes = function () {
+    const L = pn();
+    if (cellReward(2) && (P.flags.rootsQ || P.flags.rootsDone) && !L.some(n => n[0] === 'roots')) L.push(['roots', 'camp', MAPS.roots.name]);
+    return L;
+  };
+}
+{ // 3: the heart's root 5% weaker
+  const _spawn = spawnMon;
+  spawnMon = function (id) {
+    const m = _spawn.apply(this, arguments);
+    if (m && id === 'rootcore' && cellReward(3)) { m.hp = Math.round(m.hp * 0.95); toast('풀려난 서리골 사람들의 기도 — 뿌리가 약해졌다', UI.accent); }
+    return m;
+  };
+}
+{ // the prisoners say what they leave behind
+  const c1 = MAPS.citadel1, gifts = ['뿌리 굴에 내려간다고? 입구 얼음벽에 틈이 하나 있어. 표시를 해 둘게. 둘째 뿌리 곁으로 바로 이어져.',
+    '굴 안 모닥불, 우리가 갇히기 전에 피워 둔 거야. 불씨가 아직 살아 있을 거야. 봉화 길로 이어 둘게.',
+    '우리 셋이 그 뿌리를 위해 기도할게. 슬픔 말고 다른 걸 먹으면… 조금은 약해지겠지.'];
+  [1, 2, 3].forEach(i => {
+    const e = c1 && c1.legend[String(i)] && c1.legend[String(i)].e; if (!e || e.id !== 'cell' + i) return;
+    const old = e.talk;
+    e.talk = async function () {
+      const before = mainQ.cellsFreed();
+      await old.apply(this, arguments);
+      const n = mainQ.cellsFreed();
+      if (n > before && P.flags.kaelAlly && !isKael() && !P.flags.rootsDone) await say('서리골 사람', gifts[n - 1]);
+    };
+  });
+}
