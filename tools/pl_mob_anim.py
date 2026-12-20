@@ -24,6 +24,10 @@ MOBS = {
     'm_cultist': dict(kind='walk', leg=50, atk='staff', staff=44),
     'm_swamp': dict(kind='walk', leg=46, atk='lunge'),
     'm_miner': dict(kind='walk', leg=46, atk='lunge'),
+    # 2026-12-20 Gemini stills (REQ-ART-006), cleaned with pixel_fix.py
+    'm_ashwolf': dict(kind='walk', leg=48),
+    'm_charbrute': dict(kind='walk', leg=46, atk='lunge'),
+    'm_cinderwisp': dict(kind='float', leg=44),
     's_golem': dict(kind='walk', leg=44, atk='lunge'),
     's_spirit2': dict(kind='float', leg=56),
     's_phoenix': dict(kind='flap', leg=34),

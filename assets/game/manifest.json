@@ -1084,5 +1084,29 @@
   "fw": 64,
   "fh": 64,
   "n": 4
+ },
+ "pl_m_ashwolf": {
+  "file": "pl_m_ashwolf.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_charbrute": {
+  "file": "pl_m_charbrute.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_charbrute_atk": {
+  "file": "pl_m_charbrute_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_cinderwisp": {
+  "file": "pl_m_cinderwisp.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
  }
 }

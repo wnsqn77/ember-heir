@@ -460,3 +460,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - REQ-DEV-006 일부: 화염탄·낙하탄(`fireball`/`firedrop`)은 `fx_fireball` 보라 램프, 내려찍기(`smash`)는 `fx_bomb` 0–3(`src/07u_hazfx.js`). 판정·피해 그대로.
 - 사용자 지시 "마법사인데 이동이 답답하다, 이동기": 구르기를 「불꽃 질주」로. 거리 약 3칸 → 약 4.5칸(sp 470→640, dur 0.28→0.3), 무적 0.22초·쿨 0.42초·공중 1회는 그대로. 불꽃(카엘은 얼음) 잔상. 조작 안내에 Shift 질주 추가(전엔 화면 안내에 없었음).
 - 회귀: roll, reap, boss, bossphase, breath, elite, intro, mainq 오류 0.
+- 제미나이 그림 002~008 검토 기록(모두 합격), 006 새 몬스터 3종 게임 적용(`tools/pl_mob_anim.py`에 추가, 그을린 오솔길 시나리오 오류 0). 다음 일감 REQ-ART-011~013(몬스터 공격 이펙트, 초상화, 보스) 요청, 작업 순서 지정.
