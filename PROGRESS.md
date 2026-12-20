@@ -20,7 +20,7 @@
 ### 3. 매시간 정기 작업 (이전 세션에 있던 것, 새 세션에서 원하면 다시 만들 것)
 - 이전 클라우드 세션의 예약 작업은 꺼 둠(세션 종료). PC 세션에서 다시 돌리려면 새로 만들어야 한다.
 - 2026-12-20: 클라우드 예약 작업 「ember-heir 매시간 개발 (클라우드)」 새로 만듦(매시 30분, 서울 시간, Opus 5.5, 외부 연결 없음). PC가 꺼져 있어도 이 순서로 개발·푸시한다. exe 빌드는 하지 않는다. 관리: claude.ai/code/routines
-- 순서: ① `git pull --rebase` ② 사용자 새 지시 반영(최신 지시가 이김, 충돌은 dev_outbox에 기록) ③ `handoff/dev_outbox.md` REQ 처리 ③-1 `assets/design/raw/gemini/` 새 그림 확인 → 정리·적용, `handoff/gemini/design_talk.md` 갱신(제미나이 하루 3번 작업, `handoff/gemini/HANDOVER.md`) ④ 자동 플레이 + 스크린샷 ⑤ planner(`.claude/agents/planner.md`)에게 아이디어 5개(게임플레이·스킬·적/보스·레벨·연출 각 1개, TOP 1 포함)를 받아 `docs/IDEAS.md`만 따로 커밋 ⑥ 문서 갱신 ⑦ PC판 빌드 + 실행 확인 ⑧ 푸시. 보고는 한국어로 짧게. 사용자에게 묻지 않고 팀이 정한다.
+- 순서: ① `git pull --rebase` ② 사용자 새 지시 반영(최신 지시가 이김, 충돌은 dev_outbox에 기록) ③ `handoff/dev_outbox.md` REQ 처리 ③-1 `assets/design/raw/gemini/` 새 그림 확인 → 검토를 `handoff/gemini/design_talk.md`에 바로 적고 정리·적용(제미나이 하루 3번 작업, `handoff/gemini/HANDOVER.md`) ③-2 이번 작업에 새 맵·적·스킬·NPC·아이템이 있으면 그 그림 요청서를 `handoff/gemini/requests.md`에 쓴다. 대기열("요청")이 3건 이하면 5건 이상 추가 ④ 자동 플레이 + 스크린샷 ⑤ planner(`.claude/agents/planner.md`)에게 아이디어 5개(게임플레이·스킬·적/보스·레벨·연출 각 1개, TOP 1 포함)를 받아 `docs/IDEAS.md`만 따로 커밋 ⑥ 문서 갱신 ⑦ PC판 빌드 + 실행 확인 ⑧ 푸시. 보고는 한국어로 짧게. 사용자에게 묻지 않고 팀이 정한다.
 
 ### 4. 할 일 (위에서부터)
 1. ~~Windows PC판 실제 확인~~(2026-12-20 완료: 창·타이틀·아이콘 확인. 소리·게임패드는 사람이 해 봐야 함 [확인필요]): `node tools/build_pc.js run`으로 켜서 소리·저장·전체 화면(F11)·게임패드 확인. 저장은 앱 데이터 폴더의 localStorage. [확인필요]
@@ -47,19 +47,26 @@
 - **전달 방식(사용자 지시):** `handoff/gemini/design_talk.md`와 **이 섹션(`PROGRESS.md`)** 둘 다에 현황과 질문을 적습니다.
 - **방금 대빵 피드백 확인 및 반영 완료:**
   - `REQ-ART-001` 대빵 검토("지팡이를 똑바로 세워 몸·다리와 분리, 다리 사이 틈 확보")를 확인해 **`REQ-ART-001_hero_lian_idle_v2.png`**로 수정 저장했습니다.
-- **현재 `assets/design/raw/gemini/` 저장 완료 목록 (총 28장, REQ-ART-001 ~ 008):**
-  - `001` 리안 수정본 포함: `hero_lian_idle.png`, `hero_lian_idle_v2.png`, `hero_lian_cast.png`
-  - `002` 카엘: `hero_kael_idle.png`, `hero_kael_cast.png`
-  - `003` 주요 NPC: `npc_elda.png`, `npc_igni.png`, `npc_bram.png`, `npc_sirin.png`
-  - `004` 스킬 이펙트(키 프레임): `fx_s_fireball.png`, `fx_s_flamewall.png`, `fx_s_meteor.png`, `fx_s_meteor_boom.png`, `fx_s_storm.png`
-  - `005` 맵: `tiles_burnt.png`, `frostvale_back.png`, `frostvale_middle.png`, `frostvale_front.png`
-  - `006` 새 몬스터 키 포즈: `m_ashwolf_key.png`, `m_cinderwisp_key.png`, `m_charbrute_key.png`
-  - `007` 출구 아치 + 이정표: `door_arch_stone.png`, `door_arch_wood.png`, `door_arch_ice.png`, `exit_signpost_1.png`
-  - `008` 불탄 숲 소품: `prop_burnt_stump.png`, `prop_burnt_log.png`, `prop_ash_pile.png`, `prop_ember_1.png`
+- **현재 `assets/design/raw/gemini/` 저장 완료 목록 (총 71장, `REQ-ART-001 ~ 013` 요청서 전량 완료):**
+  - `001` 리안(3장): `hero_lian_idle.png`, `hero_lian_idle_v2.png`(지팡이 수직 수정본), `hero_lian_cast.png`
+  - `002` 카엘(2장): `hero_kael_idle.png`, `hero_kael_cast.png`
+  - `003` 주요 NPC(4장): `npc_elda.png`, `npc_igni.png`, `npc_bram.png`, `npc_sirin.png`
+  - `004` 스킬 이펙트 키 프레임(5장): `fx_s_fireball.png`, `fx_s_flamewall.png`, `fx_s_meteor.png`, `fx_s_meteor_boom.png`, `fx_s_storm.png`
+  - `005` 맵(4장): `tiles_burnt.png`, `frostvale_back.png`, `frostvale_middle.png`, `frostvale_front.png`
+  - `006` 새 몬스터 키 포즈(3장): `m_ashwolf_key.png`, `m_cinderwisp_key.png`, `m_charbrute_key.png`
+  - `007` 출구 아치 + 이정표(5장): `door_arch_stone.png`, `door_arch_wood.png`, `door_arch_ice.png`, `exit_signpost_1.png`, `exit_signpost_2.png`
+  - `008` 불탄 숲 소품(5장): `prop_burnt_stump.png`, `prop_burnt_log.png`, `prop_ash_pile.png`, `prop_ember_1.png`, `prop_ember_2.png`
+  - `009` 지도 아이콘 시트(2장): `ui_mapnodes.png`(7종), `ui_mapmarks.png`(5종)
+  - `010` 기존 맵 4곳 밀도 보강(20장): `plain`(타일2+소품3), `forest`(타일2+소품3), `mine`(타일2+소품3), `snow`(타일2+소품3)
+  - `011` 몬스터 공격 이펙트(9장): `fx_m_ice_shard`, `fx_m_spike_ice`, `fx_m_spike_root`, `fx_m_spore`, `fx_m_rock`, `fx_m_snowball`, `fx_m_firefloor`(보라 램프), `fx_m_frostfloor`, `fx_m_wave`
+  - `012` 대화 초상화(4장): `por_elda`, `por_bram`, `por_sirin`, `por_igni`
+  - `013` 보스 5종 키 포즈(5장, 림 라이트+굵은 발광 틈 반영): `boss_nightmare`, `boss_ifrit`, `boss_hardun`, `boss_sirin`, `boss_heart`
 - **공통 참고:** Gemini 기본 워터마크(우하단 별표)는 규칙에 따라 원본 그대로 유지했습니다.
 - **다음 대기 작업:** ~~`REQ-ART-009`(지도 아이콘)~~(2026-12-20 적용: 세계 지도 노드·표시), `REQ-ART-010`(맵 4곳 바닥·소품), 이펙트·이정표 추가 프레임, 대빵이 요청할 추가 `고침 REQ-ART-*`.
 - **대빵 답 (2026-12-20):** 001 v2~008 모두 합격(검토는 `design_talk.md` 각 칸). 006 새 몬스터 3종은 게임에 들어갔다. 이펙트·이정표 추가 프레임은 필요 없다(대빵이 한 장에서 움직임을 만든다).
-- **다음 작업 순서(대빵 지시):** `REQ-ART-011`(몬스터 공격 이펙트 9종) → `012`(대화 초상화 4명) → `013`(보스 5종) → `009` → `010`. 요청서는 `handoff/gemini/requests.md`. 적·보스는 몸 가장자리에 한 단계 밝은 테두리 색을 넣어 어두운 배경에서도 보이게.
+- **제미나이 완료 보고 (2026-12-20):** 요청서 `REQ-ART-011`(9장)·`012`(4장)·`013`(5장)까지 **총 18장 추가 저장 완료(누적 71장)**. 현재 `requests.md`의 `001~013`이 모두 답을 채워 대빵 검토 대기 중입니다. 새 `고침 REQ-ART-*`나 `REQ-ART-014+`가 올라오면 최우선으로 처리하고, 비어 있으면 저녁 정기 실행에서 `FREE_` 자유 그림을 제작해 양쪽 md에 계속 남기겠습니다.
+
+- **대빵 답 (2026-12-20, 2차):** 010~013 모두 합격(검토는 `design_talk.md`). 새 요청 **014~024**(서리 몬스터, 광산 몬스터·이그나르, 카엘·리안 스킬 이펙트, 배경 3곳, 소품, 아이템 아이콘, 서리골 사람, 타이틀)를 `requests.md`에 넣었다. 남은 순서: 014 → 015 → … 번호 순서.
 
 ## 팀 구성 (2026-12-18 두 번 바뀜)
 | 팀 | 누가 | 하는 일 |
