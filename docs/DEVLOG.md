@@ -449,3 +449,8 @@ Source fragments needed for the rewrite are in `wip/`.
 - **67회차 (2026-12-20) 서리골 월드맵 칸** — frost1~3을 한 노드로(설원 위, 권장 Lv 22~26, 보스 그날 밤의 불). 27차-1·23차-2 보류 결정.
 - **68회차 (2026-12-20) 보스 그림 구분** — 그날 밤의 불은 이프리트 시트에 gold 램프, 수호자장은 pale(회백 석상) 램프. 로컬 서버(`cd dist && python -m http.server 8123`)에서 셋 나란히 확인. file:// 미리보기는 그림이 막혀 확인용으로 못 씀.
 - **69회차 (2026-12-20) exe·실행 아이콘 + 회귀** — 사용자 지시 「exe 파일이랑 게임 실행 아이콘도 만들어줘」: 최신 코드로 다시 빌드, `EmberHeir.exe`에 불꽃 아이콘·제품명·버전 들어감 확인, 바탕 화면 바로가기 「잿불의 계승자」를 만들고 그걸로 실행 확인. Windows 테스트 서버 `tools/serve.js`(파이썬 서버는 그림 로드 놓침). 회귀 16개(cellsopt, roots, kael, eve, mainq2, rings, archive, frostvale, pilgrim, loselive, raid, saves, north, intro, mainq, worldmap) 오류 0.
+
+## 세션 70 (2026-12-20) 디자인팀 = 제미나이
+- 사용자 지시: 디자인팀을 제미나이로 새로 뽑음. 제미나이는 저장소를 못 보므로 설정·색·크기를 요청서에 다 담는다.
+- `handoff/gemini/` 신설: 시작 프롬프트(게임 설정·32색·그림 규칙·답 형식), 첫 주문 REQ-ART-001~005(리안, 카엘, NPC 4, 스킬 이펙트 4, 타일·서리골 배경), 요청함, 사용자 확인용 `design_talk.md`.
+- 크기는 manifest 현재 값 기준(주인공 64×64, 배경 층 272×160). 이펙트 4종은 manifest에 전용 그림이 없는 스킬로 골랐다.
