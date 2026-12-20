@@ -491,3 +491,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - 고침: 달리기 4 → 6프레임(보폭 ±8, 무릎 들기, 앞으로 숙임, 2픽셀 출렁임), 마법은 지팡이를 뒤 위로 당겼다가(25) 앞아래로 내뻗음(12·13), 궁극기는 지팡이를 높이 듦, 점프 무릎 접기, 돌진 더 낮게. 소매를 늘릴 때 장갑 색이 아니라 소매 색을 씀. `heroFrame` 달리기 6프레임.
 - 진짜 동작 그림은 제미나이 REQ-ART-026(리안)·027(카엘) [급함], 작업 순서 맨 앞. 스킬 효과음 REQ-MUS-007~010.
 - 회귀: skills, explore, kaelrun 오류 0.
+
+## 세션 77 (2026-12-21 02:58 정기) 대화 초상화 4명
+- REQ-ART-012 적용: `assets/game/por_elda/bram/sirin/igni.png`(108×122), `src/08d_portrait.js` 이름표(엘다·문지기 브람·시린·이그니)로 대화창 옆 큰 초상화. 정리 도구 `assets/pipeline/por_fix.py`(마젠타→단색 배경, 워터마크 제거, 108×122).
+- 테스트: `tools/scenario_bigportrait.js`에 네 명 추가, intro 회귀 오류 0.

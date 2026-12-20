@@ -1216,5 +1216,29 @@
   "fw": 38,
   "fh": 48,
   "n": 1
+ },
+ "por_elda": {
+  "file": "por_elda.png",
+  "fw": 108,
+  "fh": 122,
+  "n": 1
+ },
+ "por_bram": {
+  "file": "por_bram.png",
+  "fw": 108,
+  "fh": 122,
+  "n": 1
+ },
+ "por_sirin": {
+  "file": "por_sirin.png",
+  "fw": 108,
+  "fh": 122,
+  "n": 1
+ },
+ "por_igni": {
+  "file": "por_igni.png",
+  "fw": 108,
+  "fh": 122,
+  "n": 1
  }
 }

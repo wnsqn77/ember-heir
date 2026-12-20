@@ -1,4 +1,4 @@
-// big dialog portraits (Rian / Kael)
+// big dialog portraits (Rian / Kael + REQ-ART-012 Elda, Bram, Sirin, Igni)
 module.exports = async (t) => {
   const D = (f, a) => t.ev(f, a);
   await t.wait(500); await D(() => localStorage.clear());
@@ -12,5 +12,10 @@ module.exports = async (t) => {
   await t.wait(900); await t.shot('por_kael');
   await t.key('ok'); await t.wait(100); await t.key('ok'); await t.wait(300);
   await D(() => { __dbg.ui.say('엘다', '둘 다 조심해. 서리 교단이 움직이고 있어.'); });
-  await t.wait(600); await t.shot('por_none');
+  await t.wait(900); await t.shot('por_elda');
+  for (const [who, line, k] of [['문지기 브람', '문은 내가 지킨다.', 'bram'], ['시린', '불은 결국 꺼진다.', 'sirin'], ['이그니', '리안, 앞에 뭔가 있어!', 'igni'], ['그레타 할머니', '수프 먹고 가거라.', 'none']]) {
+    await t.key('ok'); await t.wait(100); await t.key('ok'); await t.wait(300);
+    await D(([w, l]) => { __dbg.ui.say(w, l); }, [who, line]);
+    await t.wait(900); await t.shot('por_' + k);
+  }
 };

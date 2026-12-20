@@ -53,3 +53,4 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 - Google Gemini 생성, 사용자가 받아 `assets/design/raw/gemini/REQ-ART-*.png`에 넣음. 정리는 `assets/pipeline/pixel_fix.py`(배경 제거·실제 픽셀 크기로 줄이기·32색 맞춤).
 - 라이선스: Google 생성형 AI 약관은 생성물 소유권을 주장하지 않는다고 알려져 있으나, 상업 이용 조건은 아직 원문으로 확인하지 않았다 [확인필요: 출시 전에 원문 확인].
 - 2026-12-20: 지도 아이콘 `ui_mapnodes.png`(20×20 × 7), `ui_mapmarks.png`(10×10 × 5) ← REQ-ART-009. 원본의 우하단 별표 워터마크는 배경과 함께 빠졌다(정리본에는 없음).
+- 2026-12-21: 대화 초상화 `por_elda.png`·`por_bram.png`·`por_sirin.png`·`por_igni.png`(108×122) ← REQ-ART-012. 마젠타 배경을 단색 배경으로 바꾸고 우하단 워터마크를 지움(`assets/pipeline/por_fix.py`).
