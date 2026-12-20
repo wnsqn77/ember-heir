@@ -3,6 +3,7 @@
 픽셀아트 횡스크롤 실시간 액션 RPG. 화염술사 리안의 이야기를 끝내면 얼음술사 카엘의 2회차가 열립니다.
 
 ## 실행 (PC 게임, 2026-12-20부터)
+- **바탕 화면의 「잿불의 계승자」 아이콘**을 두 번 누르면 바로 실행(이 PC. 빌드 결과 `desktop/release/win-unpacked/EmberHeir.exe`를 가리킴).
 - **Windows에서 바로 하기**: `desktop/release/EmberHeir Setup 1.0.0.exe`(설치 파일)를 실행하거나, `EmberHeir-1.0.0-win.zip`을 풀고 `EmberHeir.exe`.
 - 빌드(어느 OS든): Node.js 20 이상 + Python 3 → `node tools/build_pc.js` (Windows: 설치 파일 + zip, 리눅스: AppImage). 리눅스는 `sh tools/build_pc.sh`도 됨.
 - 개발 중 바로 띄우기: `node tools/build_pc.js run`

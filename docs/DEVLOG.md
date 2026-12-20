@@ -448,3 +448,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - **66회차 (2026-12-20) 쏘지 않은 한 발 작은 판** — 서리골 장 뒤 사람 교단원(cultist0·raidcult·priest)이 15% 아래로 떨어지면 2.5초 무릎, 안 치면 달아남(P.spared). 브람 5명·10명 보상, 10명 엔딩 줄. 테스트 훅 `__dbg.monTakeDmg` 추가. 브라우저 확인 오류 0.
 - **67회차 (2026-12-20) 서리골 월드맵 칸** — frost1~3을 한 노드로(설원 위, 권장 Lv 22~26, 보스 그날 밤의 불). 27차-1·23차-2 보류 결정.
 - **68회차 (2026-12-20) 보스 그림 구분** — 그날 밤의 불은 이프리트 시트에 gold 램프, 수호자장은 pale(회백 석상) 램프. 로컬 서버(`cd dist && python -m http.server 8123`)에서 셋 나란히 확인. file:// 미리보기는 그림이 막혀 확인용으로 못 씀.
+- **69회차 (2026-12-20) exe·실행 아이콘 + 회귀** — 사용자 지시 「exe 파일이랑 게임 실행 아이콘도 만들어줘」: 최신 코드로 다시 빌드, `EmberHeir.exe`에 불꽃 아이콘·제품명·버전 들어감 확인, 바탕 화면 바로가기 「잿불의 계승자」를 만들고 그걸로 실행 확인. Windows 테스트 서버 `tools/serve.js`(파이썬 서버는 그림 로드 놓침). 회귀 16개(cellsopt, roots, kael, eve, mainq2, rings, archive, frostvale, pilgrim, loselive, raid, saves, north, intro, mainq, worldmap) 오류 0.

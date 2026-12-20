@@ -430,3 +430,8 @@
 - [완료] Windows 빌드 함정 3개를 `tools/build_pc.js`가 스스로 처리: Electron 압축 풀기 실패, 드라이브 간 복사 실패(캐시를 `desktop/.cache`로), 코드사인 도구의 심볼릭 링크 권한. `build.py`는 UTF-8 고정.
 - [확인필요] 소리·게임패드·전체 화면은 사람이 직접 해 봐야 함.
 
+### REQ-DEV-036 | 상태: 완료 | [2026-12-20]
+- 사용자 지시: "exe 파일이랑 게임 실행 아이콘도 만들어줘"
+- [완료] `desktop/release/win-unpacked/EmberHeir.exe`(아이콘·제품명·버전 1.0.0), 설치 파일 `EmberHeir Setup 1.0.0.exe`(설치하면 바탕 화면·시작 메뉴 바로가기 생김), zip.
+- [완료] 이 PC 바탕 화면에 바로가기 「잿불의 계승자」 → win-unpacked의 exe. 다시 빌드해도 같은 경로라 그대로 쓸 수 있음(빌드 도중에는 잠깐 안 켜짐).
+

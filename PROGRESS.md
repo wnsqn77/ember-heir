@@ -13,7 +13,7 @@
 - 준비: Python 3, Node.js 20 이상, Git. 처음 한 번 `cd desktop && npm install`.
 - 바로 띄우기: `node tools/build_pc.js run` (웹 빌드 → desktop/app 복사 → 게임 창)
 - 배포 빌드: `node tools/build_pc.js` → Windows면 설치 파일 + zip이 `desktop/release/`에 생김(빌드 결과는 git에 넣지 않음). 리눅스는 `sh tools/build_pc.sh`도 같음.
-- 테스트(자동 플레이): `npm i -g playwright` 또는 저장소 루트에서 `npm i playwright` 뒤 `npx playwright install chromium`, 그다음 `cd dist && python -m http.server 8123`를 켜 두고 `node tools/play.js out tools/scenario_X.js`. 시나리오 목록은 `tools/scenario_*.js`. 오류 줄 `--- errors (0) ---`이면 통과.
+- 테스트(자동 플레이): `npm i -g playwright` 또는 저장소 루트에서 `npm i playwright` 뒤 `npx playwright install chromium`, 그다음 `node tools/serve.js`(Windows는 이것만, 파이썬 서버는 그림 로드를 놓침)를 켜 두고 `node tools/play.js out tools/scenario_X.js`. 시나리오 목록은 `tools/scenario_*.js`. 오류 줄 `--- errors (0) ---`이면 통과.
 - 코드 구조와 함정: `CLAUDE.md` 규칙 + 아래 「알아 둘 점」.
 - 커밋: `main`에 바로 커밋·푸시, PR 금지. 사용자 이메일은 어디에도 넣지 않음. 커밋에 모델 이름을 넣지 않음.
 
