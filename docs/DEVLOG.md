@@ -427,4 +427,10 @@ Source fragments needed for the rewrite are in `wip/`.
   - 2페이즈부터 화염 피해 절반 + 「열」 게이지(타격당 4 + 피해 비례). 100이면 0.8초 뒤 스스로 터짐: 자기 HP 6% 피해, 4초 그로기(받는 피해 ×1.5). 열 60 이상을 10초 버티면 리안 쪽 경기장 절반에 2초 예고 폭발.
   - dmgMon·bossUpdate·drawBossBar를 블록에서 감쌈. 열 칸은 보스 HP 바 아래(테두리·잉크·주황·흰색만). 3페이즈(25%)에 젊은 화로지기 그림자 대사.
   - 테스트 hook `window.__fv.hit`(page eval에서는 감싼 dmgMon이 안 보여서). scenario_frostvale에 열 → 자폭 그로기 → 방출 예고 확인 추가. 회귀 chief·trial·raid·roots 오류 0.
+- **57회차 (2026-12-20 2시) 정기: 엘다 동행 「꺼져 가는 스승의 불」 (IDEAS 23차-1)**
+  - World.allies에 kind 'elda'(카엘 동료 틀 복사: 따라 걷기·순간이동·3초마다 고정 피해 불꽃 30+Lv×4). 그림은 drawNPC(엘다 NPC 시트)로.
+  - 불씨 5개(P.flags.eldaEmbers): 얼음벽에서 고르기(불씨로 즉시 / 직접 녹이면 그림자 3마리 전투), HP 30% 아래 자동 불의 장막(받는 피해 −40% 5초, 30초 간격). 빈 키가 없어 장막은 자동.
+  - 서서 기다리던 엘다 NPC 4곳은 지나갈 때 한 번 말하는 TRIG로 바꿈. 창고·광장 장면은 동료를 잠시 숨기고(away) NPC 대역을 세움.
+  - 엔딩: 불씨 4개 이상 남기면 「손끝에 촛불 하나만큼의 불이 돌아왔다」 한 줄(11f_eve에서 ENDING_LINES에 추가 — 11_story보다 앞 파일이라 TDZ).
+  - 테스트 주의: 대화 사이에 영웅을 순간이동시키면 TRIG 대사가 겹쳐 busy가 남음 → 시나리오에서 bk_* 플래그를 미리 세우고 확인 횟수를 넉넉히. 회귀 kael·roots·north·saves·eve·archive 오류 0.
 

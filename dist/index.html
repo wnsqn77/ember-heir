@@ -3964,6 +3964,7 @@ function allyUpdate(dt) {
       }
       if (Math.random() < dt * 8) emit(a.x, a.y + 6, 1, { cols: fxCols('firebolt'), ang: Math.PI / 2, spread: 0.4, smin: 10, smax: 30, grav: -60, size: 2, lmax: 0.3, layer: 1 });
     } else if (a.kind === 'kael') { kaelAllyUpdate(a, dt); continue;
+    } else if (a.kind === 'elda') { eldaAllyUpdate(a, dt); continue;
     } else if (a.kind === 'rian') { rianAllyUpdate(a, dt); continue;
     } else if (a.kind === 'golem') {
       const m = nearestMon(a.x + a.w / 2, a.y + a.h / 2, 420);
@@ -3995,7 +3996,7 @@ function golemSlam(a) {
 // keep summons when the map changes: put them back beside the hero
 function alliesFollow() {
   const h = World.hero; if (!World.allies || !h) return;
-  for (const a of World.allies) { if (a.kind === 'golem' || a.kind === 'kael' || a.kind === 'rian') { a.x = heroCX() - a.w / 2 - h.face * 40; a.y = h.y + h.h - a.h; a.vy = 0; } else { a.x = heroCX(); a.y = h.y; } }
+  for (const a of World.allies) { if (a.kind === 'golem' || a.kind === 'kael' || a.kind === 'rian' || a.kind === 'elda') { a.x = heroCX() - a.w / 2 - h.face * 40; a.y = h.y + h.h - a.h; a.vy = 0; } else { a.x = heroCX(); a.y = h.y; } }
 }
 // ---- drawing (pixel shapes on the 2x grid, palette colours only) ----
 function drawAllies(cx, cy) {
@@ -4003,6 +4004,7 @@ function drawAllies(cx, cy) {
   for (const a of World.allies) {
     const fade = a.life < 1.5 && Math.floor(gameTime * 8) % 2;
     if (a.kind === 'kael') { drawHeroSprite(a, cx, cy, 'kael'); continue; }
+    if (a.kind === 'elda') { if (!a.away) drawNPC({ look: 'elda', x: a.x + a.w / 2, y: a.y + a.h, face: a.face, t: a.anim, vx: a.vx }, cx, cy); continue; }
     if (a.kind === 'rian') { drawHeroSprite(a, cx, cy, a.look || 'hero0'); continue; }
     if (a.kind === 'spirit') {
       if (fade) ctx.globalAlpha = 0.5;
@@ -5616,7 +5618,7 @@ const World = {
     const fresh = [];
     for (const [mid, x, y] of (this.pendingMons || [])) { const mm = spawnMon(mid, x, y); if (mm.d.boss) { mm.alive = false; mm.respawn = false; } else fresh.push(mm); }
     rollElites(fresh, h);
-    alliesFollow(); kaelAllyCheck();
+    alliesFollow(); kaelAllyCheck(); eldaAllyCheck();
     if (P.flags.spMilePaid) { const n = P.flags.spMilePaid; delete P.flags.spMilePaid; setTimeoutW(1.6, () => toast(`레벨 보상 SP +${n}`, UI.accent)); }
     if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}을 돌려받았다 (C → 스킬)`, UI.accent)); }
     this.pendingMons = null;
@@ -10464,7 +10466,9 @@ const NF_HEAT = { perHit: 4, perDmg: 300, decay: 2, hold: 10, burstDelay: 0.8, g
 }
 EQUIP.eldaglove = { slot: 'acc', name: '엘다의 옛 장갑', mag: 14, hp: 40, res: 8, price: 0 };
 
-const eldaHere = (id, talk) => NPC(id, 'elda', '엘다', talk, { cond: () => !P.flags.frostDone && !P.flags.ending && !isKael(), face: 1 });
+// Elda's remarks along the way: she walks with Rian now (23차-1), so each spot is a one-time line when Rian passes it
+const eldaHere = (id, line) => TRIG(async () => { if (P.flags['bk_' + id]) return; P.flags['bk_' + id] = 1; if (allies().some(a => a.kind === 'elda')) await say('엘다', line); },
+  { w: 1, cond: () => !!P.flags.frostQ && !P.flags.frostDone && !P.flags.ending && !isKael() && !P.flags['bk_' + id] });
 // the five wardens' houses (names from the tower records) + what is left inside
 const FV_HOUSES = [
   ['하겐의 집', '문패 아래 장작이 가지런히 쌓여 있다. 얼음 속에서도 한 개비도 무너지지 않았다.'],
@@ -10497,10 +10501,10 @@ MAPS.frost1 = {
     'c': SAVE({ prop: 'campfire' }),
     '!': SIGN('서리골 — 이 너머 집 마흔두 채. (누군가 그 밑에 덧붙였다: 「이제 0」)'),
     'C': CHEST('fv1', 'hiether', 2),
-    'E': eldaHere('eldaFv1', async () => say('엘다', '…저 문이다. 그 밤 나는 저 문을 부수고 들어왔다.')),
+    'E': eldaHere('eldaFv1', '…저 문이다. 그 밤 나는 저 문을 부수고 들어왔다.'),
     'Q': TRIG(() => fvGateScene(), { w: 2, cond: () => mainQ.frostNeeded() && P.flags.frostQ && !P.flags.fvIn }),
     'X': { e: { type: 'door', gate: 'fvMelt1', to: ['frost2', 'L'], r: 44, prop: 'gate', lock: () => !!P.flags.fvMelt1,
-      locked: async () => meltGate('fvMelt1', '얼음 안에 불길이 갇혀 있어… 15년 전 그대로야. 리안, 같이 녹이자!') } },
+      locked: async () => fvMelt('fvMelt1', '얼음 안에 불길이 갇혀 있어… 15년 전 그대로야. 리안, 같이 녹이자!') } },
   },
 };
 MAPS.frost2 = {
@@ -10522,14 +10526,14 @@ MAPS.frost2 = {
     'c': SAVE({ prop: 'campfire' }),
     '!': SIGN('수호자 거리 — 문패 다섯. 오른쪽 끝, 이름 없는 집 하나와 눈 창고.'),
     'C': CHEST('fv2', 'elixir'),
-    'E': eldaHere('eldaFv2', async () => say('엘다', '…다섯 집 모두 불을 껐다. 그 사람들은 불을 끄는 법을 알았는데, 나는 몰랐지.')),
-    'e': eldaHere('eldaFv3', async () => say('엘다', '광장은 저 얼음 너머다. …세린의 집과 그 창고를 먼저 보고 싶구나.')),
+    'E': eldaHere('eldaFv2', '…다섯 집 모두 불을 껐다. 그 사람들은 불을 끄는 법을 알았는데, 나는 몰랐지.'),
+    'e': eldaHere('eldaFv3', '광장은 저 얼음 너머다. …세린의 집과 그 창고를 먼저 보고 싶구나.'),
     'S': OBJ(null, async () => fvSerinHouse()),
     'K': OBJ(null, async () => fvCellar()),
     'X': { e: { type: 'door', gate: 'fvMelt2', to: ['frost3', 'L'], r: 44, prop: 'gate', lock: () => !!P.flags.fvMelt2,
       locked: async () => {
         if (!P.flags.ending && !(P.flags.fvSerin && P.flags.fvCellar)) { await say('', '광장으로 가는 길이 두꺼운 얼음에 막혀 있다. 얼음 속에서 붉은 빛이 꿈틀거린다.'); await say('엘다', '…아직이다. 세린의 집과, 그 창고. 둘 다 보고 가야 한다.'); return; }
-        await meltGate('fvMelt2', '광장 쪽 얼음… 안에서 뭔가가 타고 있어. 엄청 뜨거워!');
+        await fvMelt('fvMelt2', '광장 쪽 얼음… 안에서 뭔가가 타고 있어. 엄청 뜨거워!');
       } } },
   }, Object.fromEntries([0, 1, 2, 3, 4].map(i => [String(i + 1), fvHouse(i)]))),
 };
@@ -10543,7 +10547,7 @@ MAPS.frost3 = {
   legend: {
     'L': DOOR('frost2', 'X', { sp: 'L', prop: 'gate' }),
     'c': SAVE({ prop: 'campfire' }),
-    'E': eldaHere('eldaFv4', async () => say('엘다', '…저 얼음 밑이다. 내 불이.')),
+    'E': eldaHere('eldaFv4', '…저 얼음 밑이다. 내 불이.'),
     'Q': TRIG(() => fvFireScene(), { w: 1, cond: () => mainQ.frostNeeded() && P.flags.frostQ }),
     'W': { e: { type: 'obj', id: 'fvWell', prop: 'brazier', fire: () => !!P.flags.frostDone, fireY: 40, fireS: 1.2, light: 160,
       talk: async () => say('', P.flags.frostDone ? '무너진 우물 위에 엘다가 놓고 간 작은 불이 타고 있다. 얼음이 그 둘레만 조금 녹았다.' : '무너진 우물. 얼음 밑에서 붉은 빛이 맥박처럼 뛴다.') } },
@@ -10585,7 +10589,7 @@ async function fvCellar() {
   if (!f.fvCellar) {
     f.fvCellar = 1;
     if (!f.ending && !isKael()) {
-      const h = World.hero;
+      const h = World.hero, ea = eldaAway(true);
       const el = { type: 'npc', id: 'eldaCellar', look: 'elda', name: '엘다', x: h.x - 70, y: h.y + h.h, face: 1, t: 0, vx: 0 };
       World.ents.push(el);
       await say('엘다', '…여기였구나. 카엘이 사흘을 버틴 곳.');
@@ -10595,7 +10599,8 @@ async function fvCellar() {
       await say('엘다', '일어나지 않아도 된다, 리안. 조금만, 이대로 있게 해 다오.');
       await wait(0.8);
       await say('엘다', '…가자. 이제 그 아이 앞에서 무슨 말을 해야 할지 알 것 같다.');
-      World.ents = World.ents.filter(o => o !== el);
+      World.ents = World.ents.filter(o => o !== el); eldaAway(false);
+      if (ea) { ea.x = el.x - ea.w / 2; ea.y = h.y + h.h - ea.h; }
     }
     toast('눈 창고를 보았다', UI.accent);
   }
@@ -10614,7 +10619,8 @@ async function fvFireScene() {
   P.flags.frostDone = 1;
   Snd.sfx('bigboom'); flash('#ffffff', 0.6); shake(8);
   await say('', '불의 덩어리가 흩어지며 불티가 되어 엘다 쪽으로 흘러간다. 엘다가 두 손을 모아 그것을 받는다.');
-  const el = { type: 'npc', id: 'eldaFire', look: 'elda', name: '엘다', x: h.x - 60, y: h.y + h.h, face: 1, t: 0, vx: 0 };
+  const ea = eldaAway(true);
+  const el = { type: 'npc', id: 'eldaFire', look: 'elda', name: '엘다', x: ea ? ea.x + ea.w / 2 : h.x - 60, y: h.y + h.h, face: 1, t: 0, vx: 0 };
   World.ents.push(el);
   await say('엘다', '…돌아왔구나. 열다섯 해 동안 여기 두고 간 내 불.');
   await say('엘다', '이 불을 다 쓰는 날이 오면, 그건 그 아이를 위해서여야 한다.');
@@ -10623,7 +10629,10 @@ async function fvFireScene() {
   await say('엘다', '서리골에 처음으로 다시 켜는 불이다. 태우려는 불이 아니라… 기다리는 불.');
   await say('이그니', '…따뜻해. 리안, 이 불은 꺼지지 않을 거야. 누가 돌아올 때까지.');
   await say('엘다', '이제 그 아이 앞에 설 수 있겠다. 가자, 리안. 성채의 결계로.');
+  const n = P.flags.eldaEmbers || 0;
+  await say('엘다', n >= 4 ? '…불씨가 아직 이렇게 남았구나. 네가 아껴 주었어. 왕좌에서 쓸 불이 넉넉하다.' : n >= 2 ? '불씨가 조금 남았다. 그거면 된다.' : '불씨는 거의 다 썼구나. 괜찮다. 쓸 데에 썼으니.');
   await give('eldaglove'); gainExpW(1300); await give('hiether', 2);
+  eldaAllyCheck();
   toast('주 임무: 서리의 사당 장벽으로 돌아가자');
 }
 
@@ -10631,7 +10640,7 @@ async function fvFireScene() {
 wrapGate('snow2', 'G', async () => {
   if (!mainQ.frostNeeded()) return false;
   if (!P.flags.frostQ) {
-    P.flags.frostQ = 1;
+    P.flags.frostQ = 1; P.flags.eldaEmbers = 5;
     await say('', '장벽 앞에서 엘다가 걸음을 멈춘다. 북서쪽, 눈보라 너머를 오래 바라본다.');
     await say('엘다', '리안. 결계를 풀기 전에 한 군데 들러야겠다.');
     await say('엘다', '서리골. 기록관에서 그 명령서를 읽고 나니… 그 아이에게 사과하기 전에, 내가 태운 곳을 먼저 봐야겠다.');
@@ -10653,6 +10662,71 @@ wrapGate('snow2', 'G', async () => {
     return q;
   };
 }
+// ---- Elda walks with Rian in Frostvale (IDEAS 23차-1, 「꺼져 가는 스승의 불」) ----
+// Five embers (P.flags.eldaEmbers). She spends one when Rian asks her to melt an ice wall at once (else Rian melts it and
+// the shades wake: a short fight), and one on her own when Rian falls under 30% HP (fire veil: -40% damage taken, 5 s, every 30 s).
+// Basic: a small flame at the nearest enemy every 3 s (fixed 30 + Lv x4), blinks back with embers when left behind.
+// Embers left at the end change her line at the well and add an ending line (4+). No free key was left, so the HP veil is
+// automatic (decision in dev_outbox).
+const FV_MAPS = ['frost1', 'frost2', 'frost3'];
+function eldaAllyCheck() {
+  const want = !isKael() && P.flags.frostQ && !P.flags.frostDone && !P.flags.ending && FV_MAPS.includes(World.id);
+  const list = allies(), have = list.find(a => a.kind === 'elda');
+  if (want && !have) { const h = World.hero; list.push({ kind: 'elda', x: h.x - 60, y: h.y + h.h - 64, w: 22, h: 64, vx: 0, vy: 0, face: h.face, t: 0, anim: 0, life: 1e9, atkT: 1.5, wardT: 0, onGround: false }); }
+  if (!want && have) World.allies = list.filter(a => a !== have);
+}
+function eldaAway(on) { const a = allies().find(o => o.kind === 'elda'); if (a) a.away = on; return a; }
+function eldaAllyUpdate(a, dt) {
+  const h = World.hero; a.life = 1e9; a.anim += dt; a.atkT -= dt; a.wardT -= dt;
+  if (World.busy || a.away) { a.vx = 0; a.vy = Math.min(MAXFALL, a.vy + GRAV * dt); physStep(a, dt); return; }
+  const tx = heroCX() - h.face * 70, dx = tx - (a.x + a.w / 2);
+  a.vx = Math.abs(dx) > 20 ? Math.sign(dx) * Math.min(200, 130 + Math.abs(dx)) : 0; if (a.vx) a.face = Math.sign(a.vx);
+  if (a.onGround && a.hitWall && a.vx) a.vy = -620;
+  a.vy = Math.min(MAXFALL, a.vy + GRAV * dt); physStep(a, dt);
+  if (Math.abs(dx) > 420 || a.y > World.h * TS) {
+    emit(a.x + 11, a.y + 32, 12, { cols: FIRE, smin: 40, smax: 120, layer: 1 });
+    a.x = heroCX() - a.w / 2 - h.face * 40; a.y = h.y + h.h - a.h; a.vy = 0;
+    emit(a.x + 11, a.y + 32, 12, { cols: FIRE, smin: 40, smax: 120, layer: 1 });
+  }
+  const m = nearestMon(a.x + a.w / 2, a.y + 30, 300);
+  if (m && a.atkT <= 0) {
+    a.atkT = 3; a.face = Math.sign(m.x + m.w / 2 - a.x - a.w / 2) || a.face;
+    const x = a.x + a.w / 2 + a.face * 14, y = a.y + 26, ang = Math.atan2(m.y + m.h / 2 - y, m.x + m.w / 2 - x);
+    Snd.sfx('fire');
+    addHit({ x, y, w: 16, h: 16, vx: Math.cos(ang) * 420, vy: Math.sin(ang) * 420, life: 0.9, pw: 0, fixed: 30 + P.lv * 4, el: 'fire', heat: 0.5, wall: 1, draw: 'bolt', light: 40 });
+  }
+  if (a.wardT <= 0 && (P.flags.eldaEmbers || 0) > 0 && P.hp > 0 && P.hp < stats().hp * 0.3) {
+    a.wardT = 30; P.flags.eldaEmbers--; h.buffs.def = { t: 5, v: 0.4 }; Snd.sfx('fire');
+    floatW(a.x + 11, a.y - 16, '엘다: 내 뒤로!', '#ffa630', 20, 1);
+    fxMark('ring', heroCX(), h.y + 34, 0.4, { cols: ['#fffaf0', '#ffe070', '#ffa630', '#c63a34'], r0: 70, r1: 30, th: 6, ci: 1 });
+    toast(`엘다의 불씨 ${P.flags.eldaEmbers}/5`, UI.accent);
+  }
+}
+async function fvMelt(flag, line) {
+  const a = allies().find(o => o.kind === 'elda'), n = P.flags.eldaEmbers || 0;
+  if (a && n > 0) {
+    const c = await choose([`엘다의 불씨로 단번에 녹인다 (남은 불씨 ${n})`, '내 불로 직접 녹인다'], { cancel: 1 });
+    if (c === 0) { P.flags.eldaEmbers = n - 1; await say('엘다', '…하나 쓰마. 아깝지 않다.'); toast(`엘다의 불씨 ${n - 1}/5`, UI.accent); return meltGate(flag, line); }
+    if (c !== 1) return;
+  }
+  if (a) {
+    await say('', '얼음에 불을 쬐는 동안, 얼음 속 그림자들이 깨어난다!');
+    const h = World.hero, r = await battle(['fvshade', 'fvhound', 'fvshade'], { x: h.x - 220, arena: [h.x - 14 * TS, h.x + 2 * TS], canLose: 1 });
+    if (r !== 'win') return;
+  }
+  return meltGate(flag, line);
+}
+{ // ember count on the HUD while she walks with Rian
+  const hud = drawHUD;
+  drawHUD = function () {
+    hud.apply(this, arguments);
+    if (!allies().some(a => a.kind === 'elda')) return;
+    const n = P.flags.eldaEmbers || 0, x = 16, y = 100;
+    txt('엘다의 불씨', x, y, UI.text, 20, 'left', true);
+    for (let i = 0; i < 5; i++) { pxRect(x + 120 + i * 20, y + 4, 14, 14, UI.ink); pxRect(x + 122 + i * 20, y + 6, 10, 10, i < n ? UI.accent : UI.panel); }
+  };
+}
+// (the ending line for embers kept lives in 11f_eve, after ENDING_LINES exists)
 window.__fv = { hit: (m, o) => dmgMon(m, o), NF_HEAT }; // test hook (block-wrapped functions are stale in page eval)
 
 // ===================== STORY SCRIPTS =====================
@@ -11720,6 +11794,7 @@ const EVE_PROMISES = [
     say: ['탑 꼭대기까지 올라가 스승님 말씀을 전해 줬지. 고맙네.', '이 룬은 「회」. 돌아오는 길을 기억하라는 글자다.'], gift: ['rune_hoe', 1],
     end: null /* his line is the 재의 룬 row already in ENDING_LINES */ },
 ];
+ENDING_LINES.push([() => P.flags.frostDone && (P.flags.eldaEmbers || 0) >= 4, '엘다의 불은 왕좌 앞에서 모두 타 버렸다. 그런데 봄이 오자, 손끝에 촛불 하나만큼의 불이 돌아왔다. 견습생들에게 불을 보여 주기에는 충분했다.']); // Frostvale (10zc): Elda's embers kept
 ENDING_LINES.unshift(...EVE_PROMISES.filter(p => p.end).map(p => [p.cond, p.end]));
 
 async function eveScene() {

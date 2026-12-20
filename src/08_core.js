@@ -170,7 +170,7 @@ const World = {
     const fresh = [];
     for (const [mid, x, y] of (this.pendingMons || [])) { const mm = spawnMon(mid, x, y); if (mm.d.boss) { mm.alive = false; mm.respawn = false; } else fresh.push(mm); }
     rollElites(fresh, h);
-    alliesFollow(); kaelAllyCheck();
+    alliesFollow(); kaelAllyCheck(); eldaAllyCheck();
     if (P.flags.spMilePaid) { const n = P.flags.spMilePaid; delete P.flags.spMilePaid; setTimeoutW(1.6, () => toast(`레벨 보상 SP +${n}`, UI.accent)); }
     if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}을 돌려받았다 (C → 스킬)`, UI.accent)); }
     this.pendingMons = null;

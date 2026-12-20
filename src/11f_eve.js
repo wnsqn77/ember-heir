@@ -32,6 +32,7 @@ const EVE_PROMISES = [
     say: ['탑 꼭대기까지 올라가 스승님 말씀을 전해 줬지. 고맙네.', '이 룬은 「회」. 돌아오는 길을 기억하라는 글자다.'], gift: ['rune_hoe', 1],
     end: null /* his line is the 재의 룬 row already in ENDING_LINES */ },
 ];
+ENDING_LINES.push([() => P.flags.frostDone && (P.flags.eldaEmbers || 0) >= 4, '엘다의 불은 왕좌 앞에서 모두 타 버렸다. 그런데 봄이 오자, 손끝에 촛불 하나만큼의 불이 돌아왔다. 견습생들에게 불을 보여 주기에는 충분했다.']); // Frostvale (10zc): Elda's embers kept
 ENDING_LINES.unshift(...EVE_PROMISES.filter(p => p.end).map(p => [p.cond, p.end]));
 
 async function eveScene() {
