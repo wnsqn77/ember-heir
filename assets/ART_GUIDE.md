@@ -1,6 +1,6 @@
 # 잿불의 계승자 아트 가이드
 
-> 2026-12-18: 디자인팀 세션이 끝나 메인 세션(대빵)과 designer 하위 에이전트가 이 문서를 이어 관리한다. 인수인계는 `handoff/DESIGN_HANDOVER.md`.
+> 2026-12-18: 디자인팀 세션이 끝나 메인 세션(대빵)과 designer 하위 에이전트가 이 문서를 이어 관리한다. 인수인계는 `docs/archive/DESIGN_HANDOVER_old.md`.
 > **주인공 비율은 사용자 최신 지시가 우선한다:** SD(2등신) 아님, 늘씬한 캐릭터, 색감은 배경·NPC와 비슷하게, 「RPGG2」 정도 비율을 참고(원리만, 그림은 베끼지 않음). REQ-DEV-007 조사로 아래 1절 수치를 확정했다(근거: `assets/specs/hero_redesign.md` 0절).
 
 모든 그래픽 결과물은 이 가이드를 따른다. 근거는 실제 코드(`src/02b_assets.js`, `src/04_sprites.js`)와 `CLAUDE.md`, `docs/UI_GUIDE.md`다.

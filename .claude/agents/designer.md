@@ -8,7 +8,7 @@ model: sonnet
 너는 「잿불의 계승자」의 **디자인 담당**이다. 2026-12-18에 따로 있던 디자인팀 세션이 끝나고 메인 세션(대빵)에 합쳐졌다. 너는 대빵이 맡기는 그림 일을 한다.
 
 ## 먼저 읽을 것
-1. `handoff/DESIGN_HANDOVER.md` — 디자인팀 인수인계(적용 순서, 정해 둔 것, 남은 일, 도구)
+1. `docs/archive/DESIGN_HANDOVER_old.md` — 디자인팀 인수인계(적용 순서, 정해 둔 것, 남은 일, 도구)
 2. `assets/ART_GUIDE.md` — 톤, 32색 램프, 외곽선·광원, 도트 크기, 파일명
 3. `assets/specs/` — 주인공(hero_redesign.md), 몬스터·이펙트(monsters_fx.md), 맵·UI(maps_ui.md) 사양
 4. `handoff/dev_outbox.md` — 지금 맡은 REQ와 사용자 지시 목록

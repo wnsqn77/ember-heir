@@ -12,22 +12,28 @@
 
 조작: 방향키 이동, Z 공격, X 점프, A·S·D·F 스킬, E 무기 기술, Shift 구르기, C 메뉴. 게임패드·터치 지원.
 
-## 문서 안내 — 무엇을 보고 싶을 때 어디를 열면 되나
-| 보고 싶은 것 | 파일 |
-|---|---|
-| 지금 어디까지 됐나, 다음엔 뭘 하나 | `PROGRESS.md` |
-| 작업 요청(REQ)과 진행 상태, 팀이 내린 결정 | `handoff/dev_outbox.md` |
-| 내가 내린 지시(1순위) | `handoff/PROJECT.md` (사용자가 작성) |
-| 그림 규칙과 사양 (주인공·몬스터·맵) | `assets/ART_GUIDE.md`, `assets/specs/` |
-| 디자인팀 인수인계 메모 | `handoff/DESIGN_HANDOVER.md` |
-| 끝난 디자인팀 세션의 기록 | `handoff/design_outbox.md` (보관용) |
-| 스토리 (1회차·카엘·2회차) | `docs/STORY.md` |
-| 아이디어 목록 | `docs/IDEAS.md` |
-| 회차별 작업 로그, 결정 근거 | `docs/DEVLOG.md` |
-| 화면(UI) 규칙 | `docs/UI_GUIDE.md` |
-| 팀 규칙, 작업 방식 | `CLAUDE.md` |
-| 에셋 출처·라이선스 | `CREDITS.md` |
+## 폴더 안내
+```
+ember-heir/
+├─ README.md       ← 지금 이 파일: 실행법, 폴더 안내
+├─ CLAUDE.md       ← 팀 규칙, 팀 구성, 파일 안내 (작업자용)
+├─ PROGRESS.md     ← 지금 상태와 할 일
+├─ CREDITS.md      ← 에셋 출처·라이선스
+├─ handoff/        ← 팀끼리 주고받는 곳
+│   ├─ dev_outbox.md   개발팀: 아직 안 끝난 작업 요청과 결정
+│   ├─ test_report.md  테스트팀: 버그·피드백 (매일 19시)
+│   └─ gemini/         디자인팀(제미나이): 요청서, 검토 기록, 인수인계
+├─ docs/           ← 기획과 기록
+│   ├─ STORY.md, IDEAS.md, UI_GUIDE.md, DEVLOG.md
+│   └─ archive/        끝난 REQ, 지난 아이디어, 옛 디자인팀 기록 (볼 일 거의 없음)
+├─ src/            ← 게임 코드 (이름순으로 합쳐서 빌드)
+├─ assets/         ← 그림·글꼴 (game = 게임에 들어가는 그림, design = 제미나이 원본, specs = 그림 사양)
+├─ tools/          ← 빌드·테스트 도구 (scenario_*.js = 자동 플레이 테스트)
+└─ desktop/        ← PC판(Electron) 껍데기
+```
+자주 볼 파일은 **PROGRESS.md**(상태), **handoff/test_report.md**(테스트 결과), **handoff/gemini/design_talk.md**(그림) 세 개면 충분합니다.
 
-## 팀
-- 개발 + 디자인: 메인 세션(대빵) + designer 하위 에이전트(그림) · 기획: planner 하위 에이전트
-- 디자인팀 세션은 2026-12-18에 끝났고, 그 일은 메인 세션이 이어받았다.
+## 팀 (2026-12-20)
+- 개발팀 + 기획팀: 클라우드 세션 (매시 58분 자동 작업, 19시대는 쉼)
+- 디자인팀: 제미나이
+- 개발도움·테스트팀: PC 작업폴더 세션 (매일 19시)

@@ -66,7 +66,7 @@ Source fragments needed for the rewrite are in `wip/`.
 
 ## Playtest log
 - Run a playtest with `cd dist && python3 -m http.server 8123 &`, then `node tools/play.js <outdir> tools/scenario_intro.js`.
-- 1st run: the game boots, the intro plays, and village → temple → Kael scene → cultist fight → Elda all play through with 0 console errors. Screens are in docs/screens/.
+- 1st run: the game boots, the intro plays, and village → temple → Kael scene → cultist fight → Elda all play through with 0 console errors. Screens are in docs/archive/screens/.
   - Fixed: World.bounds must return an array.
   - Fixed: the test skip helper waits for fades.
   - TODO: dialog portraits still use the old procedural faces; switch them to NPC asset frames.

@@ -2,7 +2,7 @@
 
 작성: 대빵(Claude) · 2026-12-20 · 사용자 지시: "디자인팀(제미나이) 할 일을 다 인수인계"
 이 파일 하나로 누가 무엇을 하는지, 그림이 어떻게 오가는지, 남은 디자인 일이 무엇인지 알 수 있다.
-예전 디자인팀 기록은 `handoff/DESIGN_HANDOVER.md`(결과물·결정·도구)와 `handoff/design_outbox.md`(보관)에 있다.
+예전 디자인팀 기록은 `docs/archive/DESIGN_HANDOVER_old.md`(결과물·결정·도구)와 `docs/archive/design_outbox_old.md`(보관)에 있다.
 
 ## 1. 역할
 
@@ -63,7 +63,7 @@
 
 | 순위 | REQ-ART | 내용 | 근거 | 요청서 |
 |---|---|---|---|---|
-| 1 | 001 | 리안 기준 그림 2장 | 주인공 리디자인(`assets/specs/hero_redesign.md`) | `01_FIRST_ORDERS.md` |
+| 1 | 001 | 리안 기준 그림 2장 | 주인공 리디자인(`assets/specs/hero_redesign.md`) | `docs/archive/gemini_first_orders.md` |
 | 2 | 002 | 카엘 기준 그림 2장 | 〃 | 〃 |
 | 3 | 003 | 이름 있는 NPC 4명(엘다·이그니·브람·시린) | 지금은 마을 사람 그림을 같이 씀 | 〃 |
 | 4 | 004 | 스킬 이펙트 4종(화염구·불의 장막·메테오·화염 폭풍) | manifest에 전용 그림 없음 | 〃 |
@@ -92,7 +92,7 @@
 |---|---|---|
 | `handoff/gemini/HANDOVER.md` | 이 인수인계서 | 대빵 |
 | `handoff/gemini/00_SYSTEM_PROMPT.md` | 제미나이 시작 프롬프트(한 번 붙여 넣기) | 대빵 |
-| `handoff/gemini/01_FIRST_ORDERS.md` | 첫 주문 001~005 | 대빵 |
+| `docs/archive/gemini_first_orders.md` | 첫 주문 001~005 | 대빵 |
 | `handoff/gemini/requests.md` | 006부터의 요청서, 고침 요청, 상태표 | 대빵 |
 | `handoff/gemini/design_talk.md` | **사용자 확인용** 기안·답·검토·결과 기록 | 대빵 + 사용자(답 붙여 넣기) |
 | `assets/design/raw/gemini/` | 받은 그림 원본 | 사용자가 넣음 |

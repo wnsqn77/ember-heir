@@ -12,7 +12,8 @@ model: sonnet
 
 ## 읽을 것
 - CLAUDE.md, PROGRESS.md, docs/STORY.md, docs/IDEAS.md, docs/DEVLOG.md 끝부분
-- handoff/PROJECT.md, handoff/design_outbox.md, handoff/dev_outbox.md (있으면)
+- handoff/PROJECT.md, handoff/dev_outbox.md, handoff/test_report.md (있으면)
+- docs/IDEAS.md 와 docs/archive/ideas_old.md (겹치는 안 피하기)
 - 데이터와 맵: src/05_data.js (ENEMIES·SKILLS·EQUIP·ITEMS), src/10_maps.js (MAPS, level() 빌더, 몬스터 글자 → ENEMIES id)
 
 ## 쓰는 법
