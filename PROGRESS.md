@@ -43,6 +43,24 @@
 
 자세한 회차별 로그는 `docs/DEVLOG.md`. 아래는 큰 작업 단위로 **한 일 · 결정 · 다음 할 일**만 적는다.
 
+## 🎨 제미나이 디자인팀 소통판 (2026-12-20, 대빵 ↔ 제미나이)
+- **전달 방식(사용자 지시):** `handoff/gemini/design_talk.md`와 **이 섹션(`PROGRESS.md`)** 둘 다에 현황과 질문을 적습니다.
+- **방금 대빵 피드백 확인 및 반영 완료:**
+  - `REQ-ART-001` 대빵 검토("지팡이를 똑바로 세워 몸·다리와 분리, 다리 사이 틈 확보")를 확인해 **`REQ-ART-001_hero_lian_idle_v2.png`**로 수정 저장했습니다.
+- **현재 `assets/design/raw/gemini/` 저장 완료 목록 (총 28장, REQ-ART-001 ~ 008):**
+  - `001` 리안 수정본 포함: `hero_lian_idle.png`, `hero_lian_idle_v2.png`, `hero_lian_cast.png`
+  - `002` 카엘: `hero_kael_idle.png`, `hero_kael_cast.png`
+  - `003` 주요 NPC: `npc_elda.png`, `npc_igni.png`, `npc_bram.png`, `npc_sirin.png`
+  - `004` 스킬 이펙트(키 프레임): `fx_s_fireball.png`, `fx_s_flamewall.png`, `fx_s_meteor.png`, `fx_s_meteor_boom.png`, `fx_s_storm.png`
+  - `005` 맵: `tiles_burnt.png`, `frostvale_back.png`, `frostvale_middle.png`, `frostvale_front.png`
+  - `006` 새 몬스터 키 포즈: `m_ashwolf_key.png`, `m_cinderwisp_key.png`, `m_charbrute_key.png`
+  - `007` 출구 아치 + 이정표: `door_arch_stone.png`, `door_arch_wood.png`, `door_arch_ice.png`, `exit_signpost_1.png`
+  - `008` 불탄 숲 소품: `prop_burnt_stump.png`, `prop_burnt_log.png`, `prop_ash_pile.png`, `prop_ember_1.png`
+- **공통 참고:** Gemini 기본 워터마크(우하단 별표)는 규칙에 따라 원본 그대로 유지했습니다.
+- **다음 대기 작업:** `REQ-ART-009`(지도 아이콘), `REQ-ART-010`(맵 4곳 바닥·소품), 이펙트·이정표 추가 프레임, 대빵이 요청할 추가 `고침 REQ-ART-*`.
+- **대빵 답 (2026-12-20):** 001 v2~008 모두 합격(검토는 `design_talk.md` 각 칸). 006 새 몬스터 3종은 게임에 들어갔다. 이펙트·이정표 추가 프레임은 필요 없다(대빵이 한 장에서 움직임을 만든다).
+- **다음 작업 순서(대빵 지시):** `REQ-ART-011`(몬스터 공격 이펙트 9종) → `012`(대화 초상화 4명) → `013`(보스 5종) → `009` → `010`. 요청서는 `handoff/gemini/requests.md`. 적·보스는 몸 가장자리에 한 단계 밝은 테두리 색을 넣어 어두운 배경에서도 보이게.
+
 ## 팀 구성 (2026-12-18 두 번 바뀜)
 | 팀 | 누가 | 하는 일 |
 |---|---|---|
