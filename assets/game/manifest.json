@@ -1120,5 +1120,59 @@
   "fw": 10,
   "fh": 10,
   "n": 5
+ },
+ "fx_m_ice_shard": {
+  "file": "fx_m_ice_shard.png",
+  "fw": 10,
+  "fh": 30,
+  "n": 1
+ },
+ "fx_m_spike_ice": {
+  "file": "fx_m_spike_ice.png",
+  "fw": 47,
+  "fh": 84,
+  "n": 1
+ },
+ "fx_m_spike_root": {
+  "file": "fx_m_spike_root.png",
+  "fw": 32,
+  "fh": 84,
+  "n": 1
+ },
+ "fx_m_spore": {
+  "file": "fx_m_spore.png",
+  "fw": 17,
+  "fh": 15,
+  "n": 1
+ },
+ "fx_m_rock": {
+  "file": "fx_m_rock.png",
+  "fw": 20,
+  "fh": 20,
+  "n": 1
+ },
+ "fx_m_snowball": {
+  "file": "fx_m_snowball.png",
+  "fw": 48,
+  "fh": 40,
+  "n": 1
+ },
+ "fx_m_wave": {
+  "file": "fx_m_wave.png",
+  "fw": 58,
+  "fh": 30,
+  "n": 1
+ },
+ "fx_m_firefloor": {
+  "file": "fx_m_firefloor.png",
+  "fw": 63,
+  "fh": 24,
+  "n": 1
+ },
+ "fx_m_frostfloor": {
+  "file": "fx_m_frostfloor.png",
+  "fw": 60,
+  "fh": 11,
+  "n": 1
  }
 }
