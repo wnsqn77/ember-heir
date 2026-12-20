@@ -1174,5 +1174,29 @@
   "fw": 60,
   "fh": 11,
   "n": 1
+ },
+ "ap_burnt_stump": {
+  "file": "ap_burnt_stump.png",
+  "fw": 32,
+  "fh": 22,
+  "n": 1
+ },
+ "ap_burnt_log": {
+  "file": "ap_burnt_log.png",
+  "fw": 38,
+  "fh": 12,
+  "n": 1
+ },
+ "ap_ash_pile": {
+  "file": "ap_ash_pile.png",
+  "fw": 28,
+  "fh": 10,
+  "n": 1
+ },
+ "ap_ember": {
+  "file": "ap_ember.png",
+  "fw": 15,
+  "fh": 13,
+  "n": 1
  }
 }

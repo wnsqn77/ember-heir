@@ -7,6 +7,9 @@ TS_SPEC.ashwood = Object.assign({}, TS_SPEC.forest, { mode: 'ember', plat: ['tw_
 BG_SPEC.ashwood = { mist: ['#5a1424', 0.45, 40], sky: '#1a0606', canopy: 1, layers: [['burnt_back', 0.08, 60], ['burnt_middle', 0.2, 40], ['burnt_lights', 0.25, 40], ['burnt_front', 0.35, 20]] };
 AMBIENT.ashwood = { n: 16, up: 1, w: 2, a: 0.8, cols: ['#ffa630', '#ef6a3a', '#9a90aa'] }; // 떠오르는 불씨와 재
 [['btree1', 'cem_tree_1'], ['btree2', 'cem_tree_2'], ['btree3', 'cem_tree_3'], ['bbush', 'cem_bush_large'], ['bbush2', 'cem_bush_small'], ['bstatue', 'cem_statue'], ['bgrave', 'cem_stone_2']].forEach(([n, k]) => defImgProp(n, k, { mode: 'ember' }));
+// REQ-ART-008 (제미나이): 그을린 오솔길 소품. 그림 자체가 불탄 색이라 색 바꾸기 없이.
+[['bstump', 'ap_burnt_stump'], ['blog', 'ap_burnt_log'], ['bash', 'ap_ash_pile']].forEach(([n, k]) => defImgProp(n, k));
+defImgProp('bember', 'ap_ember', { light: [7, 3, 60, 'rgba(255,140,60,'] });
 
 // 새 몬스터 3종 — 숲(늑대 110/14/4)과 광산(해골 광부 170/22/10) 사이 수치. fire < 1 = 화염 내성.
 ENEMIES.ashwolf = { name: '잿늑대', sp: { key: 'pl_m_ashwolf', fps: 10, scale: 1 }, art: 'wolf', pal: 'wolf_b', ai: 'dash', hp: 150, atk: 18, def: 6, spd: 85, exp: 18, gold: 10, fire: 0.8, drop: [['potion', 0.08], ['fang', 0.04]], aggro: 260 };
@@ -29,7 +32,8 @@ MAPS.ashpath = {
     A.on(66, 'w'); A.on(70, 'g'); A.put(74, 6, 'E'); A.put(78, 9, 'b'); A.on(81, 'M');
   }),
   mons: { w: 'ashwolf', b: 'cinderwisp', g: 'charbrute' },
-  props: [['btree1', 3, 12], ['bbush', 9, 12], ['btree3', 22, 12], ['bgrave', 29, 12], ['btree2', 39, 11], ['bbush2', 44, 11], ['btree1', 56, 13], ['bstatue', 62, 12], ['btree3', 68, 12], ['bbush', 77, 12]],
+  props: [['btree1', 3, 12], ['bbush', 9, 12], ['btree3', 22, 12], ['bgrave', 29, 12], ['btree2', 39, 11], ['bbush2', 44, 11], ['btree1', 56, 13], ['bstatue', 62, 12], ['btree3', 68, 12], ['bbush', 77, 12],
+    ['bstump', 14, 12], ['bash', 25, 12], ['blog', 18, 10], ['bember', 47, 11], ['bstump', 52, 13], ['bash', 65, 12], ['bember', 73, 12]],
   legend: {
     '!': SIGN('그을린 오솔길 — 숲과 광산을 잇던 나무꾼 길. 몇 해 전 산불에 모두 타 버렸다.'),
     'c': SAVE({ prop: 'campfire' }),
