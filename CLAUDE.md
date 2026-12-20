@@ -23,7 +23,7 @@
 | `handoff/test_report.md` | 테스트 결과, 버그·피드백 (`- [ ]` → 고치면 `- [x] → 고침 커밋`) | 테스트가 쓰고 개발이 처리 |
 | `handoff/gemini/` | 디자인팀·음악팀(제미나이): `requests.md` 요청서(그림 REQ-ART, 음악 REQ-MUS), `design_talk.md` 검토·소통, `HANDOVER.md` 인수인계, `00_SYSTEM_PROMPT.md` | 개발, 디자인 |
 | `handoff/PROJECT.md` | 사용자 지시 (생기면 1순위) | 사용자 |
-| `docs/IDEAS.md` | 최근 아이디어(26차~). 지난 것은 `docs/archive/ideas_old.md` | 개발(기획) |
+| `docs/IDEAS.md` | 최근 아이디어(27차~). 지난 것은 `docs/archive/ideas_old.md` | 개발(기획) |
 | `docs/STORY.md` | 이야기 | 개발(기획) |
 | `docs/UI_GUIDE.md` | UI 규칙, 자주 쓰는 함수 | 개발 |
 | `docs/DEVLOG.md` | 회차별 작업 로그 | 개발 |
