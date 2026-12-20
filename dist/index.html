@@ -11663,6 +11663,8 @@ ENEMIES.rootcore = { name: '심장의 뿌리', sp: { key: 'm_thing_f2', fps: 6, 
   hp: 6800, atk: 58, def: 22, exp: 2200, gold: 900, fire: 1.3, epi: '천 년 동안 슬픔을 빨아올린 것' };
 BOSS.rootcore = Object.assign({}, BOSS.treant, { phases: [{ hp: 0.45, say: '심장의 뿌리: …더… 슬퍼해라… 그래야… 겨울이… 끝나지 않는다…!' }],
   async summon(m) { Snd.sfx('roar'); for (let i = 0; i < 2; i++) addMon(m.phase ? 'ghost' : 'rootling', m.x - 40 - i * 70, World.arenaFloor, m); await bwA(m, 0.8); } });
+// 28차-3 「창살을 쥔 뿌리」: stands still at the bars and lashes (spd 0), numbers beside the grief-eating root
+ENEMIES.cellroot = Object.assign({}, ENEMIES.rootling, { name: '창살을 쥔 뿌리', hp: 720, atk: 54, def: 18, spd: 0, exp: 130, gold: 45, aggro: 260, drop: [] });
 EQUIP.rootember = { slot: 'acc', name: '타고 남은 뿌리', mag: 14, hp: 60, res: 12, price: 0 };
 
 // what each root fed on: [the grief, Kael, Igni / Rian]
@@ -11820,6 +11822,14 @@ const cellReward = n => P.flags.kaelAlly && !isKael() && mainQ.cellsFreed() >= n
     const old = e.talk;
     e.talk = async function () {
       const before = mainQ.cellsFreed();
+      // 28차-3 light: with the roots quest live, a root clutches each cell's bars and must be burnt first (no node hopping yet)
+      if (P.flags.sirinDone && !P.flags['cell' + i] && P.flags.kaelAlly && !isKael() && !P.flags.rootsDone) {
+        const h = World.hero;
+        await say('', '창살을 칭칭 감은 굵은 뿌리가 꿈틀거리며 몸을 일으킨다!');
+        const r = await battle(['cellroot'], { x: h.x + h.face * 160, arena: [h.x - 9 * TS, h.x + 9 * TS], canLose: 1 });
+        if (r !== 'win') return;
+        await say('', '뿌리가 바닥 아래로 빨려 들어간다. 이 뿌리는 성채 아래에서 왔다.');
+      }
       await old.apply(this, arguments);
       const n = mainQ.cellsFreed();
       if (n > before && P.flags.kaelAlly && !isKael() && !P.flags.rootsDone) await say('서리골 사람', gifts[n - 1]);
