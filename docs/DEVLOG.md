@@ -475,3 +475,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - 회귀: exits, frostvale, rings, archive 오류 0.
 - 기획 29차(TOP 1 「남쪽으로 가는 천막」)를 할 일 5번에 올림.
 - 사용자 지시: 정기 작업 1시간 → 2시간마다(19시대는 계속 건너뜀).
+
+## 세션 74 (2026-12-20 밤) 음악팀 추가
+- 사용자 지시: 제미나이를 음악팀으로도 둠. CLAUDE.md·PROGRESS.md·README.md·HANDOVER.md 팀 표 수정, 음악 요청 REQ-MUS-001~006(마을·들판·동굴·설원·보스·징글) 작성, 받는 폴더 `assets/design/raw/gemini/music/`.
+- 지금 게임 소리는 코드 효과음뿐. 첫 곡이 오면 음악 재생 코드를 넣는다(할 일 7번).
