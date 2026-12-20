@@ -25,7 +25,7 @@
 | `handoff/PROJECT.md` | 사용자 지시 (항상 1순위), 프로젝트 기본 정보 | 읽기만 (사용자) |
 | `handoff/dev_outbox.md` | 작업 요청(REQ)과 상태, 결정 기록 | 대빵만 씀 |
 | `handoff/DESIGN_HANDOVER.md` | 디자인팀 인수인계: 아직 안 넣은 결과물, 정해 둔 것, 주인공 방향, 도구 | 대빵, designer |
-| `handoff/gemini/` | **제미나이 디자인팀(2026-12-20~)**: 시작 프롬프트 `00_SYSTEM_PROMPT.md`, 첫 주문 `01_FIRST_ORDERS.md`, 요청함 `requests.md`, 사용자 확인용 기안·소통 기록 `design_talk.md` | 대빵이 씀, 사용자가 전달 |
+| `handoff/gemini/` | **제미나이 디자인팀(2026-12-20~)**: 인수인계서 `HANDOVER.md`, 시작 프롬프트 `00_SYSTEM_PROMPT.md`, 첫 주문 `01_FIRST_ORDERS.md`, 요청함 `requests.md`, 사용자 확인용 기안·소통 기록 `design_talk.md` | 대빵이 씀, 사용자가 전달 |
 | `handoff/design_outbox.md` | 끝난 디자인팀 세션의 결과물(RES)·질문(Q) 기록 | 읽기만 (보관) |
 | `assets/ART_GUIDE.md`, `assets/specs/*.md` | 그림 규칙, 주인공·몬스터·맵 그림 사양 | 대빵, 디자인 하위 에이전트 |
 | `docs/STORY.md` | 1회차 요약, 카엘 라이벌·동료 설정, 2회차 | 대빵, planner |
