@@ -423,4 +423,8 @@ Source fragments needed for the rewrite are in `wip/`.
   - 맵 사이 얼음벽은 `gate` 문(meltGate 재사용). 수호자 거리 → 광장 문은 세린의 집·눈 창고 둘 다 본 뒤에만 녹음.
   - 보스는 `Object.assign({}, BOSS.crystal, …)`(hp 4400 + 난이도 배율). 광장의 큰 얼음 기둥 소품은 마을에 안 맞아 나무·덤불로.
   - 테스트 `tools/scenario_frostvale.js`(결계 → 어귀 장면 → 얼음 녹임 → 집 5·세린의 집·눈 창고 → 광장 보스 → frostDone·장갑 → 다음 결계 방문 때 집행자). scenario_archive·mainq2·pilgrim은 frostDone을 함께 세움.
+- **56회차 (2026-12-20 1시) 정기: 「그날 밤의 불」 고유 규칙 (IDEAS 23차-3)**
+  - 2페이즈부터 화염 피해 절반 + 「열」 게이지(타격당 4 + 피해 비례). 100이면 0.8초 뒤 스스로 터짐: 자기 HP 6% 피해, 4초 그로기(받는 피해 ×1.5). 열 60 이상을 10초 버티면 리안 쪽 경기장 절반에 2초 예고 폭발.
+  - dmgMon·bossUpdate·drawBossBar를 블록에서 감쌈. 열 칸은 보스 HP 바 아래(테두리·잉크·주황·흰색만). 3페이즈(25%)에 젊은 화로지기 그림자 대사.
+  - 테스트 hook `window.__fv.hit`(page eval에서는 감싼 dmgMon이 안 보여서). scenario_frostvale에 열 → 자폭 그로기 → 방출 예고 확인 추가. 회귀 chief·trial·raid·roots 오류 0.
 

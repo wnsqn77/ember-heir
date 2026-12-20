@@ -15,7 +15,64 @@ ENEMIES.fvhound = Object.assign({}, ENEMIES.frostwolf, { name: '폐허의 서리
 ENEMIES.fvwarden = Object.assign({}, ENEMIES.knight, { name: '얼어붙은 순찰병', hp: 1300, atk: 54, def: 24, exp: 260, gold: 90 });
 ENEMIES.nightfire = Object.assign({}, ENEMIES.crystal, { name: '그날 밤의 불', boss: 'nightfire', hp: 4400, atk: 44, def: 16, exp: 1300, gold: 300, fire: 0.5, ice: 1.4,
   epi: '열다섯 해 동안 꺼지지 않은 불' });
-BOSS.nightfire = Object.assign({}, BOSS.crystal, { phases: [{ hp: 0.5, say: '그날 밤의 불: …태워라… 지켜라… 명령이다… 명령이다…!' }] });
+BOSS.nightfire = Object.assign({}, BOSS.crystal, { phases: [{ hp: 0.5, say: '그날 밤의 불: …태워라… 지켜라… 명령이다… 명령이다…! (불을 먹기 시작했다)' },
+  { hp: 0.25, say: '불 속에 젊은 화로지기의 그림자가 비친다. 지팡이를 쥔 손이 떨리고 있다.' }] });
+// IDEAS 23차-3 「먹는 불」: from phase 2 the fire eats Rian's fire. Fire hits do half damage and fill its heat (0-100).
+// Full heat: it bursts by itself (0.8 s), hurts itself 6% and lies down groggy for 4 s (groggy = x1.5 taken).
+// Heat held at 60+ for 10 s without bursting: it vents a half-arena blast (2 s warning) and cools to 0.
+// So the player picks: feed it fire to knock it down fast, or switch to non-fire hits (weapon, ice) and dodge the vents.
+const NF_HEAT = { perHit: 4, perDmg: 300, decay: 2, hold: 10, burstDelay: 0.8, groggy: 4 };
+{
+  const dm = dmgMon;
+  dmgMon = function (m, o) {
+    if (m.id !== 'nightfire' || !m.alive || !(m.phase >= 1) || o.el !== 'fire' || m.groggy > 0) return dm(m, o);
+    const d = dm(m, Object.assign({}, o, { pw: (o.pw || 0) * 0.5, fixed: o.fixed ? o.fixed * 0.5 : o.fixed }));
+    if (d > 0 && !m.heatBurst) {
+      m.heat = Math.min(100, (m.heat || 0) + NF_HEAT.perHit + NF_HEAT.perDmg * d / m.max);
+      if (m.heat >= 100) { m.heatBurst = gameTime + NF_HEAT.burstDelay; floatW(m.x + m.w / 2, m.y - 30, '열이 넘친다!', '#ffa630', 24, 1); Snd.sfx('ult'); }
+    }
+    return d;
+  };
+  const bu = bossUpdate;
+  bossUpdate = function (m, dt) {
+    bu(m, dt);
+    if (m.id !== 'nightfire' || !m.alive || !(m.phase >= 1)) return;
+    if (m.heatBurst) {
+      if (Math.random() < dt * 30) emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 1, { cols: FIRE, smin: 40, smax: 160, size: 6, lmax: 0.4, layer: 1 });
+      if (gameTime >= m.heatBurst) { // self-burst
+        m.heatBurst = 0; m.heat = 0; m.heatHold = 0;
+        Snd.sfx('bigboom'); shake(10); flash('#ffa630', 0.4);
+        for (let i = 0; i < 40; i++) emit(m.x + m.w / 2, m.y + m.h / 2, 1, { cols: FIRE, smin: 80, smax: 320, size: 8, lmax: 0.6, layer: 1 });
+        monTakeDmg(m, Math.round(m.max * 0.06), true, '#ffa630');
+        World.haz = World.haz.filter(o => o.hero); World.warns = [];
+        m.groggy = NF_HEAT.groggy; m.open = 0; m.stg = 0;
+        floatW(m.x + m.w / 2, m.y - 20, '스스로 터졌다!', '#ffe070', 24, 1);
+      }
+      return;
+    }
+    if (m.groggy > 0) return;
+    m.heat = Math.max(0, (m.heat || 0) - NF_HEAT.decay * dt);
+    m.heatHold = m.heat >= 60 ? (m.heatHold || 0) + dt : 0;
+    if (m.heatHold >= NF_HEAT.hold) { // vent: half the arena on Rian's side
+      m.heatHold = 0; m.heat = 0;
+      const [x0, x1] = World.arena, mid = (x0 + x1) / 2, left = heroCX() < mid, fy = World.arenaFloor;
+      const wx = left ? x0 : mid, ww = (x1 - x0) / 2;
+      floatW(m.x + m.w / 2, m.y - 30, '열을 토해 낸다!', '#ffa630', 24, 1);
+      warn(wx, fy - 260, ww, 260, 2, () => { if (!m.alive) return; Snd.sfx('bigboom'); shake(10);
+        haz({ x: wx, y: fy - 260, w: ww, h: 260, life: 0.4, atk: m.d.atk, pw: 2.2, kind: 'mag', fx: o => { for (let i = 0; i < 4; i++) emit(wx + rnd(0, ww), fy - rnd(0, 250), 1, { cols: FIRE, smin: 30, smax: 120, size: 8, lmax: 0.4, grav: -200, layer: 1 }); } }); });
+    }
+  };
+  const dbb = drawBossBar;
+  drawBossBar = function () { // heat bar under the boss HP bar (frame / ink / accent / text only)
+    dbb();
+    const F = World.fight, m = F && F.boss; if (!m || m.id !== 'nightfire' || !m.alive || !(m.phase >= 1) || World.bossIntro && World.bossIntro.t < BOSS_T.intro) return;
+    const w = 320, x = W - 16 - w, y = 92;
+    txt('열', x, y - 4, UI.accent, 20, 'left', false);
+    pxRect(x + 26, y, w - 26, 14, UI.frame); pxRect(x + 28, y + 2, w - 30, 10, UI.ink);
+    const k = m.heatBurst ? 1 : (m.heat || 0) / 100, blink = (m.heatHold || 0) > NF_HEAT.hold - 3 && Math.sin(gameTime * 20) > 0;
+    if (k > 0) pxRect(x + 28, y + 2, Math.round((w - 30) * k), 10, m.heatBurst || blink ? UI.text : UI.accent);
+  };
+}
 EQUIP.eldaglove = { slot: 'acc', name: '엘다의 옛 장갑', mag: 14, hp: 40, res: 8, price: 0 };
 
 const eldaHere = (id, talk) => NPC(id, 'elda', '엘다', talk, { cond: () => !P.flags.frostDone && !P.flags.ending && !isKael(), face: 1 });
@@ -207,3 +264,4 @@ wrapGate('snow2', 'G', async () => {
     return q;
   };
 }
+window.__fv = { hit: (m, o) => dmgMon(m, o), NF_HEAT }; // test hook (block-wrapped functions are stale in page eval)

@@ -26,6 +26,15 @@ module.exports = async (t) => {
   await D(() => { __dbg.runScript(() => __dbg.warpTo('frost3', 'L')); }); await t.wait(2000);
   await D(() => { const d = __dbg, e = d.World.ents.find(o => o.type === 'trig'); d.World.hero.x = e.x; }); await t.wait(800); await okN(14, 200); await t.wait(2500); await t.shot('boss');
   console.log('boss', await D(() => { const m = __dbg.World.mons.find(o => o.id === 'nightfire'); return m ? m.hp + '/' + m.max : 'none'; }));
+  // 「먹는 불」: phase 2, fire hits fill the heat, full heat -> self-burst groggy
+  await D(() => { const m = __dbg.World.mons.find(o => o.id === 'nightfire'); m.hp = Math.round(m.max * 0.45); }); await t.wait(2500);
+  console.log('heat0', await D(() => { const m = __dbg.World.mons.find(o => o.id === 'nightfire'); const h = __dbg.World.hero; let d1 = 0; for (let i = 0; i < 30 && !m.heatBurst; i++) { m.inv = 0; d1 = __fv.hit(m, { pw: 1, el: 'fire', x: h.x }); } return 'phase ' + m.phase + ' heat ' + Math.round(m.heat) + ' burst ' + !!m.heatBurst + ' lastDmg ' + d1; }));
+  await t.wait(400); await t.shot('heat_full'); await t.wait(800);
+  console.log('burst', await D(() => { const m = __dbg.World.mons.find(o => o.id === 'nightfire'); return 'groggy ' + (m.groggy || 0).toFixed(1) + ' heat ' + m.heat + ' hp ' + m.hp; }));
+  // vent: hold heat at 60+ for 10 s
+  await t.wait(4500);
+  await D(() => { const m = __dbg.World.mons.find(o => o.id === 'nightfire'); m.heat = 99; m.heatHold = 9.5; }); await t.wait(900); await t.shot('vent_warn');
+  console.log('vent', await D(() => 'warns ' + __dbg.World.warns.length));
   await D(() => { for (const m of __dbg.World.mons) if (m.alive) __dbg.killMon(m); }); await t.wait(3500); await okN(26, 220); await t.wait(800); await t.shot('well');
   console.log('done', await D(() => __dbg.P.flags.frostDone + ' glove ' + (__dbg.P.owned.eldaglove || 0) + ' busy ' + __dbg.World.busy + ' ' + Object.keys(__dbg.P.owned).slice(-4)));
   await okN(10, 300); console.log('done2', await D(() => (__dbg.P.owned.eldaglove || 0) + ' busy ' + __dbg.World.busy + ' stack ' + __dbg.Game.stack.map(m => m.name || m.constructor.name).join('/')));
