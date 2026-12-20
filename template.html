@@ -39,7 +39,12 @@ canvas{display:block;width:100%;aspect-ratio:16/9;margin:0 auto;image-rendering:
 @media (max-width:700px){h1{font-size:26px}header span{display:none}#wrap{padding:8px 6px}#screen{padding:4px;border-width:3px}}
 @media (max-width:440px){#pad{gap:8px;padding:4px 2px}.btns{grid-template-columns:repeat(4,44px);gap:6px}.btns button{width:44px;height:44px;font-size:12px}.btns button.big{width:60px;height:60px;font-size:13px}.btns button.sm{width:42px;height:36px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){.btns button.on{transform:none}}
+html.pc,html.pc body{height:100%;overflow:hidden;background:#000}
+html.pc #wrap{max-width:none;height:100%;padding:0;gap:0;justify-content:center}
+html.pc header,html.pc .help,html.pc #pad{display:none!important}
+html.pc #screen{border:0;box-shadow:none;padding:0;background:#000;width:min(100vw,calc(100vh * 16 / 9));max-width:none}
 </style>
+<script>if(/[?&]pc=1/.test(location.search))document.documentElement.classList.add('pc');</script>
 </head>
 <body>
 <div id="wrap">

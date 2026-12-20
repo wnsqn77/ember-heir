@@ -3,3 +3,6 @@ assets/src/
 node_modules/
 *.log
 dist/tiletest.html
+desktop/node_modules/
+desktop/app/
+desktop/release/

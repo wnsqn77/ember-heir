@@ -5,6 +5,7 @@
 ## 프로젝트 정보
 - 엔진/언어: 바닐라 JavaScript + HTML5 Canvas 2D (프레임워크 없음), 960×540 (2026-12-18 넓힘)
 - 빌드: `python3 build.py` → `src/*.js`를 이름순으로 이어 붙여 `dist/index.html` 한 파일로 만든다
+- 배포 형태: **PC 게임**(Electron, `desktop/`). `sh tools/build_pc.sh`로 Windows zip·Linux AppImage를 만든다. 아티팩트 업데이트는 하지 않는다(2026-12-20 사용자 지시). 빌드 결과(`desktop/release/`)는 git에 넣지 않는다.
 - 테스트: `node tools/play.js <출력폴더> tools/scenario_X.js` (Playwright로 실제 플레이 + 스크린샷)
 - 에셋은 CC0 또는 상업 이용 가능한 것만. 출처는 CREDITS.md에 적는다.
 

@@ -1,0 +1,28 @@
+{
+  "name": "ember-heir",
+  "productName": "EmberHeir",
+  "version": "1.0.0",
+  "description": "잿불의 계승자 - 픽셀아트 횡스크롤 액션 RPG",
+  "main": "main.js",
+  "author": "Ember Heir team",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win zip --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.emberheir.game",
+    "publish": null,
+    "productName": "EmberHeir",
+    "directories": { "output": "release" },
+    "files": ["main.js", "app/**"],
+    "win": { "signAndEditExecutable": false },
+    "linux": { "category": "Game" }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

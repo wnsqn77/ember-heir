@@ -2,10 +2,12 @@
 
 픽셀아트 횡스크롤 실시간 액션 RPG. 화염술사 리안의 이야기를 끝내면 얼음술사 카엘의 2회차가 열립니다.
 
-## 실행
-1. `python3 build.py`
-2. `cd dist && python3 -m http.server 8123`
-3. http://localhost:8123 열기
+## 실행 (PC 게임, 2026-12-20부터)
+- 빌드: `sh tools/build_pc.sh` (win·linux 둘 다, 하나만이면 `win` 또는 `linux`)
+  - 결과: `desktop/release/EmberHeir-1.0.0-win.zip`(압축 풀고 `EmberHeir.exe`), `desktop/release/EmberHeir-1.0.0.AppImage`
+- 개발 중 바로 띄우기: `python3 build.py` 뒤 `rm -rf desktop/app && cp -r dist desktop/app && cd desktop && npm install && npm start`
+- PC 전용 키: F11 또는 Alt+Enter 전체 화면. 저장은 PC 안(앱 데이터 폴더)에 남습니다.
+- 브라우저로 보기(테스트용): `python3 build.py` → `cd dist && python3 -m http.server 8123` → http://localhost:8123
 
 조작: 방향키 이동, Z 공격, X 점프, A·S·D·F 스킬, E 무기 기술, Shift 구르기, C 메뉴. 게임패드·터치 지원.
 
