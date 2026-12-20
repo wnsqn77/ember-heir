@@ -12,23 +12,44 @@
 - 테스트: `node tools/play.js <출력폴더> tools/scenario_X.js` (Playwright로 실제 플레이 + 스크린샷)
 - 에셋은 CC0 또는 상업 이용 가능한 것만. 출처는 CREDITS.md에 적는다.
 
-## 문서 지도 (역할별)
-| 파일 | 내용 | 주로 쓰는 쪽 |
+## 파일 안내 — 무엇을 보려면 어디를 여나
+쓰는 쪽: **개발** = 개발팀 + 기획팀(클라우드 세션) · **테스트** = 개발도움·테스트팀(PC 세션) · **디자인** = 제미나이
+
+**1. 먼저 읽을 것**
+| 파일 | 안에 있는 것 | 쓰는 쪽 |
 |---|---|---|
-| `README.md` | 처음 보는 사람용 안내: 실행법, 문서 안내 | 사용자 |
-| `CLAUDE.md` | 규칙, 작업 방식 | 모두 |
-| `PROGRESS.md` | 큰 작업 요약: 한 일, 결정, 다음 할 일 | 대빵 |
+| `CLAUDE.md` | 규칙, 팀, 작업 방식 (이 파일) | 모두 |
+| `PROGRESS.md` | 지금 상태, 할 일 목록, 새 세션 인수인계 | 개발 |
+| `README.md` | 처음 보는 사람용: 실행법 | 사용자 |
+
+**2. 일 주고받기**
+| 파일 | 안에 있는 것 | 쓰는 쪽 |
+|---|---|---|
+| `handoff/PROJECT.md` | 사용자 지시 (항상 1순위) | 사용자 (읽기만) |
+| `handoff/dev_outbox.md` | 작업 요청(REQ)과 상태, 결정 | 개발(처리·결정), 테스트(새 요청만) |
+| `handoff/gemini/requests.md` | 그림 요청서(REQ-ART) | 개발이 씀 → 사용자가 디자인에 전달 |
+| `handoff/gemini/design_talk.md` | 그림 검토·소통 기록 | 개발, 디자인 |
+| `handoff/gemini/HANDOVER.md` 외 | 디자인팀 인수인계서, 시작 프롬프트, 첫 주문 | 개발 |
+
+**3. 기획과 이야기**
+| 파일 | 안에 있는 것 | 쓰는 쪽 |
+|---|---|---|
+| `docs/IDEAS.md` | 아이디어 목록 (넣으면 [완료]) | 개발(기획) |
+| `docs/STORY.md` | 1회차·카엘·2회차 이야기 | 개발(기획) |
+
+**4. 그림과 화면 규칙**
+| 파일 | 안에 있는 것 | 쓰는 쪽 |
+|---|---|---|
+| `assets/ART_GUIDE.md`, `assets/specs/*.md` | 그림 규칙, 주인공·몬스터·맵 사양 | 개발, 디자인 |
+| `docs/UI_GUIDE.md` | UI 규칙, 자주 쓰는 함수, 스킬 슬롯·아이콘 기준 | 개발 |
 | `CREDITS.md` | 에셋 출처와 라이선스 (지우지 말 것) | 모두 |
-| `docs/DEVLOG.md` | 결정 근거와 회차별 플레이테스트 로그 | 대빵, 자동 작업 |
-| `docs/UI_GUIDE.md` | UI 규칙, 자주 쓰는 함수, 테스트, 스킬 슬롯·아이콘 기준 | 대빵 |
-| `docs/IDEAS.md` | 아이디어 목록 (구현하면 [완료] 표시) | planner |
-| `handoff/PROJECT.md` | 사용자 지시 (항상 1순위), 프로젝트 기본 정보 | 읽기만 (사용자) |
-| `handoff/dev_outbox.md` | 작업 요청(REQ)과 상태, 결정 기록 | 대빵(처리·결정), 개발도움·테스트팀(새 REQ 요청만) |
-| `handoff/DESIGN_HANDOVER.md` | 디자인팀 인수인계: 아직 안 넣은 결과물, 정해 둔 것, 주인공 방향, 도구 | 대빵, designer |
-| `handoff/gemini/` | **제미나이 디자인팀(2026-12-20~)**: 인수인계서 `HANDOVER.md`, 시작 프롬프트 `00_SYSTEM_PROMPT.md`, 첫 주문 `01_FIRST_ORDERS.md`, 요청함 `requests.md`, 사용자 확인용 기안·소통 기록 `design_talk.md` | 대빵이 씀, 사용자가 전달 |
-| `handoff/design_outbox.md` | 끝난 디자인팀 세션의 결과물(RES)·질문(Q) 기록 | 읽기만 (보관) |
-| `assets/ART_GUIDE.md`, `assets/specs/*.md` | 그림 규칙, 주인공·몬스터·맵 그림 사양 | 대빵, 디자인 하위 에이전트 |
-| `docs/STORY.md` | 1회차 요약, 카엘 라이벌·동료 설정, 2회차 | 대빵, planner |
+
+**5. 기록 (지난 일)**
+| 파일 | 안에 있는 것 | 쓰는 쪽 |
+|---|---|---|
+| `docs/DEVLOG.md` | 회차별 작업·플레이테스트 로그, 결정 근거 | 개발 |
+| `handoff/DESIGN_HANDOVER.md` | 예전 디자인팀 인수인계, designer 하위 에이전트용 | 개발 |
+| `handoff/design_outbox.md` | 끝난 예전 디자인팀 기록 | 보관 (읽기만) |
 
 ## 사용자 규칙
 - 에셋은 CC0 또는 상업 이용 가능한 것만 쓴다. 로그인·결제·다운로드 차단은 우회하지 않는다. 출처는 CREDITS.md에 적는다.
