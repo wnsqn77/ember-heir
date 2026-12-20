@@ -495,3 +495,5 @@ Source fragments needed for the rewrite are in `wip/`.
 ## 세션 77 (2026-12-21 02:58 정기) 대화 초상화 4명
 - REQ-ART-012 적용: `assets/game/por_elda/bram/sirin/igni.png`(108×122), `src/08d_portrait.js` 이름표(엘다·문지기 브람·시린·이그니)로 대화창 옆 큰 초상화. 정리 도구 `assets/pipeline/por_fix.py`(마젠타→단색 배경, 워터마크 제거, 108×122).
 - 테스트: `tools/scenario_bigportrait.js`에 네 명 추가, intro 회귀 오류 0.
+- 31차-1 「먼저 누른 불」: 시전 중(스킬 막힘 구간)에 누른 스킬을 0.15초 기억했다가 막힘이 풀리는 순간 냄(`h.castBuf`, `src/07_action.js`·`src/08_core.js`). 시전 뒤쪽 절반(castT ≤ 0.16)에는 방향을 바꿀 수 있음(전엔 0.05). 수치 그대로. 구르기는 원래 시전을 끊음. 테스트 `tools/scenario_castbuf.js` + skills·explore 오류 0.
+- 기획 31차(손맛) 받음. 제미나이 요청 REQ-ART-028(착지·뒤돌기·달리며 마법), REQ-MUS-011(발소리) 추가.

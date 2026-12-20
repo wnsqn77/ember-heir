@@ -236,6 +236,7 @@ const World = {
     if (!Input.held.atk) h.atkLock = false; if (!control) h.atkLock = true;
     heroUpdate(h, dt, control);
     if (control) {
+      if (h.castBuf) { h.castBuf.t -= dt; if (h.castBuf.t <= 0 || h.dead) h.castBuf = null; else if (h.castT <= 0.12 && !h.roll && !h.dash) { const id = h.castBuf.id; h.castBuf = null; tryCast(id); } } // 31차-1 buffered skill
       if (Input.held.atk && !h.atkLock) tryCast(basicSkill());
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) tryCast(P.keys[i]);
       if (pr('ws')) { const w = weaponSkill(); if (w) tryCast(w); else { floatW(heroCX(), World.hero.y - 14, '무기 기술 없음', '#9a90aa', 16); Snd.sfx('bad'); } }

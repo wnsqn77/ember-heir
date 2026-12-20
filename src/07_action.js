@@ -123,7 +123,7 @@ function heroUpdate(h, dt, control) {
   }
   // run accel / decel: a short ramp-up, a firmer stop and turn (feel only; top speed unchanged)
   if (!h.kb) h.vx = approach(h.vx, ax * spd, (h.onGround ? (!ax ? 2400 : Math.sign(h.vx) === ax ? 1900 : 3200) : 1400) * dt);
-  if (ax && h.castT <= 0.05) { if (h.face !== ax && h.onGround && Math.abs(h.vx) > 60) h.turnT = 0.07; h.face = ax; } // brake frame on a running turn
+  if (ax && h.castT <= 0.16) { if (h.face !== ax && h.onGround && Math.abs(h.vx) > 60) h.turnT = 0.07; h.face = ax; } // brake frame on a running turn
   if (control && pr('jump')) h.jumpBuf = 0.13; else h.jumpBuf -= dt;
   if (h.onGround) h.coyote = 0.09; else h.coyote -= dt;
   if (h.jumpBuf > 0 && h.coyote > 0 && !h.kb) {
@@ -166,7 +166,7 @@ function tryCast(id) {
   const sk = SKILLS[id], r = skillRank(id); if (!sk || !r) return;
   if (h.cd[id] > 0) { if (!sk.basic) SLOT.busy[id] = gameTime; return; } // UI: shake the slot
   if (sk.basic) { if (h.castT > 0.08) return; }
-  else if (h.castT > 0.12) return;
+  else if (h.castT > 0.12) { h.castBuf = { id, t: 0.15 }; return; } // 31차-1 「먼저 누른 불」: remember a skill pressed mid-cast for 0.15 s
   const mp = sk.mp(r);
   if (sk.ult && h.heat < 100) { floatW(heroCX(), h.y - 14, heatName() + ' 부족', isKael() ? '#9ad8ff' : '#ff9a6a', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
   if (P.mp < mp) { floatW(heroCX(), h.y - 14, 'MP 부족', '#8ab0ff', 16); Snd.sfx('bad'); h.cd[id] = 0.5; SLOT.deny[id] = gameTime; return; }
