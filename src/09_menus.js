@@ -484,9 +484,9 @@ function questList() {
   let main;
   if (!f.stolen) main = '사원에 가서 성화 앞에서 견습의 의식을 치르자.';
   else if (!f.ember1) main = '「속삭임 숲」의 바람 사당에서 첫 번째 불씨를 찾자. (마을 동쪽 길 → 엠버 평원 → 평원 끝의 숲)';
-  else if (!f.ember2) main = '엠버 평원 중간의 갱도 입구로 「잿불 광산」에 들어가 대지의 불씨를 찾자. 입구의 얼음은 이그니가 녹일 수 있다.';
+  else if (!f.ember2) main = '엠버 평원 중간의 갱도 입구로 「잿불 광산」에 들어가 대지의 불씨를 찾자. 입구의 얼음은 이그니의 불로 녹여 보자.';
   else if (!f.ember3) main = '엠버 평원 동쪽의 북쪽 고갯길을 넘어 「서리 설원」의 서리 사당에서 마지막 불씨를 찾자.';
-  else if (!f.kaelDone) main = '서리의 사당 너머 「얼음 성채」로 가서 카엘을 막자. 왕좌는 성채 가장 안쪽에 있다.';
+  else if (!f.kaelDone) main = f.kaelAlly ? '카엘과 함께 「얼음 성채」 가장 안쪽, 왕좌로 가자.' : '서리의 사당 너머 「얼음 성채」로 가서 카엘을 막자. 왕좌는 성채 가장 안쪽에 있다.';
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);

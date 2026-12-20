@@ -103,7 +103,7 @@ async function execScene() {
   const r = await battle(['executor'], { x: sx, arena: [2 * TS, 30 * TS], music: 'boss' });
   if (r !== 'win') { ex.cond = null; return; }
   P.flags.citSigil = 1; Snd.sfx('item');
-  await say('', '「교단 집행자의 인장」을 얻었다. 이제 성채의 결계를 풀 수 있다.');
+  await say('', '「교단 집행자의 인장」을 얻었다. 이 인장이면 장벽의 교단 문장은 풀 수 있을 것이다.');
   await give('hiether', 2); toast('서리의 사당 장벽으로 돌아가자');
 }
 
@@ -120,12 +120,12 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
     [[32, 22], [78, 22], [108, 22]].forEach(([x, y], i) => placeObj('citadel1', x, y, String(i + 1), { type: 'obj', id: 'cell' + (i + 1), prop: 'gate',
       cond: () => !P.flags['cell' + (i + 1)],
       talk: async () => {
-        if (!P.flags.sirinDone) return say('', '얼음 창살 너머에서 누군가 웅크리고 있다. 창살이 너무 차가워 지금은 녹일 수 없다.');
+        if (!P.flags.sirinDone) return say('', '얼음 창살 너머에서 누군가 웅크리고 있다. 창살이 너무 차가워 지금은 녹일 수 없다. 성채 안쪽의 누군가가 이 얼음을 붙들고 있는 것 같다.');
         P.flags['cell' + (i + 1)] = 1; Snd.sfx('melt'); flash('#ffa630', 0.3);
         await say('서리골 사람', lines[i]);
         const n = mainQ.cellsFreed();
         await say('', `서리골 사람을 풀어 주었다. (${n}/3)`);
-        if (n >= 3) { gainExpW(1500); await give('megapotion', 2); toast('모두 풀었다 — 내성 왕좌 문으로'); }
+        if (n >= 3) { await say('서리골 사람', '…조심해. 왕좌 쪽에서 땅이 울려. 성채 아래에 뭔가가 뿌리를 내리고 있어.'); gainExpW(1500); await give('megapotion', 2); toast('모두 풀었다 — 내성 왕좌 문으로'); }
       } }));
   }
   const v = MAPS.citadel2 && MAPS.citadel2.legend.V && MAPS.citadel2.legend.V.e;
@@ -134,7 +134,7 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
     v.lock = () => !!P.flags.sirinDone && !mainQ.cellsNeeded();
     v.locked = async () => {
       if (!mainQ.cellsNeeded()) return oldLocked();
-      if (!P.flags.cellQ) { P.flags.cellQ = 1; await say('시린', '…기다려라. 외성 지하 감옥에 서리골 사람들이 갇혀 있다. 왕좌로 가기 전에 그들을 풀어 다오. 내가 막지 못한 일이다.'); toast('주 임무: 감옥의 서리골 사람들'); }
+      if (!P.flags.cellQ) { P.flags.cellQ = 1; await say('시린', '…기다려라. 외성 지하 감옥에 서리골 사람들이 갇혀 있다. 왕좌로 가기 전에 그들을 풀어 다오. 내가 막지 못한 일이다.'); await say('시린', '…그리고 왕좌의 문은 그것만으로는 열리지 않을지도 모른다. 하지만 사람이 먼저다.'); toast('주 임무: 감옥의 서리골 사람들'); }
       else await say('', `얼음 문이 아직 닫혀 있다. 감옥의 서리골 사람들 (${mainQ.cellsFreed()}/3)`);
     };
   }

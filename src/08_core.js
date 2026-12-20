@@ -196,7 +196,7 @@ const World = {
   camTarget() {
     const h = this.hero, vw = W, vh = VIEW_H, look = h.face * 40;
     let x = h.x + h.w / 2 + look - vw / 2, y = h.y + h.h / 2 - vh * 0.64; // 960x540: hero a bit lower so more of the scene above shows
-    let x0 = 0, x1 = this.w * TS - vw; if (this.arena) { x0 = Math.max(x0, this.arena[0]); x1 = Math.min(x1, this.arena[1] - vw); if (x1 < x0) x0 = x1 = (this.arena[0] + this.arena[1]) / 2 - vw / 2; }
+    let x0 = 0, x1 = this.w * TS - vw; if (this.arena) { x0 = Math.max(x0, this.arena[0]); x1 = Math.min(x1, this.arena[1] - vw); if (x1 < x0) x0 = x1 = Math.max(0, Math.min(this.w * TS - vw, (this.arena[0] + this.arena[1]) / 2 - vw / 2)); } // never past the map edge (feedback 2026-12-20)
     // feedback #11: the view may run BOT_PAD px past the map bottom (drawn as more ground) so feet and name tags clear the skill bar
     x = Math.max(x0, Math.min(x1, x)); y = Math.max(0, Math.min(this.h * TS - vh + BOT_PAD, y));
     if (this.w * TS < vw) x = (this.w * TS - vw) / 2; if (this.h * TS < vh) y = R2((this.h * TS - vh) / 2); // small rooms: centred vertically (feedback #12)

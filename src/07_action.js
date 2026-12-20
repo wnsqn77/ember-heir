@@ -670,7 +670,16 @@ function fight(mons, o = {}) {
     if (o.music) Snd.music(o.music);
     const b = World.busy; World.busy = 0; World.fightBusy = b;
     World.hero.atkLock = true;
-  }).then(r => { World.busy = World.fightBusy || 0; World.arena = null; World.haz = []; World.warns = []; for (const m of World.mons) if (m.add) { m.alive = false; m.respawn = false; } return r; });
+  }).then(r => {
+    World.busy = World.fightBusy || 0; World.arena = null; World.haz = []; World.warns = []; for (const m of World.mons) if (m.add) { m.alive = false; m.respawn = false; }
+    if (r === 'lose') { // a fight the story lets Rian lose: one shared place to get him back on his feet (was only in the temple cultist fight)
+      const h = World.hero;
+      if (h) { h.dead = false; h.deadT = 0; h.vx = 0; h.inv = 2; h.st = {}; }
+      P.hp = Math.max(P.hp, Math.floor(stats().hp / 2));
+      for (const m of mons) if (m.alive) { m.alive = false; m.respawn = false; m.deadT = 9; emit(m.x + m.w / 2, m.y + m.h / 2, 10, { cols: ['#888', '#555'], layer: 1 }); }
+    }
+    return r;
+  });
 }
 function fightCheck(dt) {
   const F = World.fight; if (!F) return;

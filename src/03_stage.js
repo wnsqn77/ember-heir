@@ -42,7 +42,7 @@ function groundTile(th, mask, v, depth = 1) {
   if ((mask & 4) && S.right) { const im = recolor(S.img, S.mode); g.drawImage(im, S.right[0] + 10, S.right[1], 6, 16, 10, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
   if (depth > 1 && !(mask & 1)) { // deep fill: step down the palette so the play surface reads first
     const d = g.getImageData(0, TOV, 16, 16), p = d.data;
-    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.55), Math.round(p[i + 1] * 0.55), Math.round(p[i + 2] * 0.6)); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.72), Math.round(p[i + 1] * 0.72), Math.round(p[i + 2] * 0.76)); /* feedback 2026-12-20: 0.55 read as an empty black band */ p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
     g.putImageData(d, 0, TOV);
     // feedback #14: most deep tiles go plain (base colour + a few specks) so the texture doesn't read as a grid
     const h7 = (v * 2654435761 >>> 0) % 7;

@@ -113,7 +113,7 @@ async function archiveScene() {
   const ql = questList;
   questList = function () {
     const q = ql();
-    if (q[0] && q[0][0] === '주 임무' && mainQ.archiveNeeded() && P.flags.archiveQ)
+    if (q[0] && q[0][0] === '주 임무' && mainQ.archiveNeeded() && (P.flags.archiveQ || World.id === 'archive'))
       q[0][1] = `서리의 사당 제단 동쪽 계단 아래 「얼어붙은 기록관」에서 기록 세 장을 읽고 가장 안쪽까지 가자. (${mainQ.recordsRead()}/3)`;
     return q;
   };

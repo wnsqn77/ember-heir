@@ -34,8 +34,8 @@ MAPS.home = {
     '#..................#',
     '#..................#',
     '#..................#',
-    '#.D....B..s...E..b.#',
     '#..................#',
+    '#.D....B..s...E..b.#',
     '####################'],
   props: [['gwindow', 4, 4], ['gwindow', 14, 4], ['fireplace', 9, 7], ['table', 12, 7], ['shelf', 7, 7], ['bed', 17, 7]],
   legend: {
@@ -161,7 +161,7 @@ MAPS.temple = {
 async function eldaTalk() {
   const f = P.flags;
   if (!f.ember1) await say('엘다', '첫 불씨는 평원 너머 속삭임 숲에 있다. 마을 동쪽 길로 나가 평원을 따라 쭉 가거라.');
-  else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음도 녹일 수 있겠지.'); }
+  else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음에 맞서 볼 수 있겠지. 다만 교단이 손댄 곳이니, 그것만으로 될지는 모르겠구나.'); }
   else if (!f.ember3) await say('엘다', '북쪽 설원으로 가거라. 평원 끝 고갯길을 넘으면 된다. …나도 곧 뒤따르마.');
   if (!P.path && pathReady()) await say('엘다', '네 불꽃이 갈림길에 섰구나. 스킬 트리에서 길을 고르거라. 한 번 고른 불꽃은 되돌릴 수 없다.');
   else if (P.path && CLASSES[P.cls].tier === 2) await say('엘다', `${CLASSES[P.cls].name}… 불꽃이 끝내 각성했구나.`);
@@ -307,7 +307,7 @@ MAPS.forest = {
     A.on(10, 'W'); A.on(16, 'm'); A.on(26, 'x'); A.on(33, 's'); A.put(38, 7, 'C');
     A.on(43, 'w'); A.on(56, 'x'); A.on(63, 'm'); A.put(62, 5, 'm'); A.put(70, 5, 'D');
     A.on(76, 'w'); A.on(84, 'x'); A.on(92, 'c'); A.on(101, 'm'); A.on(107, 'w'); A.on(114, 'x');
-    A.on(117, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
+    A.on(104, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
   }),
   mons: { m: 'moth', x: 'shroom', w: 'wolf', s: 'slime' },
   props: [['deadtree1', 6, 13], ['gbush', 14, 13], ['deadtree3', 34, 13], ['gbush2', 50, 13], ['deadtree2', 77, 13], ['gbush', 86, 13], ['deadtree1', 112, 12], ['gstatue', 136, 13], ['grave2', 132, 13], ['grave3', 145, 13]],
@@ -505,7 +505,7 @@ MAPS.snow2 = {
     'A': { e: { type: 'obj', id: 'altar3', prop: 'altar', fire: () => !P.flags.ember3, fireY: 40, fireS: 1.3, fireCols: () => ['#ffffff', '#cfeaff', '#7ab8f0', '#3a70c0', '#20408a'], talk: async () => say('', P.flags.ember3 ? '얼음 제단에 작은 물방울이 맺혀 있다.' : '푸른빛을 띤 불씨가 얼음 속에서도 꺼지지 않고 타오르고 있다.') } },
     'B': { e: { type: 'sp', id: 'arena' } },
     'L': NPC('eldaS', 'elda', '엘다', async () => { await say('엘다', '준비가 되었느냐? 성채 안에서는 돌아올 수 없을지도 모른다. 상처를 돌보고 가거라.'); const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복'); }, { cond: () => P.flags.ember3 && !P.flags.kaelDone, face: 1 }),
-    'G': iceDoor('gateCit', 'ember3', '하늘까지 닿을 듯한 얼음 장벽이다. 세 불씨가 모두 있어야 녹일 수 있을 것 같다.', '세 불씨의 힘을 하나로…! 간다, 리안!', 'citadel1', 'L'),
+    'G': iceDoor('gateCit', 'ember3', '하늘까지 닿을 듯한 얼음 장벽이다. 세 불씨 없이는 시작조차 못 할 것 같다.', '세 불씨의 힘을 하나로…! 간다, 리안!', 'citadel1', 'L'),
     'Z': SAVE({ prop: 'campfire' }),
   },
 };
@@ -541,7 +541,7 @@ MAPS.citadel1 = {
     'V': NPC('defector', 'cultist', '교단원', async () => {
       await say('교단원', '…넌 하르벤의 화염술사구나. 베지 마! 나는 그저… 서리골 출신이라 카엘님을 따랐을 뿐이야.');
       await say('교단원', '요즘 카엘님은 이상해. 왕좌 뒤의 「심장」 앞에서 밤새 이야기를 나누셔. 그런데… 대답하는 목소리가 들려. 카엘님 목소리를 흉내 내는 차가운 목소리가.');
-      if (!P.flags.defGift) { P.flags.defGift = 1; await say('교단원', '이거라도 가져가. 카엘님을… 부디 데려와 줘.'); await give('hipotion', 2); }
+      if (!P.flags.defGift) { P.flags.defGift = 1; await say('교단원', P.flags.kaelAlly ? '…카엘님이 너희와 함께 가셨다고? 그럼 부디, 끝까지 곁에 있어 줘.' : '이거라도 가져가. 카엘님을… 부디 데려와 줘.'); await give('hipotion', 2); }
     }, { face: -1 }),
   },
   onEnter: async () => { await kaelGateScene(); },

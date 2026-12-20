@@ -434,3 +434,7 @@ Source fragments needed for the rewrite are in `wip/`.
   - 엔딩: 불씨 4개 이상 남기면 「손끝에 촛불 하나만큼의 불이 돌아왔다」 한 줄(11f_eve에서 ENDING_LINES에 추가 — 11_story보다 앞 파일이라 TDZ).
   - 테스트 주의: 대화 사이에 영웅을 순간이동시키면 TRIG 대사가 겹쳐 busy가 남음 → 시나리오에서 bk_* 플래그를 미리 세우고 확인 횟수를 넉넉히. 회귀 kael·roots·north·saves·eve·archive 오류 0.
 
+- **58회차 (2026-12-20) 사용자 피드백 반영 (REQ-DEV-032)**
+  - 패배 가능 전투에서 지면 멈추던 문제: fight() 끝 공통 부활. scenario_loselive 추가.
+  - 이그니 등장 전 대사, 주 임무 어긋남 5곳, 화로Ⅲ·고양이 위치, 엘다 집 바닥, 땅속 밝기, 투기장 카메라 끝 고정, 관문 장담 → 복선 말투.
+  - 회귀 14개(loselive, intro, mainq, mainq2, north, kael, archive, frostvale, eve, saves, worldmap, pilgrim, roots, raid) 오류 0.

@@ -751,7 +751,7 @@ function groundTile(th, mask, v, depth = 1) {
   if ((mask & 4) && S.right) { const im = recolor(S.img, S.mode); g.drawImage(im, S.right[0] + 10, S.right[1], 6, 16, 10, TOV + (mask & 1 ? 4 : 0), 6, 16 - (mask & 1 ? 4 : 0)); }
   if (depth > 1 && !(mask & 1)) { // deep fill: step down the palette so the play surface reads first
     const d = g.getImageData(0, TOV, 16, 16), p = d.data;
-    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.55), Math.round(p[i + 1] * 0.55), Math.round(p[i + 2] * 0.6)); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = palNearest(Math.round(p[i] * 0.72), Math.round(p[i + 1] * 0.72), Math.round(p[i + 2] * 0.76)); /* feedback 2026-12-20: 0.55 read as an empty black band */ p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2]; }
     g.putImageData(d, 0, TOV);
     // feedback #14: most deep tiles go plain (base colour + a few specks) so the texture doesn't read as a grid
     const h7 = (v * 2654435761 >>> 0) % 7;
@@ -2940,7 +2940,16 @@ function fight(mons, o = {}) {
     if (o.music) Snd.music(o.music);
     const b = World.busy; World.busy = 0; World.fightBusy = b;
     World.hero.atkLock = true;
-  }).then(r => { World.busy = World.fightBusy || 0; World.arena = null; World.haz = []; World.warns = []; for (const m of World.mons) if (m.add) { m.alive = false; m.respawn = false; } return r; });
+  }).then(r => {
+    World.busy = World.fightBusy || 0; World.arena = null; World.haz = []; World.warns = []; for (const m of World.mons) if (m.add) { m.alive = false; m.respawn = false; }
+    if (r === 'lose') { // a fight the story lets Rian lose: one shared place to get him back on his feet (was only in the temple cultist fight)
+      const h = World.hero;
+      if (h) { h.dead = false; h.deadT = 0; h.vx = 0; h.inv = 2; h.st = {}; }
+      P.hp = Math.max(P.hp, Math.floor(stats().hp / 2));
+      for (const m of mons) if (m.alive) { m.alive = false; m.respawn = false; m.deadT = 9; emit(m.x + m.w / 2, m.y + m.h / 2, 10, { cols: ['#888', '#555'], layer: 1 }); }
+    }
+    return r;
+  });
 }
 function fightCheck(dt) {
   const F = World.fight; if (!F) return;
@@ -4553,7 +4562,7 @@ function goalLine() {
     hud0();
     if (World.busy || (World.fight && World.fight.boss) || !World.hero || Game.top() !== WorldMode) return;
     let s = goalLine(); if (!s) return;
-    while (s.length > 4 && txtW(s, 20) > 440) s = s.slice(0, -2) + '…';
+    while (s.length > 4 && txtW(s, 20) > 600) s = s.slice(0, -2) + '…';
     const tw = txtW(s, 20); ctx.fillStyle = UI.ink; ctx.fillRect(12, 60, tw + 32, 28);
     ctx.fillStyle = UI.accent; ctx.fillRect(18, 70, 6, 8); txt(s, 30, 64, UI.text, 20);
   };
@@ -5644,7 +5653,7 @@ const World = {
   camTarget() {
     const h = this.hero, vw = W, vh = VIEW_H, look = h.face * 40;
     let x = h.x + h.w / 2 + look - vw / 2, y = h.y + h.h / 2 - vh * 0.64; // 960x540: hero a bit lower so more of the scene above shows
-    let x0 = 0, x1 = this.w * TS - vw; if (this.arena) { x0 = Math.max(x0, this.arena[0]); x1 = Math.min(x1, this.arena[1] - vw); if (x1 < x0) x0 = x1 = (this.arena[0] + this.arena[1]) / 2 - vw / 2; }
+    let x0 = 0, x1 = this.w * TS - vw; if (this.arena) { x0 = Math.max(x0, this.arena[0]); x1 = Math.min(x1, this.arena[1] - vw); if (x1 < x0) x0 = x1 = Math.max(0, Math.min(this.w * TS - vw, (this.arena[0] + this.arena[1]) / 2 - vw / 2)); } // never past the map edge (feedback 2026-12-20)
     // feedback #11: the view may run BOT_PAD px past the map bottom (drawn as more ground) so feet and name tags clear the skill bar
     x = Math.max(x0, Math.min(x1, x)); y = Math.max(0, Math.min(this.h * TS - vh + BOT_PAD, y));
     if (this.w * TS < vw) x = (this.w * TS - vw) / 2; if (this.h * TS < vh) y = R2((this.h * TS - vh) / 2); // small rooms: centred vertically (feedback #12)
@@ -6611,9 +6620,9 @@ function questList() {
   let main;
   if (!f.stolen) main = '사원에 가서 성화 앞에서 견습의 의식을 치르자.';
   else if (!f.ember1) main = '「속삭임 숲」의 바람 사당에서 첫 번째 불씨를 찾자. (마을 동쪽 길 → 엠버 평원 → 평원 끝의 숲)';
-  else if (!f.ember2) main = '엠버 평원 중간의 갱도 입구로 「잿불 광산」에 들어가 대지의 불씨를 찾자. 입구의 얼음은 이그니가 녹일 수 있다.';
+  else if (!f.ember2) main = '엠버 평원 중간의 갱도 입구로 「잿불 광산」에 들어가 대지의 불씨를 찾자. 입구의 얼음은 이그니의 불로 녹여 보자.';
   else if (!f.ember3) main = '엠버 평원 동쪽의 북쪽 고갯길을 넘어 「서리 설원」의 서리 사당에서 마지막 불씨를 찾자.';
-  else if (!f.kaelDone) main = '서리의 사당 너머 「얼음 성채」로 가서 카엘을 막자. 왕좌는 성채 가장 안쪽에 있다.';
+  else if (!f.kaelDone) main = f.kaelAlly ? '카엘과 함께 「얼음 성채」 가장 안쪽, 왕좌로 가자.' : '서리의 사당 너머 「얼음 성채」로 가서 카엘을 막자. 왕좌는 성채 가장 안쪽에 있다.';
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);
@@ -6906,8 +6915,8 @@ MAPS.home = {
     '#..................#',
     '#..................#',
     '#..................#',
-    '#.D....B..s...E..b.#',
     '#..................#',
+    '#.D....B..s...E..b.#',
     '####################'],
   props: [['gwindow', 4, 4], ['gwindow', 14, 4], ['fireplace', 9, 7], ['table', 12, 7], ['shelf', 7, 7], ['bed', 17, 7]],
   legend: {
@@ -7033,7 +7042,7 @@ MAPS.temple = {
 async function eldaTalk() {
   const f = P.flags;
   if (!f.ember1) await say('엘다', '첫 불씨는 평원 너머 속삭임 숲에 있다. 마을 동쪽 길로 나가 평원을 따라 쭉 가거라.');
-  else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음도 녹일 수 있겠지.'); }
+  else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음에 맞서 볼 수 있겠지. 다만 교단이 손댄 곳이니, 그것만으로 될지는 모르겠구나.'); }
   else if (!f.ember3) await say('엘다', '북쪽 설원으로 가거라. 평원 끝 고갯길을 넘으면 된다. …나도 곧 뒤따르마.');
   if (!P.path && pathReady()) await say('엘다', '네 불꽃이 갈림길에 섰구나. 스킬 트리에서 길을 고르거라. 한 번 고른 불꽃은 되돌릴 수 없다.');
   else if (P.path && CLASSES[P.cls].tier === 2) await say('엘다', `${CLASSES[P.cls].name}… 불꽃이 끝내 각성했구나.`);
@@ -7179,7 +7188,7 @@ MAPS.forest = {
     A.on(10, 'W'); A.on(16, 'm'); A.on(26, 'x'); A.on(33, 's'); A.put(38, 7, 'C');
     A.on(43, 'w'); A.on(56, 'x'); A.on(63, 'm'); A.put(62, 5, 'm'); A.put(70, 5, 'D');
     A.on(76, 'w'); A.on(84, 'x'); A.on(92, 'c'); A.on(101, 'm'); A.on(107, 'w'); A.on(114, 'x');
-    A.on(117, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
+    A.on(104, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
   }),
   mons: { m: 'moth', x: 'shroom', w: 'wolf', s: 'slime' },
   props: [['deadtree1', 6, 13], ['gbush', 14, 13], ['deadtree3', 34, 13], ['gbush2', 50, 13], ['deadtree2', 77, 13], ['gbush', 86, 13], ['deadtree1', 112, 12], ['gstatue', 136, 13], ['grave2', 132, 13], ['grave3', 145, 13]],
@@ -7377,7 +7386,7 @@ MAPS.snow2 = {
     'A': { e: { type: 'obj', id: 'altar3', prop: 'altar', fire: () => !P.flags.ember3, fireY: 40, fireS: 1.3, fireCols: () => ['#ffffff', '#cfeaff', '#7ab8f0', '#3a70c0', '#20408a'], talk: async () => say('', P.flags.ember3 ? '얼음 제단에 작은 물방울이 맺혀 있다.' : '푸른빛을 띤 불씨가 얼음 속에서도 꺼지지 않고 타오르고 있다.') } },
     'B': { e: { type: 'sp', id: 'arena' } },
     'L': NPC('eldaS', 'elda', '엘다', async () => { await say('엘다', '준비가 되었느냐? 성채 안에서는 돌아올 수 없을지도 모른다. 상처를 돌보고 가거라.'); const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복'); }, { cond: () => P.flags.ember3 && !P.flags.kaelDone, face: 1 }),
-    'G': iceDoor('gateCit', 'ember3', '하늘까지 닿을 듯한 얼음 장벽이다. 세 불씨가 모두 있어야 녹일 수 있을 것 같다.', '세 불씨의 힘을 하나로…! 간다, 리안!', 'citadel1', 'L'),
+    'G': iceDoor('gateCit', 'ember3', '하늘까지 닿을 듯한 얼음 장벽이다. 세 불씨 없이는 시작조차 못 할 것 같다.', '세 불씨의 힘을 하나로…! 간다, 리안!', 'citadel1', 'L'),
     'Z': SAVE({ prop: 'campfire' }),
   },
 };
@@ -7413,7 +7422,7 @@ MAPS.citadel1 = {
     'V': NPC('defector', 'cultist', '교단원', async () => {
       await say('교단원', '…넌 하르벤의 화염술사구나. 베지 마! 나는 그저… 서리골 출신이라 카엘님을 따랐을 뿐이야.');
       await say('교단원', '요즘 카엘님은 이상해. 왕좌 뒤의 「심장」 앞에서 밤새 이야기를 나누셔. 그런데… 대답하는 목소리가 들려. 카엘님 목소리를 흉내 내는 차가운 목소리가.');
-      if (!P.flags.defGift) { P.flags.defGift = 1; await say('교단원', '이거라도 가져가. 카엘님을… 부디 데려와 줘.'); await give('hipotion', 2); }
+      if (!P.flags.defGift) { P.flags.defGift = 1; await say('교단원', P.flags.kaelAlly ? '…카엘님이 너희와 함께 가셨다고? 그럼 부디, 끝까지 곁에 있어 줘.' : '이거라도 가져가. 카엘님을… 부디 데려와 줘.'); await give('hipotion', 2); }
     }, { face: -1 }),
   },
   onEnter: async () => { await kaelGateScene(); },
@@ -8164,7 +8173,7 @@ async function execScene() {
   const r = await battle(['executor'], { x: sx, arena: [2 * TS, 30 * TS], music: 'boss' });
   if (r !== 'win') { ex.cond = null; return; }
   P.flags.citSigil = 1; Snd.sfx('item');
-  await say('', '「교단 집행자의 인장」을 얻었다. 이제 성채의 결계를 풀 수 있다.');
+  await say('', '「교단 집행자의 인장」을 얻었다. 이 인장이면 장벽의 교단 문장은 풀 수 있을 것이다.');
   await give('hiether', 2); toast('서리의 사당 장벽으로 돌아가자');
 }
 
@@ -8181,12 +8190,12 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
     [[32, 22], [78, 22], [108, 22]].forEach(([x, y], i) => placeObj('citadel1', x, y, String(i + 1), { type: 'obj', id: 'cell' + (i + 1), prop: 'gate',
       cond: () => !P.flags['cell' + (i + 1)],
       talk: async () => {
-        if (!P.flags.sirinDone) return say('', '얼음 창살 너머에서 누군가 웅크리고 있다. 창살이 너무 차가워 지금은 녹일 수 없다.');
+        if (!P.flags.sirinDone) return say('', '얼음 창살 너머에서 누군가 웅크리고 있다. 창살이 너무 차가워 지금은 녹일 수 없다. 성채 안쪽의 누군가가 이 얼음을 붙들고 있는 것 같다.');
         P.flags['cell' + (i + 1)] = 1; Snd.sfx('melt'); flash('#ffa630', 0.3);
         await say('서리골 사람', lines[i]);
         const n = mainQ.cellsFreed();
         await say('', `서리골 사람을 풀어 주었다. (${n}/3)`);
-        if (n >= 3) { gainExpW(1500); await give('megapotion', 2); toast('모두 풀었다 — 내성 왕좌 문으로'); }
+        if (n >= 3) { await say('서리골 사람', '…조심해. 왕좌 쪽에서 땅이 울려. 성채 아래에 뭔가가 뿌리를 내리고 있어.'); gainExpW(1500); await give('megapotion', 2); toast('모두 풀었다 — 내성 왕좌 문으로'); }
       } }));
   }
   const v = MAPS.citadel2 && MAPS.citadel2.legend.V && MAPS.citadel2.legend.V.e;
@@ -8195,7 +8204,7 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
     v.lock = () => !!P.flags.sirinDone && !mainQ.cellsNeeded();
     v.locked = async () => {
       if (!mainQ.cellsNeeded()) return oldLocked();
-      if (!P.flags.cellQ) { P.flags.cellQ = 1; await say('시린', '…기다려라. 외성 지하 감옥에 서리골 사람들이 갇혀 있다. 왕좌로 가기 전에 그들을 풀어 다오. 내가 막지 못한 일이다.'); toast('주 임무: 감옥의 서리골 사람들'); }
+      if (!P.flags.cellQ) { P.flags.cellQ = 1; await say('시린', '…기다려라. 외성 지하 감옥에 서리골 사람들이 갇혀 있다. 왕좌로 가기 전에 그들을 풀어 다오. 내가 막지 못한 일이다.'); await say('시린', '…그리고 왕좌의 문은 그것만으로는 열리지 않을지도 모른다. 하지만 사람이 먼저다.'); toast('주 임무: 감옥의 서리골 사람들'); }
       else await say('', `얼음 문이 아직 닫혀 있다. 감옥의 서리골 사람들 (${mainQ.cellsFreed()}/3)`);
     };
   }
@@ -8778,7 +8787,7 @@ async function archiveScene() {
   const ql = questList;
   questList = function () {
     const q = ql();
-    if (q[0] && q[0][0] === '주 임무' && mainQ.archiveNeeded() && P.flags.archiveQ)
+    if (q[0] && q[0][0] === '주 임무' && mainQ.archiveNeeded() && (P.flags.archiveQ || World.id === 'archive'))
       q[0][1] = `서리의 사당 제단 동쪽 계단 아래 「얼어붙은 기록관」에서 기록 세 장을 읽고 가장 안쪽까지 가자. (${mainQ.recordsRead()}/3)`;
     return q;
   };
@@ -8886,6 +8895,8 @@ wrapTalk('snow1', 'E', async () => {
 // Rian climbs a draughty shaft, finds a mural (Arten beside an ice mage whose face and name were scraped off: the first thread of the
 // M5 tomb → M6 Iska → M7 Serin story) and lights three dead lanterns, which calms the ward. The boss stays where it was.
 // Old saves skip it (wind ember already taken). Rian's run only.
+// Igni only joins after the first ember (forest boss): before that, Rian says the line himself (feedback 2026-12-20 #2)
+const igniOr = (igniLine, rianLine) => P.flags.igni ? say('이그니', igniLine) : say(R_(), rianLine);
 mainQ.shrineNeeded = () => !P.flags.ember1 && !P.flags.shrineDone && !isKael();
 mainQ.lanternsLit = () => [1, 2, 3].filter(i => P.flags['wl' + i]).length;
 
@@ -8896,11 +8907,11 @@ const lantern = n => ({ e: { type: 'obj', id: 'wl' + n, prop: 'brazier', light: 
     const e = World.ents.find(o => o.id === 'wl' + n); if (e) { e.light = 140; for (let j = 0; j < 24; j++) emit(e.x + rnd(-8, 8), e.y - 26, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.5, smin: 50, smax: 160, size: 5, lmax: 0.7, layer: 1 }); }
     const k = mainQ.lanternsLit();
     await say('', `꺼져 있던 등불에 불을 옮겼다. (${k}/3)`);
-    if (k === 1) await say('이그니', '이 등불, 옛날 화로지기들이 쓰던 거야. 바람을 붙잡아 두는 불이래.');
+    if (k === 1) await igniOr('이 등불, 옛날 화로지기들이 쓰던 거야. 바람을 붙잡아 두는 불이래.', '이 등불… 스승님 책에서 봤어. 옛 화로지기들이 바람을 붙잡아 두던 불이야.');
     if (k === 3) {
       P.flags.shrineDone = 1; shake(4);
       await say('', '사당 전체가 낮게 울린다. 바깥에서 휘몰아치던 바람이 한순간 잦아들었다.');
-      await say('이그니', '바람이 가라앉았어! 위쪽 문도 열렸을 거야. 사당 꼭대기로 나가면 제단 바로 앞이야.');
+      await igniOr('바람이 가라앉았어! 위쪽 문도 열렸을 거야. 사당 꼭대기로 나가면 제단 바로 앞이야.', '바람이 가라앉았다! 위쪽 문도 열렸겠지. 사당 꼭대기로 나가면 제단 바로 앞이야.');
       toast('바람의 장벽이 걷혔다 — 사당 제단으로', UI.accent);
     }
   } } });
@@ -8931,7 +8942,7 @@ MAPS.windshrine = {
       await say('', '벽 가득 오래된 벽화가 그려져 있다. 붉은 옷을 입은 사람과 푸른 옷을 입은 사람이 함께 작은 불꽃을 받쳐 들고 있다.');
       await say('', '붉은 쪽 발치에는 「아르텐」이라는 이름이 남아 있다. 그런데 푸른 쪽은— 얼굴과 이름이 있던 자리가 칼날로 긁혀 있다.');
       await say(R_(), '첫 화로지기 아르텐… 옆 사람은 누구지? 푸른 옷이면 얼음술사 같은데.');
-      await say('이그니', '이거, 세월에 닳은 게 아니야. 누가 일부러 긁어낸 거야. …불을 지키는 사당에서, 왜 이 사람만 지웠을까.');
+      await igniOr('이거, 세월에 닳은 게 아니야. 누가 일부러 긁어낸 거야. …불을 지키는 사당에서, 왜 이 사람만 지웠을까.', '…세월에 닳은 게 아니야. 누가 일부러 긁어냈어. 불을 지키는 사당에서, 왜 이 사람만?');
       await say(R_(), '스승님께 여쭤봐야겠다. 사원 아래 옛 묘에 뭔가 남아 있을지도 몰라.');
       gainExpW(60);
     } } },
@@ -8954,7 +8965,7 @@ placeObj('forest', 122, 13, 'Ё', { type: 'door', to: ['windshrine', 'O'], sp: '
     if (!P.flags.shrineQ) {
       P.flags.shrineQ = 1;
       await say('', '사당 앞으로 나서자 거센 바람이 벽처럼 몸을 밀어낸다. 제단 위의 얼어붙은 불씨가 바람 너머에서 깜빡인다.');
-      await say('이그니', '바람이 제단을 감싸고 있어. 이대로는 못 지나가. …사당 안쪽에 뭔가 있을 거야. 아까 표지판 옆에 문이 있었지?');
+      await igniOr('바람이 제단을 감싸고 있어. 이대로는 못 지나가. …사당 안쪽에 뭔가 있을 거야. 아까 표지판 옆에 문이 있었지?', '바람이 제단을 감싸고 있어. 이대로는 못 지나가겠다. …사당 안쪽에 뭔가 있을 거야. 아까 표지판 옆에 문이 있었지.');
       toast('주 임무: 바람의 사당 안쪽');
     } else await say('', `바람의 장벽이 길을 막는다. 사당 안쪽의 등불을 켜자. (${mainQ.lanternsLit()}/3)`);
   };
@@ -9002,7 +9013,7 @@ async function proCheck() {
 }
 
 // 1) three festival braziers on the street
-const PRO_BRAZ = [[15, 10, '광장 서쪽 축제 화로다.'], [30, 10, '우물 옆 축제 화로다.'], [70, 10, '동쪽 길목 축제 화로다.']];
+const PRO_BRAZ = [[15, 10, '광장 서쪽 축제 화로다.'], [30, 10, '우물 옆 축제 화로다.'], [63, 10, '동쪽 길목 축제 화로다.']];
 PRO_BRAZ.forEach(([x, y, line], i) => placeObj('village', x, y, ['Ⅰ', 'Ⅱ', 'Ⅲ'][i], { type: 'obj', id: 'proB' + (i + 1), prop: 'brazier', light: 0,
   fire: () => !!P.flags['proB' + (i + 1)] || !!P.flags.ending, fireY: 30, fireS: 1,
   cond: () => !P.flags.stolen || !!P.flags.ending,
@@ -9070,7 +9081,7 @@ wrapTalk('village', 'M', async () => {
   questList = function () {
     const q = ql();
     if (q[0] && q[0][0] === '주 임무' && proNeeded())
-      q[0][1] = `견습 마지막 과제: 축제 화로 ${proBrazN()}/3 · 톰의 순찰 ${P.flags.proPatrol ? 1 : 0}/1 · 미나의 등불 ${P.flags.proLamp ? 1 : 0}/1. 다 하면 성화의 사원으로.`;
+      q[0][1] = `남은 견습 과제: ${[proBrazN() < 3 ? `축제 화로 ${proBrazN()}/3` : '', P.flags.proPatrol ? '' : '톰의 순찰', P.flags.proLamp ? '' : '미나의 등불'].filter(Boolean).join(' · ')}. 다 하면 성화의 사원으로.`;
     return q;
   };
 }
@@ -10843,7 +10854,7 @@ async function treantScene() {
   await say('이그니', '저 말은 원래 사당을 지키던 착한 정령이었어. 누가 뿌린 서리 때문에 미쳐버렸던 거야.');
   await say(R_(), '카엘이야. 성화를 꺼뜨리고, 불씨를 전부 얼리겠다고 했어.');
   await say('이그니', '흐응… 그럼 서둘러야겠다! 다른 형제들이 느껴져. 평원 땅속 깊은 곳에서… 대지의 불씨가 울고 있어.');
-  await say('이그니', '평원 한가운데 갱도 입구를 얼음이 막고 있었지? 이제 내가 있으니까 녹일 수 있어. 같이 가자, 리안!');
+  await say('이그니', '평원 한가운데 갱도 입구를 얼음이 막고 있었지? 내 불이면 녹여 볼 수 있을지도 몰라. …교단이 무슨 짓을 해 뒀을지는 모르지만. 같이 가 보자, 리안!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
@@ -10881,7 +10892,8 @@ async function golemScene() {
   await say(R_(), '…스승님이… 서리골을….');
   await say('이그니', '리안….');
   await say('이그니', '불씨는 거짓말을 못 해. 하지만 불씨가 보여주는 건 그날 밤뿐이야. 그 뒤의 15년은… 엘다에게 직접 물어봐야 해.');
-  await say('이그니', '마지막 불씨는 북쪽 설원에 있어. 평원의 북쪽 고갯길을 막은 빙벽도 이젠 녹일 수 있을 거야.');
+  await say('이그니', '마지막 불씨는 북쪽 설원에 있어. 고갯길 빙벽은… 불씨 둘이면 조금은 녹일 수 있을지도 몰라.');
+  await say('이그니', '…잠깐. 리안, 하르벤 쪽 하늘에 하얀 연기가 올라. 마을부터 가 보자!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.music('cave');
   if (P.path && CLASSES[P.cls].tier === 1) await say('이그니', `그리고 리안, Lv ${DEEP_LV}가 되면 네 불꽃이 각성해서 길의 깊은 기술이 열릴 거야!`);
@@ -10934,7 +10946,7 @@ async function giantScene() {
   await say(R_(), '네. 싸웠어요. 그런데… 누군가의 목소리가 카엘을 끌고 갔어요.');
   await say(R_(), '스승님! 마을은요? 결계는…');
   await say('엘다', '마을 사람들이 화로마다 장작을 넣으며 결계를 지키고 있다. 이 늙은이 하나 빠진다고 무너지진 않아.');
-  await say('엘다', '카엘은 북쪽의 얼음 성채에 있다. 성채를 감싼 장벽은 세 불씨의 힘이라면 녹일 수 있을 게다.');
+  await say('엘다', '카엘은 북쪽의 얼음 성채에 있다. 성채를 감싼 장벽은 세 불씨 없이는 꿈쩍도 않겠지. …교단이 그 위에 무엇을 더 걸어 두었을지는 나도 모른다.');
   await say('엘다', '함께 가자, 리안. 이번엔… 내가 그 아이를 마주해야 한다.');
   await say('엘다', '나는 성채 앞에서 기다리마. 준비가 되면 오너라.');
   await npcWalk(eS, ev('eldaS') ? ev('eldaS').x : eS.x + 500, 110); eS.cond = () => false;

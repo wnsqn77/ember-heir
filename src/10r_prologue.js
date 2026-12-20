@@ -31,7 +31,7 @@ async function proCheck() {
 }
 
 // 1) three festival braziers on the street
-const PRO_BRAZ = [[15, 10, '광장 서쪽 축제 화로다.'], [30, 10, '우물 옆 축제 화로다.'], [70, 10, '동쪽 길목 축제 화로다.']];
+const PRO_BRAZ = [[15, 10, '광장 서쪽 축제 화로다.'], [30, 10, '우물 옆 축제 화로다.'], [63, 10, '동쪽 길목 축제 화로다.']];
 PRO_BRAZ.forEach(([x, y, line], i) => placeObj('village', x, y, ['Ⅰ', 'Ⅱ', 'Ⅲ'][i], { type: 'obj', id: 'proB' + (i + 1), prop: 'brazier', light: 0,
   fire: () => !!P.flags['proB' + (i + 1)] || !!P.flags.ending, fireY: 30, fireS: 1,
   cond: () => !P.flags.stolen || !!P.flags.ending,
@@ -99,7 +99,7 @@ wrapTalk('village', 'M', async () => {
   questList = function () {
     const q = ql();
     if (q[0] && q[0][0] === '주 임무' && proNeeded())
-      q[0][1] = `견습 마지막 과제: 축제 화로 ${proBrazN()}/3 · 톰의 순찰 ${P.flags.proPatrol ? 1 : 0}/1 · 미나의 등불 ${P.flags.proLamp ? 1 : 0}/1. 다 하면 성화의 사원으로.`;
+      q[0][1] = `남은 견습 과제: ${[proBrazN() < 3 ? `축제 화로 ${proBrazN()}/3` : '', P.flags.proPatrol ? '' : '톰의 순찰', P.flags.proLamp ? '' : '미나의 등불'].filter(Boolean).join(' · ')}. 다 하면 성화의 사원으로.`;
     return q;
   };
 }
