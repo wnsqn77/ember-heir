@@ -23,7 +23,7 @@
 - 개발도움팀 PC 예약: 매일 19:00(서울) 최신 받기·회귀 테스트·exe 빌드·문제는 dev_outbox REQ. 이 시간(19:00~19:59)에 클라우드 개발팀은 푸시하지 않는다(18:58 작업 건너뜀).
 - 개발도움팀 마지막 확인: 아직 없음(첫 실행 2026-12-21 19:00 예정)
 - 2026-12-20 사용자 지시: 매시간 개발은 **이전 클라우드 세션의 예약 작업(매시 58분)** 하나로 다시 맡김. **매일 18:58·19:58(서울)은 건너뜀**: 개발도움·테스트팀이 매일 19:00에 PC에서 커밋하므로 겹치지 않게(사용자 지시). 사용자 PC 세션은 pull·exe 빌드·직접 플레이 담당.
-- 순서: ① `git pull --rebase` ② 사용자 새 지시 반영(최신 지시가 이김, 충돌은 dev_outbox에 기록) ③ `handoff/dev_outbox.md` REQ 처리 ③-1 `assets/design/raw/gemini/` 새 그림 확인 → 검토를 `handoff/gemini/design_talk.md`에 바로 적고 정리·적용(제미나이 하루 3번 작업, `handoff/gemini/HANDOVER.md`) ③-2 이번 작업에 새 맵·적·스킬·NPC·아이템이 있으면 그 그림 요청서를 `handoff/gemini/requests.md`에 쓴다. 대기열("요청")이 3건 이하면 5건 이상 추가 ④ 자동 플레이 + 스크린샷 ⑤ planner(`.claude/agents/planner.md`)에게 아이디어 5개(게임플레이·스킬·적/보스·레벨·연출 각 1개, TOP 1 포함)를 받아 `docs/IDEAS.md`만 따로 커밋 ⑥ 문서 갱신 ⑦ PC판 빌드 + 실행 확인 ⑧ 푸시. 보고는 한국어로 짧게. 사용자에게 묻지 않고 팀이 정한다.
+- 순서: ① `git pull --rebase` ② 사용자 새 지시 반영(최신 지시가 이김, 충돌은 dev_outbox에 기록) ③ `handoff/test_report.md` 미처리 항목(급함 먼저) 패치·`[x]` 표시, `handoff/dev_outbox.md` REQ 처리 ③-1 `assets/design/raw/gemini/` 새 그림 확인 → 검토를 `handoff/gemini/design_talk.md`에 바로 적고 정리·적용(제미나이 하루 3번 작업, `handoff/gemini/HANDOVER.md`) ③-2 이번 작업에 새 맵·적·스킬·NPC·아이템이 있으면 그 그림 요청서를 `handoff/gemini/requests.md`에 쓴다. 대기열("요청")이 3건 이하면 5건 이상 추가 ④ 자동 플레이 + 스크린샷 ⑤ planner(`.claude/agents/planner.md`)에게 아이디어 5개(게임플레이·스킬·적/보스·레벨·연출 각 1개, TOP 1 포함)를 받아 `docs/IDEAS.md`만 따로 커밋 ⑥ 문서 갱신 ⑦ PC판 빌드 + 실행 확인 ⑧ 푸시. 보고는 한국어로 짧게. 사용자에게 묻지 않고 팀이 정한다.
 
 ### 4. 할 일 (위에서부터)
 1. ~~Windows PC판 실제 확인~~(2026-12-20 완료: 창·타이틀·아이콘 확인. 소리·게임패드는 사람이 해 봐야 함 [확인필요]): `node tools/build_pc.js run`으로 켜서 소리·저장·전체 화면(F11)·게임패드 확인. 저장은 앱 데이터 폴더의 localStorage. [확인필요]
