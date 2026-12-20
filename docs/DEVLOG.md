@@ -442,3 +442,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - **60회차 (2026-12-20 4시) PC 게임 전환 + 28차-1** — Electron PC판(`desktop/`, `tools/build_pc.sh`), Windows zip·Linux AppImage, PC판 실제 실행(그림 181개, 오류 0). 「세 고리 장벽」 가벼운 판. 회귀 archive, frostvale, pilgrim, mainq2, kael, rings, cellsopt, loselive 오류 0.
 - **61회차 (2026-12-20) PC 세션 첫 작업** — 28차-4 감옥 보상(틈 지름길·봉화 길 모닥불·뿌리 HP −5%, 새 플래그 없이 cell1~3만 읽음, 카엘 동료일 때만). build.py를 UTF-8로 고정(Windows cp949에서 빌드가 깨지던 문제). 브라우저 확인: 지름길 문·표지판 보임, 2명부터 봉화 길에 뿌리 굴, rootcore HP 8840→8398, 카엘 동료 아닌 옛 세이브는 보상 없음.
 - **62회차 (2026-12-20) Windows PC판 + 28차-3** — Windows 창 실행 확인, 아이콘·설치 파일, build_pc.js Windows 함정 처리. 28차-3 가벼운 판(`cellroot`, 카엘 동료·뿌리 굴 전일 때만). 브라우저 확인: 싸움 뒤 창살 열림, 콘솔 오류 0. Playwright 회귀는 이 PC에 아직 없어 못 돌림 [확인필요].
+- **63회차 (2026-12-20) 화로지기의 순회 작은 판** — 엔딩 뒤 게시판에서 순회 → 서리 습격 봉화 방어전 재사용, 단계 배율(1단계 적 HP 330→413), 끝나면 등급 3 이상 장비, 단계 +1. 브라우저 확인 오류 0. 28차-5 보류 결정.
