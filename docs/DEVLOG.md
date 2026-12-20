@@ -497,3 +497,8 @@ Source fragments needed for the rewrite are in `wip/`.
 - 테스트: `tools/scenario_bigportrait.js`에 네 명 추가, intro 회귀 오류 0.
 - 31차-1 「먼저 누른 불」: 시전 중(스킬 막힘 구간)에 누른 스킬을 0.15초 기억했다가 막힘이 풀리는 순간 냄(`h.castBuf`, `src/07_action.js`·`src/08_core.js`). 시전 뒤쪽 절반(castT ≤ 0.16)에는 방향을 바꿀 수 있음(전엔 0.05). 수치 그대로. 구르기는 원래 시전을 끊음. 테스트 `tools/scenario_castbuf.js` + skills·explore 오류 0.
 - 기획 31차(손맛) 받음. 제미나이 요청 REQ-ART-028(착지·뒤돌기·달리며 마법), REQ-MUS-011(발소리) 추가.
+
+## 세션 78 (2026-12-21 04:58 정기) 31차-5 「발이 땅을 안다」
+- `src/07v_footfeel.js`: 달리기 발 닿는 칸(4·7)마다 먼지 + 작은 발소리(`foot`, `src/01_engine.js`), 맵 테마별 먼지 색, 높은 착지(> 700) 무릎 0.16초 + 먼지 두 배 + 화면 1픽셀, 뒤돌기 미끄럼 먼지, 스킬 쓸 때 지팡이 끝 호 궤적. 수치·판정 그대로.
+- 테스트 `tools/scenario_footfeel.js`(높은 착지 landT 0.16 확인) + explore, skills, castbuf 오류 0.
+- 기획 32차(본편 위주, TOP 1 「스승의 견습 일지」) → 할 일에 올림. 제미나이 REQ-ART-029(리안 숨 자세), REQ-MUS-012(숨 잔향) 추가.

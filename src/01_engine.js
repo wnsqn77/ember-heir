@@ -345,6 +345,7 @@ const Snd = {
       case 'slash': N(0.15, 0.3, 6000, 0, 3, 800); break;
       case 'miss': T(600, 0.15, 'triangle', 0.06, 0, null, 300); break;
       case 'step': N(0.03, 0.04, 800); break;
+      case 'foot': N(0.025, 0.018, 700); break; // 31차-5 running footfall, quiet
       case 'door': T(180, 0.08, 'square', 0.08); T(120, 0.1, 'square', 0.08, 0.06); break;
       case 'chest': [392, 494, 587, 784].forEach((f, i) => T(f, 0.12, 'square', 0.07, i * 0.07)); break;
       case 'item': [784, 988, 1175].forEach((f, i) => T(f, 0.15, 'square', 0.07, i * 0.08)); break;
