@@ -2,10 +2,13 @@
 
 픽셀아트 횡스크롤 실시간 액션 RPG. 주인공은 화염술사 리안, 1회차 클리어 후 2회차는 얼음술사 카엘.
 
+## 새 세션이면 먼저
+- `PROGRESS.md` 맨 위 「새 세션 인수인계」를 읽고 그 할 일 목록부터 이어서 한다(2026-12-20 클라우드 세션에서 PC 세션으로 옮김).
+
 ## 프로젝트 정보
 - 엔진/언어: 바닐라 JavaScript + HTML5 Canvas 2D (프레임워크 없음), 960×540 (2026-12-18 넓힘)
 - 빌드: `python3 build.py` → `src/*.js`를 이름순으로 이어 붙여 `dist/index.html` 한 파일로 만든다
-- 배포 형태: **PC 게임**(Electron, `desktop/`). `sh tools/build_pc.sh`로 Windows zip·Linux AppImage를 만든다. 아티팩트 업데이트는 하지 않는다(2026-12-20 사용자 지시). 빌드 결과(`desktop/release/`)는 git에 넣지 않는다.
+- 배포 형태: **PC 게임**(Electron, `desktop/`). `node tools/build_pc.js`(어느 OS든, `run`이면 바로 실행) 또는 `sh tools/build_pc.sh`로 만든다. 아티팩트 업데이트는 하지 않는다(2026-12-20 사용자 지시). 빌드 결과(`desktop/release/`)는 git에 넣지 않는다.
 - 테스트: `node tools/play.js <출력폴더> tools/scenario_X.js` (Playwright로 실제 플레이 + 스크린샷)
 - 에셋은 CC0 또는 상업 이용 가능한 것만. 출처는 CREDITS.md에 적는다.
 
