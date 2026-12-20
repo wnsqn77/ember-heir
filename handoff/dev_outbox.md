@@ -471,3 +471,30 @@
 - 지시: "매일 오후 7시에 작업하는걸로 예약해줘. 개발이랑 타이밍 안겹치게 md파일 수정해."
 - 결과: PC 예약 작업 `ember-heir-daily-test-build` 매일 19:00. 클라우드 개발팀은 19:00~19:59에 커밋·푸시 금지, 18:58 작업 건너뜀(CLAUDE.md 팀 구성).
 
+### REQ-DEV-042 (PC 세션 → 개발팀 마지막 인수인계) | 상태: 요청 | [2026-12-20]
+PC 세션은 이제 개발도움·테스트팀만 한다(매일 19시 예약). PC 세션이 하던 개발 중 남은 것과 알아낸 것을 넘긴다.
+
+**1. 제미나이 그림 적용 대기 (design_talk.md 요약표 「적용 대기」, 위에서부터 추천 순서)**
+- 001·002 리안 v2·카엘 → 주인공 시트: `tools/pl_hero_anim.py`에 64×64 기준 한 장을 넣는다. 지팡이가 몸 오른쪽에 곧게 서 있어야 하고(v2는 됨) `CFG`의 지팡이 열·legx·tpl·yl·foot·hipcut을 새 그림에 맞춰야 한다. 후보: `assets/design/out/gm_rian_idle.png`, `gm_rian_cast.png`, 비교 `assets/design/preview/gm_rian_compare.png`.
+- 003 NPC 4명, 012 초상화 4명: 초상화는 게임 안 도트보다 세밀하다 [확인필요: 화면에서 어울리는지 본 뒤 결정].
+- 004 스킬 이펙트 4종, 005 타일·서리골 배경(타일 줄은 8칸 비율로 잘라 씀), 007 출구 아치·이정표, 008·010 소품·바닥 변형, 013 보스 키 포즈.
+- 011 남은 것: 얼음 조각 탄(`ice`/`shard`)은 날아가는 방향으로 돌려야 해서 예전 그림. `src/07u_hazfx.js`의 `blit`에 회전만 더하면 된다. 내려찍기(`smash`)는 64px 그림을 2배로 키운 임시방편(코드에 shortcut 주석).
+- 새 몬스터 3종(잿빛 늑대·불씨 도깨비불·숯 거한)이 어두운 숲 배경에 묻힌다. 제미나이에게 적 테두리 밝게 하라고 말해 둠. 다시 그려 오면 `tools/pl_mob_anim.py` MOBS 항목으로 다시 뽑으면 된다.
+
+**2. 꼭 알아 둘 것 (실수했던 것)**
+- `assets/game/manifest.json`은 `json.dump(m, open(p,'w',newline='\n'), indent=1)`로만 다시 쓴다. 다른 형식으로 쓰면 diff가 전부 바뀐다.
+- `World.haz`에 테스트용으로 넣는 위험물은 `vx:0, vy:0`이 있어야 한다. 없으면 x가 NaN이 된다.
+- 제미나이가 `design_talk.md`·`PROGRESS.md` 소통판을 동시에 고친다. 파이썬으로 정확한 문자열 치환을 하면 자주 깨지니 정규식이나 줄 단위로 고치고, pull --rebase 충돌 나면 제미나이 답을 지우지 말고 합친다.
+- 그림 파이프라인: `python assets/pipeline/pixel_fix.py 원본 출력 --height H [--outline off]` → `assets/game/`에 복사 → manifest 항목 `{file, fw, fh, n}`.
+
+**3. 출시 전 확인 [확인필요]**
+- 제미나이(구글 생성형 AI) 그림의 상업 이용 조건을 아직 아무도 확인하지 않았다(HANDOVER.md 2절 6번). 적용한 그림이 늘수록 바꿀 양도 커진다. 사용자에게 확인을 부탁할 일.
+- `src/07t_fxpolish.js` 넣을지 버릴지(REQ-DEV-040). 결정 전까지 PC exe와 클라우드 빌드 화면이 다르다.
+
+**4. 예약 작업 정리**
+- 매시 30분 클라우드 예약 「ember-heir 매시간 개발 (클라우드)」(trig_01W4S3c6Uh5iYwwqGkJQ3QNQ)는 꺼 둠. 다시 켜지 않는다(58분 예약과 겹침). 지우려면 사용자가 claude.ai/code/routines 에서.
+- PC 예약 `ember-heir-daily-test-build` 매일 19:00(실제 시작 약 19:07). 실패는 여기 dev_outbox에 REQ로, 게임이 안 켜지면 [급함].
+
+**5. 제미나이 대기열**
+- 「요청」 상태 014~024(11건). 규칙대로 3건 이하로 줄면 5건 넘게 채운다. 패치로 새 몬스터·스킬·맵이 들어가면 같은 작업에서 REQ-ART를 쓴다.
+
