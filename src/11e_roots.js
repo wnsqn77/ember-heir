@@ -4,7 +4,7 @@
 // grief it fed on: a mother hiding a boy in a snow cellar (Kael), a girl found in the ashes (Sirin), a hearthkeeper with a shaking
 // hand (Elda). Then the root core. Kael walks with Rian the whole way (the hollow joins KAEL_MAPS).
 // Old saves skip it: no ally Kael (the old throne fight), the heart down, or the ending seen. Rian's run only.
-mainQ.rootsNeeded = () => P.flags.sirinDone && P.flags.kaelAlly && !P.flags.kaelDone && !P.flags.rootsDone && !P.flags.ending && !mainQ.cellsNeeded() && !isKael();
+mainQ.rootsNeeded = () => P.flags.sirinDone && P.flags.kaelAlly && !P.flags.kaelDone && !P.flags.rootsDone && !P.flags.ending && !mainQ.cellsNeeded() && !isKael(); // cellsNeeded is false once Kael is an ally (28차-4)
 mainQ.rootsBurnt = () => [1, 2, 3].filter(i => P.flags['root' + i]).length;
 KAEL_MAPS.push('roots');
 
@@ -117,6 +117,10 @@ async function rootsScene() {
       await say('시린', '뿌리는 슬픔을 빨아올린다. 서리골의 슬픔을. …내 것도, 카엘님 것도. 그걸 태우지 않으면 이 문은 열리지 않는다.');
       await say('카엘', '내려가는 길은.');
       await say('시린', '내 뒤쪽, 바닥이 갈라진 곳이다. …카엘님. 아래에서 무엇을 보시더라도, 그건 심장이 보여 주는 것이다. 흔들리지 마십시오.');
+      if (mainQ.cellsFreed() < 3) { // 28차-4: one door scene; the jail is asked as a favour, not a lock
+        P.flags.cellQ = 1;
+        await say('시린', '…그리고 리안. 외성 지하 감옥에 서리골 사람들이 갇혀 있다. 그 창살도 같은 뿌리가 붙들고 있지. 문과는 상관없다. 부탁이다, 꼭 들러 다오.');
+      }
       toast('주 임무: 심장의 뿌리');
     } else await say('', `뿌리가 문을 조이고 있다. 성채 아래 뿌리 굴의 뿌리를 태우자. (${mainQ.rootsBurnt()}/3)`);
   };

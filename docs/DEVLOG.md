@@ -438,3 +438,4 @@ Source fragments needed for the rewrite are in `wip/`.
   - 패배 가능 전투에서 지면 멈추던 문제: fight() 끝 공통 부활. scenario_loselive 추가.
   - 이그니 등장 전 대사, 주 임무 어긋남 5곳, 화로Ⅲ·고양이 위치, 엘다 집 바닥, 땅속 밝기, 투기장 카메라 끝 고정, 관문 장담 → 복선 말투.
   - 회귀 14개(loselive, intro, mainq, mainq2, north, kael, archive, frostvale, eve, saves, worldmap, pilgrim, roots, raid) 오류 0.
+- **59회차 (2026-12-20 3시) 정기: IDEAS 28차 + 28차-4 핵심** — 왕좌 문 막힘 둘(감옥→뿌리)을 한 번으로. scenario_cellsopt, roots, kael, eve, mainq2 오류 0.

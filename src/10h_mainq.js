@@ -110,7 +110,9 @@ async function execScene() {
 // ======================= M4 「감옥의 서리골 사람들」 =======================
 // Free three Frostvale prisoners in the citadel's lower jail before the throne door opens.
 mainQ.cellsFreed = () => [1, 2, 3].filter(i => P.flags['cell' + i]).length;
-mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.ending && mainQ.cellsFreed() < 3 && !isKael();
+// IDEAS 28차-4: with Kael as ally, the cells no longer hold the throne door (only the roots do); they become an optional errand.
+mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.ending && mainQ.cellsFreed() < 3 && !P.flags.kaelAlly && !isKael();
+mainQ.cellsOptional = () => P.flags.sirinDone && P.flags.cellQ && !P.flags.kaelDone && !P.flags.ending && mainQ.cellsFreed() < 3 && !isKael();
 {
   const c1 = MAPS.citadel1;
   if (c1 && c1.rows.length > 22) {
@@ -125,7 +127,7 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
         await say('서리골 사람', lines[i]);
         const n = mainQ.cellsFreed();
         await say('', `서리골 사람을 풀어 주었다. (${n}/3)`);
-        if (n >= 3) { await say('서리골 사람', '…조심해. 왕좌 쪽에서 땅이 울려. 성채 아래에 뭔가가 뿌리를 내리고 있어.'); gainExpW(1500); await give('megapotion', 2); toast('모두 풀었다 — 내성 왕좌 문으로'); }
+        if (n >= 3) { await say('서리골 사람', '…조심해. 왕좌 쪽에서 땅이 울려. 성채 아래에 뭔가가 뿌리를 내리고 있어.'); gainExpW(1500); await give('megapotion', 2); toast(P.flags.kaelAlly ? '서리골 사람들을 모두 풀었다' : '모두 풀었다 — 내성 왕좌 문으로'); }
       } }));
   }
   const v = MAPS.citadel2 && MAPS.citadel2.legend.V && MAPS.citadel2.legend.V.e;
@@ -147,6 +149,7 @@ mainQ.cellsNeeded = () => P.flags.sirinDone && !P.flags.kaelDone && !P.flags.end
       if (mainQ.sigilNeeded() && P.flags.execQ) q[0][1] = '서리의 사당 동쪽 얼음 금고에서 교단 집행자 베르크를 쓰러뜨리고 인장을 얻자.';
       else if (mainQ.cellsNeeded() && P.flags.cellQ) q[0][1] = `얼음 성채 외성 지하 감옥의 서리골 사람들을 풀어 주자. (${mainQ.cellsFreed()}/3)`;
     }
+    if (!mainQ.cellsNeeded() && mainQ.cellsOptional()) q.push(['감옥의 서리골 사람들', `시린의 부탁. 얼음 성채 외성 지하 감옥의 서리골 사람들을 풀어 주자. (${mainQ.cellsFreed()}/3)`]);
     return q;
   };
 }
