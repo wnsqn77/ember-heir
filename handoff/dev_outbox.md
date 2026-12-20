@@ -415,3 +415,4 @@
 - [완료] Electron 껍데기(`desktop/main.js`, `desktop/package.json`): 1280×720 창(최소 960×540), 메뉴 없음, F11·Alt+Enter 전체 화면. 게임 코드는 그대로, `?pc=1`이면 제목·도움말을 숨기고 캔버스가 창을 채움(`template.html`).
 - [완료] `tools/build_pc.sh`: build.py → desktop/app 복사 → electron-builder로 Windows zip(x64)·Linux AppImage. 실제 PC판을 띄워 그림 181개 로드, 오류 0 확인.
 - 결정: Windows 설치 파일(NSIS)과 exe 아이콘·서명은 리눅스 빌드 환경에서 wine이 필요해 빼고 zip으로 냄 [확인필요: 아이콘 그림]. 웹 테스트(tools/play.js)는 그대로 dist로 돌림(게임 코드가 같음).
+- [완료 2026-12-20 추가] IDEAS 28차-1 「세 고리 장벽」 가벼운 판(`src/11g_rings.js`): 성채 장벽에 처음 닿으면 세 과제를 한 번에 공개, 인장은 아무 때나, 기록관→서리골 순서는 이야기 때문에 그대로. 새 플래그 barrierSeen만 씀, 이미 기록관·인장 단계에 들어간 예전 세이브는 예전 흐름. 위 「관문 합치기 보류」는 28차-4와 이 항목으로 풀림.
