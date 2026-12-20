@@ -7,3 +7,7 @@ desktop/node_modules/
 desktop/app/
 desktop/release/
 desktop/.cache/
+tools/__pycache__/
+__pycache__/
+screenshots/
+dist/

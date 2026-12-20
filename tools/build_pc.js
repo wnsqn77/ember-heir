@@ -1,4 +1,4 @@
-// Cross-platform PC build (Windows, macOS, Linux). Same steps as tools/build_pc.sh.
+// Cross-platform PC build (Windows, macOS, Linux).
 // Usage: node tools/build_pc.js [win|linux|all|run]
 //   default on Windows: win (installer + zip, made natively, with exe metadata), elsewhere: linux
 //   run: build the web game, copy it into desktop/app and start the game window (no packaging)
@@ -13,7 +13,6 @@ sh(py + ' build.py');
 const app = path.join(root, 'desktop', 'app');
 fs.rmSync(app, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'dist'), app, { recursive: true });
-fs.rmSync(path.join(app, 'tiletest.html'), { force: true });
 const desk = path.join(root, 'desktop');
 if (!fs.existsSync(path.join(desk, 'node_modules'))) sh('npm install --no-audit --no-fund', desk);
 // Electron's own postinstall sometimes leaves dist/ empty (seen on Windows under a OneDrive/Korean path): unpack it ourselves.
