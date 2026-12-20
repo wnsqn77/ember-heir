@@ -27,5 +27,5 @@ module.exports = async (t) => {
   console.log('done', await D(() => __dbg.P.flags.archiveDone));
   await D(() => { const d = __dbg; d.World.hero = null; d.World.load('snow2', 'L'); }); await t.wait(700);
   await D(() => { __dbg.MAPS.snow2.legend.G.e.locked(); }); await okN(8);
-  console.log('next', await D(() => [__dbg.P.flags.execQ, __dbg.questList()[0][1]].join(' | ')));
+  console.log('next', await D(() => [__dbg.P.flags.execQ, 'frostQ ' + __dbg.P.flags.frostQ, __dbg.questList()[0][1]].join(' | ')));
 };

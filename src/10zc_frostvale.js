@@ -1,0 +1,209 @@
+// ======================= M7.5 「얼어붙은 서리골」 (IDEAS 23차-4; user: "계속 본편 스토리 늘려줘", "진득하게 플레이하려면?") =======================
+// After the archive (M7) Elda knows the whole order she carried out. Before she can face Kael she wants to see the place she burned.
+// Frostvale, northwest of the shrine: the night of the fire stopped under ice. Three maps:
+//   frost1 무너진 어귀 (the broken gate, where Elda first stops) -> ice wall
+//   frost2 수호자 거리 (the five wardens' houses from the tower, Serin's house, the snow cellar Kael hid in) -> ice wall (both side visits)
+//   frost3 얼어붙은 광장 (the fire of that night, still burning under the ice: boss 「그날 밤의 불」)
+// Elda is not a follower (no ally AI): she is already standing at each story spot, a step ahead, as if she knows the way.
+// It slots in front of the cult sigil (M3). Old saves skip it: the sigil quest started, the barrier open, Sirin down, the ending seen.
+// After the ending the maps stay open (chests and plates), without the boss or Elda.
+mainQ.frostNeeded = () => P.flags.archiveDone && !P.flags.frostDone && !P.flags.execQ && !P.flags.gateCit && !P.flags.citSigil && !P.flags.sirinDone && !P.flags.ending && !isKael();
+const fvOpen = () => !isKael() && !!(P.flags.frostQ || P.flags.frostDone || P.flags.ending);
+
+ENEMIES.fvshade = Object.assign({}, ENEMIES.ghost, { name: '그 밤의 그림자', hp: 480, atk: 46, exp: 80, gold: 30, fire: 1.3 });
+ENEMIES.fvhound = Object.assign({}, ENEMIES.frostwolf, { name: '폐허의 서리 늑대', hp: 420, atk: 42, def: 16, exp: 70, gold: 26 });
+ENEMIES.fvwarden = Object.assign({}, ENEMIES.knight, { name: '얼어붙은 순찰병', hp: 1300, atk: 54, def: 24, exp: 260, gold: 90 });
+ENEMIES.nightfire = Object.assign({}, ENEMIES.crystal, { name: '그날 밤의 불', boss: 'nightfire', hp: 4400, atk: 44, def: 16, exp: 1300, gold: 300, fire: 0.5, ice: 1.4,
+  epi: '열다섯 해 동안 꺼지지 않은 불' });
+BOSS.nightfire = Object.assign({}, BOSS.crystal, { phases: [{ hp: 0.5, say: '그날 밤의 불: …태워라… 지켜라… 명령이다… 명령이다…!' }] });
+EQUIP.eldaglove = { slot: 'acc', name: '엘다의 옛 장갑', mag: 14, hp: 40, res: 8, price: 0 };
+
+const eldaHere = (id, talk) => NPC(id, 'elda', '엘다', talk, { cond: () => !P.flags.frostDone && !P.flags.ending && !isKael(), face: 1 });
+// the five wardens' houses (names from the tower records) + what is left inside
+const FV_HOUSES = [
+  ['하겐의 집', '문패 아래 장작이 가지런히 쌓여 있다. 얼음 속에서도 한 개비도 무너지지 않았다.'],
+  ['이르마의 집', '창가에 아이 털모자 하나. 「세린에게」라고 수놓여 있다. 막내에게 주려던 것 같다.'],
+  ['브렌의 집', '탁자 위에 부치지 못한 편지. 「남쪽 화로지기회에 다시 청한다. 사슬은 미신이 아니다…」'],
+  ['솔베의 집', '문간에 작은 신발 한 켤레. 꼬마 오린의 것이다. 남쪽으로 보낸 날 신고 가지 못했다.'],
+  ['수호자장의 집', '집이 비어 있다. 벽에 사슬 다섯 개를 그린 그림. 다섯 번째 사슬 옆에만 이름이 없다.'],
+];
+const fvHouse = i => OBJ(null, async () => {
+  const [n, l] = FV_HOUSES[i];
+  await say('', `「${n}」 — ${l}`);
+  if (!P.flags['fvH' + i]) { P.flags['fvH' + i] = 1; toast(`수호자의 집 ${[0, 1, 2, 3, 4].filter(k => P.flags['fvH' + k]).length}/5`, UI.accent); }
+});
+
+MAPS.frost1 = {
+  name: '서리골 · 무너진 어귀', theme: 'snow', bg: 'snow', music: 'snow', weather: snowWeather, dark: 0.2, darkCol: '8,10,24', lv: [22, 25],
+  rows: level(104, 16, A => {
+    A.ground(0, 22, 12); A.ground(23, 28, 11); A.ground(29, 40, 13); A.fill(31, 12, 38, 12, '^'); A.plat(31, 38, 9);
+    A.ground(41, 58, 12); A.plat(46, 50, 9); A.plat(53, 57, 6); A.ground(59, 64, 10);
+    A.ground(65, 80, 12); A.ladder(70, 8, 11); A.plat(69, 75, 7); A.ground(81, 86, 14); A.fill(81, 13, 86, 13, '^'); A.plat(81, 86, 10);
+    A.ground(87, 103, 12);
+    A.on(2, 'D'); A.on(6, 'c'); A.on(9, '!'); A.on(14, 'E'); A.on(16, 'Q');
+    A.on(26, 'w'); A.put(35, 8, 'p'); A.on(44, 'w'); A.on(52, 'g'); A.put(55, 5, 'C'); A.on(62, 'w');
+    A.on(73, 'g'); A.put(72, 6, 'p'); A.on(78, 'w'); A.on(90, 'c'); A.on(94, 'g'); A.on(101, 'X');
+  }),
+  mons: { w: 'fvhound', g: 'fvshade', p: 'wisp' },
+  props: [['fstatue', 12, 11], ['fhouse', 22, 11], ['ftree2', 43, 11], ['fhouse', 66, 11], ['fwagon', 79, 11], ['fbush', 92, 11], ['ftree1', 98, 11]],
+  legend: {
+    'D': DOOR('snow2', 'fvJ', { prop: 'gate' }),
+    'c': SAVE({ prop: 'campfire' }),
+    '!': SIGN('서리골 — 이 너머 집 마흔두 채. (누군가 그 밑에 덧붙였다: 「이제 0」)'),
+    'C': CHEST('fv1', 'hiether', 2),
+    'E': eldaHere('eldaFv1', async () => say('엘다', '…저 문이다. 그 밤 나는 저 문을 부수고 들어왔다.')),
+    'Q': TRIG(() => fvGateScene(), { w: 2, cond: () => mainQ.frostNeeded() && P.flags.frostQ && !P.flags.fvIn }),
+    'X': { e: { type: 'door', gate: 'fvMelt1', to: ['frost2', 'L'], r: 44, prop: 'gate', lock: () => !!P.flags.fvMelt1,
+      locked: async () => meltGate('fvMelt1', '얼음 안에 불길이 갇혀 있어… 15년 전 그대로야. 리안, 같이 녹이자!') } },
+  },
+};
+MAPS.frost2 = {
+  name: '서리골 · 수호자 거리', theme: 'snow', bg: 'snow', music: 'snow', weather: snowWeather, dark: 0.22, darkCol: '8,10,24', lv: [23, 26],
+  rows: level(132, 16, A => {
+    A.ground(0, 131, 12);
+    A.plat(18, 22, 9); A.plat(36, 40, 9); A.plat(44, 48, 6); A.fill(50, 11, 53, 11, '^'); A.plat(54, 58, 9);
+    A.plat(74, 78, 9); A.plat(82, 86, 6); A.fill(88, 11, 91, 11, '^'); A.plat(100, 104, 9); A.plat(108, 112, 6);
+    A.on(2, 'L'); A.on(6, 'c'); A.on(9, '!');
+    A.on(14, '1'); A.on(28, '2'); A.on(42, '3'); A.on(62, '4'); A.on(70, '5');
+    A.on(33, 'E'); A.on(80, 'S'); A.on(96, 'K'); A.put(110, 5, 'C'); A.on(116, 'c'); A.on(118, 'e');
+    A.on(24, 'w'); A.on(46, 'g'); A.put(56, 8, 'p'); A.on(66, 'k'); A.on(86, 'g'); A.on(104, 'w'); A.on(122, 'g'); A.on(129, 'X');
+  }),
+  mons: { w: 'fvhound', g: 'fvshade', p: 'wisp', k: 'fvwarden' },
+  props: [['fhouse', 14, 11], ['fhouse', 28, 11], ['fhouse', 42, 11], ['fhouse', 62, 11], ['fhouse', 70, 11], ['fhouse', 80, 11],
+    ['fbush', 96, 11], ['ftree3', 106, 11], ['fstatue', 124, 11]],
+  legend: Object.assign({
+    'L': DOOR('frost1', 'X', { sp: 'L', prop: 'gate' }),
+    'c': SAVE({ prop: 'campfire' }),
+    '!': SIGN('수호자 거리 — 문패 다섯. 오른쪽 끝, 이름 없는 집 하나와 눈 창고.'),
+    'C': CHEST('fv2', 'elixir'),
+    'E': eldaHere('eldaFv2', async () => say('엘다', '…다섯 집 모두 불을 껐다. 그 사람들은 불을 끄는 법을 알았는데, 나는 몰랐지.')),
+    'e': eldaHere('eldaFv3', async () => say('엘다', '광장은 저 얼음 너머다. …세린의 집과 그 창고를 먼저 보고 싶구나.')),
+    'S': OBJ(null, async () => fvSerinHouse()),
+    'K': OBJ(null, async () => fvCellar()),
+    'X': { e: { type: 'door', gate: 'fvMelt2', to: ['frost3', 'L'], r: 44, prop: 'gate', lock: () => !!P.flags.fvMelt2,
+      locked: async () => {
+        if (!P.flags.ending && !(P.flags.fvSerin && P.flags.fvCellar)) { await say('', '광장으로 가는 길이 두꺼운 얼음에 막혀 있다. 얼음 속에서 붉은 빛이 꿈틀거린다.'); await say('엘다', '…아직이다. 세린의 집과, 그 창고. 둘 다 보고 가야 한다.'); return; }
+        await meltGate('fvMelt2', '광장 쪽 얼음… 안에서 뭔가가 타고 있어. 엄청 뜨거워!');
+      } } },
+  }, Object.fromEntries([0, 1, 2, 3, 4].map(i => [String(i + 1), fvHouse(i)]))),
+};
+MAPS.frost3 = {
+  name: '서리골 · 얼어붙은 광장', theme: 'snow', bg: 'snow', music: 'snow', weather: snowWeather, dark: 0.3, darkCol: '20,8,8',
+  rows: level(52, 16, A => {
+    A.ground(0, 51, 12); A.plat(10, 14, 8); A.plat(37, 41, 8);
+    A.on(2, 'L'); A.on(5, 'c'); A.on(14, 'E'); A.on(18, 'Q'); A.on(26, 'W');
+  }),
+  props: [['fhouse', 8, 11], ['ftree2', 21, 11], ['fbush', 31, 11], ['fhouse', 44, 11]],
+  legend: {
+    'L': DOOR('frost2', 'X', { sp: 'L', prop: 'gate' }),
+    'c': SAVE({ prop: 'campfire' }),
+    'E': eldaHere('eldaFv4', async () => say('엘다', '…저 얼음 밑이다. 내 불이.')),
+    'Q': TRIG(() => fvFireScene(), { w: 1, cond: () => mainQ.frostNeeded() && P.flags.frostQ }),
+    'W': { e: { type: 'obj', id: 'fvWell', prop: 'brazier', fire: () => !!P.flags.frostDone, fireY: 40, fireS: 1.2, light: 160,
+      talk: async () => say('', P.flags.frostDone ? '무너진 우물 위에 엘다가 놓고 간 작은 불이 타고 있다. 얼음이 그 둘레만 조금 녹았다.' : '무너진 우물. 얼음 밑에서 붉은 빛이 맥박처럼 뛴다.') } },
+  },
+};
+// the way in: northwest of the shrine (snow2), opened by Elda after the archive
+placeObj('snow2', 70, 13, 'Ⅸ', { type: 'door', to: ['frost1', 'D'], sp: 'fvJ', prop: 'gate', r: 44, cond: fvOpen });
+
+async function fvGateScene() {
+  if (P.flags.fvIn) return;
+  P.flags.fvIn = 1;
+  const el = World.ents.find(e => e.id === 'eldaFv1');
+  await say('', '마을 어귀. 부서진 나무 문이 반쯤 얼음에 잠겨 있다. 얼음 속에서, 불길이 타오르던 모양 그대로 멈춰 있다.');
+  if (el) { await npcWalk(el, el.x + 30, 50); el.face = 1; }
+  await say('엘다', '…열다섯 해 동안 꿈에서만 왔다. 꿈에서는 늘 이 문 앞에서 깼지.');
+  await say(R_(), '스승님, 괜찮으세요?');
+  await say('엘다', '괜찮지 않다. 그래서 왔다. 괜찮은 척하는 사람의 사과는 아무것도 데우지 못하니까.');
+  await say('이그니', '…불이 얼음 속에 갇혀 있어. 꺼지지도, 타지도 못하고. 그 밤에서 한 걸음도 못 나간 거야.');
+  await say('엘다', '앞장서마. 길은 안다. …잊으려 해도 잊히지 않았으니.');
+}
+async function fvSerinHouse() {
+  const f = P.flags;
+  await say('', '이름 없는 작은 집. 문틀에 얼음 결정 모양이 새겨져 있다. 벽에는 다섯 사슬 그림, 그 아래 아이 키를 잰 눈금이 몇 줄.');
+  await say('', '탁자 위에 낡은 그림 한 장 — 바닥에 그린 고리, 고리 반쪽은 불꽃, 반쪽은 서리.');
+  if (!f.fvSerin) {
+    f.fvSerin = 1;
+    if (!f.ending && !isKael()) {
+      await say('엘다', '세린의 집이다. 천 년 전 봉인지기의 이름을 물려받은 아이들이 대대로 여기 살았다지.');
+      await say('엘다', '이 고리… 불과 서리가 함께 그린 봉인이다. 화로지기회는 이걸 「불을 더럽히는 그림」이라 불렀다.');
+      await say(R_(), '같이 그리면… 더 단단해지는 건데.');
+      await say('엘다', '그래. 그걸 아는 데 천 년하고 열다섯 해가 걸렸구나.');
+    }
+    toast('세린의 집을 보았다', UI.accent);
+  }
+}
+async function fvCellar() {
+  const f = P.flags;
+  await say('', '반쯤 무너진 눈 창고. 안쪽 나무 벽에 손톱으로 긁은 줄이 있다. 하나, 둘, 셋. 그리고 서툰 글씨: 「엄마 금방 온댔다」.');
+  if (!f.fvCellar) {
+    f.fvCellar = 1;
+    if (!f.ending && !isKael()) {
+      const h = World.hero;
+      const el = { type: 'npc', id: 'eldaCellar', look: 'elda', name: '엘다', x: h.x - 70, y: h.y + h.h, face: 1, t: 0, vx: 0 };
+      World.ents.push(el);
+      await say('엘다', '…여기였구나. 카엘이 사흘을 버틴 곳.');
+      await say('', '엘다가 창고 문 앞에 무릎을 꿇는다. 지팡이가 눈 위에 눕는다.');
+      await say('엘다', '그 밤 나는 이 문 앞을 지나갔다. 안에서 숨소리가 들렸을지도 모르지. …나는 이 문을 두드려 볼 생각도 안 했다.');
+      await say(R_(), '스승님….');
+      await say('엘다', '일어나지 않아도 된다, 리안. 조금만, 이대로 있게 해 다오.');
+      await wait(0.8);
+      await say('엘다', '…가자. 이제 그 아이 앞에서 무슨 말을 해야 할지 알 것 같다.');
+      World.ents = World.ents.filter(o => o !== el);
+    }
+    toast('눈 창고를 보았다', UI.accent);
+  }
+}
+async function fvFireScene() {
+  if (P.flags.frostDone) return;
+  const h = World.hero, sx = 34 * TS;
+  await say('', '광장 한가운데, 무너진 우물 둘레의 얼음이 붉게 달아올라 있다. 얼음 밑에서 불이 숨을 쉰다.');
+  Snd.sfx('roar'); shake(6); flash('#ff7a1a', 0.4);
+  await say('그날 밤의 불', '…화로지기… 명령을… 끝내라… 아직… 다 타지 않았다…', { top: 1 });
+  await say('엘다', '내 불이다. 그 밤 내가 놓고 간 불이, 심장이 먹이는 슬픔을 먹고 이렇게 자랐구나.');
+  await say('엘다', '리안. 이건 내가 끝내야 하지만… 내 불은 이제 저걸 이길 만큼 뜨겁지 않다. 도와 다오.');
+  await say(R_(), '같이 끝내요, 스승님.');
+  const r = await battle(['nightfire'], { x: sx, arena: [4 * TS, 48 * TS], music: 'boss' });
+  if (r !== 'win') return;
+  P.flags.frostDone = 1;
+  Snd.sfx('bigboom'); flash('#ffffff', 0.6); shake(8);
+  await say('', '불의 덩어리가 흩어지며 불티가 되어 엘다 쪽으로 흘러간다. 엘다가 두 손을 모아 그것을 받는다.');
+  const el = { type: 'npc', id: 'eldaFire', look: 'elda', name: '엘다', x: h.x - 60, y: h.y + h.h, face: 1, t: 0, vx: 0 };
+  World.ents.push(el);
+  await say('엘다', '…돌아왔구나. 열다섯 해 동안 여기 두고 간 내 불.');
+  await say('엘다', '이 불을 다 쓰는 날이 오면, 그건 그 아이를 위해서여야 한다.');
+  await npcWalk(el, 26 * TS - 20, 60); el.face = 1;
+  await say('', '엘다가 무너진 우물 위에 아주 작은 불 하나를 놓는다. 얼음이 그 둘레만 천천히 녹는다.');
+  await say('엘다', '서리골에 처음으로 다시 켜는 불이다. 태우려는 불이 아니라… 기다리는 불.');
+  await say('이그니', '…따뜻해. 리안, 이 불은 꺼지지 않을 거야. 누가 돌아올 때까지.');
+  await say('엘다', '이제 그 아이 앞에 설 수 있겠다. 가자, 리안. 성채의 결계로.');
+  await give('eldaglove'); gainExpW(1300); await give('hiether', 2);
+  toast('주 임무: 서리의 사당 장벽으로 돌아가자');
+}
+
+// the citadel barrier: after the archive (M7), Frostvale; then the cult sigil (M3)
+wrapGate('snow2', 'G', async () => {
+  if (!mainQ.frostNeeded()) return false;
+  if (!P.flags.frostQ) {
+    P.flags.frostQ = 1;
+    await say('', '장벽 앞에서 엘다가 걸음을 멈춘다. 북서쪽, 눈보라 너머를 오래 바라본다.');
+    await say('엘다', '리안. 결계를 풀기 전에 한 군데 들러야겠다.');
+    await say('엘다', '서리골. 기록관에서 그 명령서를 읽고 나니… 그 아이에게 사과하기 전에, 내가 태운 곳을 먼저 봐야겠다.');
+    await say('이그니', '사당 서쪽에 눈에 묻힌 문이 있었어. 북서쪽으로 가는 길일 거야.');
+    toast('주 임무: 얼어붙은 서리골');
+  } else await say('엘다', '서리골에 먼저 다녀오자. 사당 서쪽, 눈에 묻힌 문이다.');
+  return true;
+});
+{ // quest log line
+  const ql = questList;
+  questList = function () {
+    const q = ql();
+    if (q[0] && q[0][0] === '주 임무' && mainQ.frostNeeded() && P.flags.frostQ) {
+      const f = P.flags;
+      q[0][1] = !f.fvMelt1 ? '서리의 사당 서쪽 문으로 「서리골」에 가자. 엘다가 앞장선다.'
+        : !(f.fvSerin && f.fvCellar) ? `수호자 거리에서 세린의 집과 눈 창고를 둘러보자. (${(f.fvSerin ? 1 : 0) + (f.fvCellar ? 1 : 0)}/2)`
+        : '얼음을 녹이고 서리골 광장으로. 얼음 밑에서 불이 타고 있다.';
+    }
+    return q;
+  };
+}

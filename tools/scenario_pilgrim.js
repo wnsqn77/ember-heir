@@ -4,7 +4,7 @@ module.exports = async (t) => {
   const okN = async (n, w = 180) => { for (let i = 0; i < n; i++) { await t.key('ok'); await t.wait(w); } };
   await t.wait(500); await D(() => localStorage.clear());
   await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
-  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, tombDone: 1, mainSeal: 1, gateMine: 1, ember2: 1, havenRaid: 1, doorDone: 1, confess: 1, beacon1: 1, beacon2: 1, beacon3: 1, gateSnow: 1, ember3: 1, kaelRival: 1, archiveDone: 1 }); d.P.lv = 22; Object.assign(d.P.base, { hp: 6000, mag: 300 }); d.P.hp = 6000; d.World.hero = null; d.World.load('snow2', 'L'); });
+  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, tombDone: 1, mainSeal: 1, gateMine: 1, ember2: 1, havenRaid: 1, doorDone: 1, confess: 1, beacon1: 1, beacon2: 1, beacon3: 1, gateSnow: 1, ember3: 1, kaelRival: 1, archiveDone: 1, frostDone: 1 }); d.P.lv = 22; Object.assign(d.P.base, { hp: 6000, mag: 300 }); d.P.hp = 6000; d.World.hero = null; d.World.load('snow2', 'L'); });
   await t.wait(800);
   await D(() => { __dbg.runScript(() => __dbg.MAPS.snow2.legend.G.e.locked()); }); await okN(10, 200);
   console.log('told', await D(() => [__dbg.P.flags.pilgrimTold, JSON.stringify(__dbg.questList().slice(-1))].join(' ')));

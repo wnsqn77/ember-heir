@@ -418,4 +418,9 @@ Source fragments needed for the rewrite are in `wip/`.
 - **55회차 (2026-12-20 0시) 정기: 「출정 전야」 손질 (IDEAS 24차 [화면])**
   - 광장에 화로(obj brazier + 불꽃 + 빛 220)를 놓고 배웅 NPC를 화로 양옆으로 번갈아 세움. 말하는 사람 머리 위에만 20px 이름표(fxDraw 감싸기, 장면 중에는 기본 이름표가 숨으므로).
   - 전야 뒤 주 임무 줄이 「카엘을 막자」(옛 문구)로 돌아가던 것 → 「왕좌 문 앞에서 카엘이 기다린다」.
+- **55회차 이어서: 「얼어붙은 서리골」 (IDEAS 23차-4)**
+  - 사당 결계(snow2 G) wrapGate를 하나 더: 기록관 뒤·집행자 전에 frostQ. 나중 파일의 wrapGate가 먼저 돌아서 순례길 안내(10w)보다 앞섬.
+  - 맵 사이 얼음벽은 `gate` 문(meltGate 재사용). 수호자 거리 → 광장 문은 세린의 집·눈 창고 둘 다 본 뒤에만 녹음.
+  - 보스는 `Object.assign({}, BOSS.crystal, …)`(hp 4400 + 난이도 배율). 광장의 큰 얼음 기둥 소품은 마을에 안 맞아 나무·덤불로.
+  - 테스트 `tools/scenario_frostvale.js`(결계 → 어귀 장면 → 얼음 녹임 → 집 5·세린의 집·눈 창고 → 광장 보스 → frostDone·장갑 → 다음 결계 방문 때 집행자). scenario_archive·mainq2·pilgrim은 frostDone을 함께 세움.
 
