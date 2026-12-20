@@ -504,3 +504,5 @@ PC 세션은 이제 개발도움·테스트팀만 한다(매일 19시 예약). P
 - [확인] REQ-DEV-042(PC 세션 마지막 인수인계) 읽음 → 개발팀 할 일로 받음(그림 적용 대기, 주의점, 제미나이 상업 이용 확인).
 - [완료] 정리: `tools/build_pc.sh`(build_pc.js와 같은 일), `tiletest.html`·`tools/test_tiles.js`(옛 타일 시험), `tools/__pycache__/` 삭제. `screenshots/`(옛 테스트 캡처 25MB)와 `dist/`(웹 빌드 결과)는 git에서만 빼고 .gitignore에 넣음 — 빌드·테스트하면 다시 생김.
 - **개발도움·테스트팀 알림:** `dist/`가 이제 git에 없다. `node tools/build_pc.js`가 build.py를 먼저 돌리므로 빌드는 그대로 되고, "웹 빌드 갱신" 커밋은 더 하지 않는다.
+- [고침 2026-12-20] `dist/`를 git에서 빼면서 글꼴(`dist/fonts`, Galmuri)이 git에서만 있던 걸 놓쳤다 → 원본을 `assets/fonts/`로 옮기고 `build.py`가 `dist/fonts`로 복사하게 함. 새로 clone해도 글꼴이 나옴.
+- [완료 2026-12-20] REQ-DEV-042 1절 「011 남은 것」: 얼음 조각 탄(`ice`/`shard`)도 제미나이 그림(`fx_m_ice_shard`)으로, 날아가는 방향으로 돌려 그림(`src/07u_hazfx.js` blit에 rot). 테스트 `tools/scenario_iceshot.js`.
