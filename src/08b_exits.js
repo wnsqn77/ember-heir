@@ -28,12 +28,20 @@ function drawExits(cx, cy) {
     const X = e.x - cx, Y = e.y - cy; if (X < -80 || X > W + 80) continue;
     const locked = e.lock && !e.lock(), d = Math.abs(hx - e.x);
     if (m.theme !== 'town' && !e.gate && !e.prop) { // a stone arch so the doorway reads as a way through
+      const th = m.theme, ak = th === 'forest' || th === 'ashwood' ? 'ex_arch_wood' : th === 'ice' || th === 'snow' || th === 'throne' || th === 'lair' ? 'ex_arch_ice' : 'ex_arch_stone', im = IMG[ak];
+      if (im && im.width) { // REQ-ART-007 themed arch, drawn 2x like props
+        const w2 = im.width * 2, h2 = im.height * 2, ix = R2(X - w2 / 2), iy = R2(Y - h2);
+        ctx.drawImage(im, ix, iy, w2, h2);
+        ctx.fillStyle = UI.ink; ctx.fillRect(R2(X) - 5, iy + 3, 10, 8);
+        ctx.fillStyle = locked ? '#8e2230' : EXIT_ART.key; ctx.fillRect(R2(X) - 4, iy + 4, 8, 6); // keystone: orange = open, red = locked
+      } else {
       const ax = R2(X - 26), ay = R2(Y - 88);
       ctx.fillStyle = UI.ink; ctx.fillRect(ax - 2, ay - 2, 56, 92);
       ctx.fillStyle = EXIT_ART.stoneD; ctx.fillRect(ax + 8, ay + 10, 36, 78); // dark passage
       ctx.fillStyle = EXIT_ART.stone; ctx.fillRect(ax, ay, 8, 88); ctx.fillRect(ax + 44, ay, 8, 88); ctx.fillRect(ax, ay, 52, 10);
       ctx.fillStyle = EXIT_ART.stoneL; ctx.fillRect(ax, ay, 2, 88); ctx.fillRect(ax + 44, ay, 2, 88); ctx.fillRect(ax, ay, 52, 2);
       ctx.fillStyle = locked ? '#8e2230' : EXIT_ART.key; ctx.fillRect(ax + 22, ay + 2, 8, 6); // keystone: orange = open, red = locked
+      }
     }
     if (d < 260 && !World.busy) drawExitArrow(X, Y - 116, 'up');
     if (d < 110 && !World.busy) { const nm = exitDest(e.to); if (nm) exitPlate((locked ? '잠김 · ' : '') + nm, clamp(X, txtW((locked ? '잠김 · ' : '') + nm, 20) / 2 + 20, W - txtW((locked ? '잠김 · ' : '') + nm, 20) / 2 - 20), Y - 156); }

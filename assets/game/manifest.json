@@ -1198,5 +1198,23 @@
   "fw": 15,
   "fh": 13,
   "n": 1
+ },
+ "ex_arch_stone": {
+  "file": "ex_arch_stone.png",
+  "fw": 29,
+  "fh": 48,
+  "n": 1
+ },
+ "ex_arch_wood": {
+  "file": "ex_arch_wood.png",
+  "fw": 26,
+  "fh": 46,
+  "n": 1
+ },
+ "ex_arch_ice": {
+  "file": "ex_arch_ice.png",
+  "fw": 38,
+  "fh": 48,
+  "n": 1
  }
 }
