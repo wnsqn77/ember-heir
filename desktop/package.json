@@ -17,9 +17,10 @@
     "publish": null,
     "productName": "EmberHeir",
     "directories": { "output": "release" },
-    "files": ["main.js", "app/**"],
-    "win": { "signAndEditExecutable": false },
-    "linux": { "category": "Game" }
+    "files": ["main.js", "icon.png", "app/**"],
+    "win": { "signAndEditExecutable": false, "icon": "icon.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "잿불의 계승자" },
+    "linux": { "category": "Game", "icon": "icon.png" }
   },
   "devDependencies": {
     "electron": "^33.2.0",

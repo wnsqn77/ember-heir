@@ -22,8 +22,8 @@
 - 순서: ① `git pull --rebase` ② 사용자 새 지시 반영(최신 지시가 이김, 충돌은 dev_outbox에 기록) ③ `handoff/dev_outbox.md` REQ 처리 ④ 자동 플레이 + 스크린샷 ⑤ planner(`.claude/agents/planner.md`)에게 아이디어 5개(게임플레이·스킬·적/보스·레벨·연출 각 1개, TOP 1 포함)를 받아 `docs/IDEAS.md`만 따로 커밋 ⑥ 문서 갱신 ⑦ PC판 빌드 + 실행 확인 ⑧ 푸시. 보고는 한국어로 짧게. 사용자에게 묻지 않고 팀이 정한다.
 
 ### 4. 할 일 (위에서부터)
-1. **Windows PC판 실제 확인**: `node tools/build_pc.js run`으로 켜서 소리·저장·전체 화면(F11)·게임패드 확인. 저장은 앱 데이터 폴더의 localStorage. [확인필요]
-2. **PC판 마무리**: exe·창 아이콘 그림(32색 팔레트 도트, `desktop/`에 `icon.png` 256px 넣고 package.json `build.win.icon`/`build.linux.icon` 연결), 설치 파일(Windows에서 `node tools/build_pc.js`가 NSIS로 만듦). 이름·버전 표시(1.0.0).
+1. ~~Windows PC판 실제 확인~~(2026-12-20 완료: 창·타이틀·아이콘 확인. 소리·게임패드는 사람이 해 봐야 함 [확인필요]): `node tools/build_pc.js run`으로 켜서 소리·저장·전체 화면(F11)·게임패드 확인. 저장은 앱 데이터 폴더의 localStorage. [확인필요]
+2. ~~PC판 마무리~~(2026-12-20 완료: `tools/make_icon.py` 불꽃 아이콘, 설치 파일·zip 빌드): exe·창 아이콘 그림(32색 팔레트 도트, `desktop/`에 `icon.png` 256px 넣고 package.json `build.win.icon`/`build.linux.icon` 연결), 설치 파일(Windows에서 `node tools/build_pc.js`가 NSIS로 만듦). 이름·버전 표시(1.0.0).
 3. **28차 남은 것**: ~~28차-4 감옥 보상~~(2026-12-20 PC 세션 완료), 28차-3 「창살을 쥔 뿌리」 적, 28차-5 「문이 가리키는 곳」 카메라 연출, 28차-1 장벽 고리 그림.
 4. **피드백 남은 것**: 톰 순찰 투기장 「왼쪽 벽이 NPC와 겹침」 재현 안 됨 [확인필요: 사용자가 본 화면].
 5. **본편 늘리기 목록**(사용자 지시 "본편 스토리·플탐 계속"): 20차-1 「화로지기의 순회」(엔딩 뒤 반복 루프), 24차-1 「문 앞의 밤샘」, 25차-1 「마흔두 개의 문패」, 26차-1, 27차-1 「들고 가는 스승의 불」, 23차-2 「봉인지기의 원」(세린의 집 기술). 자세한 안은 `docs/IDEAS.md`.

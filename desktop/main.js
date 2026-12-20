@@ -5,7 +5,7 @@ const path = require('path');
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 720, minWidth: 960, minHeight: 540,
-    backgroundColor: '#000000', title: '잿불의 계승자', autoHideMenuBar: true,
+    backgroundColor: '#000000', title: '잿불의 계승자', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   Menu.setApplicationMenu(null);
