@@ -40,20 +40,23 @@ async function eveScene() {
   await say('', '밤의 하르벤. 광장 화로에 불이 켜져 있고, 그 둘레에 사람들이 모여 있다.');
   await heroWalk(plaza); heroFace(1);
   await say('이그니', '…다들 기다리고 있었나 봐. 리안이 왕좌로 간다는 소식, 벌써 돌았어.');
-  const kept = EVE_PROMISES.filter(p => p.cond()), slots = [-6, 6, -9, 9, -12, 12, -15];
-  const temp = [];
-  kept.forEach((p, i) => { // stand everyone around the fire
+  // the plaza fire: a brazier beside Rian, everyone in a loose ring around it (alternating sides, nearest first)
+  const fx = plaza + 70;
+  World.ents.push({ type: 'obj', id: 'eveFire', prop: 'brazier', x: fx, y: gy, fire: () => true, fireY: 40, fireS: 1.6, light: 220 });
+  const kept = EVE_PROMISES.filter(p => p.cond()), slots = [-1, 1, -2, 2, -3, 3, -4];
+  kept.forEach((p, i) => {
     let e = p.find ? World.ents.find(p.find) : null;
-    if (!e) { e = { type: 'npc', id: 'eve' + i, look: p.look, name: p.who, x: 0, y: gy, face: 1, t: 0, vx: 0, talk: async () => say(p.who, p.say[1]) }; World.ents.push(e); temp.push(e); }
-    e.x = plaza + slots[i] * TS / 2 + (slots[i] < 0 ? -40 : 40); e.wander = 0; e.vx = 0; e.face = slots[i] < 0 ? 1 : -1;
+    if (!e) { e = { type: 'npc', id: 'eve' + i, look: p.look, name: p.who, x: 0, y: gy, face: 1, t: 0, vx: 0, talk: async () => say(p.who, p.say[1]) }; World.ents.push(e); }
+    e.x = fx + slots[i] * 64 + (slots[i] < 0 ? -50 : 30); e.wander = 0; e.vx = 0; e.face = slots[i] < 0 ? 1 : -1; e.eveTag = 1;
   });
+  World.eveTags = 1;
   if (!kept.length) {
     await say('', '광장에는 낯선 얼굴들뿐이다. 다들 화로 불을 쬐며 조용히 리안을 바라본다.');
     await say('이그니', '…괜찮아, 리안. 지켜야 할 사람들이 있다는 건 똑같아.');
   }
   for (let i = 0; i < kept.length; i++) {
     const p = kept[i];
-    heroFace(slots[i] < 0 ? -1 : 1);
+    const e = World.ents.find(o => o.eveTag && o.name === p.who); if (e) heroFace(e.x < heroCX() ? -1 : 1); World.eveTags = p.who;
     for (const l of p.say) await say(p.who, l);
     if (p.gift) await give(p.gift[0], p.gift[1]);
   }
@@ -72,7 +75,7 @@ async function eveScene() {
   await say('엘다', '…다녀오렴, 리안.');
   await say(R_(), '다녀오겠습니다!');
   await give('elixir', 1);
-  P.flags.eveDone = 1;
+  P.flags.eveDone = 1; World.eveTags = 0;
   Snd.sfx('item');
   toast('주 임무: 왕좌로 — 카엘이 문 앞에서 기다린다');
 }
@@ -103,12 +106,24 @@ async function eveScene() {
     if (prev) await prev();
   };
 }
+{ // the speaker's name over their head while the scene runs (the usual name tag hides during scenes)
+  const fd = fxDraw;
+  fxDraw = function (cx, cy, back) {
+    fd(cx, cy, back); if (back || !World.eveTags) return;
+    for (const e of World.ents) if (e.eveTag && e.type === 'npc' && e.name === World.eveTags) {
+      const tw = txtW(e.name, 20), X = Math.round(e.x - cx), Y = Math.round(e.y - cy - npcHeight(e) - 30);
+      pxRect(X - tw / 2 - 6, Y - 2, tw + 12, 26, UI.ink); txt(e.name, X - tw / 2, Y, UI.text, 20, 'left', false);
+    }
+  };
+}
 { // quest log line
   const ql = questList;
   questList = function () {
     const q = ql();
     if (q[0] && q[0][0] === '주 임무' && mainQ.eveNeeded() && P.flags.eveQ)
       q[0][1] = '왕좌로 가기 전에 하르벤에 다녀오자. 밤의 광장에서 사람들이 기다린다.';
+    else if (q[0] && q[0][0] === '주 임무' && P.flags.rootsDone && P.flags.kaelAlly && !P.flags.kaelDone && !P.flags.ending && !isKael())
+      q[0][1] = '얼음 성채 내성, 왕좌 문 앞에서 카엘이 기다린다. 함께 왕좌로 가자.';
     return q;
   };
 }

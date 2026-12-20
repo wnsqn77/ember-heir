@@ -415,4 +415,7 @@ Source fragments needed for the rewrite are in `wip/`.
   - 08_core의 비네트가 `m.dark`(함수면 항상 참)를 보던 것을 계산된 `dark`로 바꿈.
   - 엔딩 조건부 줄을 `ENDING_LINES` 표 하나로 모음(`endingLines()`는 전역 함수라 page eval에서도 부를 수 있음).
   - 테스트 `tools/scenario_eve.js`: 문 잠김 → 밤 광장 7명 → 엘다 → eveDone, 휘장·장갑 받음, 문 열림, 엔딩 줄 8개, 다시 들어오면 낮. scenario_kael은 eveDone을 함께 세움. 회귀 roots·kael·north·intro·saves·chief·worldmap·mainq 오류 0.
+- **55회차 (2026-12-20 0시) 정기: 「출정 전야」 손질 (IDEAS 24차 [화면])**
+  - 광장에 화로(obj brazier + 불꽃 + 빛 220)를 놓고 배웅 NPC를 화로 양옆으로 번갈아 세움. 말하는 사람 머리 위에만 20px 이름표(fxDraw 감싸기, 장면 중에는 기본 이름표가 숨으므로).
+  - 전야 뒤 주 임무 줄이 「카엘을 막자」(옛 문구)로 돌아가던 것 → 「왕좌 문 앞에서 카엘이 기다린다」.
 

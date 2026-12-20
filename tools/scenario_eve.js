@@ -16,5 +16,5 @@ module.exports = async (t) => {
   console.log('ending', await D(() => endingLines().join(' | ')));
   // daylight again after leaving and coming back
   await D(() => { __dbg.runScript(() => __dbg.warpTo('village', 'temple')); }); await t.wait(2500);
-  console.log('night', await D(() => __dbg.MAPS.village.dark() + ' left ' + __dbg.P.flags.eveLeft)); await t.shot('day_again');
+  console.log('night', await D(() => __dbg.MAPS.village.dark() + ' left ' + __dbg.P.flags.eveLeft + ' ' + __dbg.questList()[0][1])); await t.shot('day_again');
 };
