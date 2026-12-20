@@ -454,3 +454,9 @@ Source fragments needed for the rewrite are in `wip/`.
 - 사용자 지시: 디자인팀을 제미나이로 새로 뽑음. 제미나이는 저장소를 못 보므로 설정·색·크기를 요청서에 다 담는다.
 - `handoff/gemini/` 신설: 시작 프롬프트(게임 설정·32색·그림 규칙·답 형식), 첫 주문 REQ-ART-001~005(리안, 카엘, NPC 4, 스킬 이펙트 4, 타일·서리골 배경), 요청함, 사용자 확인용 `design_talk.md`.
 - 크기는 manifest 현재 값 기준(주인공 64×64, 배경 층 272×160). 이펙트 4종은 manifest에 전용 그림이 없는 스킬로 골랐다.
+
+## 세션 71 (2026-12-20) 제미나이 첫 그림, 몬스터 이펙트, 불꽃 질주
+- REQ-ART-001 리안 2장 도착 → 64×64 정리본(`assets/design/out/gm_rian_*.png`). 색·생김새 합격. 지팡이가 비스듬해 동작 생성(`tools/pl_hero_anim.py`)에 못 써서 서기 그림만 고침 요청.
+- REQ-DEV-006 일부: 화염탄·낙하탄(`fireball`/`firedrop`)은 `fx_fireball` 보라 램프, 내려찍기(`smash`)는 `fx_bomb` 0–3(`src/07u_hazfx.js`). 판정·피해 그대로.
+- 사용자 지시 "마법사인데 이동이 답답하다, 이동기": 구르기를 「불꽃 질주」로. 거리 약 3칸 → 약 4.5칸(sp 470→640, dur 0.28→0.3), 무적 0.22초·쿨 0.42초·공중 1회는 그대로. 불꽃(카엘은 얼음) 잔상. 조작 안내에 Shift 질주 추가(전엔 화면 안내에 없었음).
+- 회귀: roll, reap, boss, bossphase, breath, elite, intro, mainq 오류 0.

@@ -45,12 +45,14 @@ function floatW(x, y, text, col, size = 20, big) { const f = { x, y, text: Strin
 // ---------- 불씨 구르기 (dodge roll) ----------
 // Shift / V (pad: stick click, touch: 구르기). ~3 tiles, invulnerable for the first 0.22 s, 0.7 s between rolls, once per air time.
 // A hit that lands inside the invulnerable window is a perfect dodge: brief slow-mo and 「잔불」 — the next basic attack within 3 s hits ×1.5 and pierces.
-const ROLL = { dur: 0.28, sp: 470, inv: 0.22, cd: 0.42 };
+// 2026-12-20 사용자: "마법사인데 이동이 답답하다" → 구르기를 불꽃 질주로(약 3칸 → 약 4.5칸, 무적·쿨은 그대로)
+const ROLL = { dur: 0.3, sp: 640, inv: 0.22, cd: 0.42 };
+const dashCols = () => isKael() ? ['#fffaf0', '#c4e8ff', '#82b6e2', '#4a7eb6'] : ['#ffe070', '#ffa630', '#ef6a3a', '#c63a34'];
 function startRoll(h, ax) {
   h.roll = { t: 0, dir: ax || h.face, perfect: false }; h.face = h.roll.dir; h.vx = h.roll.dir * ROLL.sp; h.castT = 0;
   if (!h.onGround) { h.airRolled = true; h.vy = Math.min(h.vy, 0) * 0.3; }
   h.sqx = 1.18; h.sqy = 0.84; Snd.sfx('dash'); h.combatT = Math.min(h.combatT, 5);
-  for (const dir of [-1, 1]) emit(heroCX() - h.roll.dir * 6, h.y + h.h - 2, 3, { cols: ['#d4cede', '#9a90aa'], ang: dir < 0 ? Math.PI : 0, spread: 0.3, smin: 30, smax: 90, grav: -20, size: 4, lmax: 0.3, layer: 1 });
+  for (const dir of [-1, 1]) emit(heroCX() - h.roll.dir * 6, h.y + h.h - 2, 4, { cols: dashCols(), ang: dir < 0 ? Math.PI : 0, spread: 0.3, smin: 30, smax: 90, grav: -20, size: 4, lmax: 0.3, layer: 1 });
 }
 function perfectDodge(h) {
   const R = h.roll; if (!R || R.perfect) return; R.perfect = true;
@@ -91,7 +93,7 @@ function heroUpdate(h, dt, control) {
   h.rollCd = Math.max(0, (h.rollCd || 0) - dt); if (h.onGround) h.airRolled = false;
   if (control && pr('roll') && !h.roll && !h.climb && !h.kb && !h.auto && h.rollCd <= 0 && !(h.airRolled && !h.onGround)) startRoll(h, ax);
   if (h.roll) {
-    const R = h.roll; R.t += dt; R.gt = (R.gt || 0) - dt; if (R.gt <= 0) { R.gt = 0.05; heroGhost(R.perfect ? '#ffa630' : '#9a90aa', 0.18); }
+    const R = h.roll; R.t += dt; R.gt = (R.gt || 0) - dt; if (R.gt <= 0) { R.gt = 0.05; heroGhost(R.perfect ? '#ffe070' : dashCols()[1], 0.18); if (Math.random() < 0.6) emit(heroCX() - R.dir * 10, h.y + h.h * (0.3 + Math.random() * 0.6), 1, { cols: dashCols(), ang: R.dir > 0 ? Math.PI : 0, spread: 0.4, smin: 20, smax: 80, grav: -60, size: 4, lmax: 0.35, layer: 1 }); }
     h.vx = R.dir * ROLL.sp * (1 - 0.55 * R.t / ROLL.dur);
     h.vy = Math.min(MAXFALL, h.vy + GRAV * dt * (h.onGround ? 1 : 0.6));
     physStep(h, dt);
