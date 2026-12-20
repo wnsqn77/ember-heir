@@ -549,7 +549,7 @@ function heroFrame(h) {
   if (!h.onGround) { if (h.launchT > 0) return 20; if (h.vy < -260) return 10; if (h.vy < 140) return 21; return Math.floor((h.anim || 0) * 8) % 2 ? 22 : 11; }
   if (h.landT > 0) return 23;
   if (h.turnT > 0) return 24;
-  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * 10) % (heroCell() === 64 ? 4 : 6);
+  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * (heroCell() === 64 ? 11 : 10)) % 6; // 2026-12-21: 64-cell sheets now have a 6-frame run too
   return Math.floor((h.anim || 0) * 4) % 4;
 }
 // ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------

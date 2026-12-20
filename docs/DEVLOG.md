@@ -485,3 +485,9 @@ Source fragments needed for the rewrite are in `wip/`.
 - 새 플래그만: escortQ, escortDone, escortHurt, escAmbF, escAmbP. vaylenDone이 이미 켜진 세이브는 그대로.
 - 테스트: 새 `tools/scenario_escort.js` + vaylen, beaconpath, saves, pilgrim, eve 회귀 오류 0.
 - 그림 요청 REQ-ART-025(피난민 가족·웅크림). 기획 30차 받음(TOP 1 30차-4 묘실 → 할 일 다음 차례). REQ-MUS-007(악기별 트랙)은 음악 재생 코드가 생긴 뒤 요청하기로.
+
+## 세션 76 (2026-12-21) 주인공 동작 다듬기, 제미나이 동작·효과음 요청
+- 사용자 지시 "캐릭터 모션이 부자연스럽다(스킬 쓸 때, 움직일 때)". 원인: 리안·카엘 시트(`tools/pl_hero_anim.py`)가 서 있는 그림 한 장을 조금씩만 비튼 것이라 달리기 다리가 ±5픽셀, 마법 프레임이 거의 같았음.
+- 고침: 달리기 4 → 6프레임(보폭 ±8, 무릎 들기, 앞으로 숙임, 2픽셀 출렁임), 마법은 지팡이를 뒤 위로 당겼다가(25) 앞아래로 내뻗음(12·13), 궁극기는 지팡이를 높이 듦, 점프 무릎 접기, 돌진 더 낮게. 소매를 늘릴 때 장갑 색이 아니라 소매 색을 씀. `heroFrame` 달리기 6프레임.
+- 진짜 동작 그림은 제미나이 REQ-ART-026(리안)·027(카엘) [급함], 작업 순서 맨 앞. 스킬 효과음 REQ-MUS-007~010.
+- 회귀: skills, explore, kaelrun 오류 0.

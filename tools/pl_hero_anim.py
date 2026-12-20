@@ -64,7 +64,7 @@ def draw_leg(dp, b, x, foot, lift=0, shade=False, top=None):
             put(dp, x + j + off, yy, dark(c) if shade else c)
 
 
-def frame(b, legs, bob=0, shear=0.0, staff_dx=0, flare=0, lean=0, crouch=0):
+def frame(b, legs, bob=0, shear=0.0, staff_dx=0, flare=0, lean=0, crouch=0, staff_dy=0):
     """legs = ((back_foot, back_lift), (front_foot, front_lift)); shear > 0 leans back, < 0 forward."""
     cfg = b.cfg
     out = Image.new('RGBA', (C, C), (0, 0, 0, 0)); dp = out.load()
@@ -72,16 +72,18 @@ def frame(b, legs, bob=0, shear=0.0, staff_dx=0, flare=0, lean=0, crouch=0):
     yl = cfg['yl'] + crouch
     draw_leg(dp, b, cfg['back'], bf, bl, True, yl)
     up = b.upper.copy()
-    if staff_dx:
+    if staff_dx or staff_dy:
         moved = Image.new('RGBA', (C, C), (0, 0, 0, 0))
-        moved.paste(up.crop((cfg['staff'], 0, C, C)), (cfg['staff'] + staff_dx, 0))
+        moved.paste(up.crop((cfg['staff'], 0, C, C)), (cfg['staff'] + staff_dx, staff_dy))
         q = up.load()
         for y in range(C):
             for x in range(cfg['staff'], C):
                 q[x, y] = (0, 0, 0, 0)
         if staff_dx > 0:  # stretch the sleeve so the hand stays attached
             for y in range(*cfg['arm']):
-                c = q[cfg['staff'] - 1, y]
+                c = q[cfg['staff'] - 5, y]  # sleeve colour, not the glove
+                if c[3] < 128:
+                    continue
                 for k in range(staff_dx):
                     q[cfg['staff'] + k, y] = c
         up.alpha_composite(moved)
@@ -139,27 +141,29 @@ def sheet(name):
     stand = ((0, 0), (0, 0))
     F[0] = frame(b, stand); F[1] = frame(b, stand, flare=0)
     F[2] = frame(b, stand, bob=1); F[3] = frame(b, stand, bob=1, flare=1)
-    run = [((-5, 0), (5, 0)), ((-1, 3), (1, 0)), ((5, 0), (-5, 0)), ((1, 0), (-1, 3))]
+    # 2026-12-21 user: "캐릭터 모션이 부자연스러움" -> 6-frame run with a long stride, knee lift, forward lean and a
+    # two-pixel bob; casts swing the staff back-up, then thrust it forward-down; jumps tuck the legs.
+    run = [((-8, 0), (8, 1)), ((-5, 2), (4, 0)), ((0, 5), (-2, 0)),
+           ((8, 1), (-8, 0)), ((4, 0), (-5, 2)), ((-2, 0), (0, 5))]
     for i, lg in enumerate(run):
-        F[4 + i] = frame(b, lg, bob=0 if i % 2 == 0 else -1, lean=1)
-    F[8], F[9] = F[4], F[5]
-    F[10] = frame(b, ((-2, 2), (3, 4)), bob=-1)            # rise
-    F[11] = frame(b, ((-3, 0), (2, 1)), bob=0)             # fall
-    F[12] = frame(b, stand, staff_dx=2, flare=1, lean=1)   # cast
-    F[13] = frame(b, ((-2, 0), (2, 0)), staff_dx=3, flare=2, lean=1)
-    F[14] = frame(b, ((-2, 0), (2, 0)), staff_dx=1, flare=1)
-    F[15] = frame(b, ((-2, 0), (3, 0)), shear=0.1)         # hurt
-    F[16] = frame(b, ((0, 3), (0, 0)), bob=0)              # climb (30-frame sheets)
-    F[17] = frame(b, ((0, 0), (0, 3)), bob=1)
-    F[18] = frame(b, ((-6, 0), (5, 2)), shear=-0.12, crouch=2)  # dash / roll
-    F[19] = frame(b, ((-3, 0), (3, 0)), staff_dx=3, flare=2, bob=-1)  # ult
-    F[20] = frame(b, ((-2, 0), (2, 0)), crouch=3)          # launch (crouch)
-    F[21] = frame(b, ((-1, 4), (2, 5)), bob=-1)            # apex
-    F[22] = frame(b, ((-4, 0), (3, 0)), bob=1)             # fall2
-    F[23] = frame(b, ((-3, 0), (3, 0)), crouch=2)          # land
-    F[24] = frame(b, stand, lean=-1)                       # turn
-    F[25] = frame(b, stand, staff_dx=-2)                   # windup
-    F[26] = frame(b, ((-1, 0), (2, 0)), shear=0.05)        # hurt2
+        F[4 + i] = frame(b, lg, bob=(0, -1, -2, 0, -1, -2)[i], lean=2, shear=-0.05)
+    F[10] = frame(b, ((-3, 4), (4, 6)), bob=-2, shear=-0.03)          # rise: knees tucked
+    F[11] = frame(b, ((-4, 1), (3, 2)), bob=0, shear=0.03)            # fall: legs reach down
+    F[25] = frame(b, ((-1, 0), (2, 0)), staff_dx=-3, staff_dy=-3, lean=-1)            # windup: staff back and up
+    F[12] = frame(b, ((-3, 0), (3, 0)), staff_dx=3, staff_dy=-1, flare=1, lean=2, shear=-0.04)   # release
+    F[13] = frame(b, ((-4, 0), (4, 0)), staff_dx=4, staff_dy=1, flare=2, lean=3, shear=-0.06)    # follow-through
+    F[14] = frame(b, ((-2, 0), (2, 0)), staff_dx=2, flare=1, lean=1)                  # settle
+    F[15] = frame(b, ((-3, 0), (4, 0)), shear=0.14, bob=1)            # hurt
+    F[16] = frame(b, ((0, 4), (0, 0)), bob=0)                         # climb (30-frame sheets)
+    F[17] = frame(b, ((0, 0), (0, 4)), bob=1)
+    F[18] = frame(b, ((-9, 0), (7, 3)), shear=-0.16, crouch=3, lean=2)   # dash / roll
+    F[19] = frame(b, ((-4, 0), (4, 0)), staff_dx=2, staff_dy=-5, flare=2, bob=-2)  # ult: staff raised high
+    F[20] = frame(b, ((-3, 0), (3, 0)), crouch=4)                     # launch (crouch)
+    F[21] = frame(b, ((-1, 6), (3, 7)), bob=-2)                       # apex
+    F[22] = frame(b, ((-5, 0), (4, 1)), bob=1)                        # fall2
+    F[23] = frame(b, ((-4, 0), (4, 0)), crouch=3)                     # land
+    F[24] = frame(b, stand, lean=-2)                                  # turn
+    F[26] = frame(b, ((-1, 0), (2, 0)), shear=0.07)                   # hurt2
     F[27] = frame(b, ((-2, 0), (4, 0)), shear=0.18, crouch=2)
     F[28] = lying(F[0], 1)
     F[29] = lying(F[0], 2)
