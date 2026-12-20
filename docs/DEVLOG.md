@@ -479,3 +479,9 @@ Source fragments needed for the rewrite are in `wip/`.
 ## 세션 74 (2026-12-20 밤) 음악팀 추가
 - 사용자 지시: 제미나이를 음악팀으로도 둠. CLAUDE.md·PROGRESS.md·README.md·HANDOVER.md 팀 표 수정, 음악 요청 REQ-MUS-001~006(마을·들판·동굴·설원·보스·징글) 작성, 받는 폴더 `assets/design/raw/gemini/music/`.
 - 지금 게임 소리는 코드 효과음뿐. 첫 곡이 오면 음악 재생 코드를 넣는다(할 일 7번).
+
+## 세션 75 (2026-12-21 00:58 정기) 29차-1 「남쪽으로 가는 천막」
+- `src/11l_escort.js`: 베일런 장면 끝 "하르벤으로 가세요" 자리에서 고르기 → 피난민 셋(아버지·어머니·아이)이 리안을 따라 그을린 오솔길→숲→평원→하르벤. 적·적 탄에 닿으면 HP가 깎이고 0이면 웅크림(죽지 않음), 곁에 2초 서 있으면 HP 50%로 일어남. 숲 늑대 3·평원 교단원 2 매복(각 1회). 브람 장면 → 고급 회복 물약 2, 경험치 400(웅크림 있으면 200). 전야 피난민 첫 줄과 엔딩 한 줄이 호위 여부로 바뀜. 퀘스트 목록 한 줄.
+- 새 플래그만: escortQ, escortDone, escortHurt, escAmbF, escAmbP. vaylenDone이 이미 켜진 세이브는 그대로.
+- 테스트: 새 `tools/scenario_escort.js` + vaylen, beaconpath, saves, pilgrim, eve 회귀 오류 0.
+- 그림 요청 REQ-ART-025(피난민 가족·웅크림). 기획 30차 받음(TOP 1 30차-4 묘실 → 할 일 다음 차례). REQ-MUS-007(악기별 트랙)은 음악 재생 코드가 생긴 뒤 요청하기로.
