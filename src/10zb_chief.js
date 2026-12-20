@@ -113,3 +113,5 @@ wrapTalk('village', '④', async () => {
     return q;
   };
 }
+// polish: the chief read as a red skull, not a statue; the pale stone ramp (no new art)
+ENEMIES.wardenchief.sp = Object.assign({}, ENEMIES.wardenchief.sp, { mode: 'pale' });

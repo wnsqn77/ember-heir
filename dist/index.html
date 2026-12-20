@@ -10407,6 +10407,8 @@ wrapTalk('village', '④', async () => {
     return q;
   };
 }
+// polish: the chief read as a red skull, not a statue; the pale stone ramp (no new art)
+ENEMIES.wardenchief.sp = Object.assign({}, ENEMIES.wardenchief.sp, { mode: 'pale' });
 
 // ======================= M7.5 「얼어붙은 서리골」 (IDEAS 23차-4; user: "계속 본편 스토리 늘려줘", "진득하게 플레이하려면?") =======================
 // After the archive (M7) Elda knows the whole order she carried out. Before she can face Kael she wants to see the place she burned.
@@ -10754,6 +10756,8 @@ Object.assign(MAP_NODE, { frost1: [248, 32] });
 Object.assign(MAP_LV, { frost1: [22, 26] });
 NODE_OF.frost2 = NODE_OF.frost3 = 'frost1';
 { const ba = BOSS_AT; BOSS_AT = () => isKael() ? ba() : Object.assign(ba(), { frost1: ['nightfire'] }); }
+// polish: the fire of that night borrows Ifrit's sheet; a white-hot gold ramp keeps the two apart (own sp, not shared)
+ENEMIES.nightfire.sp = Object.assign({}, ENEMIES.crystal.sp, { mode: 'gold' });
 
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;

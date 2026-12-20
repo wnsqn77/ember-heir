@@ -344,3 +344,5 @@ Object.assign(MAP_NODE, { frost1: [248, 32] });
 Object.assign(MAP_LV, { frost1: [22, 26] });
 NODE_OF.frost2 = NODE_OF.frost3 = 'frost1';
 { const ba = BOSS_AT; BOSS_AT = () => isKael() ? ba() : Object.assign(ba(), { frost1: ['nightfire'] }); }
+// polish: the fire of that night borrows Ifrit's sheet; a white-hot gold ramp keeps the two apart (own sp, not shared)
+ENEMIES.nightfire.sp = Object.assign({}, ENEMIES.crystal.sp, { mode: 'gold' });
