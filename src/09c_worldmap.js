@@ -45,6 +45,14 @@ function mapFacts(n) {
 function nodeName(n) { return n === 'village' ? MAPS.village.name : MAPS[n] ? MAPS[n].name : n; }
 
 // ---- screen ----
+// REQ-ART-009: 지도 노드 아이콘(20px × 7: 마을·들판·숲·동굴·설원·성채·?)과 표시(10px × 5: 상자·연 상자·세이브·보스·현재 위치)
+const NODE_ICON = { town: 0, room: 0, plains: 1, forest: 2, ashwood: 2, cave: 3, lair: 3, snow: 4, ice: 5, throne: 5, temple: 5 };
+function mapIcon(key, i, cx, cy, back) { // (cx, cy) 가운데에 정수 좌표로 그린다. 그림이 없으면 false
+  const im = IMG[key], m = ASSET_MAN[key]; if (!im || !im.width || !m) return false;
+  const x = Math.round(cx - m.fw / 2), y = Math.round(cy - m.fh / 2);
+  if (back) { ctx.fillStyle = '#342a48'; ctx.fillRect(x - 1, y - 1, m.fw + 2, m.fh + 2); }
+  ctx.drawImage(im, i * m.fw, 0, m.fw, m.fh, x, y, m.fw, m.fh); return true;
+}
 function makeWorldMap() {
   const all = Object.keys(MAP_NODE);
   const facts = {}; for (const n of all) facts[n] = mapFacts(n);
@@ -76,16 +84,27 @@ function makeWorldMap() {
         const [x1, y1] = P0(a), [x2, y2] = P0(b); ctx.fillStyle = seen.includes(a) && seen.includes(b) ? UI.frame : '#4e4264';
         ctx.fillRect(Math.min(x1, x2), y1 - 1, Math.abs(x2 - x1) + 2, 2); ctx.fillRect(x2 - 1, Math.min(y1, y2), 2, Math.abs(y2 - y1) + 2);
       }
-      for (const n of hint) { const [x, y] = P0(n); ctx.fillStyle = UI.ink; ctx.fillRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#342a48'; ctx.fillRect(x - 8, y - 8, 16, 16); txt('?', x, y - 10, '#6e6284', 20, 'center'); }
+      for (const n of hint) { const [x, y] = P0(n); ctx.fillStyle = UI.ink; ctx.fillRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#342a48'; ctx.fillRect(x - 8, y - 8, 16, 16); if (!mapIcon('ui_mapnodes', 6, x, y)) txt('?', x, y - 10, '#6e6284', 20, 'center'); }
       for (const n of seen) {
         const [x, y] = P0(n), th = THEMES[MAPS[n === 'village' ? 'village' : n].theme] || THEMES.town;
         if (n === sel) { ctx.fillStyle = UI.accent; ctx.fillRect(x - 16, y - 16, 32, 32); ctx.fillStyle = UI.ink; ctx.fillRect(x - 14, y - 14, 28, 28); }
         ctx.fillStyle = UI.ink; ctx.fillRect(x - 12, y - 12, 24, 24);
-        ctx.fillStyle = th.dirt; ctx.fillRect(x - 10, y - 10, 20, 20); ctx.fillStyle = th.top; ctx.fillRect(x - 10, y - 10, 20, 8); ctx.fillStyle = th.topL; ctx.fillRect(x - 10, y - 10, 20, 2);
-        if (n === here && Math.floor(gameTime * 3) % 2) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 6, y - 6, 12, 12); ctx.fillStyle = UI.accent; ctx.fillRect(x - 4, y - 4, 8, 8); } // 현재 위치: 깜빡이는 점
+        const ic = mapIcon('ui_mapnodes', NODE_ICON[MAPS[n].theme] ?? 0, x, y, true); // REQ-ART-009 지도 아이콘(제미나이)
+        if (!ic) { ctx.fillStyle = th.dirt; ctx.fillRect(x - 10, y - 10, 20, 20); ctx.fillStyle = th.top; ctx.fillRect(x - 10, y - 10, 20, 8); ctx.fillStyle = th.topL; ctx.fillRect(x - 10, y - 10, 20, 2); }
+        if (n === here) { // 현재 위치: 아이콘이 있으면 위에서 오르내리는 화살표, 없으면 깜빡이는 점
+          if (hasImg('ui_mapmarks')) mapIcon('ui_mapmarks', 4, x, y - 22 - (Math.floor(gameTime * 3) % 2) * 2);
+          else if (Math.floor(gameTime * 3) % 2) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 6, y - 6, 12, 12); ctx.fillStyle = UI.accent; ctx.fillRect(x - 4, y - 4, 8, 8); }
+        }
         const f = facts[n], bx = x + 14; let by = y + 14;
-        if (f.chests.length && f.opened < f.chests.length) { ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, by - 2, 12, 10); ctx.fillStyle = '#c8843a'; ctx.fillRect(bx, by, 8, 6); ctx.fillStyle = '#ffe070'; ctx.fillRect(bx + 3, by + 2, 2, 2); }
-        if (f.save) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 22, by - 2, 10, 10); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(x - 20, by + 2, 6, 4); ctx.fillStyle = '#ffe070'; ctx.fillRect(x - 18, by, 2, 4); }
+        const bossLeft = (BOSS_AT()[n] || []).some(b => ENEMIES[b] && !(P.kills && P.kills[b]));
+        if (hasImg('ui_mapmarks')) { // 오른쪽 아래: 남은 상자, 왼쪽 아래: 세이브, 오른쪽 위: 아직 못 잡은 보스
+          if (f.chests.length && f.opened < f.chests.length) mapIcon('ui_mapmarks', 0, bx + 3, by + 3);
+          if (f.save) mapIcon('ui_mapmarks', 2, x - 17, by + 3);
+          if (bossLeft) mapIcon('ui_mapmarks', 3, bx + 3, y - 17);
+        } else {
+          if (f.chests.length && f.opened < f.chests.length) { ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, by - 2, 12, 10); ctx.fillStyle = '#c8843a'; ctx.fillRect(bx, by, 8, 6); ctx.fillStyle = '#ffe070'; ctx.fillRect(bx + 3, by + 2, 2, 2); }
+          if (f.save) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 22, by - 2, 10, 10); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(x - 20, by + 2, 6, 4); ctx.fillStyle = '#ffe070'; ctx.fillRect(x - 18, by, 2, 4); }
+        }
       }
       // info panel for the picked node
       win(16, OY + CH + 8, W - 32, H - (OY + CH + 8) - 16);

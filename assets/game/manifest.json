@@ -1108,5 +1108,17 @@
   "fw": 64,
   "fh": 64,
   "n": 4
+ },
+ "ui_mapnodes": {
+  "file": "ui_mapnodes.png",
+  "fw": 20,
+  "fh": 20,
+  "n": 7
+ },
+ "ui_mapmarks": {
+  "file": "ui_mapmarks.png",
+  "fw": 10,
+  "fh": 10,
+  "n": 5
  }
 }

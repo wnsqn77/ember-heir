@@ -48,3 +48,8 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 - In the game: `hero.png`, `hero_kael.png`; monsters `pl_m_spider`, `pl_m_wolf`, `pl_m_wraith`, `pl_m_cultist(_atk)`, `pl_m_swamp(_atk)`, `pl_m_miner(_atk)`; town folk `pl_n_bearded/hatman/oldman/woman_idle/_walk`; summons `pl_s_golem(_atk)`, `pl_s_spirit2`, `pl_s_phoenix`; effects `pl_fx_firebolt`, `pl_fx_icebolt`, `pl_fx_firebolt_hit`, `pl_fx_icebolt_hit`, `pl_fx_fireboom`.
 - Rian's still was made with Kael's still as the init image (same proportions) and the user's illustrations as the description; the neckline was edited by hand.
 
+
+## Google Gemini (AI pixel art, 디자인팀 2026-12-20~)
+- Google Gemini 생성, 사용자가 받아 `assets/design/raw/gemini/REQ-ART-*.png`에 넣음. 정리는 `assets/pipeline/pixel_fix.py`(배경 제거·실제 픽셀 크기로 줄이기·32색 맞춤).
+- 라이선스: Google 생성형 AI 약관은 생성물 소유권을 주장하지 않는다고 알려져 있으나, 상업 이용 조건은 아직 원문으로 확인하지 않았다 [확인필요: 출시 전에 원문 확인].
+- 2026-12-20: 지도 아이콘 `ui_mapnodes.png`(20×20 × 7), `ui_mapmarks.png`(10×10 × 5) ← REQ-ART-009. 원본의 우하단 별표 워터마크는 배경과 함께 빠졌다(정리본에는 없음).
