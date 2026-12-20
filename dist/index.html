@@ -10748,6 +10748,13 @@ async function fvMelt(flag, line) {
 // (the ending line for embers kept lives in 11f_eve, after ENDING_LINES exists)
 window.__fv = { hit: (m, o) => dmgMon(m, o), NF_HEAT }; // test hook (block-wrapped functions are stale in page eval)
 
+// world map: the three Frostvale maps are one node north of the frost shrine (left of the citadel)
+// shortcut: saves that finished Frostvale before this node existed show it only after walking in again (P.seen)
+Object.assign(MAP_NODE, { frost1: [248, 32] });
+Object.assign(MAP_LV, { frost1: [22, 26] });
+NODE_OF.frost2 = NODE_OF.frost3 = 'frost1';
+{ const ba = BOSS_AT; BOSS_AT = () => isKael() ? ba() : Object.assign(ba(), { frost1: ['nightfire'] }); }
+
 // ===================== STORY SCRIPTS =====================
 const R_ = () => P.name;
 async function introScene() {
