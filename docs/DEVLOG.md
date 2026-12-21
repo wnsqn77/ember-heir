@@ -567,4 +567,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - T-6 천장에 붙은 벽이 옆이 트여 있으면 천장색(까만 띠) 대신 벽돌 타일로. 묘 45칸 벽 밑 빈 바닥 메움.
 - 제미나이 030~032 소품 11장: `assets/pipeline/props_gemini.py` → `ti_*`·`jr_*`·`rb_*`, `src/11p_gemprops.js`(얼음 관·서리꽃·얼음 기둥, 묘 벽화(이름 새긴 뒤), 일지 자리 바위·화로, 언 대들보·언 우물·새 초소·종). 휘장 아이콘은 보류.
 - 테스트(오류 0): bigportrait, journal, saves, rebuild, doorcase, eve, explore, intro, tombice, tomb, 소품 화면 확인.
-
+- 기획 39차(거인 장 1~3, 적 순찰 모션, 서 있을 때 버릇). 35차를 `docs/archive/ideas_old.md`로 옮김.
