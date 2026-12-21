@@ -604,3 +604,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - 리안 숨 자세(029) → 주인공 시트 36·37번(`assets/pipeline/hero_breath.py`, 30~35는 사다리 자리로 옛 칸 복사). 32차-5 「한 박자 숨」을 엘다 고백·기록관 장면 뒤에 붙임(`src/11r_breath.js`).
 - 서리골 배경(005) → 서리골 맵 4곳. 언 등불·룬 오벨리스크·언 제단 배치.
 - 남은 것: 005·010 타일, 023 사냥꾼, 016 카엘(보류).
+
+### 2026-12-22 04:58 — 바닥 타일 보류, 38차-1
+- 010 평원·숲·광산·설원 타일과 005 그을린 오솔길을 땅에 섞어 봤으나 기존 타일과 풀 길이·흙 색이 안 맞아 되돌리고 보류(design_talk에 다시 그릴 조건).
+- 38차-1 「봉화를 본 사람들」(`src/11s_beaconfolk.js`): 봉화 셋을 켠 뒤 야영지 노인 → 약속/정직 고름 → 엘다(사원 또는 설원 사당 앞)가 봉화를 끈 사람이 자기였다고 말함, 부싯돌 장신구 → 브람, 여관 앞에 북쪽 사람 둘. 새 플래그 bfolkQ·bfolkPromise·bfolkElda·bfolkDone. 테스트 `scenario_beaconfolk.js` 외 eve·explore·doorcase·escort 오류 0.
