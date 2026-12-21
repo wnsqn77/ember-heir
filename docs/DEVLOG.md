@@ -610,3 +610,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - 38차-1 「봉화를 본 사람들」(`src/11s_beaconfolk.js`): 봉화 셋을 켠 뒤 야영지 노인 → 약속/정직 고름 → 엘다(사원 또는 설원 사당 앞)가 봉화를 끈 사람이 자기였다고 말함, 부싯돌 장신구 → 브람, 여관 앞에 북쪽 사람 둘. 새 플래그 bfolkQ·bfolkPromise·bfolkElda·bfolkDone. 테스트 `scenario_beaconfolk.js` 외 eve·explore·doorcase·escort 오류 0.
 - 41차-5 「일손이 보이는 하르벤」(`src/11t_villagelife.js`): 베른이 1.2초마다 망치질(눌림·모루 불티·가까우면 작은 쇳소리), 여관 간판 1px 흔들림. 호위를 마치면 마을 동쪽 끝에 서리골 천막 — 아버지는 장작통과 천막 사이를 오가고, 어머니는 웅크려 솥을 젓고(김), 아이는 리안이 3칸 안이면 어머니 뒤로 숨는다. 대사는 escortHurt에 따라 다름. 새 플래그 없음. 테스트 `scenario_villagelife.js` 외 escort·forge·explore·beaconfolk·eve·doorcase.
 - 43차 기획 회의: 브람의 식구를 찾는 장(43차-1)과 뒷산·장례 행렬·벽 불씨·장 카드. 39차는 보관으로.
+
+### 2026-12-22 06:58 — 42차-3 보스 예고 자세
+- 새 테스트 항목·그림 없음.
+- 42차-3 「한 몸, 세 자세」(`src/11u_bossstance.js`): 보스가 패턴을 시작하면 종류에 따라 자세를 잡는다 — 낮춤(돌진·내려찍기·급강하: 눌리고 뒤로), 들어올림(비·고드름·운석: 늘고 뜸), 젖힘(숨결·광선·부채꼴: 뒤로 젖히고 앞쪽에 흰 점 깜빡), 부름(소환·감옥 등: 살짝 뜨고 떨림). 패턴의 첫 공격이 나오면(최대 1초) 0.12초 반대로 튀어 나간다. 그리기만 바꾸고 판정·타이밍·피해는 그대로. 테스트 `scenario_bossstance.js`(이그나르: 낮춤·들어올림·젖힘 확인), bossphase·boss·bossmove·dragon 오류 0.
