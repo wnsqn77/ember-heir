@@ -1810,5 +1810,59 @@
   "fw": 272,
   "fh": 153,
   "n": 1
+ },
+ "pl_b_hardun": {
+  "file": "pl_b_hardun.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "pl_b_hardun_atk": {
+  "file": "pl_b_hardun_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 6
+ },
+ "pl_b_heart": {
+  "file": "pl_b_heart.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 4
+ },
+ "pl_b_ifrit": {
+  "file": "pl_b_ifrit.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "pl_b_ifrit_atk": {
+  "file": "pl_b_ifrit_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 6
+ },
+ "pl_b_nightmare": {
+  "file": "pl_b_nightmare.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "pl_b_nightmare_atk": {
+  "file": "pl_b_nightmare_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 6
+ },
+ "pl_b_sirin": {
+  "file": "pl_b_sirin.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "pl_b_sirin_atk": {
+  "file": "pl_b_sirin_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 6
  }
 }

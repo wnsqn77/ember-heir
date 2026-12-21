@@ -70,7 +70,7 @@ def load(name, cfg):
             p[x, y] = (r, g, b, 255) if a >= 128 else (0, 0, 0, 0)
     bb = im.getbbox()
     out = Image.new('RGBA', (C, C), (0, 0, 0, 0))  # soles on row 62, centred
-    out.alpha_composite(im.crop(bb), ((C - (bb[2] - bb[0])) // 2, 62 - (bb[3] - bb[1])))
+    out.alpha_composite(im.crop(bb), ((C - (bb[2] - bb[0])) // 2, C - 2 - (bb[3] - bb[1])))
     return out
 
 
@@ -141,7 +141,7 @@ def frames(name, cfg):
         s = cfg['staff']
         atk = [move(src, lambda x, y, d=d: (x + d, y - d) if x >= s else (x + (1 if d > 1 else 0), y)) for d in (0, 1, 2, 3, 3, 2)]
     elif cfg.get('atk') == 'lunge':  # wind back, then lunge forward with a lean
-        atk = [move(src, lambda x, y, k=k, dx=dx: (x + dx + round(k * (62 - y)), y)) for k, dx in ((0.06, -1), (0.1, -2), (-0.12, 3), (-0.15, 4), (-0.08, 2), (0, 0))]
+        atk = [move(src, lambda x, y, k=k, dx=dx: (x + dx + round(k * (C - 2 - y)), y)) for k, dx in ((0.06, -1), (0.1, -2), (-0.12, 3), (-0.15, 4), (-0.08, 2), (0, 0))]
     return fr, atk
 
 
