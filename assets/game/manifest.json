@@ -597,7 +597,7 @@
   "file": "hero.png",
   "fw": 64,
   "fh": 64,
-  "n": 30
+  "n": 38
  },
  "skicons": {
   "file": "skill_icons.png",
@@ -843,7 +843,7 @@
   "file": "hero_kael.png",
   "fw": 64,
   "fh": 64,
-  "n": 30
+  "n": 38
  },
  "fx_s_firebolt": {
   "file": "pl_fx_firebolt.png",
