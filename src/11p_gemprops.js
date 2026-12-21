@@ -38,3 +38,7 @@ defImgProp('brazier', 'prop_brazier_lit', { light: [6, 2, 120, 'rgba(255,170,90,
 defImgProp('frozen_lantern', 'prop_frozen_lantern');
 defImgProp('frozen_shrine', 'prop_frozen_shrine');
 defImgProp('rune_obelisk', 'prop_rune_obelisk');
+// free picks on the frost road: frozen lanterns by the snowfield camp, rune stones at the outer wall, a frozen shrine inside
+MAPS.snow1.props.push(['frozen_lantern', 59, 11], ['frozen_lantern', 66, 11, 1]);
+MAPS.citadel1.props.push(['rune_obelisk', 28, 13], ['rune_obelisk', 96, 13]);
+MAPS.citadel2.props.push(['frozen_shrine', 48, 13]);
