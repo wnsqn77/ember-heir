@@ -67,3 +67,16 @@ function gfx(key, x, y, sc, ax, ay, flip, alpha) { // (ax, ay) = anchor inside t
     gfx('fx_heal_burst', h.x + h.w / 2 - cx, h.y + h.h - cy - Math.round(k * 8) * 2, 2, 0.5, 1, false, qa(1 - k * 0.8));
   };
 }
+
+// boss attack strips (REQ-ART-013/015): play the strip once each time a pattern starts (42차 기획이 찾음:
+// drawMonAsset only shows sp.atk for 'wind'/'cast' or atkAnim, which boss patterns never set)
+{
+  const bu = bossUpdate;
+  bossUpdate = function (m, dt) {
+    const was = m.busy; bu(m, dt);
+    const sp = m.d && m.d.sp, man = sp && sp.atk && ASSET_MAN[sp.atk];
+    if (!man) return;
+    if (m.busy && !was) { m.atkT = 0; m.atkAnim = man.n / (sp.fps || 8); }
+    else if (m.atkAnim > 0) { m.atkT += dt; m.atkAnim = Math.max(0, m.atkAnim - dt); }
+  };
+}
