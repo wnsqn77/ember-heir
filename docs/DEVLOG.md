@@ -544,3 +544,11 @@ Source fragments needed for the rewrite are in `wip/`.
 
 - 기획 37차(커밋 bcb075d). 37차-5·37차-1을 할 일 줄에 올림. 37차-1은 출구를 막는 안 말고 관문 없는 대안(이그니가 스스로 새장을 깨고 돌아옴)으로 간다(28차 교훈).
 - 테스트: breathfog(입김 점 2~5개, 여관 들어서면 김 1.2초), scarf, skills, explore, footfeel, frostvale, kaelrun — 오류 0.
+
+### 2026-12-21 16:58 정기 작업 — 36차-5 「돌아보는 사람들」
+- test_report 미처리 없음. 새 제미나이 그림·음악 없음.
+- `src/08_core.js` NPC 거닐기: 걸음이 0↔40으로 바로 바뀌던 것을 초당 120씩 붙었다 풀리게, 방향을 바꿀 땐 먼저 멈추고 0.25초 쉰 뒤 돌아서게 함(목표 속도 e.tvx).
+- `src/08z_npclook.js`: 서 있는 NPC(그림 있는 사람)는 리안이 3칸 안에 오면 0.3초 늦게 돌아보고, 리안이 떠나면 1초 뒤 원래 보던 쪽으로 돌아감. 대본(World.busy) 중에는 손대지 않아 장면 연출은 그대로.
+- 테스트: npclook(돌아봄 -1→1, 떠난 뒤 -1 / 거닐기 12→40, 반대로 22→-28), explore, intro, eve, doorcase, rebuild, journal.
+
+- 기획 38차(커밋 942a1b9). 38차-1(설정 확인 뒤)·38차-5를 할 일 줄에 올림.

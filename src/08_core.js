@@ -250,8 +250,13 @@ const World = {
       e.t += dt;
       if (e.type === 'npc' && e.wander && !this.busy && !e.moveTo) {
         e.wt = (e.wt ?? rnd(1, 4)) - dt;
-        if (e.wt <= 0) { e.wt = rnd(2, 5); e.vx = Math.random() < 0.5 ? 0 : (Math.random() < 0.5 ? -1 : 1) * 40; if (e.vx) e.face = Math.sign(e.vx); }
-        const nx = e.x + e.vx * dt; if (Math.abs(nx - e.hx) > (e.wander * TS)) e.vx = 0; else e.x = nx;
+        if (e.wt <= 0) { e.wt = rnd(2, 5); e.tvx = Math.random() < 0.5 ? 0 : (Math.random() < 0.5 ? -1 : 1) * 40; }
+        // 36차-5: ease into and out of steps; a turn first stops, waits a beat, then faces the new way
+        const tv = e.tvx || 0;
+        if (tv && e.vx && Math.sign(tv) !== Math.sign(e.vx)) e.vx = Math.sign(e.vx) * Math.max(0, Math.abs(e.vx) - 120 * dt);
+        else if (tv && !e.vx && Math.sign(tv) !== (e.face || 1)) { e.turnP = (e.turnP || 0) + dt; if (e.turnP > 0.25) { e.face = Math.sign(tv); e.turnP = 0; } }
+        else { e.turnP = 0; e.vx = e.vx < tv ? Math.min(tv, e.vx + 120 * dt) : Math.max(tv, e.vx - 120 * dt); if (Math.abs(e.vx) < 1 && !tv) e.vx = 0; }
+        const nx = e.x + e.vx * dt; if (Math.abs(nx - e.hx) > (e.wander * TS)) { e.vx = 0; e.tvx = 0; } else e.x = nx;
       }
       if (e.moveTo) { const d = e.moveTo.x - e.x; if (Math.abs(d) < 3) { e.x = e.moveTo.x; e.vx = 0; const r = e.moveTo.r; e.moveTo = null; r(); } else { e.vx = Math.sign(d) * e.moveTo.sp; e.face = Math.sign(d); e.x += e.vx * dt; } }
     }
