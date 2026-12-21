@@ -1768,5 +1768,11 @@
   "fw": 192,
   "fh": 160,
   "n": 3
+ },
+ "ui_item_icons": {
+  "file": "ui_item_icons.png",
+  "fw": 12,
+  "fh": 12,
+  "n": 12
  }
 }

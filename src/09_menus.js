@@ -11,7 +11,10 @@ function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbe
 }
 function selRow(x, y, w, h, on) { if (!on) return; ctx.fillStyle = '#342a48'; ctx.fillRect(x, y, w, h); ctx.fillStyle = UI.accent; ctx.fillRect(x, y, 4, h); }
 const ITEM_GLYPH = { heal: ['potion', '#c63a34'], mp: ['potion', '#4a7eb6'], full: ['potion', '#ffe070'], cure: ['drop', '#8cae52'], bomb: ['flame', '#ef6a3a'], heat: ['flame', '#ffa630'], warp: ['star', '#82b6e2'], forget: ['potion', '#8a6aa0'], none: ['star', '#bf9058'] };
+// Gemini item icons (REQ-ART-022): 12 cells of 12x12, drawn 2x; items without a cell keep the drawn glyph
+const ITEM_ICO = { potion: 0, hipotion: 1, megapotion: 1, ether: 2, hiether: 2, elixir: 3, ore: 4, pelt: 6, heatgem: 11 };
 function drawItemGlyph(id, x, y) {
+  const sh = IMG.ui_item_icons; if (ITEM_ICO[id] != null && sh && sh.width) { ctx.drawImage(sh, ITEM_ICO[id] * 12, 0, 12, 12, R2(x - 6), R2(y - 4), 24, 24); return; }
   const it = ITEMS[id], [ic, col] = ITEM_GLYPH[it.kind] || ITEM_GLYPH.none;
   if (ic === 'potion') drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, col], x, y); else if (ic === 'flame') drawPixIcon('flame', [UI.ink, col, '#ffe070'], x, y); else drawPixIcon(ic, [col], x, y);
 }
