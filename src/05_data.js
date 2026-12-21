@@ -338,5 +338,5 @@ const ENEMIES = {
   sirin: { name: '대사제 시린', sp: { key: 'm_wiz_f4', atk: 'm_wizcast_f4', fps: 8, mode: 'violet', fl: 1, scale: 1 }, look: 'priest', boss: 'sirin', scale: 3, hp: 7500, atk: 58, def: 24, exp: 1900, gold: 1200, fire: 1 },
   kael: { name: '카엘', sp: { hero: 'kael' }, look: 'kael', boss: 'kael', scale: 3, hp: 9000, atk: 66, def: 28, exp: 0, gold: 0, fire: 1 },
   heart: { name: '겨울의 심장', sp: { key: 'm_demon_f2', fps: 7, scale: 1 }, art: 'heart', pal: 'heart', boss: 'heart', scale: 5, hp: 12000, atk: 74, def: 30, exp: 0, gold: 0, fire: 1.2, holy: 1.2 },
-  dragon: { name: '염천사 이그나르', sp: { key: 'm_angel_f3', atk: 'm_angelatk_f3', fps: 8, mode: 'fire', scale: 1 }, art: 'dragon', pal: 'dragon', boss: 'dragon', scale: 5, hp: 20000, atk: 100, def: 40, exp: 6000, gold: 5000, fire: 0.6, holy: 1 },
+  dragon: { name: '염천사 이그나르', sp: { key: 'pl_b_ignar', atk: 'pl_b_ignar_atk', fps: 6, scale: 2 }, art: 'dragon', pal: 'dragon', boss: 'dragon', scale: 5, hp: 20000, atk: 100, def: 40, exp: 6000, gold: 5000, fire: 0.6, holy: 1 },
 };

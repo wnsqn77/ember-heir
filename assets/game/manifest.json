@@ -1756,5 +1756,17 @@
   "fw": 64,
   "fh": 64,
   "n": 6
+ },
+ "pl_b_ignar": {
+  "file": "pl_b_ignar.png",
+  "fw": 192,
+  "fh": 160,
+  "n": 8
+ },
+ "pl_b_ignar_atk": {
+  "file": "pl_b_ignar_atk.png",
+  "fw": 192,
+  "fh": 160,
+  "n": 3
  }
 }
