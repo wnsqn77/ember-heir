@@ -1612,5 +1612,113 @@
   "fw": 128,
   "fh": 128,
   "n": 1
+ },
+ "prop_forest_fern": {
+  "file": "prop_forest_fern.png",
+  "fw": 16,
+  "fh": 13,
+  "n": 1
+ },
+ "prop_forest_log": {
+  "file": "prop_forest_log.png",
+  "fw": 27,
+  "fh": 12,
+  "n": 1
+ },
+ "prop_forest_rock": {
+  "file": "prop_forest_rock.png",
+  "fw": 18,
+  "fh": 12,
+  "n": 1
+ },
+ "prop_mine_cart": {
+  "file": "prop_mine_cart.png",
+  "fw": 28,
+  "fh": 22,
+  "n": 1
+ },
+ "prop_mine_pickaxe": {
+  "file": "prop_mine_pickaxe.png",
+  "fw": 14,
+  "fh": 11,
+  "n": 1
+ },
+ "prop_plain_bush": {
+  "file": "prop_plain_bush.png",
+  "fw": 20,
+  "fh": 13,
+  "n": 1
+ },
+ "prop_plain_fence": {
+  "file": "prop_plain_fence.png",
+  "fw": 30,
+  "fh": 16,
+  "n": 1
+ },
+ "prop_plain_rock": {
+  "file": "prop_plain_rock.png",
+  "fw": 18,
+  "fh": 9,
+  "n": 1
+ },
+ "prop_snow_bush": {
+  "file": "prop_snow_bush.png",
+  "fw": 19,
+  "fh": 14,
+  "n": 1
+ },
+ "prop_snow_rock": {
+  "file": "prop_snow_rock.png",
+  "fw": 18,
+  "fh": 12,
+  "n": 1
+ },
+ "prop_snow_icicle": {
+  "file": "prop_snow_icicle.png",
+  "fw": 12,
+  "fh": 10,
+  "n": 1
+ },
+ "prop_campfire_lit": {
+  "file": "prop_campfire_lit.png",
+  "fw": 22,
+  "fh": 22,
+  "n": 1
+ },
+ "prop_frozen_lantern": {
+  "file": "prop_frozen_lantern.png",
+  "fw": 10,
+  "fh": 28,
+  "n": 1
+ },
+ "prop_frozen_shrine": {
+  "file": "prop_frozen_shrine.png",
+  "fw": 24,
+  "fh": 36,
+  "n": 1
+ },
+ "prop_rune_obelisk": {
+  "file": "prop_rune_obelisk.png",
+  "fw": 20,
+  "fh": 40,
+  "n": 1
+ },
+ "prop_brazier_lit": {
+  "file": "prop_brazier_lit.png",
+  "fw": 13,
+  "fh": 26,
+  "n": 1
+ },
+ "prop_chest_closed": {
+  "file": "prop_chest_closed.png",
+  "fw": 18,
+  "fh": 13,
+  "n": 1
+ },
+ "prop_chest_open": {
+  "file": "prop_chest_open.png",
+  "fw": 18,
+  "fh": 17,
+  "n": 1
  }
 }

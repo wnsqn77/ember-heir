@@ -33,6 +33,12 @@ const DECOR_THEME = { // [pattern, colours, weight]; k (ink outline) is added au
   throne: [['shard', { i: '#4a7eb6', I: '#c4e8ff' }, 2], ['rubble', { s: '#1e3458', S: '#4a7eb6', d: '#121c38' }, 2]],
   temple: [['rubble', { s: '#6e6284', S: '#9a90aa', d: '#4e4264' }, 2], ['candle', { y: '#ffe070', w: '#e6c48e' }, 1]],
 };
+// Gemini theme props (REQ-ART-010): '@key' entries draw the image at 2x; wide ones need ground on the next tile too
+DECOR_THEME.plains.push(['@prop_plain_bush', 0, 2], ['@prop_plain_rock', 0, 1], ['@prop_plain_fence', 0, 1]);
+DECOR_THEME.town.push(['@prop_plain_bush', 0, 1]);
+DECOR_THEME.forest.push(['@prop_forest_fern', 0, 3], ['@prop_forest_log', 0, 1], ['@prop_forest_rock', 0, 1]);
+DECOR_THEME.cave.push(['@prop_mine_pickaxe', 0, 1], ['@prop_mine_cart', 0, 1]);
+DECOR_THEME.snow.push(['@prop_snow_bush', 0, 2], ['@prop_snow_rock', 0, 2], ['@prop_snow_icicle', 0, 1]);
 const decorCache = {};
 function decorImg(name, cols) {
   const k = name + JSON.stringify(cols); if (decorCache[k]) return decorCache[k];
@@ -49,7 +55,9 @@ function drawDecor(cx, cy) {
     if (World.tileAt(tx, ty) !== '#' || World.tileAt(tx, ty - 1) !== '.') continue; // only on open ground surfaces
     const h = decorHash(tx, ty); if ((h % 1000) / 1000 >= dens) continue;
     let r = (h >>> 10) % total, d = set[0]; for (const s of set) { if (r < s[2]) { d = s; break; } r -= s[2]; }
-    const im = decorImg(d[0], d[1]), w = im.width * 2, hh = im.height * 2;
+    const im = d[0][0] === '@' ? IMG[d[0].slice(1)] : decorImg(d[0], d[1]); if (!im || !im.width) continue;
+    const w = im.width * 2, hh = im.height * 2;
+    if (w > TS && (World.tileAt(tx + 1, ty) !== '#' || World.tileAt(tx + 1, ty - 1) !== '.')) continue; // wide prop: no overhang
     const ox = ((h >>> 20) % (TS - w > 0 ? TS - w : 1)) & ~1;
     if (d[0] === 'embers' && Math.floor(gameTime * 3 + (h & 7)) % 3 === 0) continue; // 불씨는 계단식으로 깜빡임
     ctx.drawImage(im, R2(tx * TS + ox - cx), R2(ty * TS - hh + 4 - cy), w, hh);

@@ -57,4 +57,5 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 - 2026-12-21: 주인공 시트 `hero.png`(리안)·`hero_kael.png`(카엘), 64×64 × 30칸 ← REQ-ART-026·027·028 동작 띠. 마젠타·워터마크 제거, 얼굴 크기로 띠마다 배율을 맞춰 줄임(`assets/pipeline/hero_gemini.py`). 옛 PixelLab 시트는 git 기록에 남아 있다.
 - 2026-12-21: 배경 `g{cave,citadel,throne}_*.png`(018~020, `assets/pipeline/bg_gemini.py`), 몬스터 `pl_m_{priest,icewisp,frostfiend,iceskel,frostghost,ghoul,hellcat}*`(014·015), 타이틀 `title_bg.png`(024), 소품 `prop_*.png`(021), 사람 `pl_n_{ref*,fv*}*`(023·025) ← Google Gemini 생성.
 - 2026-12-21: 소품 `assets/game/ti_*.png`·`jr_*.png`·`rb_*.png` ← REQ-ART-030~032(`assets/pipeline/props_gemini.py`로 줄임).
+- 2026-12-22: 스킬 이펙트 `assets/game/fx_s_*.png` ← REQ-ART-004·017, 맵 소품 `assets/game/prop_{forest,mine,plain,snow}_*.png` ← REQ-ART-010, `prop_{campfire_lit,chest_*,brazier_lit,frozen_*,rune_obelisk}.png` ← 제미나이 자유 그림(`props_gemini.py`로 줄임).
 - 2026-12-21: 음악·효과음 `assets/game/music/*.ogg` ← REQ-MUS-001~012(Google Gemini 생성, 사용자가 전달). 마을·들판·동굴·설원·보스 곡 5, 징글 3(레벨 업·쉼·승리), 스킬 효과음 16, 발소리 3·착지·숨. 상업 이용 조건은 그림과 같이 [확인필요].
