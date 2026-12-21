@@ -1558,5 +1558,59 @@
   "fw": 64,
   "fh": 64,
   "n": 4
+ },
+ "fx_s_fireball": {
+  "file": "fx_s_fireball.png",
+  "fw": 48,
+  "fh": 22,
+  "n": 1
+ },
+ "fx_s_meteor": {
+  "file": "fx_s_meteor.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 1
+ },
+ "fx_s_meteor_boom": {
+  "file": "fx_s_meteor_boom.png",
+  "fw": 128,
+  "fh": 90,
+  "n": 1
+ },
+ "fx_s_bomb": {
+  "file": "fx_s_bomb.png",
+  "fw": 12,
+  "fh": 16,
+  "n": 1
+ },
+ "fx_s_dragonslash": {
+  "file": "fx_s_dragonslash.png",
+  "fw": 128,
+  "fh": 87,
+  "n": 1
+ },
+ "fx_s_flameblade": {
+  "file": "fx_s_flameblade.png",
+  "fw": 48,
+  "fh": 43,
+  "n": 1
+ },
+ "fx_s_phoenix": {
+  "file": "fx_s_phoenix.png",
+  "fw": 88,
+  "fh": 64,
+  "n": 1
+ },
+ "fx_s_pillar": {
+  "file": "fx_s_pillar.png",
+  "fw": 30,
+  "fh": 96,
+  "n": 1
+ },
+ "fx_s_sunfall": {
+  "file": "fx_s_sunfall.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 1
  }
 }

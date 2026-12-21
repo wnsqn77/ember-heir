@@ -12,6 +12,10 @@ PROPS = {  # name: (req, target w, target h)
     'jr_rock': ('031', 32, 20), 'jr_brazier': ('031', 20, 24), 'jr_badge': ('031', 12, 12),
     'prop_altar': ('021', 48, 48), 'prop_altar_lit': ('021', 48, 48), 'prop_beacon': ('021', 24, 40), 'prop_board': ('021', 40, 40),
     'prop_anvil': ('021', 32, 24), 'prop_inn_sign': ('021', 32, 32),
+    # skill effect stills (REQ-ART-004/017), drawn by src/07y_gemfx.js
+    'fx_s_fireball': ('004', 48, 32), 'fx_s_meteor': ('004', 64, 64), 'fx_s_meteor_boom': ('004', 128, 96),
+    'fx_s_bomb': ('017', 16, 16), 'fx_s_dragonslash': ('017', 128, 96), 'fx_s_flameblade': ('017', 48, 48), 'fx_s_phoenix': ('017', 96, 64),
+    'fx_s_pillar': ('017', 32, 96), 'fx_s_sunfall': ('017', 128, 128),
     'rb_beam_ice': ('032', 40, 16), 'rb_bell': ('032', 20, 22), 'rb_post': ('032', 36, 40), 'rb_well_ice': ('032', 28, 34),
 }
 
