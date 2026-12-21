@@ -26,6 +26,13 @@ const TitleMode = {
     }
   },
   draw() {
+    const tbg = IMG.title_bg, cx = W / 2;
+    if (tbg && tbg.width) { // REQ-ART-024 (Gemini): Rian before the cold altar, drawn 2x; the staff tip is the one warm light
+      ctx.drawImage(tbg, 0, 0, W, H);
+      if (Math.random() < 0.5) emit(440 + rnd(-3, 3), 376, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, lmax: 0.6, size: 4, grav: -30, layer: 4 });
+      if (Math.random() < 0.3) emit(rnd(0, W), -4, 1, { cols: ['#fffaf0', '#d4cede'], ang: Math.PI / 2, spread: 0.3, smin: 20, smax: 50, lmin: 6, lmax: 10, size: 2, grav: 0, drag: 0, layer: 4 });
+      partsDraw(4);
+    } else {
     // flat sky bands joined by a 2px checker dither (no gradient)
     const BANDS = [[0, '#0d0a14'], [150, '#1e1830'], [250, '#2a1a18'], [330, '#5a1424']];
     BANDS.forEach(([y0, c], i) => { ctx.fillStyle = c; ctx.fillRect(0, y0, W, (BANDS[i + 1] ? BANDS[i + 1][0] : H) - y0); });
@@ -36,12 +43,13 @@ const TitleMode = {
     ctx.fillStyle = '#100608';
     for (let x = 0; x < W; x += 4) { const h = 360 + Math.sin(x * 0.02 + 2) * 24; ctx.fillRect(x, h, 4, H - h); }
     // brazier + flame
-    const cx = W / 2, by = 372;
+    const by = 372;
     ctx.fillStyle = '#342a48'; ctx.fillRect(cx - 20, by, 40, 60); ctx.fillStyle = '#94663e'; ctx.fillRect(cx - 44, by - 10, 88, 16); ctx.fillStyle = '#e6c48e'; ctx.fillRect(cx - 44, by - 10, 88, 4);
     for (const [r, a] of [[200, 0.08], [140, 0.1], [84, 0.12]]) { ctx.globalAlpha = a; pxDisc(cx, by - 60, r, '#ef6a3a'); } ctx.globalAlpha = 1; // stepped glow, no gradient
     for (let k = 0; k < 6; k++) emit(cx + rnd(-30, 30), by - 10, 1, { ang: -Math.PI / 2, spread: 0.25, smin: 80, smax: 200, lmax: 0.9, size: 12, grav: -20, layer: 4 });
     if (Math.random() < 0.3) emit(rnd(0, W), H, 1, { ang: -Math.PI / 2, spread: 0.3, smin: 30, smax: 70, lmin: 3, lmax: 6, size: 4, grav: 0, drag: 1, layer: 4 });
     partsDraw(4);
+    }
     // title
     const ty = 70 + Math.sin(this.t * 1.5) * 3;
     setFont(48, true);
