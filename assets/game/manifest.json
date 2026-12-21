@@ -1360,5 +1360,77 @@
   "fw": 272,
   "fh": 153,
   "n": 1
+ },
+ "pl_m_priest": {
+  "file": "pl_m_priest.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_priest_atk": {
+  "file": "pl_m_priest_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_icewisp": {
+  "file": "pl_m_icewisp.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_frostfiend": {
+  "file": "pl_m_frostfiend.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_frostfiend_atk": {
+  "file": "pl_m_frostfiend_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_iceskel": {
+  "file": "pl_m_iceskel.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_iceskel_atk": {
+  "file": "pl_m_iceskel_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_frostghost": {
+  "file": "pl_m_frostghost.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_ghoul": {
+  "file": "pl_m_ghoul.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_ghoul_atk": {
+  "file": "pl_m_ghoul_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_hellcat": {
+  "file": "pl_m_hellcat.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_hellcat_atk": {
+  "file": "pl_m_hellcat_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
  }
 }
