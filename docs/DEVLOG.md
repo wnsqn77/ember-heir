@@ -552,3 +552,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - 테스트: npclook(돌아봄 -1→1, 떠난 뒤 -1 / 거닐기 12→40, 반대로 22→-28), explore, intro, eve, doorcase, rebuild, journal.
 
 - 기획 38차(커밋 942a1b9). 38차-1(설정 확인 뒤)·38차-5를 할 일 줄에 올림.
+
+### 2026-12-21 20:47 사용자 지시 — 제미나이 납품 일괄 확인 ("제미나이가 너가 요청한거 다 넣어놨단다 확인해봐")
+- 받은 것: REQ-ART-014~032 전부, FREE 12장, REQ-MUS-001~006·012, 효과음 20개.
+- **주인공 시트 교체**(사용자 1순위 "모션 부자연스러움"): 026·027·028 띠 → `assets/pipeline/hero_gemini.py` → `hero.png`·`hero_kael.png`(64칸 30장, 프레임 순서 그대로). 마젠타·워터마크·작은 조각 제거, 띠마다 해상도가 달라 얼굴 높이로 배율을 맞춤. 새 그림은 오른쪽을 봐서 `facesLeft=false`. 그림에 목도리가 있어 코드 목도리(34차-5) 끔(SCARF_ON), 입김 입 위치 표는 새 시트로 다시 잼. 옛 시트는 git 기록에.
+- **음악·효과음**: `src/01b_audiofiles.js` — 맵 음악을 테마별 ogg로(0.8초 겹쳐 바꿈), 곡 없는 장면은 예전 코드 음악. 스킬 효과음은 파일이 있으면 파일. 발소리는 땅별, 세게 떨어지면 착지음, 레벨 업·화로 쉼·보스 승리 징글(음악을 낮춤). HTMLAudio로 재생(PC판 file://에서도 됨). build.py가 `assets/game/music` → `dist/music`.
+- 검토는 design_talk.md 「2026-12-21 대빵 검토」. 나머지 그림은 다음 정기 작업부터 차례로.
+

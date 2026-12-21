@@ -4,7 +4,10 @@
 // fire cast flicks it forward. Indoors it barely moves; on windy maps it keeps fluttering. Only on the 64-cell Rian sheet
 // (Kael and old 48-cell sheets are left alone). No save data, no balance change.
 // Neck points per frame: the face centre found on hero.png (tools: skin colour, top rows), moved to the back of the collar.
-const SCARF_FACE = [[29, 18], [29, 18], [29, 19], [29, 19], [33, 18], [33, 17], [33, 16], [33, 18], [33, 17], [33, 16], [30, 16], [28, 18], [33, 18], [35, 18], [30, 18], [23, 19], [29, 18], [29, 19], [38, 21], [29, 16], [29, 22], [29, 16], [29, 19], [29, 21], [27, 18], [28, 18], [26, 18], [21, 20]];
+// 2026-12-21: the Gemini sheet (REQ-ART-026) draws its own scarf, so the code scarf is off (SCARF_ON). The face table is
+// still used by 07x_breathfog; values printed by assets/pipeline/hero_gemini.py (face centre x, y per frame).
+const SCARF_ON = false;
+const SCARF_FACE = [[33, 26], [33, 23], [33, 26], [33, 25], [33, 25], [33, 26], [33, 24], [33, 25], [33, 26], [33, 25], [33, 25], [33, 20], [33, 29], [33, 30], [33, 27], [33, 17], [33, 26], [33, 26], [33, 28], [33, 31], [33, 25], [33, 30], [33, 20], [33, 26], [33, 23], [33, 23], [33, 24], [33, 17]];
 const SCARF_N = 6, SCARF_SEG = 3.2, SCARF_COL = ['#0d0a14', '#ef6a3a', '#ffa630'];
 const scarfWind = () => {
   const m = World.m || {}, th = m.theme || '';
@@ -36,7 +39,7 @@ function scarfStep(h, ax, ay, flip) {
   const dh0 = drawHeroSprite;
   drawHeroSprite = function (h, cx, cy, look, o = {}) {
     const sh = heroSheet(look);
-    if (sh && sh.height === 64 && !/^kael/.test(look) && !h.dead && o.frame == null && !o.white && h === World.hero) {
+    if (SCARF_ON && sh && sh.height === 64 && !/^kael/.test(look) && !h.dead && o.frame == null && !o.white && h === World.hero) {
       const fi = heroFrame(h), f = SCARF_FACE[fi];
       if (f) {
         const flip = (h.face < 0) !== !!sh.facesLeft, fx = flip ? 64 - f[0] : f[0];

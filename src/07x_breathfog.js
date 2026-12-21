@@ -17,7 +17,7 @@ function fogPuff(x, y, face, big, faint) {
 }
 function fogMouth(h) { // just in front of the face; the 64-cell sheet has its face table in 07w_scarf
   const sh = heroSheet(heroLook()), fi = heroFrame(h), f = typeof SCARF_FACE !== 'undefined' && sh && sh.height === 64 && SCARF_FACE[fi];
-  if (f) { const flip = (h.face < 0) !== !!sh.facesLeft, fx = flip ? 64 - f[0] : f[0]; return [h.x + h.w / 2 - 32 + fx + h.face * 4, h.y + h.h - 64 + 2 + f[1] + 3]; }
+  if (f) { const flip = (h.face < 0) !== !!sh.facesLeft, fx = flip ? 64 - f[0] : f[0]; return [h.x + h.w / 2 - 32 + fx + h.face * 4, h.y + h.h - 64 + 2 + f[1] + 2]; }
   return [heroCX() + h.face * 6, h.y + 14];
 }
 {

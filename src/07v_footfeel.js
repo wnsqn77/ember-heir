@@ -27,7 +27,7 @@ const footDust = () => FOOT_DUST[World.m && World.m.theme] || ['#d4cede', '#9a90
     }
     // two-stage landing: a hard fall (> 700 px/s) keeps the knees bent ~2x longer, more dust, a 1 px nudge
     if (air0 && h.onGround && vy0 > 700) {
-      h.landT = Math.max(h.landT || 0, 0.16); shake(1);
+      h.landT = Math.max(h.landT || 0, 0.16); shake(1); Snd.sfx('land');
       for (const dir of [-1, 1]) emit(fx + dir * 10, fy, 5, { cols, ang: dir < 0 ? Math.PI : 0, spread: 0.3, smin: 60, smax: 160, grav: -20, drag: 0.9, size: 4, lmax: 0.4, layer: 1 });
     } else if (air0 && h.onGround && vy0 > 250) emit(fx, fy, 3, { cols, ang: -Math.PI / 2, spread: 1.4, smin: 20, smax: 60, grav: 80, size: 2, lmax: 0.25, layer: 1 });
     // turn skid: dust kicked forward under the braking foot

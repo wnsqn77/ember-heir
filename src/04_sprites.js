@@ -530,7 +530,7 @@ function heroSheet(look) {
     g.putImageData(d, 0, 0);
   }
   quantizeCanvas(c);
-  c.facesLeft = im === IMG.hero; // 2026-12-19 user: 주인공이 뒤로 걷는 것 같다 -> Rian's PixelLab sheet is drawn facing left, so flip it the other way
+  c.facesLeft = false; // 2026-12-21: Gemini motion sheets (REQ-ART-026/027, assets/pipeline/hero_gemini.py) face right. (The old PixelLab Rian sheet faced left.)
   return heroSheetCache[look] = c;
 }
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT, dead, deadT, turnT, landT, launchT}

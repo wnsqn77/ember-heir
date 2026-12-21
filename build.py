@@ -8,5 +8,6 @@ out = t.replace('/*__GAME__*/', '{\n' + src + '\n}')
 os.makedirs('dist/assets', exist_ok=True)
 open('dist/index.html', 'w', newline='\n', **U).write(out)
 for v in man.values(): shutil.copy('assets/game/' + v['file'], 'dist/assets/' + v['file'])
-shutil.copytree('assets/fonts', 'dist/fonts', dirs_exist_ok=True)  # Galmuri (OFL), dist/ is not in git
+shutil.copytree('assets/fonts', 'dist/fonts', dirs_exist_ok=True)
+if os.path.isdir('assets/game/music'): shutil.copytree('assets/game/music', 'dist/music', dirs_exist_ok=True)  # Gemini music/sfx (REQ-MUS), src/01b_audiofiles.js  # Galmuri (OFL), dist/ is not in git
 print(len(out), 'bytes,', len(man), 'assets')
