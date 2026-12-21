@@ -45,9 +45,9 @@ MOBS = {
     's_spirit2': dict(kind='float', leg=56),
     's_phoenix': dict(kind='flap', leg=34),
     # 2026-12-21 Gemini NPC stills (REQ-ART-023/025)
-    'n_reffather': dict(kind='walk', leg=48, npc=True),
-    'n_refmother': dict(kind='walk', leg=48, npc=True),
-    'n_refkid': dict(kind='walk', leg=50, npc=True),
+    'n_reffather': dict(kind='walk', leg=48, npc=True, walk=False),
+    'n_refmother': dict(kind='walk', leg=48, npc=True, walk=False),
+    'n_refkid': dict(kind='walk', leg=50, npc=True, walk=False),
     'n_fvelder': dict(kind='walk', leg=50, npc=True),
     'n_fvhunter': dict(kind='walk', leg=48, npc=True),
     'n_fvchild': dict(kind='walk', leg=52, npc=True),
@@ -161,7 +161,8 @@ if __name__ == '__main__':
             src = load(n, cfg)
             idle = [src, src, walk(src, cfg['leg'], 1, -1), walk(src, cfg['leg'], 1, -1)]
             strip(idle).save(os.path.join(OUT, 'pl_%s_idle.png' % n))
-            strip(fr).save(os.path.join(OUT, 'pl_%s_walk.png' % n)); print('wrote pl_%s_idle/_walk.png' % n)
+            if cfg.get('walk', True): strip(fr).save(os.path.join(OUT, 'pl_%s_walk.png' % n))  # walk=False: Gemini drew the walk (assets/pipeline/ref_gemini.py)
+            print('wrote pl_%s_idle/_walk.png' % n)
             continue
         strip(fr).save(os.path.join(OUT, 'pl_%s.png' % n)); print('wrote pl_%s.png' % n)
         if atk:

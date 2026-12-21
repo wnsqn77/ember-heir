@@ -1774,5 +1774,23 @@
   "fw": 12,
   "fh": 12,
   "n": 12
+ },
+ "pl_n_reffather_crouch": {
+  "file": "pl_n_reffather_crouch.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 1
+ },
+ "pl_n_refmother_crouch": {
+  "file": "pl_n_refmother_crouch.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 1
+ },
+ "pl_n_refkid_crouch": {
+  "file": "pl_n_refkid_crouch.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 1
  }
 }

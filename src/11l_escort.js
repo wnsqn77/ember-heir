@@ -47,8 +47,9 @@ function escortUpdate(a, dt) {
 function drawEscort(a, cx, cy) {
   const X = a.x + a.w / 2, Y = a.y + a.h;
   if (a.down) { // crouched: a dark huddle with a red mark
-    const x = R2(X - cx - 14), y = R2(Y - cy - 22);
-    ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, 32, 24); ctx.fillStyle = '#4e4264'; ctx.fillRect(x, y, 28, 20); ctx.fillStyle = '#6e6284'; ctx.fillRect(x, y, 28, 4);
+    const x = R2(X - cx - 14), y = R2(Y - cy - 22), cr = IMG['pl_n_' + a.look + '_crouch']; // Gemini crouch (REQ-ART-025)
+    if (cr && cr.width) { const fl = a.face < 0; ctx.save(); ctx.translate(R2(X - cx), R2(Y - cy) - 62); if (fl) ctx.scale(-1, 1); ctx.drawImage(cr, -32, 0); ctx.restore(); }
+    else { ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, 32, 24); ctx.fillStyle = '#4e4264'; ctx.fillRect(x, y, 28, 20); ctx.fillStyle = '#6e6284'; ctx.fillRect(x, y, 28, 4); }
     ctx.fillStyle = '#c63a34'; ctx.fillRect(R2(X - cx) - 2, y - 14, 4, 8); ctx.fillRect(R2(X - cx) - 2, y - 4, 4, 2);
     if (a.upT > 0) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 26, 32, 6); ctx.fillStyle = UI.accent; ctx.fillRect(x, y - 24, Math.round(28 * Math.min(1, a.upT / 2)), 2); }
     return;
