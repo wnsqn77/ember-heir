@@ -3,7 +3,7 @@ module.exports = async (t) => {
   const D = (f, a) => t.ev(f, a);
   const maps = process.env.MAPS ? process.env.MAPS.split(',') : ['home', 'village', 'inn', 'shop', 'temple', 'plains', 'forest', 'mines1', 'mines2', 'lair', 'snow1', 'snow2', 'citadel1', 'citadel2', 'throne'];
   for (const id of maps) {
-    await t.p.goto('http://localhost:8123/index.html'); await t.p.waitForFunction(() => window.__dbg && __dbg.Game.stack.length > 0);
+    await t.p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html'); await t.p.waitForFunction(() => window.__dbg && __dbg.Game.stack.length > 0);
     await t.wait(300);
     await D(id => { localStorage.clear(); const d = __dbg; d.P = d.newPlayer(); Object.assign(d.P.flags, { intro: 1, stolen: 1, igni: 1, ember1: 1, ember2: 1, ember3: 1, sirinDone: 1, kaelDone: 1, ending: 1, confess: 1 }); d.Game.stack = [d.WorldMode]; d.World.hero = null; d.World.load(id, 'L'); d.World.hero.x += 64; }, id);
     await t.wait(400);

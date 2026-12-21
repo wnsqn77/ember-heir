@@ -28,6 +28,6 @@ module.exports = async (t) => {
   console.log('post', await talk("o.id==='rbPost'")); await okN(2, 250); await t.wait(1200); await kill(); await kill(); await okN(4, 220); await t.skip(400);
   // 5 bell
   console.log('bell', await talk("o.id==='rbBell'")); await okN(8, 220); await t.skip(400);
-  console.log('final', await F(), await D(() => (__dbg.P.inv.harvenbeam || 0) + ' gold ' + __dbg.P.gold));
+  console.log('final', await F(), await D(() => (__dbg.P.owned.harvenbeam || 0) + ' gold ' + __dbg.P.gold));
   await t.wait(500); await t.shot('rb_mended');
 };

@@ -1,0 +1,24 @@
+// ===================== Gemini props REQ-ART-030~032 (2026-12-21) =====================
+// Serin's ice room, the apprentice journal spots and the Harven rebuild get their own drawn props.
+// Pure looks: no new flags, the conditions read the flags the stories already set.
+['ti_coffin', 'ti_flower', 'ti_pillar', 'ti_mural', 'jr_rock', 'jr_brazier', 'rb_beam_ice', 'rb_bell', 'rb_post', 'rb_well_ice']
+  .forEach(n => defImgProp(n, n));
+
+// 030: the ice room (tombice) and the carved mural in Arten's tomb
+MAPS.tombice.props.push(['ti_coffin', 71, 12], ['ti_flower', 69, 12, 0, () => !P.flags.tombIceDone],
+  ['ti_pillar', 16, 12], ['ti_pillar', 24, 12], ['ti_pillar', 58, 12], ['ti_pillar', 75, 12]);
+MAPS.tomb.props.push(['ti_mural', 34, 8, 0, () => !!P.flags.tombName]);
+
+// 031: the journal spots carry a thing to look at (plains: the scorched hand-print rock, forest: the old brazier)
+{ const L1 = MAPS.plains.legend['ⓙ'], L2 = MAPS.forest.legend['ⓚ'];
+  if (L1 && L1.e) L1.e.prop = 'jr_rock'; if (L2 && L2.e) L2.e.prop = 'jr_brazier'; }
+
+// 032: rebuild — iced beams lie where the burnt ones were, the frozen well, the new post, the hung bell
+{
+  const vp = MAPS.village.props, wi = vp.findIndex(p => p[0] === 'gwell' && p[1] === 31);
+  const wellIced = () => rbLive() && P.flags.rbSeen3 && !P.flags.rb3;
+  if (wi >= 0) { const old = vp[wi][4]; vp[wi][4] = () => !wellIced() && (!old || old()); }
+  for (const p of vp) if (p[0] === 'blog' && p[4]) p[0] = 'rb_beam_ice';
+  for (const p of vp) if (p[1] === 75 && p[0] === 'gcrate' && p[4]) p[0] = 'rb_post';
+  vp.push(['rb_well_ice', 31, 10, 0, wellIced], ['rb_bell', 62, 5, 0, () => !!P.flags.rb5]);
+}

@@ -55,4 +55,5 @@ The original license files ship with each pack in `assets/src/<pack>/`. Git does
 - 2026-12-20: 지도 아이콘 `ui_mapnodes.png`(20×20 × 7), `ui_mapmarks.png`(10×10 × 5) ← REQ-ART-009. 원본의 우하단 별표 워터마크는 배경과 함께 빠졌다(정리본에는 없음).
 - 2026-12-21: 대화 초상화 `por_elda.png`·`por_bram.png`·`por_sirin.png`·`por_igni.png`(108×122) ← REQ-ART-012. 마젠타 배경을 단색 배경으로 바꾸고 우하단 워터마크를 지움(`assets/pipeline/por_fix.py`).
 - 2026-12-21: 주인공 시트 `hero.png`(리안)·`hero_kael.png`(카엘), 64×64 × 30칸 ← REQ-ART-026·027·028 동작 띠. 마젠타·워터마크 제거, 얼굴 크기로 띠마다 배율을 맞춰 줄임(`assets/pipeline/hero_gemini.py`). 옛 PixelLab 시트는 git 기록에 남아 있다.
+- 2026-12-21: 소품 `assets/game/ti_*.png`·`jr_*.png`·`rb_*.png` ← REQ-ART-030~032(`assets/pipeline/props_gemini.py`로 줄임).
 - 2026-12-21: 음악·효과음 `assets/game/music/*.ogg` ← REQ-MUS-001~012(Google Gemini 생성, 사용자가 전달). 마을·들판·동굴·설원·보스 곡 5, 징글 3(레벨 업·쉼·승리), 스킬 효과음 16, 발소리 3·착지·숨. 상업 이용 조건은 그림과 같이 [확인필요].

@@ -100,7 +100,7 @@ const MAPS = {};
 // NPC looks -> asset sprites. key: town sprite base (idle/walk) or monster strip; hero: recoloured hero sheet
 const NPC_LOOK = {
   tom: { k: 'pl_n_bearded' }, inn: { k: 'pl_n_bearded', mode: 'hue40' }, shop: { k: 'pl_n_hatman' }, merchant: { k: 'pl_n_hatman', mode: 'hue200' },
-  granny: { k: 'pl_n_oldman', mode: 'hue300' }, farmer: { k: 'pl_n_oldman' }, miner: { k: 'pl_n_bearded', mode: 'hue330' }, hunter: { k: 'pl_n_hatman', mode: 'hue100' },
+  granny: { k: 'pl_n_woman', mode: 'granny' }, farmer: { k: 'pl_n_oldman' }, miner: { k: 'pl_n_bearded', mode: 'hue330' }, hunter: { k: 'pl_n_hatman', mode: 'hue100' },
   woman: { k: 'pl_n_woman', mode: 'hue200' }, mina: { k: 'pl_n_woman', mode: 'hue320' }, refugee: { k: 'pl_n_oldman', mode: 'pale' }, boy: { k: 'pl_n_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'pl_n_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'pl_m_cultist', mode: 'frost' }, cultist: { mon: 'pl_m_cultist' },
   elda: { k: 'pl_n_woman' }, eldaWeak: { k: 'pl_n_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
@@ -315,7 +315,7 @@ const World = {
         const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
         const mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
         const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
-        if (!(mask & 1) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
+        if (!(mask & 1) && !(mask & 6) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
       } else if (c === '=') ctx.drawImage(platTile(th), X, Y, TS, TS);
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
@@ -337,7 +337,7 @@ const World = {
       else if (e.prop) drawProp(e.prop, e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
-      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 124), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 121), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
+      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 124), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 121), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
       if (e.type === 'npc' && e.name && Math.abs(e.x - (this.hero.x + 11)) < 140 && !this.busy) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
     drawExits(cx, cy);

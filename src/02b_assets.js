@@ -94,6 +94,12 @@ function recolor(key, mode) {
   } else if (mode.startsWith('hue')) {
     const deg = +mode.slice(3);
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const [r, gg, b] = hueRot(p[i], p[i + 1], p[i + 2], deg); p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
+  } else if (mode === 'granny') { // T-20261221-4: woman sprite → grey bun, plum dress (Greta)
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue; const r = p[i], gg = p[i + 1], b = p[i + 2], l = (r * 0.3 + gg * 0.59 + b * 0.11) / 255;
+      if (r > gg && gg >= b && b < r * 0.6 && l < 0.5) { const v = Math.min(235, 96 + l * 330); p[i] = v; p[i + 1] = v; p[i + 2] = Math.min(255, v + 10); } // brown hair → grey
+      else if (b > r + 12) { const [a, c, d] = hueRot(r, gg, b, 50); p[i] = a; p[i + 1] = c; p[i + 2] = d; } // blue dress → plum
+    }
   } else if (mode === 'dark') {
     for (let i = 0; i < p.length; i += 4) { p[i] *= 0.55; p[i + 1] *= 0.55; p[i + 2] *= 0.62; }
   } else {

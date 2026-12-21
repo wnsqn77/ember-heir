@@ -42,7 +42,7 @@ MAPS.tomb = {
     A.ground(0, 12, 13); A.put(2, 12, 'D'); A.on(5, '!'); A.on(9, 'c');
     A.ground(13, 30, 13); A.plat(16, 21, 9); A.put(18, 8, 'C'); A.on(19, 's'); A.put(23, 6, 'b'); A.on(27, 's');
     A.ground(31, 44, 13); A.on(32, 'i'); A.on(35, '1'); A.on(38, '2'); A.on(41, '3'); A.on(43, 'X');
-    A.fill(45, 2, 45, 12, '#');
+    A.fill(45, 2, 45, 12, '#'); A.ground(45, 45, 13); // T-20261221-6: no void under the wall
     A.ground(46, 60, 13); A.on(47, 'Y'); A.fill(50, 12, 56, 12, '^'); A.plat(49, 52, 9); A.plat(54, 57, 8); A.put(55, 5, 'b'); A.put(53, 4, 'E');
     A.on(59, 's');
     A.ground(61, 89, 13); A.on(63, 'k'); A.on(66, 'Q'); A.on(86, 'B');

@@ -1240,5 +1240,71 @@
   "fw": 108,
   "fh": 122,
   "n": 1
+ },
+ "ti_coffin": {
+  "file": "ti_coffin.png",
+  "fw": 31,
+  "fh": 24,
+  "n": 1
+ },
+ "ti_flower": {
+  "file": "ti_flower.png",
+  "fw": 12,
+  "fh": 12,
+  "n": 1
+ },
+ "ti_pillar": {
+  "file": "ti_pillar.png",
+  "fw": 10,
+  "fh": 48,
+  "n": 1
+ },
+ "ti_mural": {
+  "file": "ti_mural.png",
+  "fw": 40,
+  "fh": 31,
+  "n": 1
+ },
+ "jr_rock": {
+  "file": "jr_rock.png",
+  "fw": 32,
+  "fh": 18,
+  "n": 1
+ },
+ "jr_brazier": {
+  "file": "jr_brazier.png",
+  "fw": 20,
+  "fh": 19,
+  "n": 1
+ },
+ "jr_badge": {
+  "file": "jr_badge.png",
+  "fw": 10,
+  "fh": 12,
+  "n": 1
+ },
+ "rb_beam_ice": {
+  "file": "rb_beam_ice.png",
+  "fw": 40,
+  "fh": 11,
+  "n": 1
+ },
+ "rb_bell": {
+  "file": "rb_bell.png",
+  "fw": 15,
+  "fh": 22,
+  "n": 1
+ },
+ "rb_post": {
+  "file": "rb_post.png",
+  "fw": 34,
+  "fh": 40,
+  "n": 1
+ },
+ "rb_well_ice": {
+  "file": "rb_well_ice.png",
+  "fw": 23,
+  "fh": 34,
+  "n": 1
  }
 }

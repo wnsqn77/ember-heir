@@ -22,7 +22,7 @@ function drawBigPortrait(key, top, t) {
   const md = makeDialog;
   makeDialog = function (name, text, o = {}) {
     const d = md(name, text, o), en = d.enter, dr = d.draw, up = d.update;
-    d.enter = function (...a) { const r = en ? en.apply(this, a) : undefined; this.por = portraitKey(name, this.look); this.pt = 0; return r; };
+    d.enter = function (...a) { const r = en ? en.apply(this, a) : undefined; this.por = portraitKey(name, this.look); this.pt = 0; if (this.por && IMG[this.por] && IMG[this.por].width) { this.look = null; this.igni = false; } return r; }; // T-20261221-5: one face per line — the big portrait wins over the small in-box picture
     d.update = function (dt, ...a) { this.pt = (this.pt || 0) + dt; return up.call(this, dt, ...a); };
     d.draw = function (...a) { if (this.por) drawBigPortrait(this.por, o.top, this.pt || 0); return dr.apply(this, a); };
     return d;
