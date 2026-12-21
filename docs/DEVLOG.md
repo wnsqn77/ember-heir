@@ -568,3 +568,12 @@ Source fragments needed for the rewrite are in `wip/`.
 - 제미나이 030~032 소품 11장: `assets/pipeline/props_gemini.py` → `ti_*`·`jr_*`·`rb_*`, `src/11p_gemprops.js`(얼음 관·서리꽃·얼음 기둥, 묘 벽화(이름 새긴 뒤), 일지 자리 바위·화로, 언 대들보·언 우물·새 초소·종). 휘장 아이콘은 보류.
 - 테스트(오류 0): bigportrait, journal, saves, rebuild, doorcase, eve, explore, intro, tombice, tomb, 소품 화면 확인.
 - 기획 39차(거인 장 1~3, 적 순찰 모션, 서 있을 때 버릇). 35차를 `docs/archive/ideas_old.md`로 옮김.
+
+### 2026-12-21 22:58 정기 작업 — 36차-1 「불씨가 떠난 갱도 마을」
+- test_report 새 항목 없음, 제미나이 새 납품 없음.
+- `src/11q_stoneknee.js`: 대지 불씨 + 엘다의 고백 뒤, 하르벤 광장에 돌무릎 광부 바르카(ⓧ). 광산 상층 입구 옆 옆굴(ⓨ) → 새 맵 `stoneknee` 돌무릎 마을(설원 테마, 사람 넷) → 오른쪽 끝 `hotcave` 식은 온천굴(재박쥐·서리 낀 해골 광부, 상자 1) → 안쪽 옛 공동 화로에 불을 나눔 → 바르카에게 돌아가면 끝(금화 250, 장신구 「광부의 불돌 주머니」, EXP 900). 화로를 켜면 마을이 덜 춥고(입김 꺼짐) 우물 자리에 김이 오름.
+- 목표 줄 대신 퀘스트 목록 한 줄, 전야 브람 한 줄, 엔딩 한 줄. 관문 없음. 월드맵 칸 `stoneknee` [392,176].
+- 새 플래그: stoneQ, stoneVil, stoneHearth, stoneDone. 뺀 것: 대장간 비용 −10%, 엔딩 이그니 「돌무릎 때처럼」(엔딩 대사 자리 [확인필요]).
+- 그림·음악 요청 REQ-ART-033~037, REQ-MUS-013(대기열이 비어 6건).
+- 테스트(오류 0): stoneknee(새), explore, eve, journal, rebuild, breathfog, mines, worldmap, saves. [확인필요: PC 테스트팀] 돌무릎·온천굴 실제 걷기 난도(Lv 14~17).
+
