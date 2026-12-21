@@ -576,4 +576,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 새 플래그: stoneQ, stoneVil, stoneHearth, stoneDone. 뺀 것: 대장간 비용 −10%, 엔딩 이그니 「돌무릎 때처럼」(엔딩 대사 자리 [확인필요]).
 - 그림·음악 요청 REQ-ART-033~037, REQ-MUS-013(대기열이 비어 6건).
 - 테스트(오류 0): stoneknee(새), explore, eve, journal, rebuild, breathfog, mines, worldmap, saves. [확인필요: PC 테스트팀] 돌무릎·온천굴 실제 걷기 난도(Lv 14~17).
-
+- 모아가 리안을 「언니」라 부르던 것을 「오빠」로 맞춤(미나와 같게).
+- 기획 40차(미나의 첫 불, 지팡이 짚고 넘기, 눈사람 흉내쟁이, 등불 언덕, 손으로 오르는 사다리). 36차를 `docs/archive/ideas_old.md`로 옮김.
