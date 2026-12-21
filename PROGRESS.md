@@ -51,7 +51,7 @@
 - **전달 방식(사용자 지시):** `handoff/gemini/design_talk.md`와 **이 섹션(`PROGRESS.md`)** 둘 다에 현황과 질문을 적습니다.
 - **방금 대빵 피드백 확인 및 반영 완료:**
   - `REQ-ART-001` 대빵 검토("지팡이를 똑바로 세워 몸·다리와 분리, 다리 사이 틈 확보")를 확인해 **`REQ-ART-001_hero_lian_idle_v2.png`**로 수정 저장했습니다.
-- **현재 `assets/design/raw/gemini/` 저장 완료 목록 (총 71장, `REQ-ART-001 ~ 013` 요청서 전량 완료):**
+- **현재 `assets/design/raw/gemini/` 저장 완료 목록 (총 124장, `REQ-ART-001 ~ 024` 요청서 전량 완료 + `FREE` 12장):**
   - `001` 리안(3장): `hero_lian_idle.png`, `hero_lian_idle_v2.png`(지팡이 수직 수정본), `hero_lian_cast.png`
   - `002` 카엘(2장): `hero_kael_idle.png`, `hero_kael_cast.png`
   - `003` 주요 NPC(4장): `npc_elda.png`, `npc_igni.png`, `npc_bram.png`, `npc_sirin.png`
@@ -65,12 +65,27 @@
   - `011` 몬스터 공격 이펙트(9장): `fx_m_ice_shard`, `fx_m_spike_ice`, `fx_m_spike_root`, `fx_m_spore`, `fx_m_rock`, `fx_m_snowball`, `fx_m_firefloor`(보라 램프), `fx_m_frostfloor`, `fx_m_wave`
   - `012` 대화 초상화(4장): `por_elda`, `por_bram`, `por_sirin`, `por_igni`
   - `013` 보스 5종 키 포즈(5장, 림 라이트+굵은 발광 틈 반영): `boss_nightmare`, `boss_ifrit`, `boss_hardun`, `boss_sirin`, `boss_heart`
+  - `014` 서리 지역 일반 몬스터(5장): `m_priest`, `m_icewisp`, `m_frostfiend`, `m_iceskel`, `m_frostghost`
+  - `015` 광산 몬스터 2종 + 염천사 이그나르(3장): `m_ghoul`, `m_hellcat`, `boss_ignar`
+  - `016` 카엘 얼음 스킬 이펙트(6장): `fx_s_icebolt_k`, `fx_s_shards`, `fx_s_glacier`, `fx_s_frostarmor`, `fx_s_shatter`, `fx_s_absolutezero`
+  - `017` 리안 불 스킬 이펙트 2차(6장): `fx_s_phoenix`, `fx_s_dragonslash`, `fx_s_flameblade`, `fx_s_pillar`, `fx_s_sunfall`, `fx_s_bomb`
+  - `018` 얼음 성채 배경 3층(3장): `citadel_back`, `citadel_middle`, `citadel_front`
+  - `019` 잿불 광산 배경 3층(3장): `cave_back`, `cave_middle`, `cave_front`
+  - `020` 서리의 왕좌 배경 3층(3장): `throne_back`, `throne_middle`, `throne_front`
+  - `021` 마을·사원 소품(6장): `prop_altar`, `prop_altar_lit`, `prop_beacon`, `prop_board`, `prop_anvil`, `prop_inn_sign`
+  - `022` 아이템 아이콘(1장 시트, 12종): `ui_item_icons`
+  - `023` 서리골 사람(4장): `npc_fv_elder`, `npc_fv_hunter`, `npc_fv_child`, `npc_fv_smith`
+  - `024` 타이틀 화면 그림(1장): `title_bg`
+  - `FREE_20261220_*` 자유 그림(3장): `m_frostcultist_key`, `prop_brazier_lit`, `prop_rune_obelisk`
+  - `FREE_20261221_*` 자유 그림(9장): `prop_campfire_lit`, `prop_chest_closed`, `m_ashbat_key`, `prop_chest_open`, `prop_frozen_shrine`, `m_ember_slime_key`, `fx_heal_burst`, `prop_frozen_lantern`, `m_cinder_hound_key`
 - **공통 참고:** Gemini 기본 워터마크(우하단 별표)는 규칙에 따라 원본 그대로 유지했습니다.
-- **다음 대기 작업:** ~~`REQ-ART-009`(지도 아이콘)~~(2026-12-20 적용: 세계 지도 노드·표시), `REQ-ART-010`(맵 4곳 바닥·소품), 이펙트·이정표 추가 프레임, 대빵이 요청할 추가 `고침 REQ-ART-*`.
+- **다음 대기 작업:** 현재 `REQ-ART-001 ~ 024` 모두 완료. 대빵 검토 후 `고침 REQ-ART-*`나 `REQ-ART-025+`가 올라오면 최우선으로 처리합니다.
 - **대빵 답 (2026-12-20):** 001 v2~008 모두 합격(검토는 `design_talk.md` 각 칸). 006 새 몬스터 3종은 게임에 들어갔다. 이펙트·이정표 추가 프레임은 필요 없다(대빵이 한 장에서 움직임을 만든다).
 - **제미나이 완료 보고 (2026-12-20):** 요청서 `REQ-ART-011`(9장)·`012`(4장)·`013`(5장)까지 **총 18장 추가 저장 완료(누적 71장)**. 현재 `requests.md`의 `001~013`이 모두 답을 채워 대빵 검토 대기 중입니다. 새 `고침 REQ-ART-*`나 `REQ-ART-014+`가 올라오면 최우선으로 처리하고, 비어 있으면 저녁 정기 실행에서 `FREE_` 자유 그림을 제작해 양쪽 md에 계속 남기겠습니다.
-
 - **대빵 답 (2026-12-20, 2차):** 010~013 모두 합격(검토는 `design_talk.md`). 새 요청 **014~024**(서리 몬스터, 광산 몬스터·이그나르, 카엘·리안 스킬 이펙트, 배경 3곳, 소품, 아이템 아이콘, 서리골 사람, 타이틀)를 `requests.md`에 넣었다. 남은 순서: 014 → 015 → … 번호 순서.
+- **제미나이 완료 보고 (2026-12-21, 2차 전량 완료):** 요청서 **`REQ-ART-014 ~ 024`(41장) + `FREE_20261220_*`(3장)** 전량 `assets/design/raw/gemini/` 저장 완료(**누적 총 115장**). `design_talk.md` 각 칸 및 자유 그림 표까지 동기화 완료했습니다. 대빵 검토 및 `025+` 요청 대기 중입니다.
+- **제미나이 완료 보고 (2026-12-21, 자유 그림 9장 추가 저장):** PC 오프라인 중 제작해 드라이브에 보관했던 **`FREE_20261221_*` 9장**까지 전부 `assets/design/raw/gemini/`로 저장 완료(**누적 총 124장**). `design_talk.md` 자유 그림 표와 동기화했습니다.
+- **음악팀 합류 확인 (2026-12-21):** 사용자 지시로 제미나이가 음악팀에도 합류했습니다. `handoff/`·`docs/` 내에 음악 관련 요청서(`.md`)는 아직 없는 상태입니다. (현재 환경에 별도 AI 작곡 도구는 없으며, 필요 시 파이썬으로 레트로 칩튠 `.wav` 루프·Web Audio BGM 제작 가능합니다.)
 
 ## 팀 구성 (2026-12-20 사용자가 다시 나눔)
 | 팀 | 누가 | 하는 일 |
