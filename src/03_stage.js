@@ -113,11 +113,11 @@ const BG_SPEC = {
   dusk: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
   forest: { mist: ['#6e4630', 0.45, 40], sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
   graveyard: { mist: ['#4e4264', 0.5, 40], sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
-  cave: { mist: ['#342a48', 0.6, 44], sky: '#1a1626', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
+  cave: { mist: ['#342a48', 0.6, 44], sky: '#1a1626', layers: [['gcave_back', 0.06, 100], ['gcave_middle', 0.18, 50], ['gcave_front', 0.32, 10]] }, // REQ-ART-019 (Gemini)
   lair: { mist: ['#5a1424', 0.55, 44], sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
   snow: { mist: ['#d4cede', 0.5, 46], sky: '#c8d8ec', mode: 'frost', layers: [['mtn_bg', 0, 200], ['mtn_far', 0.06, 150], ['mtn_mtn', 0.14, 110], ['mtn_trees', 0.3, 40]] },
-  citadel: { mist: ['#2e5284', 0.4, 36], sky: '#0c1428', mode: 'ice', layers: [['oldc_bg', 0.3, 0]] },
-  throne: { mist: ['#1e3458', 0.45, 36], sky: '#080c1e', mode: 'frost', layers: [['oldc_bg', 0.4, 0]] },
+  citadel: { mist: ['#2e5284', 0.4, 36], sky: '#0c1428', layers: [['gcitadel_back', 0.05, 110], ['gcitadel_middle', 0.18, 50], ['gcitadel_front', 0.32, 10]] }, // REQ-ART-018 (Gemini)
+  throne: { mist: ['#1e3458', 0.45, 36], sky: '#080c1e', layers: [['gthrone_back', 0.05, 100], ['gthrone_middle', 0.16, 40], ['gthrone_front', 0.32, 10]] }, // REQ-ART-020 (Gemini)
   temple: { mist: ['#4e4264', 0.45, 36], sky: '#1c1a2c', panels: ['church_bg', [[0, 160], [176, 128], [0, 160], [320, 128], [464, 80], [560, 64]], 0.5, 0] },
   room: { sky: '#241820', wall: ['tw_wall', 'dark'] },
 };

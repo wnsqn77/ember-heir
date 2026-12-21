@@ -1306,5 +1306,59 @@
   "fw": 23,
   "fh": 34,
   "n": 1
+ },
+ "gcitadel_back": {
+  "file": "gcitadel_back.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gcitadel_middle": {
+  "file": "gcitadel_middle.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gcitadel_front": {
+  "file": "gcitadel_front.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gcave_back": {
+  "file": "gcave_back.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gcave_middle": {
+  "file": "gcave_middle.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gcave_front": {
+  "file": "gcave_front.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gthrone_back": {
+  "file": "gthrone_back.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gthrone_middle": {
+  "file": "gthrone_middle.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gthrone_front": {
+  "file": "gthrone_front.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
  }
 }
