@@ -588,3 +588,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - 소리: 맵 곡 5개·징글·효과음은 이미 들어가 있음(MUS-012 숨도 `sfx_breath`).
 - 테스트(오류 0): explore, mines, frostvale, intro, bounty, eve, escort, doorcase, forge + 화면 확인.
 
+
+### 2026-12-22 00:58 — 제미나이 그림 적용 (사용자 지시 "그림이랑 사운드부터")
+- 스킬 이펙트 004·017 9장 → `src/07y_gemfx.js`(화염구·메테오·폭발·태양 붕괴·작열 기둥·불사조 강림·용염참·폭탄·화염검). 없으면 옛 그리기로 돌아감.
+- 맵 소품 010 11장을 테마별 바닥 장식에 섞음(`08c_decor.js` '@키' 항목, 넓은 것은 옆 칸도 땅일 때만). 모닥불(저장)·상자·화로를 자유 그림으로 교체.
+- 자유 그림 몬스터 4: 재박쥐, 불씨 슬라임·잿불 사냥개(식은 온천굴 화로 둘레에 새로 둠), 서리 교단원 그림 교체.
+- 베른 새 그림이 `10i_forge.js`에 덮여 있던 것 고침(41차 기획이 찾음). 모루를 화로와 안 겹치게 68로.
+- 41차 기획 회의, 37차는 보관으로 옮김.
+- 테스트: skills·skillfx·fxv2·explore·stoneknee·saves·mines·forge·frostvale 모두 오류 0.

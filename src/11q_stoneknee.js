@@ -9,7 +9,10 @@
 // New flags only: stoneQ, stoneVil, stoneHearth, stoneDone. Rian's run only. Entry: a side shaft in the upper mines.
 const stoneOpen = () => !isKael() && !!P.flags.confess && !!P.flags.ember2;
 EQUIP.stonepouch = { slot: 'acc', name: '광부의 불돌 주머니', mag: 10, hp: 30, res: 6, price: 0 };
-ENEMIES.ashbat = Object.assign({}, ENEMIES.bat, { name: '재박쥐', hp: 150, atk: 24, exp: 24, gold: 14 });
+ENEMIES.ashbat = Object.assign({}, ENEMIES.bat, { name: '재박쥐', hp: 150, atk: 24, exp: 24, gold: 14, sp: { key: 'pl_m_ashbat', fps: 8, scale: 1 } });
+// the last warm spots by the old hearth (Gemini free picks)
+ENEMIES.emberslime = Object.assign({}, ENEMIES.slime, { name: '불씨 슬라임', hp: 170, atk: 22, def: 8, exp: 24, gold: 12, fire: 0.7, sp: { key: 'pl_m_ember_slime', fps: 8, scale: 1 }, drop: [['ether', 0.08]] });
+ENEMIES.cinderhound = Object.assign({}, ENEMIES.dog, { name: '잿불 사냥개', hp: 220, atk: 26, def: 10, exp: 30, gold: 16, fire: 0.7, sp: { key: 'pl_m_cinder_hound', atk: 'pl_m_cinder_hound_atk', fps: 8, scale: 1 } });
 ENEMIES.frostminer = Object.assign({}, ENEMIES.kobold, { name: '서리 낀 해골 광부', hp: 260, atk: 28, def: 12, exp: 32, gold: 20, fire: 1.3 });
 NPC_LOOK.barka = { k: 'pl_n_bearded', mode: 'hue200' };
 
@@ -80,9 +83,9 @@ MAPS.hotcave = {
     A.ground(85, 109, 14);
     A.put(1, 13, '<');
     A.on(5, 'c'); A.on(10, '!'); A.put(20, 8, 'b'); A.on(30, 'k'); A.put(31, 9, 'b'); A.put(43, 8, 'b'); A.on(50, 'k'); A.put(59, 6, 'C');
-    A.put(66, 7, 'b'); A.on(76, 'k'); A.put(78, 7, 'b'); A.on(82, 'k'); A.on(90, 'c'); A.on(96, '?'); A.on(101, 'Z');
+    A.put(66, 7, 'b'); A.on(76, 'k'); A.put(78, 7, 'b'); A.on(82, 'k'); A.on(87, 'e'); A.on(90, 'c'); A.on(93, 'd'); A.on(96, '?'); A.on(101, 'Z');
   }),
-  mons: { b: 'ashbat', k: 'frostminer' },
+  mons: { b: 'ashbat', k: 'frostminer', e: 'emberslime', d: 'cinderhound' },
   props: [['crates', 8, 13], ['glamp', 26, 13], ['gbarrel', 48, 13], ['glamp', 72, 13], ['bash', 101, 13, 0, () => !P.flags.stoneHearth], ['brazier', 101, 13, 0, () => !!P.flags.stoneHearth]],
   legend: {
     'c': SAVE({ prop: 'campfire' }),

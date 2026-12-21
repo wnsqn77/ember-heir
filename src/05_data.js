@@ -310,7 +310,7 @@ function equipDesc(e) {
 // ---- Enemies (real-time) ----
 // ai: walk | hop | dash | fly | float | heavy   shot: ranged attack
 const ENEMIES = {
-  cultist0: { name: '서리 교단원', sp: { key: 'pl_m_cultist', atk: 'pl_m_cultist_atk', fps: 6, scale: 1 }, look: 'cultist', ai: 'walk', hp: 70, atk: 8, def: 2, spd: 50, exp: 10, gold: 15, fire: 1, aggro: 260,
+  cultist0: { name: '서리 교단원', sp: { key: 'pl_m_frostcultist', atk: 'pl_m_frostcultist_atk', fps: 6, scale: 1 }, look: 'cultist', ai: 'walk', hp: 70, atk: 8, def: 2, spd: 50, exp: 10, gold: 15, fire: 1, aggro: 260,
     shot: { kind: 'ice', cd: 2.2, pw: 1, sp: 260, range: 300 } },
   slime: { name: '숲 거미', sp: { key: 'pl_m_spider', fps: 8, scale: 1 }, art: 'slime', pal: 'slime_g', ai: 'hop', hp: 38, atk: 7, def: 1, spd: 50, exp: 5, gold: 3, fire: 1, drop: [['potion', 0.05]] },
   dog: { name: '들개', sp: { key: 'pl_m_wolf', fps: 8, mode: 'hue-20', scale: 1 }, art: 'wolf', pal: 'wolf_b', ai: 'dash', hp: 48, atk: 9, def: 2, spd: 70, exp: 6, gold: 4, fire: 1, aggro: 220 },

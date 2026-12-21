@@ -28,7 +28,7 @@ MAPS.tomb.props.push(['ti_mural', 34, 8, 0, () => !!P.flags.tombName]);
 defImgProp('altar', 'prop_altar');
 for (const id of ['plains', 'forest', 'ashpath']) for (const k in MAPS[id].legend) { const e = MAPS[id].legend[k].e; if (e && /^beacon\d$/.test(e.id || '')) e.prop = 'prop_beacon'; }
 if (MAPS.village.legend.Y && MAPS.village.legend.Y.e) MAPS.village.legend.Y.e.prop = 'prop_board';
-MAPS.village.props.push(['prop_anvil', 72, 10], ['prop_inn_sign', 47, 8]);
+MAPS.village.props.push(['prop_anvil', 68, 10], ['prop_inn_sign', 47, 8]);
 
 // REQ-ART-010 theme props go to src/08c_decor.js; free picks replace the drawn save fire, chests and brazier
 defImgProp('campfire', 'prop_campfire_lit', { light: [11, 4, 160, 'rgba(255,160,70,'] });

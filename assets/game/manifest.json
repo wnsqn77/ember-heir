@@ -1720,5 +1720,41 @@
   "fw": 18,
   "fh": 17,
   "n": 1
+ },
+ "pl_m_ashbat": {
+  "file": "pl_m_ashbat.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_cinder_hound": {
+  "file": "pl_m_cinder_hound.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_cinder_hound_atk": {
+  "file": "pl_m_cinder_hound_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_ember_slime": {
+  "file": "pl_m_ember_slime.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_frostcultist": {
+  "file": "pl_m_frostcultist.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_frostcultist_atk": {
+  "file": "pl_m_frostcultist_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
  }
 }
