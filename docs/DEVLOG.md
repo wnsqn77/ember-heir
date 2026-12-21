@@ -578,3 +578,13 @@ Source fragments needed for the rewrite are in `wip/`.
 - 테스트(오류 0): stoneknee(새), explore, eve, journal, rebuild, breathfog, mines, worldmap, saves. [확인필요: PC 테스트팀] 돌무릎·온천굴 실제 걷기 난도(Lv 14~17).
 - 모아가 리안을 「언니」라 부르던 것을 「오빠」로 맞춤(미나와 같게).
 - 기획 40차(미나의 첫 불, 지팡이 짚고 넘기, 눈사람 흉내쟁이, 등불 언덕, 손으로 오르는 사다리). 36차를 `docs/archive/ideas_old.md`로 옮김.
+
+### 2026-12-21 23:30 사용자 지시 — "이미지 아직 반영 안 됐네", "그림이랑 사운드부터 넣어줘"
+- 배경 018~020: `assets/pipeline/bg_gemini.py`(별 표시 지우기·마젠타 지우기·272폭으로 줄이기·가운데/앞 층 어둡게) → 광산·얼음 성채·서리의 왕좌 3층(`BG_SPEC` cave·citadel·throne).
+- 몬스터 014·015 7종: pixel_fix → `tools/pl_mob_anim.py` → `ENEMIES` 그림 키 바꿈(크기는 예전과 비슷하게 2배).
+- 타이틀 024: 타이틀 화면을 그림으로(지팡이 불티·눈).
+- 소품 021: 성화 제단(꺼진 돌), 봉화 셋, 의뢰 게시판, 대장간 모루, 여관 간판.
+- 사람 023·025: 호위하는 피난민 가족 셋, 「refugee」 그림을 서리골 노인으로(브람은 예전 그림 유지), 대장장이 베른.
+- 소리: 맵 곡 5개·징글·효과음은 이미 들어가 있음(MUS-012 숨도 `sfx_breath`).
+- 테스트(오류 0): explore, mines, frostvale, intro, bounty, eve, escort, doorcase, forge + 화면 확인.
+
