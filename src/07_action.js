@@ -945,6 +945,7 @@ function drawDrops(cx, cy) {
       if ((EQUIP[d.id].rar || 0) >= 1) { ctx.globalAlpha = qa(0.35 + 0.15 * Math.sin(d.t * 6)); pxRect(x + 6, y - 40, 4, 44, rr.col); ctx.globalAlpha = 1; if (Math.floor(d.t * 3) % 2) pxStar(x + 8, y - 4, 4, rr.col); }
       if (ic) ctx.drawImage(ic, x - 4, y - 4, 24, 24); else drawPixIcon(EQUIP[d.id].slot === 'arm' ? 'shield' : 'star', [rr.col, '#4e4264'], x - 4, y - 4, 4);
     }
+    else if (ITEM_ICO[d.id] != null && IMG.ui_item_icons && IMG.ui_item_icons.width) ctx.drawImage(IMG.ui_item_icons, ITEM_ICO[d.id] * 12, 0, 12, 12, x - 4, y - 6, 24, 24); // Gemini item icons (REQ-ART-022)
     else { const it = ITEMS[d.id]; const col = it && it.kind === 'mp' ? '#4a8af0' : it && it.kind === 'heal' ? '#e8504a' : '#c8a060'; ctx.fillStyle = '#1a1222'; ctx.fillRect(x + 3, y, 10, 16); ctx.fillRect(x + 1, y + 5, 14, 11); ctx.fillStyle = col; ctx.fillRect(x + 2, y + 6, 12, 9); ctx.fillStyle = '#e8e0d0'; ctx.fillRect(x + 5, y + 1, 6, 5); ctx.fillStyle = '#fff'; ctx.fillRect(x + 4, y + 7, 2, 3); }
   }
 }

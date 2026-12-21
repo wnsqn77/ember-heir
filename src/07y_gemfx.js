@@ -54,3 +54,16 @@ function gfx(key, x, y, sc, ax, ay, flip, alpha) { // (ax, ay) = anchor inside t
     gfx('fx_s_flameblade', x + d * 6, y, o.big ? 2.5 : 2, 0.5, 0.5, d < 0, qa(1 - k * 0.7));
   };
 }
+
+// heal burst (Gemini free pick): a green swirl rises around Rian for 0.5 s when a heal item is used
+{
+  const use0 = useItemNow;
+  useItemNow = function (id) { const it = ITEMS[id]; use0(id); if (it && (it.kind === 'heal' || it.kind === 'full') && World.hero) World.hero.healFxT = 0.5; };
+  const dh = drawHeroSprite;
+  drawHeroSprite = function (h, cx, cy, look, o = {}) {
+    dh(h, cx, cy, look, o);
+    if (!(h.healFxT > 0) || h !== World.hero || o.white) return;
+    const k = 1 - h.healFxT / 0.5; h.healFxT = Math.max(0, h.healFxT - 1 / 60);
+    gfx('fx_heal_burst', h.x + h.w / 2 - cx, h.y + h.h - cy - Math.round(k * 8) * 2, 2, 0.5, 1, false, qa(1 - k * 0.8));
+  };
+}

@@ -23,6 +23,7 @@ PROPS = {  # name: (req, target w, target h)
     'prop_plain_bush': ('010', 20, 14), 'prop_plain_fence': ('010', 30, 16), 'prop_plain_rock': ('010', 18, 12),
     'prop_snow_bush': ('010', 20, 14), 'prop_snow_rock': ('010', 18, 12), 'prop_snow_icicle': ('010', 12, 20),
     # free picks
+    'fx_heal_burst': ('20261221', 24, 32),
     'prop_campfire_lit': ('20261221', 22, 22), 'prop_frozen_lantern': ('20261221', 16, 28), 'prop_frozen_shrine': ('20261221', 28, 36),
     'prop_rune_obelisk': ('20261220', 20, 44), 'prop_brazier_lit': ('20261220', 20, 26),
     'prop_chest_closed': ('20261221', 18, 14), 'prop_chest_open': ('20261221', 18, 17),

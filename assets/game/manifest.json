@@ -1864,5 +1864,11 @@
   "fw": 128,
   "fh": 128,
   "n": 6
+ },
+ "fx_heal_burst": {
+  "file": "fx_heal_burst.png",
+  "fw": 20,
+  "fh": 32,
+  "n": 1
  }
 }
