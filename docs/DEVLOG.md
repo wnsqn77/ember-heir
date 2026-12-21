@@ -559,3 +559,12 @@ Source fragments needed for the rewrite are in `wip/`.
 - **음악·효과음**: `src/01b_audiofiles.js` — 맵 음악을 테마별 ogg로(0.8초 겹쳐 바꿈), 곡 없는 장면은 예전 코드 음악. 스킬 효과음은 파일이 있으면 파일. 발소리는 땅별, 세게 떨어지면 착지음, 레벨 업·화로 쉼·보스 승리 징글(음악을 낮춤). HTMLAudio로 재생(PC판 file://에서도 됨). build.py가 `assets/game/music` → `dist/music`.
 - 검토는 design_talk.md 「2026-12-21 대빵 검토」. 나머지 그림은 다음 정기 작업부터 차례로.
 
+### 2026-12-21 20:58 정기 작업 — test_report 6건, 제미나이 소품 030~032
+- T-1 saves 시나리오 포트(PORT), T-2 rebuild 시나리오 보상 확인(P.owned) → 결과 `harvenbeam 1`.
+- T-3 여관 문 이름표 겹침: `08_core.js`의 먼 거리 이름표(360px 안)와 `08b_exits.js` 출구 표(110px 안)가 같이 그려졌다 → 110px 안이면 출구 표만.
+- T-4 그레타: 수염 노인 그림 → 여자 그림 + `recolor` 'granny'(갈색 머리 → 회색, 파란 옷 → 자주).
+- T-5 큰 초상화가 있는 말(엘다·시린·브람·이그니·리안·카엘)은 대화창 작은 그림을 뺌(`08d_portrait.js`).
+- T-6 천장에 붙은 벽이 옆이 트여 있으면 천장색(까만 띠) 대신 벽돌 타일로. 묘 45칸 벽 밑 빈 바닥 메움.
+- 제미나이 030~032 소품 11장: `assets/pipeline/props_gemini.py` → `ti_*`·`jr_*`·`rb_*`, `src/11p_gemprops.js`(얼음 관·서리꽃·얼음 기둥, 묘 벽화(이름 새긴 뒤), 일지 자리 바위·화로, 언 대들보·언 우물·새 초소·종). 휘장 아이콘은 보류.
+- 테스트(오류 0): bigportrait, journal, saves, rebuild, doorcase, eve, explore, intro, tombice, tomb, 소품 화면 확인.
+
