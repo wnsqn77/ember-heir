@@ -22,3 +22,10 @@ MAPS.tomb.props.push(['ti_mural', 34, 8, 0, () => !!P.flags.tombName]);
   for (const p of vp) if (p[1] === 75 && p[0] === 'gcrate' && p[4]) p[0] = 'rb_post';
   vp.push(['rb_well_ice', 31, 10, 0, wellIced], ['rb_bell', 62, 5, 0, () => !!P.flags.rb5]);
 }
+
+// 021: village and temple props (2026-12-21). The sacred altar keeps the game's own fire on top of the stone.
+['prop_beacon', 'prop_board', 'prop_anvil', 'prop_inn_sign'].forEach(n => defImgProp(n, n));
+defImgProp('altar', 'prop_altar');
+for (const id of ['plains', 'forest', 'ashpath']) for (const k in MAPS[id].legend) { const e = MAPS[id].legend[k].e; if (e && /^beacon\d$/.test(e.id || '')) e.prop = 'prop_beacon'; }
+if (MAPS.village.legend.Y && MAPS.village.legend.Y.e) MAPS.village.legend.Y.e.prop = 'prop_board';
+MAPS.village.props.push(['prop_anvil', 72, 10], ['prop_inn_sign', 47, 8]);

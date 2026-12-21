@@ -1438,5 +1438,41 @@
   "fw": 480,
   "fh": 270,
   "n": 1
+ },
+ "prop_altar": {
+  "file": "prop_altar.png",
+  "fw": 48,
+  "fh": 31,
+  "n": 1
+ },
+ "prop_altar_lit": {
+  "file": "prop_altar_lit.png",
+  "fw": 33,
+  "fh": 48,
+  "n": 1
+ },
+ "prop_beacon": {
+  "file": "prop_beacon.png",
+  "fw": 22,
+  "fh": 40,
+  "n": 1
+ },
+ "prop_board": {
+  "file": "prop_board.png",
+  "fw": 37,
+  "fh": 40,
+  "n": 1
+ },
+ "prop_anvil": {
+  "file": "prop_anvil.png",
+  "fw": 23,
+  "fh": 24,
+  "n": 1
+ },
+ "prop_inn_sign": {
+  "file": "prop_inn_sign.png",
+  "fw": 31,
+  "fh": 32,
+  "n": 1
  }
 }

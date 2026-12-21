@@ -10,6 +10,8 @@ OUT = 'assets/game/%s.png'
 PROPS = {  # name: (req, target w, target h)
     'ti_coffin': ('030', 48, 24), 'ti_flower': ('030', 12, 12), 'ti_pillar': ('030', 16, 48), 'ti_mural': ('030', 40, 32),
     'jr_rock': ('031', 32, 20), 'jr_brazier': ('031', 20, 24), 'jr_badge': ('031', 12, 12),
+    'prop_altar': ('021', 48, 48), 'prop_altar_lit': ('021', 48, 48), 'prop_beacon': ('021', 24, 40), 'prop_board': ('021', 40, 40),
+    'prop_anvil': ('021', 32, 24), 'prop_inn_sign': ('021', 32, 32),
     'rb_beam_ice': ('032', 40, 16), 'rb_bell': ('032', 20, 22), 'rb_post': ('032', 36, 40), 'rb_well_ice': ('032', 28, 34),
 }
 
@@ -45,8 +47,11 @@ def reduce(im, tw, th):
             c = rp[x, y]; rp[x, y] = (c[0], c[1], c[2], 255) if c[3] >= 110 else (0, 0, 0, 0)
     return r
 
+import sys
 if __name__ == '__main__':
+    only = sys.argv[1:]
     for name, (req, tw, th) in PROPS.items():
+        if only and name not in only: continue
         src = RAW % (req, name)
         if not os.path.exists(src): print('missing', src); continue
         out = reduce(clean(Image.open(src).convert('RGBA')), tw, th)
