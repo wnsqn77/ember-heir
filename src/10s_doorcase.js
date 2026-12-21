@@ -39,7 +39,7 @@ wrapTalk('village', 'T', async () => {
 });
 
 // the old gatekeeper by the inn
-placeObj('village', 50, 10, 'Ⅴ', { type: 'npc', id: 'bram', look: 'refugee', name: '문지기 브람', face: -1, wander: 0,
+placeObj('village', 50, 10, 'Ⅴ', { type: 'npc', id: 'bram', look: 'bram', name: '문지기 브람', face: -1, wander: 0,
   cond: () => !!P.flags.stolen && !isKael(),
   talk: async () => {
     const f = P.flags;

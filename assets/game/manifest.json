@@ -1474,5 +1474,89 @@
   "fw": 31,
   "fh": 32,
   "n": 1
+ },
+ "pl_n_reffather_idle": {
+  "file": "pl_n_reffather_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_reffather_walk": {
+  "file": "pl_n_reffather_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_refmother_idle": {
+  "file": "pl_n_refmother_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_refmother_walk": {
+  "file": "pl_n_refmother_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_refkid_idle": {
+  "file": "pl_n_refkid_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_refkid_walk": {
+  "file": "pl_n_refkid_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvelder_idle": {
+  "file": "pl_n_fvelder_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvelder_walk": {
+  "file": "pl_n_fvelder_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvhunter_idle": {
+  "file": "pl_n_fvhunter_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvhunter_walk": {
+  "file": "pl_n_fvhunter_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvchild_idle": {
+  "file": "pl_n_fvchild_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvchild_walk": {
+  "file": "pl_n_fvchild_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvsmith_idle": {
+  "file": "pl_n_fvsmith_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_fvsmith_walk": {
+  "file": "pl_n_fvsmith_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
  }
 }

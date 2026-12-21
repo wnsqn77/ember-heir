@@ -6,7 +6,7 @@
 // New flags only: escortQ (walking), escortDone (arrived), escortHurt (how many times someone crouched).
 // Old saves with vaylenDone already set skip it (the refugees are already in Harven). Rian's run only.
 const ESCORT_MAPS = ['ashpath', 'forest', 'plains', 'village'];
-const ESCORT_FOLK = [{ name: '피난민 아버지', look: 'refugee', gap: 60 }, { name: '피난민 어머니', look: 'refugee', gap: 104 }, { name: '피난민 아이', look: 'refugee', gap: 140, kid: 1 }];
+const ESCORT_FOLK = [{ name: '피난민 아버지', look: 'reffather', gap: 60 }, { name: '피난민 어머니', look: 'refmother', gap: 104 }, { name: '피난민 아이', look: 'refkid', gap: 140, kid: 1 }];
 const escortOn = () => !isKael() && P.flags.escortQ && !P.flags.escortDone && !P.flags.ending;
 
 function escortCheck() {
@@ -54,7 +54,7 @@ function drawEscort(a, cx, cy) {
     return;
   }
   if (a.hurtT > 0.8 && Math.floor(gameTime * 20) % 2) return;
-  if (a.kid) { ctx.save(); ctx.translate(R2(X - cx), R2(Y - cy)); ctx.scale(0.78, 0.78); drawNPC({ look: a.look, x: cx, y: cy, face: a.face, t: a.anim, vx: a.vx }, cx, cy); ctx.restore(); }
+  if (a.kid && a.look === 'refugee') { ctx.save(); ctx.translate(R2(X - cx), R2(Y - cy)); ctx.scale(0.78, 0.78); drawNPC({ look: a.look, x: cx, y: cy, face: a.face, t: a.anim, vx: a.vx }, cx, cy); ctx.restore(); }
   else drawNPC({ look: a.look, x: X, y: Y, face: a.face, t: a.anim, vx: a.vx }, cx, cy);
   if (a.hp < a.mhp) { const x = R2(X - cx - 14), y = R2(Y - cy - a.h - 14); ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 28, 4); ctx.fillStyle = a.hp > a.mhp * 0.4 ? '#9a90aa' : '#c63a34'; ctx.fillRect(x + 1, y + 1, Math.round(26 * a.hp / a.mhp), 2); }
 }
