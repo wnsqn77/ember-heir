@@ -93,7 +93,7 @@ const fvHouse = i => OBJ(null, async () => {
 });
 
 MAPS.frost1 = {
-  name: '서리골 · 무너진 어귀', theme: 'snow', bg: 'snow', music: 'snow', weather: snowWeather, dark: 0.2, darkCol: '8,10,24', lv: [22, 25],
+  name: '서리골 · 무너진 어귀', theme: 'snow', bg: 'frostvale', music: 'snow', weather: snowWeather, dark: 0.2, darkCol: '8,10,24', lv: [22, 25],
   rows: level(104, 16, A => {
     A.ground(0, 22, 12); A.ground(23, 28, 11); A.ground(29, 40, 13); A.fill(31, 12, 38, 12, '^'); A.plat(31, 38, 9);
     A.ground(41, 58, 12); A.plat(46, 50, 9); A.plat(53, 57, 6); A.ground(59, 64, 10);
@@ -117,7 +117,7 @@ MAPS.frost1 = {
   },
 };
 MAPS.frost2 = {
-  name: '서리골 · 수호자 거리', theme: 'snow', bg: 'snow', music: 'snow', weather: snowWeather, dark: 0.22, darkCol: '8,10,24', lv: [23, 26],
+  name: '서리골 · 수호자 거리', theme: 'snow', bg: 'frostvale', music: 'snow', weather: snowWeather, dark: 0.22, darkCol: '8,10,24', lv: [23, 26],
   rows: level(132, 16, A => {
     A.ground(0, 131, 12);
     A.plat(18, 22, 9); A.plat(36, 40, 9); A.plat(44, 48, 6); A.fill(50, 11, 53, 11, '^'); A.plat(54, 58, 9);
@@ -147,7 +147,7 @@ MAPS.frost2 = {
   }, Object.fromEntries([0, 1, 2, 3, 4].map(i => [String(i + 1), fvHouse(i)]))),
 };
 MAPS.frost3 = {
-  name: '서리골 · 얼어붙은 광장', theme: 'snow', bg: 'snow', music: 'snow', weather: snowWeather, dark: 0.3, darkCol: '20,8,8',
+  name: '서리골 · 얼어붙은 광장', theme: 'snow', bg: 'frostvale', music: 'snow', weather: snowWeather, dark: 0.3, darkCol: '20,8,8',
   rows: level(52, 16, A => {
     A.ground(0, 51, 12); A.plat(10, 14, 8); A.plat(37, 41, 8);
     A.on(2, 'L'); A.on(5, 'c'); A.on(14, 'E'); A.on(18, 'Q'); A.on(26, 'W');

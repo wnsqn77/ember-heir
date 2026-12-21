@@ -26,7 +26,7 @@ async function valeLamp(n) {
 }
 const valeLampObj = n => ({ e: { type: 'obj', id: 'vlamp' + n, prop: 'brazier', fire: () => !!P.flags['valeLamp' + n], fireY: 40, fireS: 0.8, fireCols: () => isKael() ? ICE : FIRE, talk: () => valeLamp(n) } });
 MAPS.frostvale = {
-  name: '서리골 옛 마을', theme: 'snow', bg: 'snow', music: 'snow', warpOk: 1, weather: () => P.flags.k_clear ? null : snowWeather(),
+  name: '서리골 옛 마을', theme: 'snow', bg: 'frostvale', music: 'snow', warpOk: 1, weather: () => P.flags.k_clear ? null : snowWeather(),
   horizon: 16, under: 17,
   rows: level(96, 23, A => {
     A.ground(0, 18, 14); A.ground(19, 28, 12); A.ground(29, 43, 14); A.ground(44, 50, 11); A.ground(51, 70, 14);

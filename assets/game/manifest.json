@@ -1792,5 +1792,23 @@
   "fw": 64,
   "fh": 64,
   "n": 1
+ },
+ "gfrostvale_back": {
+  "file": "gfrostvale_back.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gfrostvale_middle": {
+  "file": "gfrostvale_middle.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
+ },
+ "gfrostvale_front": {
+  "file": "gfrostvale_front.png",
+  "fw": 272,
+  "fh": 153,
+  "n": 1
  }
 }
