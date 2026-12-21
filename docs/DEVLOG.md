@@ -596,3 +596,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - 베른 새 그림이 `10i_forge.js`에 덮여 있던 것 고침(41차 기획이 찾음). 모루를 화로와 안 겹치게 68로.
 - 41차 기획 회의, 37차는 보관으로 옮김.
 - 테스트: skills·skillfx·fxv2·explore·stoneknee·saves·mines·forge·frostvale 모두 오류 0.
+
+### 2026-12-22 02:58 — 제미나이 그림 적용 이어서
+- 보스: 이그나르(015, 160칸 2배), 하르둔·겨울의 심장·이프리트·악몽마·시린(013, `tools/pl_mob_anim.py`를 칸 크기에 맞게 고쳐 띠를 만듦). boss·bossphase·bossmove·dragon 오류 0.
+- 아이템 아이콘(022) → 아이템 창과 땅에 떨어진 물약. 회복 효과(자유 그림) → 물약 마실 때.
+- 피난민 걷기 4칸·웅크림(025, `assets/pipeline/ref_gemini.py`) → 호송.
+- 리안 숨 자세(029) → 주인공 시트 36·37번(`assets/pipeline/hero_breath.py`, 30~35는 사다리 자리로 옛 칸 복사). 32차-5 「한 박자 숨」을 엘다 고백·기록관 장면 뒤에 붙임(`src/11r_breath.js`).
+- 서리골 배경(005) → 서리골 맵 4곳. 언 등불·룬 오벨리스크·언 제단 배치.
+- 남은 것: 005·010 타일, 023 사냥꾼, 016 카엘(보류).
