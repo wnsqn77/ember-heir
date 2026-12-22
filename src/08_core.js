@@ -334,6 +334,7 @@ const World = {
     // tiles
     const tx0 = Math.floor(cx / TS) - 1, tx1 = Math.floor((cx + W) / TS) + 1, ty0 = Math.floor(cy / TS) - 1, ty1 = Math.floor((cy + VIEW_H) / TS) + 1;
     const liqFr = Math.floor(this.liqT * 4) % 4, liqKind = THEMES[th].liquid || 'water';
+    const spikes = [];
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
       const c = ty >= this.h ? (tx >= 0 && tx < this.w && this.grid[this.h - 1][tx] === '#' ? '#' : '.') : this.tileAt(tx, ty); if (!c || c === '.') continue;
       const X = tx * TS - cx, Y = ty * TS - cy;
@@ -347,10 +348,11 @@ const World = {
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
       } else if (c === '=') { const v = m.platVis ? m.platVis(tx, ty) : 1; if (v > 0) { ctx.globalAlpha = v; ctx.drawImage(platTile(th), X, Y, TS, TS); ctx.globalAlpha = 1; } } // platVis: shelves seen only by firelight (11zh)
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
-      else if (c === '^') ctx.drawImage(spikeTile(th), X, Y, TS, TS);
+      else if (c === '^') spikes.push([X, Y]);
       else if (c === '~') ctx.drawImage(liquidTile(liqKind, this.tileAt(tx, ty - 1) !== '~', liqFr), X, Y, TS, TS);
       else if (c === 'I') ctx.drawImage(iceBlockTile((tx + ty) % 3), X, Y, TS, TS);
     }
+    for (const [X, Y] of spikes) ctx.drawImage(spikeTile(th), X, Y, TS, TS); // after the ground, whose grass or snow cap hid them
     drawDecor(cx, cy);
     // entities
     const near = !this.busy ? this.nearEnt() : null;

@@ -73,8 +73,9 @@ function spikeTile(th) {
   const k = 's' + th; if (tileCache[k]) return tileCache[k];
   const c = mk(16, 16), g = c.getContext('2d'); const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const cold = th === 'snow' || th === 'ice' || th === 'throne';
-  const a = cold ? '#bfe8ff' : '#9a9aa8', b = cold ? '#5a9ad0' : '#4a4a58', hi = '#ffffff';
-  for (let i = 0; i < 4; i++) { const x = i * 4; for (let y = 0; y < 8; y++) { const w = Math.max(1, Math.floor((y + 1) / 2)); R(x + 2 - Math.floor(w / 2), 8 + y, w, 1, y > 5 ? b : a); } R(x + 2, 9, 1, 2, hi); }
+  // 2026-12-23: dark edge and two tones, so they read against snow and grass alike (white on white could not be seen)
+  const a = cold ? '#82b6e2' : '#9a90aa', b = cold ? '#2e5284' : '#4e4264', hi = cold ? '#fffaf0' : '#d4cede', o = '#0d0a14';
+  for (let i = 0; i < 4; i++) { const x = i * 4, t = i % 2 ? 7 : 5; for (let y = t; y < 16; y++) { const w = y < t + 3 ? 1 : 2; R(x, y, 4, 1, y > t + 2 ? o : 'rgba(0,0,0,0)'); R(x + 1, y - 1, w + 1, 1, o); } R(x + 1, t, 1, 16 - t, a); R(x + 2, t + 3, 1, 13 - t, b); R(x + 1, t, 1, 3, hi); }
   return tileCache[k] = c;
 }
 function liquidTile(kind, top, fr) {
