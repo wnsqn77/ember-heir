@@ -324,7 +324,7 @@ const World = {
         const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
         if (!(mask & 1) && !(mask & 6) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
-      } else if (c === '=') ctx.drawImage(platTile(th), X, Y, TS, TS);
+      } else if (c === '=') { const v = m.platVis ? m.platVis(tx, ty) : 1; if (v > 0) { ctx.globalAlpha = v; ctx.drawImage(platTile(th), X, Y, TS, TS); ctx.globalAlpha = 1; } } // platVis: shelves seen only by firelight (11zh)
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
       else if (c === '^') ctx.drawImage(spikeTile(th), X, Y, TS, TS);
       else if (c === '~') ctx.drawImage(liquidTile(liqKind, this.tileAt(tx, ty - 1) !== '~', liqFr), X, Y, TS, TS);
