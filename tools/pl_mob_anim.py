@@ -42,6 +42,8 @@ MOBS = {
     'm_ember_slime': dict(kind='hop', leg=40),
     'm_cinder_hound': dict(kind='walk', leg=44, atk='lunge'),
     'm_frostcultist': dict(kind='walk', leg=50, atk='staff', staff=40),
+    'm_lavacrab': dict(kind='walk', leg=50, atk='lunge'),
+    'm_lavacrab_cool': dict(kind='walk', leg=50),
     's_golem': dict(kind='walk', leg=44, atk='lunge'),
     's_spirit2': dict(kind='float', leg=56),
     's_phoenix': dict(kind='flap', leg=34),

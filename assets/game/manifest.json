@@ -1918,5 +1918,23 @@
   "fw": 52,
   "fh": 52,
   "n": 1
+ },
+ "pl_m_lavacrab": {
+  "file": "pl_m_lavacrab.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_lavacrab_atk": {
+  "file": "pl_m_lavacrab_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_m_lavacrab_cool": {
+  "file": "pl_m_lavacrab_cool.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
  }
 }
