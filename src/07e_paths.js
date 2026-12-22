@@ -120,7 +120,7 @@ Object.assign(A, {
     const h = World.hero, f = h.face; Snd.sfx('quake');
     for (let i = 0; i < 4; i++) setTimeoutW(0.04 + i * 0.07, () => {
       const x = heroCX() + f * (60 + i * 52), fy = floorY(x, h.y + 20);
-      addHit({ x, y: fy - 30, w: 46, h: 60, life: 0.1, pw: SKILLS.spikes.pw(r), pierce: 99, heat: 3, kb: 60, mat: 'earth' });
+      addHit({ x, y: fy - 30, w: 46, h: 60, life: 0.1, pw: SKILLS.spikes.pw(r), pierce: 99, heat: 3, kb: 60, mat: 'earth', lift: 1 });
       fxMark('rockspike', x, fy, 0.45, { id: 'spikes', s: 0.8 + i * 0.12 });
       emit(x, fy, 6, { cols: ['#d4cede', '#bf9058', '#6e4630'], ang: -Math.PI / 2, spread: 0.9, smin: 60, smax: 180, grav: 700, size: 4, lmax: 0.5, solid: 1, layer: 1 });
       if (i === 0) shake(2);
