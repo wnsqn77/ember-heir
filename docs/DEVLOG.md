@@ -792,3 +792,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - 고침: 「지진」은 0.8초 기절이라 적혀 있는데 같은 공격의 밀치기가 덮어써 골렘이 0.11초만 멈췄다. 이제 0.8초(잰 값). 공격에 `stun`을 넣으면 밀치기보다 긴 쪽을 쓴다.
 - 고침: 세계 지도에 자리가 없던 맵 여덟(탑·묘 둘·바람의 사당·기록관·순례길·금고·뿌리 굴)을 들어가는 땅에 묶음. 현재 위치와 상자 수가 맞는다. **새 전용 맵을 만들면 `NODE_OF`도 넣는다**(`scenario_mapnodes.js`가 잡아 준다).
 - 테스트: 새 `scenario_ashgate.js`(인장부터 광산까지 실제 키로 걸어 12초)·`scenario_mapnodes.js`, mainq·tomb·shiftbell·newskills·skills·handfeel·path·worldmap·roots·content·explore 오류 0. (전체와 `balance`는 안 돌림)
+
+### 2026-12-23 07:06 — 정기: 밀면 빠진다(61차-1)
+- 밀려나거나 돌진하다가 들어간 적이 지형에 당한다. 가시 최대 HP 25%, 용암 25%와 화상, 물은 피해 없이 1.5초 버둥댐. 정예 12%. 한 마리에 두 번까지, 그다음은 기어 나오기만 한다. 보스·나는 적·놓아준 적 제외, 불에 강한 적은 용암이 괜찮다. 모든 맵에 적용.
+- 적은 스스로는 가장자리에서 멈춘다(`groundAhead`). 늑대·들개의 돌진만 넘어간다. 가만히 있던 적은 다치지 않는다(밀린 지 1.2초 안일 때만).
+- 첫 번에 알림 한 줄, 세 번 빠뜨릴 때까지 가장자리에 흰 점이 깜빡인다. 「푹」「풍덩」「치익」.
+- 고침: 가시가 눈·풀 지형에 덮여 거의 안 보였다. 땅을 다 그린 뒤 그리고 외곽선을 넣었다. 물·가시 칸에 놓인 적 다섯(forest 2·mines2·snow2·citadel1) 때문에 그 칸이 안 아프던 것도 메움.
+- 테스트: 새 `scenario_terrain.js`, grassfire·lavacrab·handfeel·explore·content·elite·bounty·crucible·layers·mapnodes·shootlight·tower·bella 오류 0. `balance` 봇은 6분 동안 쓰러지지 않고 숲 x120·Lv 8까지 감(바꾸기 전 판을 나란히 돌리니 3분 안에 한 번 쓰러짐. 한 번씩만 재서 우연일 수 있음). (전체는 안 돌림)
