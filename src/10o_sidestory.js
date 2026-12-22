@@ -53,7 +53,7 @@ wrapTalk('snow1', 'E', async () => {
   const f = P.flags; if (isKael() || !f.archiveDone || f.verseDone) return false;
   const n = [1, 2, 3].filter(k => f['verse' + k]).length;
   if (!f.verseQ) {
-    await say('피난민 노인', '흠, 흐음… 아, 화로지기 아가씨인가. 서리골 자장가를 흥얼거리고 있었다네.');
+    await say('피난민 노인', '흠, 흐음… 아, 화로지기 양반인가. 서리골 자장가를 흥얼거리고 있었다네.');
     await say('피난민 노인', '어머니가 불러 주던 노래인데, 나이를 먹으니 가사가 자꾸 빠져. 「세린」이라는 이름이 나왔던 것만 기억나.');
     await say(R_(), '세린…! 그 노래, 끝까지 듣고 싶어요.');
     await say('피난민 노인', '서리골 사람들은 잊지 않으려고 얼음 벽에 가사를 새기곤 했지. 야영지 높은 곳, 사당 근처, 그리고 사당 아래 어딘가에.');
