@@ -368,7 +368,7 @@ const World = {
       else if (e.type === 'sign') drawProp('gsign', e.x, e.y, cx, cy);
       else if (e.type === 'save') { drawProp(e.prop || 'campfire', e.x, e.y, cx, cy); if (Math.random() < 0.5) emit(e.x + rnd(-8, 8), e.y - 8, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, grav: -60, size: 5, lmax: 0.5 }); }
       else if (e.type === 'portal') { /* drawn by drawExits (flat arch, no glow) */ }
-      else if (e.prop) drawProp(e.prop, e.x, e.y, cx, cy, { flip: e.flip });
+      else if (e.prop) drawProp(coldProp(e), e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
       if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 156), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 153), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar

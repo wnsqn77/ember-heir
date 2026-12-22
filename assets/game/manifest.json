@@ -1936,5 +1936,17 @@
   "fw": 64,
   "fh": 64,
   "n": 4
+ },
+ "prop_beacon_cold": {
+  "file": "prop_beacon_cold.png",
+  "fw": 22,
+  "fh": 40,
+  "n": 1
+ },
+ "prop_brazier_cold": {
+  "file": "prop_brazier_cold.png",
+  "fw": 13,
+  "fh": 26,
+  "n": 1
  }
 }
