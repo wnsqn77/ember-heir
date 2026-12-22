@@ -113,10 +113,10 @@ MAPS.forge1 = {
     A.ground(37, 44, 15); A.fill(37, 14, 44, 14, '~'); A.plat(38, 40, 10); A.plat(42, 44, 8);
     A.ground(45, 63, 13); A.plat(50, 55, 9);
     A.put(2, 12, '<'); A.put(62, 12, '>'); A.on(1, 'D'); A.on(5, 'c');
-    A.on(26, 'g'); A.on(33, 'k'); A.on(48, 'l'); A.on(58, 'k'); A.put(22, 6, 'b'); A.put(52, 6, 'b');
+    A.on(26, 'g'); A.on(33, 'p'); A.on(48, 'l'); A.on(55, 'k'); A.on(58, 'p'); A.put(22, 6, 'b'); A.put(52, 6, 'b');
     A.put(43, 7, 'C');
   }),
-  mons: { g: 'golem', k: 'kobold', l: 'lavaslime', b: 'bat' }, fixedElite: [[26, 12, 'iron']],
+  mons: { g: 'golem', k: 'kobold', l: 'lavaslime', b: 'bat', p: 'crucible' }, fixedElite: [[26, 12, 'iron']],
   legend: { 'D': DOOR('mines1', 'forge', { prop: 'mine' }), 'c': SAVE({ prop: 'campfire' }), 'C': CHEST('fg1', 'hiether', 2) },
 };
 MAPS.forge2 = {
