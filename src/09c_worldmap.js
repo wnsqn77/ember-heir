@@ -7,7 +7,7 @@ const MAP_NODE = { // [x, y] in the 608x248 chart, lv = 권장 Lv (기획팀 잠
 };
 const MAP_LV = { village: null, plains: [1, 4], forest: [5, 9], ashpath: [12, 14], mines1: [10, 13], mines2: [13, 17], lair: [32, 36], trial: null,
   snow1: [17, 20], snow2: [20, 23], citadel1: [23, 25], citadel2: [25, 27], throne: [27, 28] }; // 2026-12-18 harder (REQ-DEV-008 C-5)
-const NODE_OF = { home: 'village', temple: 'village', inn: 'village', shop: 'village' }; // 실내는 마을 노드에 묶는다
+const NODE_OF = { home: 'village', temple: 'village', inn: 'village', shop: 'village', tomb: 'village', tombice: 'village', windshrine: 'forest', execvault: 'snow2', archive: 'snow2', pilgrim: 'snow2', chaintower: 'snow2', roots: 'citadel2' }; // 실내는 마을 노드에, 전용 맵은 들어가는 땅에 묶는다
 let BOSS_AT = () => isKael() ? { mines2: ['k_ifrit'], snow2: ['k_hardun'], throne: ['k_echo'] }
   : { forest: ['treant'], mines2: ['crystal'], lair: ['dragon'], snow2: ['giant'], citadel1: ['kaelR'], citadel2: ['sirin'], throne: ['kael', 'heart'] };
 const nodeOf = id => NODE_OF[id] || id;

@@ -140,7 +140,7 @@ Object.assign(A, {
     const h = World.hero; Snd.sfx('bigboom'); shake(8); kick(0, 4);
     const fy = h.y + h.h;
     for (const m of World.mons) if (m.alive && !m.fly && Math.abs(m.x + m.w / 2 - heroCX()) < 330 && Math.abs(m.y + m.h - fy) < 80) m.stun = Math.max(m.stun, m.boss ? 0 : 0.8);
-    addHit({ x: heroCX(), y: fy - 40, w: 660, h: 80, life: 0.12, pw: SKILLS.quake.pw(r), pierce: 99, heat: 4, kb: 120, ground: 1, grounded: 1, mat: 'earth' });
+    addHit({ x: heroCX(), y: fy - 40, w: 660, h: 80, life: 0.12, pw: SKILLS.quake.pw(r), pierce: 99, heat: 4, kb: 120, stun: 0.8, ground: 1, grounded: 1, mat: 'earth' });
     for (const d of [-1, 1]) for (let i = 1; i <= 6; i++) setTimeoutW(i * 0.03, () => { const x = heroCX() + d * i * 52; fxMark('rockspike', x, floorY(x, h.y + 20), 0.35, { id: 'spikes', s: 0.85 }); }); // quake hit is 80 tall
     fxMark('ring', heroCX(), fy - 4, 0.3, { id: 'quake', r0: 20, r1: 150, th: 6, ci: 1 });
   },

@@ -39,3 +39,4 @@ function shootLight(e, S) {
     return r;
   };
 }
+window.mapNodeXY = id => MAP_NODE[nodeOf(id)]; // test hook

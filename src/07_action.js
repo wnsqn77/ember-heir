@@ -419,7 +419,7 @@ function dmgMon(m, o) {
   iceOnHit(m, o, p);
   h.heat = Math.min(100, h.heat + (o.heat ?? 1) * (1 + (p.heatGain || 0)));
   h.combatT = 0;
-  if (o.kb && !m.boss && m.alive) { const dir = Math.sign(m.x + m.w / 2 - o.x) || h.face; const k = (m.d.ai === 'heavy' ? 0.3 : 1) * (m.elite === 'iron' ? ELITE_AFF.iron.kb : 1); m.vx = dir * o.kb * k; if (!m.fly) m.vy = Math.min(m.vy, -o.kb * 0.6 * k); m.stun = 0.2 * k + 0.05; }
+  if (o.kb && !m.boss && m.alive) { const dir = Math.sign(m.x + m.w / 2 - o.x) || h.face; const k = (m.d.ai === 'heavy' ? 0.3 : 1) * (m.elite === 'iron' ? ELITE_AFF.iron.kb : 1); m.vx = dir * o.kb * k; if (!m.fly) m.vy = Math.min(m.vy, -o.kb * 0.6 * k); m.stun = Math.max(o.stun || 0, 0.2 * k + 0.05); }
   return d;
 }
 function monTakeDmg(m, d, crit, col) {
