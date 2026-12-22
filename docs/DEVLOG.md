@@ -758,3 +758,8 @@ Source fragments needed for the rewrite are in `wip/`.
 - 아래 굴이 다섯 칸 높이라 덩이 포물선을 낮게 잡았다(처음 값은 천장에 부딪혀 사라졌음).
 - 그림: 제미나이 자유 그림을 62x36으로 줄여 `tools/pl_mob_anim.py`로 걷기·공격을 만들고, 식은 몸은 같은 그림의 색만 바꿨다.
 - 테스트: 새 `scenario_lavacrab.js`, crucible·bounty·elite·worldmap·layers·content·explore 오류 0. (전체는 안 돌림)
+
+### 2026-12-23 02:03 — 정기: 손맛 두 가지(56차-2, 57차-2)
+- **세 박자 불꽃탄:** 0.6초 안에 이어 쏘면 세 번째 탄이 두 배로 그려지고 소리가 낮고, 밀치기 60 → 160(잰 값 약 14px → 38px). 위력·재사용·맞는 크기는 그대로. 검류·카엘·보스는 해당 없음.
+- **대지 가시:** 설명은 「띄운다」인데 거의 안 떴던 것을 고침. 보통 적 약 2.4칸, 덩치 약 1.1칸(잰 값). 뜬 적을 다른 공격으로 맞히면 조금 더 뜬다(네 번까지). 피해는 그대로, 나는 적·보스는 안 뜸.
+- 테스트: 새 `scenario_handfeel.js`(여러 테스트와 함께 돌리면 게임이 느려져 연타 하나가 재사용 시간과 겹칠 수 있음, 단독 2회 정상), fireplay·newskills·skills·path·lavacrab·crucible·elite·bounty·grassfire·minecart 오류 0. (전체는 안 돌림)
