@@ -785,3 +785,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - 아직 켤 때가 아니면 연기만 난다. 엘다의 과제 말에 「불꽃을 쏘아」를 넣었다.
 - 화로·봉화 그림에 불꽃이 그려져 있어 안 켠 것도 켜진 듯 보이던 것을 고침: 불꽃을 걷어 낸 그림 둘, `coldProp`(`fire()`가 거짓인 화로 전부: 묘·정령 계곡·성채·서리골 포함).
 - 테스트: 새 `scenario_shootlight.js`(실제로 쏴서 확인), prologue·windshrine·mainq·mainq2·tomb·frostvale·content·vaylen·path·eve·beaconpath·raid·layers 오류 0. (전체는 안 돌림)
+
+### 2026-12-23 06:04 — 정기: 오솔길 쪽 갱도 문(60차-4)
+- 그을린 오솔길 동쪽 끝(x81) 갱도 문이 평원 광산 입구와 같은 얼음(`gateMine`)이 됐다. 인장을 얻으면 옆 사다리로 올라가 그 자리에서 녹인다. 어느 쪽을 녹여도 둘 다 열린다. 묘 → 인장 순서는 평원 문의 것을 그대로 부른다.
+- 인장 상자는 첫 불씨 뒤면 심부름을 받기 전에도 있다. 인장이 있으면 임무 글이 오솔길 문을 가리킨다.
+- 고침: 「지진」은 0.8초 기절이라 적혀 있는데 같은 공격의 밀치기가 덮어써 골렘이 0.11초만 멈췄다. 이제 0.8초(잰 값). 공격에 `stun`을 넣으면 밀치기보다 긴 쪽을 쓴다.
+- 고침: 세계 지도에 자리가 없던 맵 여덟(탑·묘 둘·바람의 사당·기록관·순례길·금고·뿌리 굴)을 들어가는 땅에 묶음. 현재 위치와 상자 수가 맞는다. **새 전용 맵을 만들면 `NODE_OF`도 넣는다**(`scenario_mapnodes.js`가 잡아 준다).
+- 테스트: 새 `scenario_ashgate.js`(인장부터 광산까지 실제 키로 걸어 12초)·`scenario_mapnodes.js`, mainq·tomb·shiftbell·newskills·skills·handfeel·path·worldmap·roots·content·explore 오류 0. (전체와 `balance`는 안 돌림)
