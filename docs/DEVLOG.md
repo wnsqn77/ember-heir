@@ -699,3 +699,9 @@ Source fragments needed for the rewrite are in `wip/`.
 - 테스트: 새 `scenario_breadbasket.js`(PART=1~3), `scenario_faces.js`, 회귀 roots·cellsopt·quests2·chaptercard·kaelrun·boss 오류 0. (전체 시나리오는 안 돌림)
 - 저장소 공개 전환(사용자), `LICENSE`와 README 안내 추가, 커밋 기록의 작성자 주소를 익명으로 바꿈. PC 폴더는 새로 받아야 함.
 - 제미나이 새 납품 없음, test_report 새 항목 없음. 51차 아이디어 회의(TOP 1 「하루 늦은 버팀쇠」), 47차는 보관으로.
+
+### 2026-12-22 18:01 — 정기: 50차-5 「지난 이야기」
+- 타이틀에서 이어하기를 골랐을 때 마지막 저장에서 3시간이 넘었으면 창 하나: 마지막에 마친 장, 지금 할 일, 이어지는 본편 장(두 개까지). 아무 키나 누르면 닫힘. 창이 떠 있는 동안 게임은 멈춘다. `src/11zf_recap.js`, 새 플래그 `chLast`(장이 끝날 때 `11y_chaptercard`가 적음, 옛 세이브는 다음 장을 마칠 때부터).
+- 회의안과 다른 점: 3초 뒤 저절로 닫히지 않는다(다 읽기 전에 사라질 수 있어서).
+- 제미나이 답변을 소통 문서에 옮기고 답함. 리안 부르는 말 통일(아이 「오빠」, 어른 「화로지기님」).
+- 테스트: 새 `scenario_recap.js`, chaptercard·quests2·kaelrun·escort·shiftbell·faces 오류 0. 카엘 세이브로 이어하기는 따로 확인하지 않음. (전체 시나리오는 안 돌림)
