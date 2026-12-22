@@ -78,9 +78,9 @@ function breathFx(h, k) {
   drawHUD = function () {
     hud();
     const h = World.hero; if (!h || Game.top() !== WorldMode) return;
-    ctx.fillStyle = UI.ink; ctx.fillRect(12 + 44 + R2(96 * BREATH.cost / 100), 12 + 24, 2, 6);
+    ctx.fillStyle = UI.ink; ctx.fillRect(HUD.heat.x + R2(HUD.heat.w * BREATH.cost / 100), HUD.heat.y, 2, HUD.heat.h);
     if (h.breath) { // 11차 확인: charge bar under the hero (frame well, accent fill)
-      const c = World.cam, x = R2(heroCX() - c.x - 18), y = R2(h.y + h.h - c.y + 6);
+      const [sx, sy] = camScr(heroCX(), h.y + h.h), x = sx - 18, y = sy + 6;
       ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 36, 8); ctx.fillStyle = UI.frame; ctx.fillRect(x + 2, y + 2, 32, 4);
       ctx.fillStyle = isKael() ? '#9ad8ff' : UI.accent; ctx.fillRect(x + 2, y + 2, R2(32 * Math.min(1, h.breath.t / BREATH.cast)), 4);
     }

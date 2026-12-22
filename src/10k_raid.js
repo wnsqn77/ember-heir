@@ -111,7 +111,7 @@ RAID_MAPS.forEach((id, k) => {
   drawHUD = function () {
     hud.apply(this, arguments);
     const B = World.raidB; if (!B || !World.fight) return;
-    const cx = Math.round(B.x - World.cam.x), cy = Math.max(150, Math.round(B.y - World.cam.y) - 96);
+    const [cx, by] = camScr(B.x, B.y), cy = Math.max(150, by - Math.round(96 * CAMZ.z));
     if (cx < -40 || cx > W + 40) return;
     ctx.fillStyle = UI.ink; ctx.fillRect(cx - 34, cy - 2, 68, 10);
     ctx.fillStyle = UI.frame; ctx.fillRect(cx - 32, cy, 64, 6);

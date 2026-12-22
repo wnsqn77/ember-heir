@@ -2,7 +2,7 @@
 function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbers (main menu)
   const s = stats();
-  nine('panel', x, y, 48, 48); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), x + 8, y + 8, 32, 32);
+  nine('panel', x, y, 48, 48); heroFace40(x + 4, y + 4, 40);
   txt(P.name, x + 60, y, UI.accent, 24); txt(`Lv ${P.lv} · ${heroTitle()}`, x + 60, y + 30, UI.text, 20);
   [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6']].forEach(([k, v, m, col], i) => {
     const yy = y + 64 + i * 24; txt(k, x, yy - 4, UI.dim, 20);
@@ -74,7 +74,7 @@ function makeStatus() {
       // figure: the full sprite idling on a plinth, face portrait on its corner
       nine('dim', 32, 32, 112, 124); pxRect(52, 140, 72, 4, UI.ink);
       drawHeroSprite({ x: 88 - 11, y: 144 - 64, w: 22, h: 64, face: 1 }, 0, 0, heroLook(), { frame: Math.floor(gameTime * 4) % 4 });
-      nine('panel', 112, 120, 40, 40); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), 116, 124, 32, 32);
+      nine('panel', 112, 120, 40, 40); heroFace40(116, 124, 32);
       txt(P.name, 168, 30, UI.accent, 24); txt(`Lv ${P.lv} · ${heroTitle()}`, 168, 62, UI.text, 20);
       txt(`SP ${P.sp} · ${P.gold} G`, W - 32, 34, P.sp ? UI.accent : UI.dim, 20, 'right');
       [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6'], ['EXP', P.exp, expNext(P.lv), '#ffa630']].forEach(([k, v, m, col], i) => {
@@ -552,21 +552,22 @@ function makeSettings() {
     i: 0,
     update() {
       if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
-      if (nav('up') || nav('down')) { this.i = 1 - this.i; Snd.sfx('cur'); }
-      if (pr('ok')) { consume('ok'); if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); this.popT = gameTime; } else { Game.pop(this); Snd.sfx('ok'); } }
+      if (nav('up') || nav('down')) { this.i = (this.i + (nav('up') ? 2 : 1)) % 3; Snd.sfx('cur'); }
+      if (this.i === 1 && (nav('left') || nav('right'))) { camViewNext(nav('left') ? -1 : 1); Snd.sfx('cur'); this.popT = gameTime; return; }
+      if (pr('ok')) { consume('ok'); if (this.i === 1) { camViewNext(); Snd.sfx('ok'); this.popT = gameTime; } else if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); this.popT = gameTime; } else { Game.pop(this); Snd.sfx('ok'); } }
     },
     draw() {
       ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
       win(16, 16, W - 32, 44); txt('설정', 32, 26, UI.accent, 24);
-      win(16, 68, 240, 100);
-      [[`소리`, Snd.on ? '켜짐' : '꺼짐'], ['돌아가기', '']].forEach(([k, v], i) => {
+      win(16, 68, 240, 136);
+      [[`소리`, Snd.on ? '켜짐' : '꺼짐'], ['화면 크기', CAM_VIEWS[camView.i][0]], ['돌아가기', '']].forEach(([k, v], i) => {
         const y = 80 + i * 40; selRow(24, y - 4, 224, 36, i === this.i);
         txt(k, 40, y + 4, i === this.i ? UI.accent : UI.text, 20);
-        if (v) { const pop = this.popT && gameTime - this.popT < 0.15; txt(v, 236, y + 4 - (pop ? 2 : 0), Snd.on ? '#8cae52' : UI.dim, 20, 'right'); }
+        if (v) { const pop = this.popT && gameTime - this.popT < 0.15; txt(v, 236, y + 4 - (pop ? 2 : 0), i || Snd.on ? '#8cae52' : UI.dim, 20, 'right'); }
       });
-      win(16, 176, 240, 288);
-      txt('알아 두기', 32, 188, UI.dim, 20);
-      ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 220 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
+      win(16, 212, 240, 252);
+      txt('알아 두기', 32, 220, UI.dim, 20);
+      ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 248 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
       win(264, 68, W - 280, 396);
       txt('조작', 280, 80, UI.dim, 20);
       KEYS.forEach(([k, v], i) => { const y = 112 + i * 34; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });

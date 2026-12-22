@@ -10,6 +10,10 @@ function portraitKey(name, look) {
   const NPC_POR = { '엘다': 'por_elda', '문지기 브람': 'por_bram', '브람': 'por_bram', '시린': 'por_sirin', '대사제 시린': 'por_sirin', '이그니': 'por_igni' }; // REQ-ART-012 (Gemini)
   return NPC_POR[name] && IMG[NPC_POR[name]] ? NPC_POR[name] : null;
 }
+function heroFace40(x, y, d) { // small square of the hero's illustration at 1x, for the menu plates
+  const im = IMG[isKael() ? 'por_kael' : 'por_rian'], [cx, cy] = isKael() ? [52, 36] : [54, 50];
+  if (im && im.width) ctx.drawImage(im, cx - d / 2, cy - d / 2, d, d, x, y, d, d); else ctx.drawImage(heroPortrait(heroLook(), 'normal'), x, y, 32, 32);
+}
 function drawFace(key, x, y) {
   const own = IMG[key.replace('por_', 'face_')], d0 = FACE.s * FACE.k; // whole-head faces made by tools/make_faces.py
   if (own && own.width) { ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, d0 + 4, d0 + 4); ctx.drawImage(own, x, y, d0, d0); return; }

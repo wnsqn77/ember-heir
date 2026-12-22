@@ -1,4 +1,4 @@
-// 「다가서는 카메라」: boss down and dialogs pull the camera in, then it eases back to 1.0
+// 「다가서는 카메라」: boss down and dialogs pull the camera in, then it eases back to the everyday view (1.25; a boss arena is 1)
 module.exports = async (t) => {
   const D = f => t.ev(f);
   await t.wait(500); await D(() => localStorage.clear());

@@ -330,7 +330,7 @@ async function fvMelt(flag, line) {
   drawHUD = function () {
     hud.apply(this, arguments);
     if (!allies().some(a => a.kind === 'elda')) return;
-    const n = P.flags.eldaEmbers || 0, x = 16, y = 100;
+    const n = P.flags.eldaEmbers || 0, x = 16, y = 144;
     txt('엘다의 불씨', x, y, UI.text, 20, 'left', true);
     for (let i = 0; i < 5; i++) { pxRect(x + 120 + i * 20, y + 4, 14, 14, UI.ink); pxRect(x + 122 + i * 20, y + 6, 10, 10, i < n ? UI.accent : UI.panel); }
   };

@@ -8,24 +8,37 @@ function camPunch(z, dur, wx, wy) {
   CAMZ.punch = { z, t0: gameTime, t1: gameTime + dur, wx, wy };
 }
 function camTalking() { return typeof Game !== 'undefined' && Game.stack.some(s => s && s.pages && 'pi' in s); }
+// 2026-12-23 user: "the character looks small". The everyday view is pulled in too: 넓게 1 / 보통 1.25 (a 32 px tile = 40 px, so edges stay whole) / 크게 1.5.
+// Boss fights, closed arenas and the cart ride keep the full 1280x720 view so every pattern can be seen.
+const CAM_VIEWS = [['넓게', 1], ['보통', 1.25], ['크게', 1.5]];
+const camView = { i: 1 };
+try { const v = parseInt(localStorage.getItem('emberheir_view'), 10); if (CAM_VIEWS[v]) camView.i = v; } catch (e) { }
+function camViewNext(d = 1) { camView.i = (camView.i + d + CAM_VIEWS.length) % CAM_VIEWS.length; try { localStorage.setItem('emberheir_view', camView.i); } catch (e) { } }
+function camBase(W0) { return W0.arena || (W0.fight && W0.fight.boss) || W0.id === 'cartrun' ? 1 : CAM_VIEWS[camView.i][1]; }
 function camZoomTarget(W0) {
-  const p = CAMZ.punch, h = W0.hero;
-  if (p && gameTime < p.t1) return { z: p.z, wx: p.wx, wy: p.wy };
-  if (camTalking() && h) return { z: 1.15, wx: h.x + h.w / 2, wy: h.y + h.h / 2 };
-  return { z: 1, wx: CAMZ.wx, wy: CAMZ.wy };
+  const p = CAMZ.punch, h = W0.hero, b = camBase(W0);
+  if (p && gameTime < p.t1) return { z: b * p.z, wx: p.wx, wy: p.wy };
+  if (!h) return { z: b, wx: CAMZ.wx, wy: CAMZ.wy };
+  const wx = h.x + h.w / 2, wy = h.y + h.h / 2;
+  if (camTalking()) return { z: Math.max(1.15, b * 1.08), wx, wy };
+  return { z: b, wx: wx + h.face * 40, wy: wy - VIEW_H * 0.14 / b }; // same framing as World.camTarget
 }
 // called by World.draw right after the view clip: scale about the focus point
 function camZoomApply(W0, cx, cy, dt) {
-  if (P.flags && P.flags.noCamZoom) { CAMZ.z = 1; return; }
-  const T = camZoomTarget(W0);
-  const k = Math.min(1, dt / (T.z > CAMZ.z ? 0.08 : CAMZ.ease) * 3);
-  CAMZ.z += (T.z - CAMZ.z) * k; if (Math.abs(CAMZ.z - 1) < 0.004 && T.z === 1) CAMZ.z = 1;
-  if (T.wx != null) { CAMZ.wx = T.wx; CAMZ.wy = T.wy; }
-  if (CAMZ.z === 1 || CAMZ.wx == null) return;
-  // focus in screen space, kept inside the view so the zoomed picture never shows past the map edges
-  const z = CAMZ.z, fx = clamp(CAMZ.wx - cx, W / (2 * z), W - W / (2 * z)), fy = clamp(CAMZ.wy - cy, VIEW_H / (2 * z), VIEW_H - VIEW_H / (2 * z));
-  ctx.translate(W / 2, VIEW_H / 2); ctx.scale(z, z); ctx.translate(-fx, -fy);
+  const c0 = R2(W0.cam.x), c1 = R2(W0.cam.y), T = P.flags && P.flags.noCamZoom ? { z: 1 } : camZoomTarget(W0);
+  if (CAMZ.map !== W0.id + W0.grid.length) { CAMZ.map = W0.id + W0.grid.length; CAMZ.z = T.z; CAMZ.wx = T.wx; CAMZ.wy = T.wy; } // a new map starts settled
+  CAMZ.z += (T.z - CAMZ.z) * Math.min(1, dt / (T.z > CAMZ.z ? 0.08 : CAMZ.ease) * 3); if (Math.abs(CAMZ.z - T.z) < 0.004) CAMZ.z = T.z;
+  if (T.wx != null) {
+    if (CAMZ.wx == null || Math.abs(CAMZ.wx - T.wx) > W) { CAMZ.wx = T.wx; CAMZ.wy = T.wy; }
+    const k = Math.min(1, dt * 7); CAMZ.wx += (T.wx - CAMZ.wx) * k; CAMZ.wy += (T.wy - CAMZ.wy) * k;
+  }
+  const z = CAMZ.z; if (z === 1 || CAMZ.wx == null) { CAMZ.ox = -c0; CAMZ.oy = -c1; return; }
+  // the zoomed picture stays inside the full view (so never past the map edges); whole-pixel offsets keep the tile grid tight
+  const ox = clamp(Math.round(W / 2 - CAMZ.wx * z), W - W * z - c0 * z, -c0 * z), oy = clamp(Math.round(VIEW_H / 2 - CAMZ.wy * z), VIEW_H - VIEW_H * z - c1 * z, -c1 * z);
+  CAMZ.ox = ox; CAMZ.oy = oy;
+  ctx.translate(ox + c0 * z, oy + c1 * z); ctx.scale(z, z);
 }
+function camScr(wx, wy) { return [R2(wx * CAMZ.z + CAMZ.ox), R2(wy * CAMZ.z + CAMZ.oy)]; } // world point -> screen, for HUD pieces that follow something
 {
   const _r = reap;
   reap = function (h, m, ...a) { const r = _r(h, m, ...a), n = (h.reapChain && h.reapChain.n) || 1; camPunch(n === 3 ? 1.18 : 1.12, n === 3 ? 0.35 : 0.25, h.x + h.w / 2, h.y + h.h / 2); return r; };
