@@ -649,3 +649,8 @@ Source fragments needed for the rewrite are in `wip/`.
 - 새 테스트 `scenario_chaptercard.js`(옛 세이브 조용함, 열림·끝 카드, 목록 순서). explore·beaconfolk·bramkin 오류 0.
 - 44차-5 「주운 글 묶음」(기록 탭)은 다음 회차로 나눴다(1시간에 1건).
 - 48차 기획 회의: 광산 구간 본편 장 「얼음 너머의 교대 종」(48차-1) 외 4안. 44차는 보관으로.
+
+### 2026-12-22 15:30 — 44차-5 「주운 글 묶음」 (사용자 "계속해")
+- `src/11z_lore.js`: 퀘스트 창에 「진행 / 기록」 탭(←/→). 기록 탭은 엘다의 옛 일기·견습 일지·룬 비석·세린의 자장가·얼어붙은 기록 5묶음 15장을 칸으로 보여 주고, ↑/↓로 고른 글을 아래 창에서 다시 읽는다. 못 읽은 글은 「??? — 맵 어딘가」. 「모은 기록 n / 15」. 새 플래그 없이 각 퀘스트가 이미 세우는 플래그(diary·jrn·rs·verse·arcRec)로 센다. 카엘 회차는 탭 없음.
+- 함정: 빌드가 게임 전체를 `{ }` 블록으로 감싸서, 바꿔 끼운 함수(`makeQuests = function…`)는 게임 안에서는 새 것이 쓰이지만 테스트의 `page.evaluate`에서 이름으로 부르면 옛 것이 불린다. 테스트는 `__dbg`를 통해 부른다(`__dbg.openQuests()`, `__dbg.top`, `__dbg.loreN()` 추가).
+- 새 테스트 `scenario_lore.js`. quests2·explore·chaptercard 오류 0.
