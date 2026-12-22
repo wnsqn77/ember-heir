@@ -1,5 +1,5 @@
 // ===================== 그을린 오솔길 (사용자 지시: 맵과 몬스터 추가) =====================
-// 속삭임 숲 오른쪽 끝 → 이 맵 → 잿불 광산 상층. 광산 입구(평원)의 얼음이 녹기 전에는 갱도 문이 막혀 있다.
+// 속삭임 숲 오른쪽 끝 → 이 맵 → 잿불 광산 상층. 갱도 문은 평원 광산 입구와 같은 얼음이라(gateMine) 어느 쪽에서 녹여도 둘 다 열린다(60차-4).
 // 그림은 기존 숲 그림을 'ember' 색으로 바꿔 쓴다. 전용 그림은 handoff/dev_outbox.md REQ-DEV-001/002.
 THEMES.ashwood = { top: '#6a4a3a', topL: '#8a6a4a', topD: '#3a2418', dirt: '#3a2418', dirtL: '#52321e', dirtD: '#1e100a', plat: 'wood', bg: 'ashwood' };
 TS_SPEC.ashwood = Object.assign({}, TS_SPEC.forest, { mode: 'ember', plat: ['tw_top_wood', 0, 0, 'ember'] });
@@ -39,9 +39,11 @@ MAPS.ashpath = {
     'c': SAVE({ prop: 'campfire' }),
     'C': CHEST('a1', 'potion', 3), 'D': CHEST('a2', 'gold', 300), 'E': CHEST('a3', 'hiether', 1),
     'M': DOOR('mines1', 'L', { prop: 'mine', sp: 'R', lock: () => !!P.flags.gateMine,
-      locked: async () => say('', '무너진 옛 갱도다. 안쪽이 얼음으로 꽉 막혀 있다. 평원 쪽 광산 입구가 열려야 지나갈 수 있을 것 같다.') }),
+      locked: () => P.flags.ember1 ? MAPS.plains.legend.M.e.locked() // the same order as the plains gate: tomb, seal, then Igni melts it
+        : say('', '무너진 옛 갱도다. 안쪽이 얼음으로 꽉 막혀 있다. 지금 불로는 녹지 않을 것 같다.') }),
   },
 };
+MAPS.ashpath.legend.M.e.gate = 'gateMine'; // drawn as an ice wall until it melts
 // 숲 오른쪽 끝에 출구를 내고, 광산 상층 왼쪽 끝을 이 맵으로 잇는다.
 MAPS.forest.right = ['ashpath', 'L'];
 MAPS.forest.rows = MAPS.forest.rows.map((r, y) => y === 13 ? r.slice(0, 148) + '>' + r.slice(149) : r);

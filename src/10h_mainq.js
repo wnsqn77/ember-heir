@@ -17,14 +17,15 @@ wrapGate('plains', 'M', async () => {
   if (!P.flags.mainSealQ) { P.flags.mainSealQ = 1; await say('이그니', '이 문양… 화로지기 관리소 인장이야! 그을린 오솔길 아래 굴에 옛 관리소가 있었어. 거기 있을 거야!'); toast('주 임무: 갱도 인장'); }
   return true;
 });
-placeObj('ashpath', 50, 21, '%', { type: 'obj', id: 'sealBox', prop: 'chest', cond: () => P.flags.mainSealQ && !P.flags.mainSeal,
+placeObj('ashpath', 50, 21, '%', { type: 'obj', id: 'sealBox', prop: 'chest', cond: () => !P.flags.mainSeal && (!!P.flags.mainSealQ || mainQ.sealNeeded()), // 60차-4: there for anyone who looks first
   talk: async () => {
     await say('', '무너진 관리소 잔해 속에 인장 상자가 있다. 손을 뻗는 순간, 재 속에서 무언가 일어선다!');
     const r = await battle(['ashwolf', 'ashwolf', 'charbrute'], { arena: [40 * TS, 60 * TS], music: 'boss', canLose: 1 });
     if (r !== 'win') return;
     P.flags.mainSeal = 1; Snd.sfx('item');
     await say('', '「화로지기 갱도 인장」을 얻었다. 이제 광산 입구의 봉인이 풀릴 것이다.');
-    await give('hipotion', 2); gainExpW(400); toast('광산 입구로 돌아가자');
+    if (!P.flags.mainSealQ) await say('이그니', '이거, 화로지기 관리소 인장이야! 얼어붙은 갱도 문을 여는 열쇠래.');
+    await give('hipotion', 2); gainExpW(400); toast(mainQ.tombNeeded() ? '갱도 문을 여는 인장이다' : '사다리를 올라 동쪽 끝 갱도 문으로');
   } });
 
 // M2 「세 봉화」: the pass ice wall needs three old beacons lit first
@@ -53,6 +54,7 @@ wrapGate('plains', 'K', async () => {
     const q = ql();
     if (q[0] && q[0][0] === '주 임무') {
       if (mainQ.sealNeeded() && P.flags.mainSealQ) q[0][1] = '그을린 오솔길 아래 굴의 옛 관리소에서 「갱도 인장」을 찾자. (광산 입구 봉인)';
+      else if (P.flags.ember1 && P.flags.mainSeal && !P.flags.gateMine && !P.flags.ember2 && !mainQ.tombNeeded() && !isKael()) q[0][1] = '그을린 오솔길 동쪽 끝의 갱도 문을 녹이자. (평원 쪽 입구도 같이 열린다)';
       else if (mainQ.beaconNeeded() && P.flags.beaconQ) q[0][1] = `평원·숲·그을린 오솔길의 높은 곳에 있는 옛 봉화에 불을 붙이자. (${mainQ.beaconsLit()}/3)`;
     }
     return q;
