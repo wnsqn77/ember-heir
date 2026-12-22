@@ -37,12 +37,13 @@ function makeDialog(name, text, o = {}) {
       const y = o.top ? 16 : H - 146, h = 130;
       win(12, y, W - 24, h);
       let tx = 36;
+      if (this.por) { drawFace(this.por, 26, y + 13); tx = 152; }
       if (this.look || this.igni) {
-        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(30, y + 18, 84, 94);
+        ctx.fillStyle = UI.ink; ctx.fillRect(24, y + 11, 108, 108); // same box as the illustrated faces (08d)
         const s = this.igni ? igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1) : null;
-        if (this.igni) ctx.drawImage(s, 44, y + 28, 56, 64);
-        else { ctx.save(); ctx.beginPath(); ctx.rect(30, y + 18, 84, 94); ctx.clip(); if (!drawPortrait(this.look, 30, y + 18, 84, 94) && LOOKS[this.look] && LOOKS[this.look].skin) ctx.drawImage(charSprite(this.look, 0, 0), 18, y + 2, 108, 132); ctx.restore(); }
-        tx = 132;
+        if (this.igni) ctx.drawImage(s, 50, y + 33, 56, 64);
+        else { ctx.save(); ctx.beginPath(); ctx.rect(26, y + 13, 104, 104); ctx.clip(); if (!drawPortrait(this.look, 26, y + 13, 104, 104) && LOOKS[this.look] && LOOKS[this.look].skin) ctx.drawImage(charSprite(this.look, 0, 0), 18, y + 2, 108, 132); ctx.restore(); }
+        tx = 152;
       }
       if (this.name) { win(tx - 12, y - 30, txtW(this.name, 18) + 32, 38, { bg: 'rgba(60,24,20,0.96)' }); txt(this.name, tx + 4, y - 20, '#ffd08a', 18); }
       const pg = this.pages[this.pi]; let left = Math.floor(this.t);

@@ -230,6 +230,12 @@ async function sirinScene() {
     await say('시린', '…오린? 그 울보가… 살아 있었어?');
     await say('시린', '(얼음 가면 아래로, 아주 잠깐 사람의 표정이 스친다.)');
   }
+  if (P.flags.kaelAlly && [1, 2, 3].some(i => P.flags['br' + i])) { // 50차-1 payoff (11ze): Rian did the bread round
+    await say(R_(), '감옥에 빵, 제가 대신 넣었어요. 쪽지도 읽었어요.');
+    await say('시린', '…! 얼어 있었을 텐데.');
+    await say(R_(), '데웠어요. 다들 집 이야기를 했어요.');
+    await say('시린', '…그런가. 그럼 됐다. 이제 내가 어떻게 되든.');
+  }
   if (P.flags.kaelAlly) {
     await say('카엘', '시린. 이제 그만해라.');
     await say('시린', '카엘님…? 왜 그 화로지기 곁에…');

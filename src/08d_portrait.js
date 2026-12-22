@@ -1,6 +1,7 @@
 // 2026-12-19 user: "캐릭터 일러스트야 … 대화할 때 일러스트도 나오면 좋겠어"
-// Big bust portraits (user-provided illustrations, reduced to 108x122 and the game palette) beside the dialog box.
-const PORTRAIT = { w: 108, h: 122, k: 2, slide: 0.18 }; // user: "대화할 때 초상화는 좀 작게" (was 144x162 at 2x)
+// 2026-12-22 user: "인게임 대화창 일러스트가 너무커 대사 옆에 붙여줘 옛날 쯔꾸르 게임처럼" → a square face cut from the 108x122
+// illustration, inside the dialog window left of the text (was the whole bust at 2x in its own window above it).
+const FACE = { s: 52, k: 2, cut: { por_rian: [31, 20], por_kael: [25, 12], por_elda: [37, 18], por_bram: [30, 20], por_sirin: [38, 14], por_igni: [2, 14, 104] } }; // [x, y, size]: Igni needs his whole flame
 function portraitKey(name, look) {
   if (!P) return null;
   if (name === P.name) return P.hero === 'kael' ? 'por_kael' : 'por_rian';
@@ -9,22 +10,17 @@ function portraitKey(name, look) {
   const NPC_POR = { '엘다': 'por_elda', '문지기 브람': 'por_bram', '브람': 'por_bram', '시린': 'por_sirin', '대사제 시린': 'por_sirin', '이그니': 'por_igni' }; // REQ-ART-012 (Gemini)
   return NPC_POR[name] && IMG[NPC_POR[name]] ? NPC_POR[name] : null;
 }
-function drawBigPortrait(key, top, t) {
+function drawFace(key, x, y) {
   const im = IMG[key]; if (!im || !im.width) return;
-  const w = PORTRAIT.w * PORTRAIT.k, h = PORTRAIT.h * PORTRAIT.k, k = Math.min(1, t / PORTRAIT.slide);
-  const boxY = top ? 16 : H - 146, y = top ? boxY + 138 : boxY - h - 16, x = R2(12 - 40 * (1 - k));
-  ctx.globalAlpha = k;
-  win(x, y, w + 16, h + 16);
-  ctx.drawImage(im, x + 8, y + 8, w, h);
-  ctx.globalAlpha = 1;
+  const [sx, sy, s = FACE.s] = FACE.cut[key] || [28, 14], d = FACE.s * FACE.k;
+  ctx.fillStyle = UI.ink; ctx.fillRect(x - 2, y - 2, d + 4, d + 4);
+  ctx.drawImage(im, sx, sy, s, s, x, y, d, d);
 }
 {
   const md = makeDialog;
   makeDialog = function (name, text, o = {}) {
-    const d = md(name, text, o), en = d.enter, dr = d.draw, up = d.update;
-    d.enter = function (...a) { const r = en ? en.apply(this, a) : undefined; this.por = portraitKey(name, this.look); this.pt = 0; if (this.por && IMG[this.por] && IMG[this.por].width) { this.look = null; this.igni = false; } return r; }; // T-20261221-5: one face per line — the big portrait wins over the small in-box picture
-    d.update = function (dt, ...a) { this.pt = (this.pt || 0) + dt; return up.call(this, dt, ...a); };
-    d.draw = function (...a) { if (this.por) drawBigPortrait(this.por, o.top, this.pt || 0); return dr.apply(this, a); };
+    const d = md(name, text, o), en = d.enter;
+    d.enter = function (...a) { const r = en ? en.apply(this, a) : undefined; const k = portraitKey(name, this.look); if (k && IMG[k] && IMG[k].width) { this.por = k; this.look = null; this.igni = false; } return r; }; // T-20261221-5: one face per line — the illustration wins over the small sprite picture
     return d;
   };
 }
