@@ -31,7 +31,7 @@ placeObj('plains', 118, 10, 'Ⅵ', { type: 'trig', w: 1, cond: () => !!P.flags.s
   await say('벨라', '…윽. 불이 제법 맵잖아. 오늘은 여기까지야.');
   await bellaFlee(b2);
   P.flags.bella1 = 1;
-  await say('이그니', '달아났어! …리안, 저 사람 또 올 거야. 눈빛이 그랬어.');
+  await say('리안', '달아났어… 저 사람, 또 올 거야. 눈빛이 그랬어.'); // Igni is not met until the first ember
 } });
 
 // 2) the middle of the forest

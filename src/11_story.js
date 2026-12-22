@@ -84,7 +84,7 @@ async function templeScene() {
   await say('엘다', '의식은 아직 끝나지 않았다. 세 불씨를 모아 성화를 되살려라. 그것이 너의 마지막 시험이다.');
   await give('potion', 3, true); P.gold += 100; Snd.sfx('coin');
   await say('', '회복 물약 3개와 100 골드를 받았다!');
-  await say('엘다', '불꽃이 자라면 네 갈래 길 — 소환사, 마검사, 대마법사, 용암법사 — 중 하나를 골라야 할 게다. 한 번 고른 불꽃은 되돌릴 수 없으니 신중하거라. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
+  await say('엘다', '불꽃이 자라면 네 갈래 길이 보일 게다. 소환, 검, 큰 마법, 용암. 하나만 파도 좋고 섞어도 좋다. 손에 맞는 것부터 익히거라. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
   P.flags.tScene = 0;
   await npcWalk(el, ev('eldaT') ? ev('eldaT').x : el.x + 300, 70); el.cond = () => false;
   toast('메뉴(C) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
