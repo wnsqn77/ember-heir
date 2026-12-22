@@ -38,6 +38,7 @@ MOBS = {
     'm_hellcat': dict(kind='walk', leg=50, atk='lunge'),
     # 2026-12-22 Gemini free picks
     'm_ashbat': dict(kind='float', leg=40),
+    'm_frostgolem': dict(kind='walk', leg=46, atk='lunge'),
     'm_ember_slime': dict(kind='hop', leg=40),
     'm_cinder_hound': dict(kind='walk', leg=44, atk='lunge'),
     'm_frostcultist': dict(kind='walk', leg=50, atk='staff', staff=40),
@@ -56,6 +57,7 @@ MOBS = {
     'n_hatman': dict(kind='walk', leg=46, npc=True),
     'n_oldman': dict(kind='walk', leg=46, npc=True),
     'n_woman': dict(kind='walk', leg=46, npc=True),
+    'n_lantern': dict(kind='walk', leg=48, npc=True),
 }
 
 

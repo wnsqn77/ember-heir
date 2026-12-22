@@ -1870,5 +1870,35 @@
   "fw": 20,
   "fh": 32,
   "n": 1
+ },
+ "pl_m_frostgolem": {
+  "file": "pl_m_frostgolem.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_frostgolem_atk": {
+  "file": "pl_m_frostgolem_atk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 6
+ },
+ "pl_n_lantern_idle": {
+  "file": "pl_n_lantern_idle.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_n_lantern_walk": {
+  "file": "pl_n_lantern_walk.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "prop_waystone": {
+  "file": "prop_waystone.png",
+  "fw": 25,
+  "fh": 38,
+  "n": 1
  }
 }
