@@ -67,7 +67,7 @@ def reduce(fr, s):
             c = rp[x, y]; rp[x, y] = (c[0], c[1], c[2], 255) if c[3] >= 110 else (0, 0, 0, 0)
     return r
 
-def build(who):
+def build(who, ratio=None):
     S = {k: load(who, k) for k in STRIPS}
     # scale: idle figure height -> BODY_H; every other strip matched on face height
     idle_h = sorted(f.size[1] for f, _ in S['idle'])[len(S['idle']) // 2]
@@ -80,9 +80,12 @@ def build(who):
     sc = {k: scale(k) for k in S}
     # strips delivered at the same image size were drawn at the same resolution: share one scale (mean)
     size = {k: Image.open(RAW % (('027' if who == 'kael' and STRIPS[k][0] == '026' else STRIPS[k][0]), who, k)).size for k in S}
-    for k in S:
+    # (2026-12-21 v3/v2 delivery: every strip is 1344x756 but drawn at its own scale, so the shared-size rule is off then)
+    for k in (S if len(set(size.values())) > 1 else []):
         grp = [sc[j] for j in S if size[j] == size[k] and j != 'idle']
         if k != 'idle' and grp: sc[k] = sum(grp) / len(grp)
+    # Kael's pale face is hard to find: with ratio (Rian's strip scale / idle scale, same artist and layout) use those
+    if ratio: sc = {k: s_idle * ratio[k] for k in S}
     order = [('idle', 0), ('idle', 1), ('idle', 2), ('idle', 3)] + [('run', i) for i in range(6)] + [
         ('jump', 0), ('jump', 2), ('cast', 1), ('cast', 2), ('cast', 3), ('hurt', 0), ('idle', 0), ('idle', 2),
         ('dash', 0), ('ult', 1), ('jump', 0), ('jump', 1), ('jump', 2), ('extra', 0), ('extra', 2), ('cast', 0),
@@ -98,8 +101,10 @@ def build(who):
     return sheet, faces, sc
 
 if __name__ == '__main__':
+    ratio = None
     for who, fn in (('lian', 'hero.png'), ('kael', 'hero_kael.png')):
-        sheet, faces, sc = build(who)
+        sheet, faces, sc = build(who, ratio)
+        ratio = {k: v / sc['idle'] for k, v in sc.items()}
         sheet.save(OUT + '/' + fn)
         print(fn, {k: round(v, 4) for k, v in sc.items()})
         print('FACE', who, faces)
