@@ -54,16 +54,4 @@ function chScan(silent) {
     return r;
   };
 }
-// quest window: 본편 first, then 옆이야기, with a count of the main-road chapters
-{
-  const ql0 = questList;
-  questList = function () {
-    const q = ql0.apply(this, arguments);
-    if (isKael() || !Array.isArray(q)) return q;
-    const head = [], main = [], side = [], tail = [];
-    for (const e of q) { const k = chName(e[0]); if (CH_SKIP.has(k)) (k === '주 임무' || k === '불꽃의 길' || k === '각성' ? head : tail).push(e); else (CH_MAIN.has(k) ? main : side).push(e); }
-    const n = main.filter(e => e[2]).length;
-    if (main.length) head.push(['본편 이야기', `${n} / ${main.length} 장을 마쳤다.`, n === main.length]);
-    return head.concat(main, side, tail);
-  };
-}
+// (the 본편/옆이야기 ordering of the quest window lives in 11zz_questorder.js, so it runs after every chapter file)
