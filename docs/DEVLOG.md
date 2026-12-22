@@ -779,3 +779,9 @@ Source fragments needed for the rewrite are in `wip/`.
 - 성화를 잃은 뒤 리안만. 하르벤 습격 때와 피난민과 걷는 동안에는 닫힌다.
 - 대사 고침 둘: 평원 첫 벨라 싸움 뒤 아직 안 만난 이그니가 말하던 것(리안으로), 엘다의 "되돌릴 수 없는 갈래"(전직은 없어졌다).
 - 테스트: 새 `scenario_chickens.js`(실제 키를 누르는 봇이 두 판 완주, 18.9초·16초), rebuild·havenraid·escort·content·layers·bella·prologue·mainq 오류 0. (전체는 안 돌림)
+
+### 2026-12-23 05:04 — 정기: 쏘면 켜지는 화로(60차-1)
+- 하르벤 축제 화로 셋, 바람의 사당 등불 셋, 옛 봉화 셋이 불 공격에 닿으면 켜진다. ↑로 켜는 길과 대사는 그대로. 쏘면 짧은 알림 「축제 화로 2/3」만, 셋째는 원래 장면과 보상이 나온다. 오솔길 봉화는 베일렌 장면이 먼저다.
+- 아직 켤 때가 아니면 연기만 난다. 엘다의 과제 말에 「불꽃을 쏘아」를 넣었다.
+- 화로·봉화 그림에 불꽃이 그려져 있어 안 켠 것도 켜진 듯 보이던 것을 고침: 불꽃을 걷어 낸 그림 둘, `coldProp`(`fire()`가 거짓인 화로 전부: 묘·정령 계곡·성채·서리골 포함).
+- 테스트: 새 `scenario_shootlight.js`(실제로 쏴서 확인), prologue·windshrine·mainq·mainq2·tomb·frostvale·content·vaylen·path·eve·beaconpath·raid·layers 오류 0. (전체는 안 돌림)
