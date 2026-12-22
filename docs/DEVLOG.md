@@ -735,3 +735,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - 능력치 창 장비 효과는 장비 칸 안(오른쪽 끝 x616), 문 이름표는 화살표 위.
 - 제미나이가 PC에서 git을 쓰다 rebase가 멈췄던 일: HANDOVER 1절에 git 금지를 적었다. `.gitignore`에 `Microsoft/`.
 - 테스트: pairs·tombice·tomb·faces·npclook·explore·content·roots 오류 0. (전체 시나리오는 안 돌림)
+
+### 2026-12-23 00:02 — 정기: 미니게임 「막장 광차 달리기」(53차-1)
+- 광산 심층 x58에 문, 전용 맵 `cartrun`(194×18). 회의안의 아래 굴 대신 새 맵으로 해서 천장·원래 적 문제가 없다.
+- 광차는 저절로 달린다(초속 270, x104부터 300, 편도 약 20초). 점프로 끊긴 선로 7곳, 불로 널판 5장, 광석 15개. 짧게 누르면 낮게 뛴다. 떨어지거나 널판에 부딪히면 피해 없이 출발점.
+- 메달: 완주 동, 10개 은, 15개 금. 첫 완주 열기 결정 3, 첫 금메달 「선로지기 장갑」(spd 4, luk 3). 끝에서 ↑로 바로 다시 탈 수 있다.
+- 달리기는 `h.auto`(이동 연출용)를 빌려 쓰고, 판정은 `heroUpdate` 뒤에서 본다. 그림은 있는 `prop_mine_cart`를 써서 리안의 다리를 가린다.
+- 테스트: 새 `scenario_minecart.js`(봇이 키 입력으로 15/15), layers·explore·worldmap·content 오류 0. (전체 시나리오는 안 돌림) 사람 손 난이도는 [확인필요].
