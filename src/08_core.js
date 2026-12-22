@@ -386,12 +386,12 @@ const World = {
     drawAllies(cx, cy);
     // hero
     const h = this.hero;
-    if (!(h.inv > 0 && !h.dead && Math.floor(gameTime * 20) % 2 && h.inv < 0.95)) {
+    if (!(h.inv > 0 && !(h.hurtT > 0) && !h.dead && Math.floor(gameTime * 20) % 2 && h.inv < 0.95)) {
       if (h.dead) { ctx.globalAlpha = Math.max(0, Math.min(1, 1 - ((h.deadT || 0) - 1.1) * 2)); drawHeroSprite(h, cx, cy, heroLook()); ctx.globalAlpha = 1; } // knees → tip over → lie, then fade
       else { // feedback #13: standing on an NPC, the hero goes see-through so both stay readable
         const onNpc = !this.fight && this.ents.some(e => e.type === 'npc' && this.vis(e) && Math.abs(e.x - (h.x + h.w / 2)) < 22 && Math.abs(e.y - (h.y + h.h)) < 40);
         if (onNpc) ctx.globalAlpha = 0.6;
-        drawHeroSprite(h, cx, cy, heroLook(), { white: h.inv > 0.9 && h.inv <= 1.0 && !h.dash }); ctx.globalAlpha = 1;
+        drawHeroSprite(h, cx, cy, heroLook(), { white: h.hurtT > 0.14 }); ctx.globalAlpha = 1;
       }
     }
     if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }

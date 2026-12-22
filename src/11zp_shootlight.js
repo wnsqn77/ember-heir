@@ -39,4 +39,5 @@ function shootLight(e, S) {
     return r;
   };
 }
+window.tHurt = (...a) => hurtHero(...a); window.tFrame = h => heroFrame(h); // test hooks
 window.mapNodeXY = id => MAP_NODE[nodeOf(id)]; // test hook

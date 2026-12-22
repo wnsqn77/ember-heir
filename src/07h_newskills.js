@@ -17,7 +17,7 @@ Object.assign(SKILLS, {
     pass: r => ({ dj: r }), desc: r => `공중에서 한 번 더 뛴다${r >= 2 ? ' (더 높이, 발밑에 불꽃)' : ' (조금 낮게)'}` },
   cinder: { name: '잿불 지뢰', tree: 'base', x: 4, y: 3, max: 3, act: 1, icon: 'ball', col: '#ef6a3a', heat: 3, req: [['heatwave', 1]],
     mp: r => 7 + r, cd: r => 3, pw: r => 1.8 + 0.3 * (r - 1),
-    desc: r => `발밑에 잿불 지뢰를 놓는다. 적이 다가오면 폭발 (위력 ${pct(SKILLS.cinder.pw(r))}), 동시에 ${r >= 3 ? 3 : 2}개까지`,
+    desc: r => `발밑에 잿불 지뢰를 놓는다. 적이 다가오면 폭발하고 12초 뒤에는 저절로 터진다 (위력 ${pct(SKILLS.cinder.pw(r))}), 동시에 ${r >= 3 ? 3 : 2}개까지`,
     cast: r => A.cinder(r) },
   tether: { name: '화염 사슬', tree: 'base', x: 0, y: 4, max: 3, act: 1, icon: 'bolt', col: '#c63a34', heat: 2, req: [['updraft', 1]],
     mp: r => 9, cd: r => 8 - r, pw: r => 0.8 + 0.2 * (r - 1),

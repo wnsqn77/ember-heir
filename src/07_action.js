@@ -66,7 +66,7 @@ function heroUpdate(h, dt, control) {
   const s = stats(), p = s.p;
   if (h.dead) h.deadT = (h.deadT || 0) + dt;
   h.turnT = Math.max(0, (h.turnT || 0) - dt); h.landT = Math.max(0, (h.landT || 0) - dt); h.launchT = Math.max(0, (h.launchT || 0) - dt);
-  h.anim += dt; h.inv = Math.max(0, h.inv - dt); h.castT = Math.max(0, h.castT - dt); h.kb = Math.max(0, h.kb - dt); h.drop = Math.max(0, h.drop - dt); h.featherT = Math.max(0, h.featherT - dt); h.poseT = Math.max(0, h.poseT - dt);
+  h.anim += dt; h.inv = Math.max(0, h.inv - dt); h.hurtT = Math.max(0, (h.hurtT || 0) - dt); h.castT = Math.max(0, h.castT - dt); h.kb = Math.max(0, h.kb - dt); h.drop = Math.max(0, h.drop - dt); h.featherT = Math.max(0, h.featherT - dt); h.poseT = Math.max(0, h.poseT - dt);
   const cdk = h.buffs.rush ? 2 : 1; // 홍염 폭주: other cooldowns run at double speed
   for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt * (k === 'w_rush' ? 1 : cdk));
   for (const k in h.buffs) { const b = h.buffs[k]; b.t -= dt; if (b.tick) b.tick(b, dt); if (b.t <= 0) delete h.buffs[k]; }
@@ -636,7 +636,7 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   if (p.lowGuard && P.hp <= s.hp * 0.3) d *= 1 - p.lowGuard;
   if (h.buffs.bless) d *= 0.6;
   d = Math.max(1, Math.round(d));
-  P.hp = Math.max(0, P.hp - d); h.inv = 0.7; h.combatT = 0;
+  P.hp = Math.max(0, P.hp - d); h.inv = 0.7; h.hurtT = 0.2; h.combatT = 0;
   h.heat = Math.min(100, h.heat + 4 * (1 + (p.heatGain || 0)));
   floatW(heroCX(), h.y - 6, d, '#d08aff', 20, 1);
   Snd.sfx('hurt'); hitStop(0.05, true); if (d >= s.hp * 0.15) shake(4); // shake only for heavy blows
@@ -1043,9 +1043,11 @@ const SLOT = { prev: {}, ready: {}, deny: {}, busy: {}, press: {} };
 const SWEEP = (() => { const a = []; for (let cy = 0; cy < 17; cy++) for (let cx = 0; cx < 17; cx++) { let ang = Math.atan2(cx - 8, -(cy - 8)); if (ang < 0) ang += Math.PI * 2; a.push([cx, cy, ang / (Math.PI * 2)]); } return a; })();
 function slotState(id) {
   const h = World.hero, sk = SKILLS[id], r = skillRank(id);
-  const cd = h.cd[id] || 0, tot = sk.cd(r) || 1, lackMp = P.mp < sk.mp(r), lackHeat = !!sk.ult && h.heat < 100;
+  const cd = h.cd[id] || 0, denied = SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.7;
+  if (cd > (SLOT.prev[id] || 0) + 0.01 && !denied) (SLOT.tot = SLOT.tot || {})[id] = cd; // the real length, with every cooldown bonus in it
+  const tot = (SLOT.tot && SLOT.tot[id]) || sk.cd(r) || 1, lackMp = P.mp < sk.mp(r), lackHeat = !!sk.ult && h.heat < 100;
   // cooldown just finished → remember when, for the ready flash (ignore the 0.5s retry lock after a failed press)
-  const pv = SLOT.prev[id] || 0; if (pv > 0 && cd <= 0 && pv <= tot + 0.01 && tot >= 0.8 && !(SLOT.deny[id] && gameTime - SLOT.deny[id] < 0.7)) SLOT.ready[id] = gameTime; SLOT.prev[id] = cd;
+  const pv = SLOT.prev[id] || 0; if (pv > 0 && cd <= 0 && pv <= tot + 0.01 && tot >= 0.8 && !denied && !lackMp && !lackHeat) SLOT.ready[id] = gameTime; SLOT.prev[id] = cd;
   return { sk, r, cd, tot, lack: lackMp || lackHeat, lackHeat };
 }
 // centred text with a full 2px ink outline (readable over a bright icon)
@@ -1076,7 +1078,7 @@ function drawSkillSlot(i, x, y, o = {}) {
   slotXform(x, y, sz, pressT, blockT, (x, y) => {
     if (!has) { slotFrame(x, y, sz, o.sel ? UI.accent : null); slotKey(x, y, key, '#4e4264'); return; }
     const st = slotState(id), readyT = since(SLOT.ready[id]);
-    slotFrame(x, y, sz, readyT < 0.15 || o.sel ? UI.accent : blockT < 0.18 ? '#c63a34' : null, o.wpn ? rarOf(P.eq.wpn).col : null);
+    slotFrame(x, y, sz, readyT < 0.3 || o.sel ? UI.accent : blockT < 0.18 ? '#c63a34' : null, o.wpn ? rarOf(P.eq.wpn).col : null);
     const ix = x + 2, iy = y + 2;
     drawSkillIcon(id, ix, iy);
     const lock = since(SLOT.deny[id]) < 0.55; // the 0.5 s retry lock after a failed press is not a cooldown

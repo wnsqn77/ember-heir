@@ -20,7 +20,7 @@ async function introScene() {
     await say('엘다', '사원에 가서 성화 앞에 서거라. 성화가 너를 인정하면, 네 안의 작은 불씨도 진짜 불꽃이 될 게다.');
     await say('엘다', '가는 길에 이것도 챙겨 가렴. 만일을 위해서다.');
     await give('potion', 2);
-    await say('', '【조작】 ←→ 이동 · X/Space 점프 · Z 공격 · ↑ 대화·문 · Shift 구르기 · A S D F 스킬 · Q/W 물약 · C/Esc 메뉴');
+    await say('', '【조작】 ←→ 이동 · X/Space 점프 · Z 공격 · ↑ 대화·문 · Shift 구르기(잠깐 무적) · A S D F 스킬 · E 무기 기술 · Q/W 물약 · C/Esc 메뉴');
     P.flags.intro = 1;
   });
 }

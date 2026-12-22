@@ -290,7 +290,7 @@ function makeSkillTree() {
       if (s.act) {
         const mpStr = ` · MP ${s.mp(Math.max(1, r))}`;
         txt(mpStr, mx, y0 + 36, '#82b6e2', 20); mx += txtW(mpStr, 20);
-        const cdStr = ` · 대기 ${+s.cd(Math.max(1, r)).toFixed(1)}초`;
+        const cdStr = ` · 대기 ${+(s.cd(Math.max(1, r)) * (s.basic ? 1 : 1 - (stats().p.cdr || 0))).toFixed(1)}초`;
         txt(cdStr, mx, y0 + 36, UI.dim, 20); mx += txtW(cdStr, 20);
         if (s.ult) { const ulStr = ' · ' + heatName() + ' 100'; txt(ulStr, mx, y0 + 36, UI.accent, 20); mx += txtW(ulStr, 20); }
       }
@@ -547,7 +547,7 @@ function makeQuests() {
   };
 }
 function makeSettings() {
-  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Shift · V', '불꽃 질주'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
+  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬'], ['E', '무기 기술'], ['Shift · V', '구르기'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
   return {
     i: 0,
     update() {
