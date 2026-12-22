@@ -727,3 +727,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - 웅덩이: 리안은 공격력 0.6배, 적은 0.5초마다 40(불씨 슬라임·나는 적·보스 제외). 다른 짐꾼이 데어 쓰러지면 그 도가니도 쏟아진다. 낭떠러지와 벽에서 멈춘다.
 - 광부 처치 수(의뢰·「광맥의 해골」)에도 센다. 다시 나타날 때는 도가니를 다시 진다.
 - 테스트: 새 `scenario_crucible.js`, content·bounty·brace·elite·quests2·roots·trial 오류 0. (전체 시나리오는 안 돌림)
+
+### 2026-12-22 23:03 — 정기: 테스트팀 피드백 7건, 새 초상화 3장
+- 엘다·브람·시린 초상화를 REQ-ART-053 v2로 교체(초상화 108×122와 대화창 얼굴 52×52 모두 `tools/make_faces.py`가 만든다).
+- 주민 얼굴: `drawPortrait`가 머리 위치(`headX`)를 찾아 머리·어깨만 채운다.
+- 방 사이 벽: `World.wallEnd`가 양옆 방의 천장·바닥 줄을 벽 자리에도 이어 그린다(천장 있는 테마만, 폭 3칸까지). 충돌은 그대로.
+- 능력치 창 장비 효과는 장비 칸 안(오른쪽 끝 x616), 문 이름표는 화살표 위.
+- 제미나이가 PC에서 git을 쓰다 rebase가 멈췄던 일: HANDOVER 1절에 git 금지를 적었다. `.gitignore`에 `Microsoft/`.
+- 테스트: pairs·tombice·tomb·faces·npclook·explore·content·roots 오류 0. (전체 시나리오는 안 돌림)
