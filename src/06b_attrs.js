@@ -38,19 +38,22 @@ function heroTitle() {
   return a[k] >= 15 && a[k] - rest >= 4 ? `${ATTR[k].title} 성향의 화염술사` : '화염술사';
 }
 // weapons carry attributes (rarity 0/1/2/3 → about 2/4/6/9 points), named after what the weapon is
-Object.entries({
-  staff0: { int: 2 }, dagger: { str: 1, spi: 1 }, staff1: { int: 2, spi: 1 }, nightstaff: { spi: 4 }, sword1: { str: 2, end: 1 },
-  fang: { str: 3, spi: 1 }, staff2: { int: 4 }, sword2: { str: 3, end: 2 }, ifritclaw: { str: 4, end: 2 }, pickblade: { end: 4 },
-  catstaff: { spi: 5, int: 1 }, staff3: { end: 3, int: 3 }, sword3: { str: 6 }, frostheart: { int: 5, spi: 1 }, oathsword: { str: 4, end: 2 },
-  staff4: { spi: 6, int: 3 }, sword4: { str: 7, end: 2 }, staff5: { int: 9 }, trial20: { int: 6, str: 3 }, forgehammer: { end: 5, str: 2 },
-}).forEach(([id, a]) => { if (EQUIP[id]) Object.assign(EQUIP[id], a); });
-// any other weapon (side quests, drops) gets attributes from its look and rarity so none is left without
-for (const id in EQUIP) {
-  const e = EQUIP[id]; if (e.slot !== 'wpn' || ATTR_ORDER.some(k => e[k]) || id.startsWith('kael')) continue;
-  const n = [2, 4, 6, 9][e.rar || 0] || 2, lk = e.look || '';
-  if (/sword|great/.test(lk)) { e.str = Math.ceil(n * 0.7); e.end = n - e.str; }
-  else if (/dagger/.test(lk)) { e.str = Math.ceil(n / 2); e.spi = n - e.str; }
-  else { e.int = Math.ceil(n * 0.7); e.spi = n - e.int; }
+// Called from the last file (11zz_): many weapons are defined in later files and would be missed here.
+function weaponAttrs() {
+  Object.entries({
+    staff0: { int: 2 }, dagger: { str: 1, spi: 1 }, staff1: { int: 2, spi: 1 }, nightstaff: { spi: 4 }, sword1: { str: 2, end: 1 },
+    fang: { str: 3, spi: 1 }, staff2: { int: 4 }, sword2: { str: 3, end: 2 }, ifritclaw: { str: 4, end: 2 }, pickblade: { end: 4 },
+    catstaff: { spi: 5, int: 1 }, staff3: { end: 3, int: 3 }, sword3: { str: 6 }, frostheart: { int: 5, spi: 1 }, oathsword: { str: 4, end: 2 },
+    staff4: { spi: 6, int: 3 }, sword4: { str: 7, end: 2 }, staff5: { int: 9 }, trial20: { int: 6, str: 3 }, forgehammer: { end: 5, str: 2 },
+  }).forEach(([id, a]) => { if (EQUIP[id]) Object.assign(EQUIP[id], a); });
+  // any other weapon (side quests, drops) gets attributes from its look and rarity so none is left without
+  for (const id in EQUIP) {
+    const e = EQUIP[id]; if (e.slot !== 'wpn' || ATTR_ORDER.some(k => e[k]) || id.startsWith('kael')) continue;
+    const n = [2, 4, 6, 9][e.rar || 0] || 2, lk = e.look || '';
+    if (/sword|great/.test(lk)) { e.str = Math.ceil(n * 0.7); e.end = n - e.str; }
+    else if (/dagger/.test(lk)) { e.str = Math.ceil(n / 2); e.spi = n - e.str; }
+    else { e.int = Math.ceil(n * 0.7); e.spi = n - e.int; }
+  }
 }
 STAT_KO.str = '힘'; STAT_KO.int = '지능'; STAT_KO.spi = '정신'; STAT_KO.end = '인내';
 // the four skill points the old class change gave (2 on choosing a path at Lv 10, 2 on awakening at Lv 17) now come at those levels

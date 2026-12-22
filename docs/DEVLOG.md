@@ -675,3 +675,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - 등불지기 힐드(피난민 야영지 x58) → 서리길 이정석 셋(snow1 x128, snow2 x74, citadel1 x17)에 불 넣기(한 번에 HP·MP 30% 회복) → 「등불지기의 심지」(MP15·마방6·행운3) + 80 G + EXP 300. 옆 퀘스트 목록에 「서리길 이정석」.
 - 함정: 얼음 성채 외성에 들어가면 카엘 장면이 먼저 돈다(테스트는 kaelRival·kaelAlly를 켜고 들어감). 성채 이정석은 쉼터 화로(x10)와 붙으면 화로가 먼저 잡혀 x17로 옮김.
 - 테스트 waystone(done [1,80,true]) · explore · quests2 오류 0.
+
+### 2026-12-22 16:00 — 49차-1 「네 가지 손길」 + 49차-5 장비 창 능력치 미리보기 (사용자 "ㄱㄱ")
+- `src/11zc_touch.js`: 아래층 굴 끝 6곳에 능력치 12로 여는 벽감과 상자. 지능 룬 벽(forest·snow1), 힘 낀 수레(mines1·mines2), 인내 달군 쇠문(snow2), 정신 쇠창살(citadel1). 모자라면 「힘 9/12」와, 가방에 되는 무기가 있으면 그 이름을 알려 준다. 여섯 곳 다 열면 이그니 한마디 + EXP 300. 해 본 곳은 퀘스트 창에 남는다. 본편 길·관문 아님, 카엘 회차에는 그냥 벽.
+- 회의안의 lair는 보스 방 하나뿐이라 뺐다. 정신 1곳·인내 1곳.
+- 장비 창: 아래 칸에 힘·지능·정신·인내와 「→ 11 +6」 미리보기, 무기 카드에 능력치 줄. 줄이 늘어 기술 설명이 잘려서 카드 폭 328 → 480.
+- 버그 고침: `06b_attrs.js`의 무기 능력치 표가 뒤 파일에서 만든 무기(용광로 망치 등)를 놓쳤다. `weaponAttrs()`로 묶어 마지막 파일 `11zz_`에서 부른다.
+- 함정: 아래층 사다리는 벽에 붙어 있어 바로 옆에 두면 ↑가 사다리로 먹힌다. 입구를 두 칸 안쪽에 둠. 문 타일은 `World.load` 직전에 플래그대로 맵에 쓴다(새 게임이면 다시 닫힘).
+- 테스트: touch(PART=1~3으로 나눠 동시에 가능), attrs·weapons·waystone·forge·loot·trial·skillui2·explore·mines·forest·layers·kaelrun·chaptercard·quests2·worldmap 오류 0. (전체 시나리오는 안 돌림)

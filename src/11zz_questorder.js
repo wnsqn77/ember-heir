@@ -13,3 +13,4 @@
     return head.concat(main, side, tail);
   };
 }
+weaponAttrs(); // 능력치 for every weapon, now that all files have added theirs (06b_attrs)

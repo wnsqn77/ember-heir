@@ -287,6 +287,7 @@ const rarOf = id => RARITY[(EQUIP[id] && EQUIP[id].rar) || 0];
 function equipSpec(id) {
   const d = EQUIP[id]; if (!d) return [];
   const o = [];
+  for (const k of ['str', 'int', 'spi', 'end']) if (d[k] && STAT_KO[k]) o.push([STAT_KO[k], `+${d[k]}`]); // 능력치 (06b_attrs)
   for (const k of ['atk', 'mag', 'hp', 'mp', 'def', 'res', 'spd', 'luk']) if (d[k]) o.push([STAT_KO[k], `+${d[k]}`]);
   if (d.crit) o.push(['치명타', `+${d.crit}%`]);
   if (d.cdr) o.push(['재사용', `-${d.cdr}%`]);

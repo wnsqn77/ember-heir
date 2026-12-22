@@ -393,8 +393,8 @@ function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (
   drawEqIcon(id, x + 14, y + 14); const nm = eqName(id), big = txtW(nm, 24) <= w - 150; txt(nm, x + 46, y + (big ? 12 : 16), rr.col, big ? 24 : 20);
   txt(`${rr.name} ${{ wpn: '무기', arm: '방어구', acc: '장신구' }[e.slot]}`, x + w - 14, y + 16, UI.dim, 20, 'right');
   const sp = equipSpec(id), cw = (w - 28) / 2;
-  sp.slice(0, 6).forEach(([k, v], i) => { const cx = x + 14 + (i % 2) * cw, cy = y + 48 + Math.floor(i / 2) * 24; txt(k, cx, cy, UI.dim, 20); txt(v, cx + cw - 12, cy, UI.text, 20, 'right'); });
-  let yy = y + 48 + Math.ceil(Math.min(6, sp.length) / 2) * 24 + 8;
+  sp.slice(0, 8).forEach(([k, v], i) => { const cx = x + 14 + (i % 2) * cw, cy = y + 48 + Math.floor(i / 2) * 24; txt(k, cx, cy, UI.dim, 20); txt(v, cx + cw - 12, cy, UI.text, 20, 'right'); });
+  let yy = y + 48 + Math.ceil(Math.min(8, sp.length) / 2) * 24 + 8;
   ctx.fillStyle = '#342a48'; ctx.fillRect(x + 14, yy - 4, w - 28, 2);
   if (e.uniq) {
     drawPixIcon('star', [rr.col], x + 14, yy + 6); txt(`고유 · ${e.uniq[0]}`, x + 32, yy + 2, rr.col, 20);
@@ -478,9 +478,20 @@ function makeEquip() {
         if (s2 && val(s2, k) !== v) { const v2 = val(s2, k); mini(`${v2}${pct}`, cx + 104, cy + 6, v2 > v ? '#8cae52' : '#c63a34', { align: 'right' }); pxRect(cx + 44, cy + (v2 > v ? 8 : 10), 4, 4, v2 > v ? '#8cae52' : '#c63a34'); }
         else mini(`${v}${pct}`, cx + 104, cy + 6, UI.text, { align: 'right' });
       });
+      // 능력치 with the same change preview (49차-5): the number a 「네 가지 손길」 door asks for
+      if (attrsOn()) {
+        let a2 = null; const a = attrs();
+        if (L) { const old = P.eq[this.pick]; P.eq[this.pick] = L[this.j]; a2 = attrs(); P.eq[this.pick] = old; }
+        pxRect(640, 372, 2, 80, '#342a48');
+        ATTR_ORDER.forEach((k, i) => {
+          const cx = 664 + (i % 2) * 260, cy = 376 + Math.floor(i / 2) * 36, up = a2 ? a2[k] - a[k] : 0, col = up > 0 ? '#8cae52' : '#c63a34';
+          txt(ATTR[k].name, cx, cy, ATTR[k].col, 20); txt(String(a[k]), cx + 100, cy, UI.text, 20, 'right');
+          if (up) { txt(`→ ${a2[k]}`, cx + 112, cy, col, 20); txt(`${up > 0 ? '+' : ''}${up}`, cx + 216, cy, col, 20, 'right'); }
+        });
+      }
       // detail card (right)
       const id = L ? L[this.j] : P.eq[slots[this.i][0]];
-      drawEqDetail(id, 296, 68, 328, 284, L ? null : undefined);
+      drawEqDetail(id, 296, 68, 480, 284, L ? null : undefined);
       if (this.msgT) txt(this.msg, 152, 300, '#ef6a3a', 20, 'center');
     }
   };
