@@ -643,7 +643,8 @@ function hurtHero(atk, kind = 'phys', src, o = {}) {
   const sx = src ? (src.x + (src.w || 0) / 2) : heroCX() - h.face;
   const dir = Math.sign(heroCX() - sx) || -h.face;
   kick(dir * 4, -2); fxMark('impact', heroCX() - dir * 6, h.y + h.h * 0.4, 0.1, { dir, big: d >= s.hp * 0.15, acc: '#c63a34' });
-  if (!h.climb) { h.vx = dir * 230; h.vy = -280; h.kb = 0.28; }
+  pairHurt(src);
+  if (!h.climb && !pairStand()) { h.vx = dir * 230; h.vy = -280; h.kb = 0.28; } // 어울림 힘+인내: no knockback on own lava (06c)
   if (o.freeze && Math.random() < o.freeze && !p.freezeImm) { h.st.slow = 2.5; floatW(heroCX(), h.y - 26, '빙결', '#9ad8ff', 15); }
   if (o.poison && Math.random() < o.poison) { h.st.poison = { t: 5, k: 0 }; floatW(heroCX(), h.y - 26, '중독', '#b0f060', 15); }
   if (p.counter && Math.random() < p.counter) A.counter();

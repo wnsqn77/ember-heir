@@ -95,6 +95,7 @@ function makeStatus() {
         txt('능력치', 640, 182, UI.accent, 20);
         ATTR_ORDER.forEach((k, i) => { const y = 208 + i * 22; txt(ATTR[k].name, 640, y, ATTR[k].col, 20); txt(String(a[k]), 720, y, UI.text, 20, 'right'); txt(`${BRANCH_NAME[ATTR[k].tree]} +${Math.round((treeMul(ATTR[k].tree) - 1) * 100)}%`, W - 32, y, UI.dim, 20, 'right'); });
         txt('스킬을 찍은 갈래와 무기가 능력치를 올린다.', 32, 420, UI.dim, 20);
+        drawPairs(640, 308);
       } else wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
     }
   };

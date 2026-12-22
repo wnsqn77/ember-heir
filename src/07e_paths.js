@@ -31,7 +31,7 @@ function allyUpdate(dt) {
       a.x += (tx - a.x) * Math.min(1, dt * 6); a.y += (ty - a.y) * Math.min(1, dt * 6);
       a.shotT -= dt * (1 + (passives().sumRate || 0));
       if (a.shotT <= 0) {
-        const m = nearestMon(a.x, a.y, 320);
+        const m = pairMarked(a, 320) || nearestMon(a.x, a.y, 320); // 어울림 지능+정신 (06c)
         if (m) {
           a.shotT = 0.9; const ang = Math.atan2(m.y + m.h / 2 - a.y, m.x + m.w / 2 - a.x);
           sumHit({ x: a.x, y: a.y, w: 14, h: 14, vx: Math.cos(ang) * 420, vy: Math.sin(ang) * 420, life: 0.9, pw: SKILLS.spirit.pw(a.r), el: 'fire', wall: 1, draw: 'bolt', light: 40 });
@@ -43,10 +43,11 @@ function allyUpdate(dt) {
     } else if (a.kind === 'elda') { eldaAllyUpdate(a, dt); continue;
     } else if (a.kind === 'rian') { rianAllyUpdate(a, dt); continue;
     } else if (a.kind === 'golem') {
-      const m = nearestMon(a.x + a.w / 2, a.y + a.h / 2, 420);
+      const m = pairGuard(a, 420) || nearestMon(a.x + a.w / 2, a.y + a.h / 2, 420); // 어울림 정신+인내 (06c)
       a.atkT -= dt;
       if (a.slamT > 0) a.slamT -= dt;
-      if (a.st === 'wind') { a.vx = 0; a.wT -= dt; if (a.wT <= 0) { a.st = 'move'; a.atkT = 1.3; a.slamT = 0.3; golemSlam(a); } }
+      if (a.rushT > 0) pairRush(a, dt); // 어울림 힘+정신 (06c)
+      else if (a.st === 'wind') { a.vx = 0; a.wT -= dt; if (a.wT <= 0) { a.st = 'move'; a.atkT = 1.3; a.slamT = 0.3; golemSlam(a); } }
       else if (m) {
         const dx = m.x + m.w / 2 - (a.x + a.w / 2); a.face = Math.sign(dx) || a.face;
         if (Math.abs(dx) < m.w / 2 + 50 && a.atkT <= 0) { a.st = 'wind'; a.wT = 0.35; }
