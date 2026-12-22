@@ -692,3 +692,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - 상태 창 「어울림」 칸(켜진 짝 이름, 설명은 3초마다 돌아감), 처음 켜질 때 알림 한 번. 카엘 끔.
 - 테스트: 새 `scenario_pairs.js`(여섯 짝 켜짐/꺼짐) · skills·path·newskills·fireplay·attrs·fxweight·kaelrun·boss·skillfx·escort·touch 오류 0. 테스트 서버(`tools/serve.js`)는 세션이 쉬면 꺼지므로 먼저 켤 것.
 - 제미나이 새 납품 없음, test_report 새 항목 없음. 50차 아이디어 회의(TOP 1 「시린의 빵 바구니」), 46차는 보관으로.
+
+### 2026-12-22 17:06 — 대화창 얼굴 줄임(사용자 지시) + 정기: 50차-1 「시린의 빵 바구니」
+- 사용자 지시 「인게임 대화창 일러스트가 너무커 대사 옆에 붙여줘 옛날 쯔꾸르 게임처럼」: 창 위에 따로 뜨던 216×244 초상화를 없애고, 얼굴만 자른 104×104 칸을 대화창 안 왼쪽에 넣음. 주민(도트 그림) 칸도 같은 크기·같은 글 시작점.
+- 본편 장 「시린의 빵 바구니」(`src/11ze_breadbasket.js`): 외성 교단원 → 지하 감옥 세 칸에 빵을 데워 넣고 쪽지를 읽음 → 시린전 앞 대사 추가 → 쓰러진 시린에게 마지막 빵 → 교단원이 망토를 벗음. 보상 EXP 900, 금화 250, 「빵 보자기」. 막지 않음, 시린을 이미 이긴 세이브도 가능(풀린 칸은 건넨 것으로 셈).
+- 테스트: 새 `scenario_breadbasket.js`(PART=1~3), `scenario_faces.js`, 회귀 roots·cellsopt·quests2·chaptercard·kaelrun·boss 오류 0. (전체 시나리오는 안 돌림)
+- 저장소 공개 전환(사용자), `LICENSE`와 README 안내 추가, 커밋 기록의 작성자 주소를 익명으로 바꿈. PC 폴더는 새로 받아야 함.
+- 제미나이 새 납품 없음, test_report 새 항목 없음. 51차 아이디어 회의(TOP 1 「하루 늦은 버팀쇠」), 47차는 보관으로.
