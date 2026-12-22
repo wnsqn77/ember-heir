@@ -620,3 +620,7 @@ Source fragments needed for the rewrite are in `wip/`.
 - 42차-5 「무대가 바뀌는 순간」(`src/11u_bossstance.js`): 보스 이름 카드(1.6초) 동안 화면을 어둡게 깔고, 보스 그림(2배)이 오른쪽에서 밀려 들어오며 검은 실루엣에서 제 색으로 바뀐다. 페이즈가 바뀌면 들어올림 자세를 1초 들었다가 튀고, 경기장 위에서 불티(불 보스) 또는 서리(얼음 보스)가 떨어진다. 보스별 경기장 소품 바꾸기는 그림 일이 커서 뺌. 테스트 `scenario_bosscard.js` 외 boss·bossphase·bossstance 오류 0.
 - 43차-1 「문지기가 문을 비운 날」 대사 판(`src/11v_bramkin.js`): 브람(문 사건·봉화 사람들·서리골 끝난 뒤)이 아들 토르븐과 손녀 유나를 찾아 달라고 함 → 야영지 노인: 아이 엄마가 유나, 토르븐은 서리골 동쪽 끝에 묻힘 → 유나(새 NPC, 그림 오기 전엔 woman pale) → 서리골 동쪽 끝 묘표에 문지기 열쇠 홈 → 야영지로 브람이 직접 와서 재회. 털장갑(hp 40·def 4·luk 3), EXP 800, 금화 250. 새 플래그 bkinQ·bkinGrave·bkinDone. 서리 교단 투항자 선물(11k_spare)이 밀리지 않게 그 차례를 먼저 둠. 그림 요청 REQ-ART-039(유나)·040(묘표). 테스트 `scenario_bramkin.js` 외 beaconfolk·doorcase·eve·frostvale.
 - 45차 기획 회의: 벨라와 톰의 장(45차-1) 외 4안. 41차는 보관으로.
+
+### 2026-12-22 — 사용자 피드백 "NPC들이 다 공중에 떠있네"
+- 원인: 64칸 NPC 그림(pl_n_*)은 발 밑에 빈 줄이 2px 있다. 주인공 시트는 그만큼 내려 그리지만 drawNPC는 칸 바닥을 땅에 맞춰서 모든 NPC가 2px 떠 보였다.
+- 고침: drawNPC가 그림의 실제 발 줄(animBBox)을 찾아 그만큼 내려 그린다(`src/08_core.js`). 호위 피난민·천막 가족 등 drawNPC를 쓰는 곳 모두 적용. 여관·사원·마을·야영지 확대 스크린샷으로 주인공과 발 높이가 같은 것을 확인. explore·escort·villagelife 오류 0.

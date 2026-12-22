@@ -117,7 +117,9 @@ function drawNPC(e, cx, cy) {
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
   const pl = /^pl_/.test(key), fi = Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = pl ? 1 : 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
-  drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode });
+  // feet on the ground: the art leaves empty rows under the feet (2 px on the 64 cells), the hero sheet is drawn down by the same
+  const bb = animBBox(key), foot = Math.max(0, man.fh - (bb.y + bb.h));
+  drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode, oy: foot });
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 : 1); }
 
