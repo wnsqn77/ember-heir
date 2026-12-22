@@ -31,6 +31,7 @@ function stats() {
   const b = P.base, s = { ...b };
   for (const k in s) s[k] = Math.floor(s[k]);
   for (const sl of ['wpn', 'arm', 'acc']) { const e = EQUIP[P.eq[sl]]; if (!e) continue; for (const k in s) if (e[k]) s[k] += e[k]; }
+  { const a = typeof attrStats === 'function' ? attrStats() : {}; for (const k in a) if (k in s) s[k] += a[k]; } // 능력치 (06b_attrs)
   const p = passives();
   if (p.hpPct) s.hp = Math.floor(s.hp * (1 + p.hpPct));
   if (p.mpPct) s.mp = Math.floor(s.mp * (1 + p.mpPct));
@@ -58,6 +59,7 @@ function gainExp(n) {
     P.hp += after.hp - before.hp; P.mp += after.mp - before.mp;
     ups.push({ lv: P.lv, d: Object.fromEntries(['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd'].map(k => [k, after[k] - before[k]])) });
   }
+  if (ups.length && typeof freeSP === 'function') freeSP();
   if (ups.length) awakenCheck();
   return ups;
 }
@@ -68,7 +70,7 @@ function sealedWhy(id) {
   const s = SKILLS[id];
   if (P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
   if (P.hero === 'kael' ? s.tree !== 'K' : s.tree === 'K') return P.hero === 'kael' ? '리안의 불꽃 기술이다' : '카엘의 얼음 기술이다';
-  if (s.tree !== 'base' && P.path && P.path !== s.tree) return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`;
+  if (s.tree !== 'base' && P.path && P.path !== s.tree && P.hero === 'kael') return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`; // 2026-12-22: no path seal on Rian's trees
   return null;
 }
 // level gates (2026-12-18 user: "레벨을 좀 더 높아야지 스킬트리를 늘릴 수 있게"): each row opens at a level, each rank costs more levels
@@ -86,7 +88,6 @@ function canLearn(id) {
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
   const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
   const nl = needLv(id, r + 1); if (P.lv < nl) return { ok: false, why: `Lv ${nl} 필요` };
-  if (s.tree !== 'base' && s.tree !== 'K' && !P.path) { const n = baseDone(); if (n < BASE_NEED) return { ok: false, why: `기초 화염술을 모두 익혀야 한다 (${n}/${BASE_NEED})` }; }
   for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };
@@ -94,19 +95,19 @@ function canLearn(id) {
 // what learning this would close forever (for the confirm prompt); null if nothing
 function sealsOnLearn(id) {
   const s = SKILLS[id], out = [];
-  if (s.tree !== 'base' && !P.path) out.push(...TREE_ORDER.filter(t => t !== s.tree).map(t => TREE_TITLE[t]));
   const x = exclOf(id); if (x && !skillRank(id) && !skillRank(x) && !(P.locked && P.locked[x])) out.push(SKILLS[x].name);
   return out.length ? out : null;
 }
 function learnSkill(id) {
   const s = SKILLS[id]; P.locked = P.locked || {};
   const x = exclOf(id); if (x && !skillRank(x)) P.locked[x] = 1;
-  if (s.tree !== 'base' && !P.path) { P.path = s.tree; changeClass(PATH_CLASS[s.tree]); if (P.lv >= DEEP_LV) changeClass(CLASSES[P.cls].next); }
+  if (s.tree !== 'base' && !P.path && P.hero === 'kael') { P.path = s.tree; changeClass(PATH_CLASS[s.tree]); if (P.lv >= DEEP_LV) changeClass(CLASSES[P.cls].next); } // Rian: no class change (2026-12-22)
   P.sp--; P.skills[id] = (P.skills[id] || 0) + 1; clampHP(); autoKey(id);
 }
 // Lv 15 on a chosen path: the second form awakens by itself (what the old 2nd class change gave)
 function awakenCheck() {
   const c = CLASSES[P.cls];
+  if (P.hero !== 'kael') return false; // Rian has no class change any more (2026-12-22); Kael's story keeps it
   if (P.path && c.tier === 1 && P.lv >= DEEP_LV && c.next) { changeClass(c.next); if (typeof toast === 'function' && World.toasts) toast(`${P.hero === 'kael' ? '서리가' : '불꽃이'} 각성했다 — ${CLASSES[P.cls].name}`, P.hero === 'kael' ? '#9ad8ff' : '#ffa630'); return true; }
   return false;
 }

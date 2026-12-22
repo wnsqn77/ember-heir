@@ -32,7 +32,7 @@ const SKILLS = {
   // ----- base -----
   firebolt: { name: '불꽃탄', tree: 'base', x: 2, y: 0, max: 5, act: 1, basic: 1, icon: 'bolt', col: '#ff8a2a', heat: 2,
     mp: r => 0, cd: r => 0.36, pw: r => 1 + 0.15 * (r - 1),
-    desc: r => `[기본 공격 · Z] 불꽃탄을 날린다 (위력 ${pct(SKILLS.firebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 화염검 계열은 근접 베기로 바뀐다.`,
+    desc: r => `[기본 공격 · Z] 불꽃탄을 날린다 (위력 ${pct(SKILLS.firebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 검·대검·단검을 들면 근접 베기로 바뀐다.`,
     cast: r => A.basic(r) },
   mana: { name: '마나 순환', tree: 'base', x: 0, y: 1, max: 3, icon: 'drop', col: '#6ab0ff',
     pass: r => ({ mpPct: 0.1 * r, mpRegen: r }), desc: r => `최대 MP +${10 * r}%, 2초마다 MP ${r} 추가 회복` },
@@ -299,6 +299,7 @@ const BOSS_WEAPON = { treant: 'nightstaff', crystal: 'ifritclaw', giant: 'frosth
 function equipDesc(e) {
   const d = EQUIP[e]; if (!d) return '';
   const parts = [];
+  for (const k of ['str', 'int', 'spi', 'end']) if (d[k] && STAT_KO[k]) parts.push(`${STAT_KO[k]}+${d[k]}`); // 능력치 (06b_attrs)
   for (const k of ['hp', 'mp', 'atk', 'mag', 'def', 'res', 'spd', 'luk']) if (d[k]) parts.push(`${STAT_KO[k]}+${d[k]}`);
   if (d.crit) parts.push(`치명+${d.crit}%`);
   if (d.cdr) parts.push(`재사용-${d.cdr}%`);

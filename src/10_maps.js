@@ -151,7 +151,7 @@ MAPS.temple = {
     'A': { e: { type: 'obj', id: 'altar', prop: 'altar', fire: () => !P.flags.stolen || P.flags.ending, fireY: 40, fireS: 2, light: 140,
       talk: async () => { if (!P.flags.stolen) await say('', '성화가 고요히 타오르고 있다.'); else if (!P.flags.ending) await say('', '성화가 있던 자리는 차갑게 식어 있다. 희미한 잿불 냄새만이 남아 있다.'); else await say('', '성화가 그 어느 때보다 밝게 타오르고 있다. 이그니의 웃음소리가 들리는 것 같다.'); } } },
     '8': { e: { type: 'obj', id: 'brazier', prop: 'brazier', fire: () => !!P.flags.stolen, fireY: 40, fireS: 0.9, talk: () => brazierTalk(),
-      fireCols: () => (!P.path && pathReady()) ? HOLY.concat(['#8e2230']) : FIRE } },
+      fireCols: () => FIRE } },
     'T': { e: { type: 'obj', id: 'trialFire', prop: 'brazier', spId: 'trialsp', light: 120, fire: () => !!P.flags.ember1, fireY: 40, fireS: 1.1, fireCols: () => TRIAL_FIRE, talk: () => trialTalk() } },
     'P': NPC('eldaPost', 'eldaWeak', '엘다', async () => { const l = ['성화가 참 따뜻하구나. 손끝의 불은 잃었지만… 이상하게 마음은 더 따뜻해.', '카엘에게서 편지가 왔단다. 서리골에 첫 화로를 세웠다더구나.', '화로지기의 일은 불을 지키는 게 아니다. 불 곁에 사람이 모이게 하는 거지.']; await say('엘다', pick(l)); }, { cond: () => !!P.flags.ending, face: -1 }),
     'E': NPC('eldaT', 'elda', '엘다', async () => eldaTalk(), { cond: () => P.flags.stolen && !P.flags.ending && !P.flags.eldaLeft && P.flags.tScene !== 1 && P.flags.tScene !== 2, face: -1 }),
@@ -163,8 +163,7 @@ async function eldaTalk() {
   if (!f.ember1) await say('엘다', '첫 불씨는 평원 너머 속삭임 숲에 있다. 마을 동쪽 길로 나가 평원을 따라 쭉 가거라.');
   else if (!f.ember2) { await say('엘다', '이그니라… 불씨에 의지가 깃들다니, 성화가 너를 정말 마음에 들어 한 모양이구나.'); await say('엘다', '다음은 잿불 광산이다. 평원 한가운데 얼어붙은 갱도 입구가 있지. 이그니라면 그 얼음에 맞서 볼 수 있겠지. 다만 교단이 손댄 곳이니, 그것만으로 될지는 모르겠구나.'); }
   else if (!f.ember3) await say('엘다', '북쪽 설원으로 가거라. 평원 끝 고갯길을 넘으면 된다. …나도 곧 뒤따르마.');
-  if (!P.path && pathReady()) await say('엘다', '네 불꽃이 갈림길에 섰구나. 스킬 트리에서 길을 고르거라. 한 번 고른 불꽃은 되돌릴 수 없다.');
-  else if (P.path && CLASSES[P.cls].tier === 2) await say('엘다', `${CLASSES[P.cls].name}… 불꽃이 끝내 각성했구나.`);
+  if (P.lv >= PATH_LV && !P.flags.eldaPathTalk) { P.flags.eldaPathTalk = 1; await say('엘다', '네 불꽃이 네 갈래로 뻗기 시작했구나. 하나만 고를 필요는 없다. 칼끝에도, 지팡이 끝에도, 불러낸 정령에도, 발밑 땅에도 불은 깃든다.'); }
   await say('엘다', '잠시 쉬어 가거라. 내 남은 불로 데워주마.');
   const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복');
 }

@@ -160,7 +160,7 @@ function heroHazards(h) {
   }
 }
 function hstat(k) { const s = stats(), b = World.hero.buffs; let v = s[k]; if (k === 'mag' && b.mag) v *= 1 + b.mag.v; if (k === 'atk' && b.atk) v *= 1 + b.atk.v; if (b.bless && (k === 'mag' || k === 'atk')) v *= 1.5; return v; }
-const isBlade = () => CLASSES[P.cls].branch === 'C';
+const isBlade = () => { const e = EQUIP[P.eq.wpn]; return P.hero !== 'kael' && !!e && /sword|great|dagger/.test(e.look || ''); }; // 2026-12-22: the weapon, not a class, makes the basic attack a slash
 function tryCast(id) {
   const h = World.hero; if (!id || h.dead || h.dash || h.climb || h.roll) return;
   const sk = SKILLS[id], r = skillRank(id); if (!sk || !r) return;
@@ -175,7 +175,7 @@ function tryCast(id) {
   if (h.onGround && !sk.basic) h.vx *= 0.3;
   skillPrep(id); // visual: gather → release ring (no delay added)
   const n0 = World.hits.length;
-  sk.cast(r);
+  CUR_TREE = sk.tree; try { sk.cast(r); } finally { CUR_TREE = null; }
   if (sk.basic && h.buffs.ember) { // 잔불: this basic attack hits harder and pierces
     for (let i = n0; i < World.hits.length; i++) { const o = World.hits[i]; o.pw = (o.pw || 1) * 1.5; o.pierce = Math.max(o.pierce || 0, 99); o.ember = 1; }
     delete h.buffs.ember; emit(heroCX() + h.face * 18, h.y + 30, 10, { cols: ['#fffaf0', '#ffa630'], ang: h.face > 0 ? 0 : Math.PI, spread: 0.5, smin: 80, smax: 220, size: 4, lmax: 0.25, grav: 0, layer: 1 });
@@ -208,7 +208,7 @@ function healHero(n, quiet) {
 }
 
 // ---------- Hero attacks ----------
-function addHit(o) { o.hitSet = new Map(); o.t = 0; o.life = o.life ?? 1; o.pierce = o.pierce ?? 0; o.vx = o.vx || 0; o.vy = o.vy || 0; o.heat = o.heat ?? 1; World.hits.push(o); return o; }
+function addHit(o) { if (o.tree === undefined) o.tree = CUR_TREE; o.hitSet = new Map(); o.t = 0; o.life = o.life ?? 1; o.pierce = o.pierce ?? 0; o.vx = o.vx || 0; o.vy = o.vy || 0; o.heat = o.heat ?? 1; World.hits.push(o); return o; }
 function nearMon(range, dirOnly, from) {
   const h = World.hero, x = from ? from[0] : heroCX(), y = from ? from[1] : h.y + 32; let best = null, bd = range;
   for (const m of World.mons) { if (!m.alive || m.hidden) continue; const mx = m.x + m.w / 2, my = m.y + m.h / 2; if (dirOnly && Math.sign(mx - x) !== h.face && Math.abs(mx - x) > 20) continue; const d = Math.hypot(mx - x, (my - y) * 1.5); if (d < bd) { bd = d; best = m; } }
@@ -345,7 +345,7 @@ const A = {
   },
 };
 // world-paused timeouts (advance only while the world runs)
-function setTimeoutW(t, fn) { World.wt.push({ t, fn }); }
+function setTimeoutW(t, fn) { const tr = CUR_TREE; World.wt.push({ t, fn: tr ? () => { const p = CUR_TREE; CUR_TREE = tr; try { fn(); } finally { CUR_TREE = p; } } : fn }); }
 function bw(t) { return new Promise(r => World.wt.push({ t, fn: r })); }
 
 function hitsUpdate(dt) {
@@ -399,7 +399,7 @@ function dmgMon(m, o) {
   if (o.fixed) d = o.fixed * rnd(0.9, 1.1);
   else {
     const base = o.kind === 'hyb' ? hstat('atk') * 0.75 + hstat('mag') * 0.6 : hstat('mag');
-    d = base * o.pw * rnd(0.9, 1.1) * (1 + P.lv * 0.01);
+    d = base * o.pw * rnd(0.9, 1.1) * (1 + P.lv * 0.01) * (o.tree ? treeMul(o.tree) : 1); // 능력치: the tree's attribute
   }
   const pierce = Math.min(1, (p.pierce || 0) + (o.pierceAll ? 1 : 0));
   d *= 100 / (100 + m.d.def * 3 * (1 - pierce));
@@ -479,7 +479,7 @@ function gainExpW(n) {
     floatW(heroCX(), h.y - 50, 'LEVEL UP!', '#ffe066', 30, 1);
     for (let i = 0; i < 50; i++) emit(heroCX() + rnd(-20, 20), h.y + h.h, 1, { cols: [...HOLY, '#ffb02e'], ang: -Math.PI / 2, spread: 0.15, smin: 120, smax: 320, size: 6, lmax: 0.9, grav: 0, layer: 1 });
     toast(`Lv ${u.lv} 달성!  스킬 포인트 +1  (C → 스킬 트리)`, '#ffe066');
-    if (u.lv >= PATH_LV && !P.path && pathReady() && !P.flags.pathToast && (P.flags.pathToast = 1)) setTimeoutW(1.5, () => toast('스킬 트리에서 불꽃의 길을 고를 수 있다!', '#ffa630'));
+    if (u.lv >= PATH_LV && P.hero !== 'kael' && !P.flags.pathToast && (P.flags.pathToast = 1)) setTimeoutW(1.5, () => toast('네 갈래 기술이 열렸다 — 어느 것이든 섞어 익힐 수 있다', '#ffa630'));
   }
 }
 function dropGold(x, y, g) {

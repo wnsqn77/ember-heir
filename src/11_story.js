@@ -116,7 +116,7 @@ async function treantScene() {
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.sfx('lvl');
   await say('', '바람의 불씨 「이그니」가 함께하게 되었다! 불씨의 온기로 HP와 MP가 회복되었다.');
-  if (!P.path) await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. 기초 화염술을 모두 익히고 Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있어. 하나를 고르면 나머지 둘은 영영 닫히니까 잘 골라!`);
+  await say('이그니', `아, 그리고! 리안 안의 불꽃이 꽤 자랐어. Lv ${PATH_LV}이 되면 스킬 트리의 네 갈래 기술이 열려. 어느 것이든 섞어서 익혀도 돼. 많이 찍은 갈래의 능력치가 오르니까, 네 불꽃 모양은 네가 정하는 거야!`);
 }
 async function golemScene() {
   if (P.flags.ember2) return;
@@ -154,7 +154,7 @@ async function golemScene() {
   await say('이그니', '…잠깐. 리안, 하르벤 쪽 하늘에 하얀 연기가 올라. 마을부터 가 보자!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.music('cave');
-  if (P.path && CLASSES[P.cls].tier === 1) await say('이그니', `그리고 리안, Lv ${DEEP_LV}가 되면 네 불꽃이 각성해서 길의 깊은 기술이 열릴 거야!`);
+  if (P.lv < DEEP_LV) await say('이그니', `그리고 리안, Lv ${DEEP_LV}가 되면 네 갈래마다 깊은 기술 줄이 열릴 거야!`);
 }
 async function confessScene() {
   Snd.music('sad');
@@ -363,7 +363,7 @@ async function endingScene() {
       '그것을 쥔 손이 무엇을 택하느냐에 따라.',
       '— 잿불의 계승자 · 끝 —',
     ], { embers: 1, col: '#ffe0b0' });
-    await narrate([`플레이 시간 ${fmtTime(P.time)} · Lv ${P.lv} ${CLASSES[P.cls].name}\n\n끝까지 함께해 주셔서 고맙습니다!`, '엔딩 후에도 모험은 계속됩니다.\n잿불 광산 깊은 곳, 봉인된 돌문이 당신을 기다리고 있습니다…'], { embers: 1, col: '#ffd08a' });
+    await narrate([`플레이 시간 ${fmtTime(P.time)} · Lv ${P.lv} ${heroTitle()}\n\n끝까지 함께해 주셔서 고맙습니다!`, '엔딩 후에도 모험은 계속됩니다.\n잿불 광산 깊은 곳, 봉인된 돌문이 당신을 기다리고 있습니다…'], { embers: 1, col: '#ffd08a' });
     saveGame();
     toast('자동 저장되었습니다');
     toast('타이틀에 「카엘의 이야기」가 열렸다', '#9ad8ff');

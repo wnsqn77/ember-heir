@@ -3,7 +3,7 @@ function fmtTime(s) { s = Math.floor(s); return `${Math.floor(s / 3600)}:${Strin
 function drawHeroCard(x, y) { // portrait + name + HP/MP gauges with pixel numbers (main menu)
   const s = stats();
   nine('panel', x, y, 48, 48); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), x + 8, y + 8, 32, 32);
-  txt(P.name, x + 60, y, UI.accent, 24); txt(`Lv ${P.lv} · ${CLASSES[P.cls].name}`, x + 60, y + 30, UI.text, 20);
+  txt(P.name, x + 60, y, UI.accent, 24); txt(`Lv ${P.lv} · ${heroTitle()}`, x + 60, y + 30, UI.text, 20);
   [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6']].forEach(([k, v, m, col], i) => {
     const yy = y + 64 + i * 24; txt(k, x, yy - 4, UI.dim, 20);
     gauge(x + 40, yy + 2, 236, 8, m ? Math.min(1, v / m) : 0, col); mini(`${Math.min(v, m)}/${m}`, x + 384, yy, UI.text, { align: 'right' });
@@ -75,7 +75,7 @@ function makeStatus() {
       nine('dim', 32, 32, 112, 124); pxRect(52, 140, 72, 4, UI.ink);
       drawHeroSprite({ x: 88 - 11, y: 144 - 64, w: 22, h: 64, face: 1 }, 0, 0, heroLook(), { frame: Math.floor(gameTime * 4) % 4 });
       nine('panel', 112, 120, 40, 40); ctx.drawImage(heroPortrait(heroLook(), heroExpr()), 116, 124, 32, 32);
-      txt(P.name, 168, 30, UI.accent, 24); txt(`Lv ${P.lv} · ${c.name}`, 168, 62, UI.text, 20);
+      txt(P.name, 168, 30, UI.accent, 24); txt(`Lv ${P.lv} · ${heroTitle()}`, 168, 62, UI.text, 20);
       txt(`SP ${P.sp} · ${P.gold} G`, W - 32, 34, P.sp ? UI.accent : UI.dim, 20, 'right');
       [['HP', P.hp, s.hp, '#c63a34'], ['MP', P.mp, s.mp, '#4a7eb6'], ['EXP', P.exp, expNext(P.lv), '#ffa630']].forEach(([k, v, m, col], i) => {
         const yy = 96 + i * 22; mini(k, 168, yy + 2, UI.dim);
@@ -90,7 +90,12 @@ function makeStatus() {
         const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? eqName(e) : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
         if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
       });
-      wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
+      if (attrsOn()) { // 능력치 (06b_attrs): one per skill tree
+        const a = attrs();
+        txt('능력치', 640, 182, UI.accent, 20);
+        ATTR_ORDER.forEach((k, i) => { const y = 208 + i * 22; txt(ATTR[k].name, 640, y, ATTR[k].col, 20); txt(String(a[k]), 720, y, UI.text, 20, 'right'); txt(`${BRANCH_NAME[ATTR[k].tree]} +${Math.round((treeMul(ATTR[k].tree) - 1) * 100)}%`, W - 32, y, UI.dim, 20, 'right'); });
+        txt('스킬을 찍은 갈래와 무기가 능력치를 올린다.', 32, 420, UI.dim, 20);
+      } else wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
     }
   };
 }
@@ -127,7 +132,7 @@ function makeSkillTree() {
       const pathBefore = P.path, x = exclOf(id), sealedBefore = x && P.locked && P.locked[x];
       learnSkill(id); Snd.sfx('learn'); const s = SKILLS[id];
       emit(NX(s.x) + 20, NY(s.y) + 20, 16, { cols: [...(SKILL_RAMP[id] || FIRE)], smax: 120, size: 4, layer: 3 }); this.learnT = gameTime; this.learnId = id;
-      if (!pathBefore && P.path) { flash('#ffa630', 0.5); Snd.sfx('ult'); this.err = `${jo(TREE_TITLE[P.path], '을', '를')} 택했다`; this.errT = 2.5; }
+      if (isKael() && !pathBefore && P.path) { flash('#ffa630', 0.5); Snd.sfx('ult'); this.err = `${jo(TREE_TITLE[P.path], '을', '를')} 택했다`; this.errT = 2.5; }
       else if (x && !sealedBefore && P.locked[x]) { Snd.sfx('bad'); this.err = `${jo(SKILLS[x].name, '은', '는')} 영원히 봉인되었다`; this.errT = 2; this.sealT = gameTime; this.sealId = x; }
     },
     update(dt) {
@@ -171,7 +176,7 @@ function makeSkillTree() {
       // tabs
       const tName = t => t === 'base' ? '기초' : BRANCH_NAME[t];
       tb.forEach((t, i) => {
-        const x = 16 + i * 106, on = i === this.tab, closed = t !== 'base' && P.path && P.path !== t;
+        const x = 16 + i * 106, on = i === this.tab, closed = isKael() && t !== 'base' && P.path && P.path !== t;
         win(x, 8, 100, 40, { border: on ? 'sel' : 'dim' });
         txt(tName(t), x + 50, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
         if (closed) pxLine(x + 12, 28, x + 88, 28, '#8e2230', 2); // struck through: sealed path
@@ -196,9 +201,9 @@ function makeSkillTree() {
       if (t === 'base') {
         txt('기본 화염술 · 줄마다 열리는 레벨', 20, 52, UI.dim, 20);
       } else {
-        const closed = P.path && P.path !== t;
+        const closed = false;
         if (t === 'K') txt(`${TREE_TITLE.K} — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
-        txt(closed ? '닫힌 길 — 다른 불꽃을 택했다' : P.path === t ? `${CLASSES[P.cls].name}의 길` : !pathReady() ? `기초 ${baseDone()}/${BASE_NEED} · Lv ${PATH_LV}부터 고를 수 있는 길` : '하나라도 배우면 나머지 세 길은 닫힌다', 20, 52, closed ? '#ef6a3a' : P.path === t ? UI.accent : UI.dim, 20);
+        { const ak = TREE_ATTR[t], a = attrs(); txt(`${ATTR[ak].name} ${a[ak]} — 이 갈래 기술 위력 +${Math.round((treeMul(t) - 1) * 100)}% · 찍을 때마다 ${ATTR[ak].name} +1`, 20, 52, ATTR[ak].col, 20); }
       }
       txt(tb.length > 1 ? 'C 탭 · X 닫기' : 'X 닫기', W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint
       // prerequisite links: crisp orthogonal pixel conduits
@@ -493,8 +498,7 @@ function questList() {
   else if (!f.ending) main = '…';
   else main = '하르벤에 성화가 다시 타오른다. 남은 모험을 즐기자.';
   q.push(['주 임무', main, false]);
-  if (f.stolen && !P.path) q.push(['불꽃의 길', pathReady() ? '스킬 트리에서 소환사·마검사·대마법사·용암법사 중 하나의 길을 고를 수 있다. 한 번 고르면 되돌릴 수 없다.' : `기초 화염술을 모두 익히고(${baseDone()}/${BASE_NEED}) Lv ${PATH_LV}이 되면 스킬 트리에서 불꽃의 길을 고를 수 있다.`]);
-  if (P.path && CLASSES[P.cls].tier === 1) q.push(['각성', `Lv ${DEEP_LV}이 되면 불꽃이 각성하고 깊은 기술이 열린다.`]);
+  if (f.stolen && P.lv >= PATH_LV - 2 && P.lv < PATH_LV + 3) q.push(['불꽃의 길', P.lv >= PATH_LV ? '네 갈래(대마법사·소환사·마검사·용암법사) 기술을 마음대로 섞어 익힐 수 있다. 찍은 갈래의 능력치가 오른다.' : `Lv ${PATH_LV}이 되면 네 갈래 기술이 열린다. 어느 것이든 섞어 익힐 수 있다.`, P.lv >= PATH_LV]);
   if (f.catQ) q.push(['잃어버린 나비', f.catDone ? '완료' : f.catFound ? '나비를 미나에게 데려다주자.' : '미나의 고양이 「나비」를 속삭임 숲에서 찾자.', !!f.catDone]);
   if (f.minerQ) q.push(['갇힌 광부', f.minerDone ? '완료' : '광산 깊은 곳의 광부 볼드에게 회복 물약을 전해주자.', !!f.minerDone]);
   if (f.wolfQ) q.push(['서리 늑대 사냥', f.wolfDone ? '완료' : `서리 늑대 처치 ${Math.min(5, (P.kills.frostwolf || 0) - (f.wolfBase || 0))}/5`, !!f.wolfDone]);
@@ -636,6 +640,6 @@ function openShop(stock, title = '상점') {
 // the temple braziers used to hold the class change; now they only speak about the path
 async function brazierTalk() {
   if (!P.flags.stolen) { await say('', '오래된 화로다. 지금은 차갑게 식어 있다.'); return; }
-  if (P.path) { await say('', `화로의 불꽃이 ${CLASSES[P.cls].name}의 불꽃에 화답하듯 일렁인다.`); return; }
-  await say('', pathReady() ? '화로에 손을 얹자 몸 안의 불꽃이 네 갈래로 흔들린다… 어느 길로 뻗을지는 스스로 정해야 한다. (스킬 트리에서 길을 고른다)' : `화로가 희미하게 깜빡인다. 아직 불꽃이 갈림길에 닿지 않았다. (기초 화염술 ${baseDone()}/${BASE_NEED}, Lv ${PATH_LV})`);
+  const a = attrs(), k = ATTR_ORDER.reduce((b, x) => a[x] > a[b] ? x : b, 'int');
+  await say('', P.lv >= PATH_LV ? `화로에 손을 얹자 몸 안의 불꽃이 네 갈래로 흔들린다. 지금은 ${ATTR[k].name} 쪽으로 가장 크게 일렁인다. (어느 갈래든 섞어 익힐 수 있다)` : `화로가 희미하게 깜빡인다. Lv ${PATH_LV}이 되면 불꽃이 네 갈래로 뻗는다.`);
 }

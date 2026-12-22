@@ -3,7 +3,7 @@
 function sumMul() { const p = passives(); return 1 + (p.sumDmg || 0); }
 function sumDur(t) { return t * (1 + (passives().sumDur || 0)); }
 function sumHit(o) { // a summon's hit: summon damage bonus + 영혼의 끈 heal on hit
-  o.pw *= sumMul(); o.heat = o.heat ?? 0.5; o.sum = 1;
+  o.pw *= sumMul(); o.heat = o.heat ?? 0.5; o.sum = 1; o.tree = o.tree || 'B'; // summons follow 정신
   const heal = passives().sumHeal || 0;
   if (heal) { const prev = o.onHit; o.onHit = (oo, m, d) => { if (prev) prev(oo, m, d); healHero(stats().hp * heal, true); }; }
   return addHit(o);
