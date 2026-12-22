@@ -119,6 +119,7 @@ function drawNPC(e, cx, cy) {
   const pl = /^pl_/.test(key), fi = Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = pl ? 1 : 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
   // feet on the ground: the art leaves empty rows under the feet (2 px on the 64 cells), the hero sheet is drawn down by the same
   const bb = animBBox(key), foot = Math.max(0, man.fh - (bb.y + bb.h));
+  if (!e.noShadow) { const sw = Math.max(8, Math.round(bb.w * s * 0.6)); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(e.x - cx - sw / 2), R2(e.y - cy - 2), sw, 3); } // 46차-5: a short shadow under the feet, like the monsters'
   drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode, oy: foot });
 }
 function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 : 1); }
@@ -331,6 +332,12 @@ const World = {
     drawDecor(cx, cy);
     // entities
     const near = !this.busy ? this.nearEnt() : null;
+    // name labels: nearest first, a label that would overlap one already shown is left out
+    const hx0 = this.hero ? this.hero.x + 11 : 0, lbl = new Set(), spans = [];
+    if (this.hero && !this.busy) for (const e of this.ents.filter(e => e.type === 'npc' && e.name && !e.hidden && this.vis(e) && Math.abs(e.x - hx0) < 140).sort((a, b) => Math.abs(a.x - hx0) - Math.abs(b.x - hx0))) {
+      const tw = txtW(e.name, 14) + 12, a = e.x - tw / 2, b = e.x + tw / 2;
+      if (spans.some(([p, q]) => a < q && b > p)) continue; spans.push([a, b]); lbl.add(e);
+    }
     for (const e of this.ents) {
       if (!this.vis(e) || e.hidden) continue;
       const X = e.x - cx, Y = e.y - cy; if (X < -120 || X > W + 120) continue;
@@ -343,7 +350,7 @@ const World = {
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
       if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 124), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 121), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
-      if (e.type === 'npc' && e.name && Math.abs(e.x - (this.hero.x + 11)) < 140 && !this.busy) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
+      if (lbl.has(e)) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
     drawExits(cx, cy);
     partsDraw(0, cx, cy);
