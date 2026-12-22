@@ -6,7 +6,7 @@
 - `PROGRESS.md` 맨 위 「새 세션 인수인계」를 읽고 그 할 일 목록부터 이어서 한다(2026-12-20 클라우드 세션에서 PC 세션으로 옮김).
 
 ## 프로젝트 정보
-- 엔진/언어: 바닐라 JavaScript + HTML5 Canvas 2D (프레임워크 없음), 960×540 (2026-12-18 넓힘)
+- 엔진/언어: 바닐라 JavaScript + HTML5 Canvas 2D (프레임워크 없음), 1280×720 (평소에는 카메라를 1.25배 당겨 보임, 보스전은 1배)
 - 빌드: `python3 build.py` → `src/*.js`를 이름순으로 이어 붙여 `dist/index.html` 한 파일로 만든다
 - 배포 형태: **PC 게임**(Electron, `desktop/`). `node tools/build_pc.js`(어느 OS든, `run`이면 바로 실행)로 만든다. 아티팩트 업데이트는 하지 않는다(2026-12-20 사용자 지시). 빌드 결과(`desktop/release/`)와 웹 빌드(`dist/`)는 git에 넣지 않는다(빌드하면 다시 생김).
 - 테스트: `node tools/play.js <출력폴더> tools/scenario_X.js` (Playwright로 실제 플레이 + 스크린샷)
