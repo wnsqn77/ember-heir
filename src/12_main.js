@@ -22,7 +22,7 @@ const TitleMode = {
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
       if (c === '카엘의 이야기') { P = newKael(); Game.pop(this); kaelIntroScene(); }
       const cont = c === '이어하기' ? 'rian' : c === '카엘 이어하기' ? 'kael' : null;
-      if (cont) { applySave(loadSave(cont)); Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); })(); }
+      if (cont) { applySave(loadSave(cont)); const last = P.lastSave; Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); recapMaybe(last); })(); }
     }
   },
   draw() {

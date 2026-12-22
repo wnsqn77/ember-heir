@@ -20,6 +20,7 @@ function chScan(silent) {
     seen[k] = st;
     if (silent) continue;
     if (!was) chQ.push({ k: 'open', title: k, line: done ? '' : String(text).split(' (')[0], main: CH_MAIN.has(k) });
+    if (st === 2) f.chLast = k; // for 「지난 이야기」 (11zf)
     if (st === 2) chQ.push({ k: 'close', title: k, main: CH_MAIN.has(k) });
   }
 }
