@@ -1,5 +1,7 @@
 # Credits and licenses
 
+> This list records sources only. It is not a license or a warranty. Terms for everything else in this repository are in [LICENSE](LICENSE). AI-generated files are not offered for reuse.
+
 ## Pixel art: Luis Zuno (ansimuz)
 
 Every environment, NPC, enemy and effect graphic in `assets/game/` comes from the Gothicvania asset family by **Luis Zuno ([@ansimuz](https://ansimuz.com))**. The game packs some animations into strips and recolours some of them, for example the icy tints for the frost areas. Each pack below was checked on its OpenGameArt page and in the license file inside its download.

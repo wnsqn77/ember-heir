@@ -1,0 +1,63 @@
+잿불의 계승자 (Ember Heir) — 이용 안내
+======================================
+
+이 저장소는 보기 위한 용도로 공개되어 있습니다. 오픈 소스가 아닙니다.
+
+1. 권리
+   저장소 주인이 권리를 가진 코드, 글, 이야기, 그림, 소리에 대해 모든 권리를 보유합니다.
+   따로 서면으로 허락하지 않는 한 복제, 수정, 재배포, 판매, 상업적 이용, AI 학습용 이용을
+   허락하지 않습니다. GitHub 약관이 허용하는 보기와 포크는 그 범위에서만 가능합니다.
+
+2. AI 생성물
+   이 저장소에는 생성형 AI(Google Gemini, PixelLab, Claude)로 만들었거나 도움을 받은 그림,
+   음악, 효과음, 글, 코드가 들어 있습니다. AI 생성물은 저작권 보호를 받지 못하거나, 다른 결과물과
+   비슷할 수 있습니다. 저장소 주인은 AI 생성물의 독창성, 권리 관계, 상업적 이용 가능 여부를
+   보증하지 않으며, 제3자에게 이용을 허락하거나 권하지 않습니다.
+
+3. 다른 사람이 만든 자료
+   CC0 그림, SIL OFL 글꼴처럼 다른 사람이 만든 자료에는 각자의 원래 라이선스가 적용되며,
+   1번은 그 라이선스가 주는 권리를 줄이지 않습니다. 출처와 라이선스는 CREDITS.md에 있습니다.
+
+4. 보증 없음
+   이 저장소의 모든 것은 "있는 그대로" 제공됩니다. 상품성, 특정 목적에 맞는지, 제3자의 권리를
+   침해하지 않는지를 포함해 어떤 보증도 하지 않습니다.
+
+5. 책임
+   이 저장소의 자료를 내려받거나 쓰는 사람은 스스로 권리를 확인해야 하며, 그 이용으로 생기는
+   결과는 이용한 사람의 책임입니다. 저장소 주인은 법이 허용하는 최대 범위에서 직접·간접 손해,
+   제3자의 청구, 분쟁에 대해 책임지지 않습니다.
+
+6. 관계 없음
+   이 게임의 인물, 단체, 지명, 사건은 지어낸 것입니다. 이 저장소는 Google, PixelLab, Anthropic을
+   비롯한 어떤 회사와도 제휴하거나 후원받지 않았습니다. 상표는 각 주인의 것입니다.
+
+7. 권리 침해 신고
+   본인의 권리를 침해한다고 생각되는 자료가 있으면 이 저장소의 Issues에 파일 이름과 근거를
+   남겨 주세요. 확인한 뒤 내리거나 바꾸겠습니다.
+
+
+Ember Heir — Notice (English)
+=============================
+
+This repository is public for viewing only. It is not open source.
+
+1. Rights. All rights reserved in the code, text, story, art and audio in which the repository owner
+   holds rights. Without separate written permission, no permission is given to copy, modify,
+   redistribute, sell, use commercially, or use for AI training. Viewing and forking are allowed only
+   to the extent GitHub's Terms of Service provide.
+2. AI-generated material. This repository contains art, music, sound effects, text and code made by or
+   with generative AI (Google Gemini, PixelLab, Claude). Such material may not be protected by
+   copyright and may resemble other output. The owner does not warrant its originality, ownership or
+   fitness for commercial use, and does not license or encourage its use by third parties.
+3. Third-party material. CC0 art, SIL OFL fonts and other third-party material stay under their own
+   licenses, and section 1 does not limit rights granted by them. See CREDITS.md.
+4. No warranty. Everything is provided "AS IS", without warranty of any kind, express or implied,
+   including merchantability, fitness for a particular purpose, title and non-infringement.
+5. Liability. Anyone who downloads or uses this material must clear the rights themselves and does so
+   at their own risk. To the maximum extent permitted by law, the owner is not liable for any direct or
+   indirect damages, third-party claims or disputes arising from such use.
+6. No affiliation. Characters, organizations, places and events are fictional. This project is not
+   affiliated with or endorsed by Google, PixelLab, Anthropic or any other company. Trademarks belong
+   to their owners.
+7. Takedown. If you believe something here infringes your rights, please open an issue naming the file
+   and the basis of your claim. It will be reviewed and removed or replaced where appropriate.
