@@ -199,6 +199,25 @@ const World = {
   bounds(b) { const A = this.arena; if (A && (b === this.hero || b.inFight || b.add)) return A; if (A && b.x + b.w <= A[0] + 2) return [0, A[0]]; if (A && b.x >= A[1] - 2) return [A[1], this.w * TS]; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
   vis(e) { return !e.cond || e.cond(); },
   ceilAt(tx, ty) { for (let k = 1; k <= 10; k++) { const yy = ty + k; if (yy >= this.h) return false; const q = this.grid[yy] && this.grid[yy][Math.max(0, Math.min(this.w - 1, tx))]; if (q !== '#' && q !== 'I') return true; } return false; },
+  // inside a wall that comes down from the ceiling (up to 3 wide): what do the rooms on both sides show on this row?
+  // 0 nothing to match, 2 floor top, 3 the row under it, 4 ceiling, 5 ceiling edge
+  wallEnd(tx, ty) {
+    const g = (x, y) => y >= 0 && y < this.h && x >= 0 && x < this.w ? this.grid[y][x] : '#', wall = c => c === '#' || c === 'I';
+    if (!wall(g(tx, ty - 1)) || !wall(g(tx, ty + 1)) && ty + 1 < this.h) return 0;
+    const side = dir => {
+      for (let i = 1; i <= 3; i++) {
+        const x = tx + dir * i; if (x < 0 || x >= this.w || !wall(g(x, ty))) return 0;
+        if (!wall(g(x, ty - 1))) return 2;
+        if (!wall(g(x, ty - 2)) && ty > 2) return 3;
+        if (this.ceilAt(x, ty) && !this.wallTop(x, ty)) return wall(g(x, ty + 1)) ? 4 : 5;
+      }
+      return 0;
+    };
+    const a = side(-1), b = side(1); if (!a || !b) return 0;
+    if (a >= 4 && b >= 4) return Math.min(a, b);
+    return a === b && this.wallTop(tx, ty) ? a : 0; // floor rows: only under a wall that reaches the ceiling
+  },
+  wallTop(tx, ty) { for (let y = 2; y < ty; y++) { const c = this.grid[y][tx]; if (c !== '#' && c !== 'I') return false; } return ty > 2; },
   heroPos() { const h = this.hero; return [h.x + h.w / 2, h.y + h.h]; },
   camTarget() {
     const h = this.hero, vw = W, vh = VIEW_H, look = h.face * 40;
@@ -320,9 +339,11 @@ const World = {
       const X = tx * TS - cx, Y = ty * TS - cy;
       if (c === '#') {
         const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
-        const mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
-        const depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
-        if (!(mask & 1) && !(mask & 6) && CEIL_THEMES[th] && this.ceilAt(tx, ty)) { const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
+        let mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
+        let depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
+        const thin = !mask && CEIL_THEMES[th] ? this.wallEnd(tx, ty) : 0; // T-20261222-4: a wall between rooms keeps the ceiling and floor lines whole
+        if (thin === 1 || thin === 2) { mask |= 1; depth = 0; } else if (thin === 3) depth = 1;
+        if (!(mask & 1) && !(mask & 6) && CEIL_THEMES[th] && (thin > 3 || this.ceilAt(tx, ty))) { if (thin === 5) mask |= 8; const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
       } else if (c === '=') { const v = m.platVis ? m.platVis(tx, ty) : 1; if (v > 0) { ctx.globalAlpha = v; ctx.drawImage(platTile(th), X, Y, TS, TS); ctx.globalAlpha = 1; } } // platVis: shelves seen only by firelight (11zh)
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
@@ -350,7 +371,7 @@ const World = {
       else if (e.prop) drawProp(e.prop, e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
-      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 124), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 121), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
+      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 156), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 153), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
       if (lbl.has(e)) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
     }
     drawExits(cx, cy);
@@ -432,11 +453,19 @@ function drawLighting(dark, lights, col = '6,4,14') {
 }
 
 // dialog portrait from the asset sprite: head and shoulders, scaled to fit the box
+const headXCache = {};
+function headX(key) { // middle of the head: the opaque columns in the top fifth of the first frame
+  if (headXCache[key] != null) return headXCache[key];
+  const m = ASSET_MAN[key], bb = animBBox(key), n = Math.max(3, Math.round(bb.h * 0.2)), c = mk(m.fw, m.fh), g = c.getContext('2d'); g.drawImage(IMG[key], 0, 0, m.fw, m.fh, 0, 0, m.fw, m.fh);
+  const d = g.getImageData(0, bb.y, m.fw, n).data; let a = m.fw, b = 0;
+  for (let i = 0; i < m.fw * n; i++) if (d[i * 4 + 3] > 100) { a = Math.min(a, i % m.fw); b = Math.max(b, i % m.fw); }
+  return headXCache[key] = b >= a ? Math.round((a + b) / 2) : Math.round(bb.x + bb.w / 2);
+}
 function drawPortrait(look, x, y, w, h) {
   const L = NPC_LOOK[look] || (HERO_LOOKS[look] ? { hero: look } : null); if (!L) return false;
   let src, sx, sy, sw, sh, flip = false;
   if (L.hero) { src = heroSheet(L.hero); if (!src) return false; if (src.height >= 64) { sx = 18; sy = 2; sw = 28; sh = 30; } else { sx = 10; sy = 0; sw = 28; sh = 30; } }
-  else { const key = npcAnimKey(look, false), man = ASSET_MAN[key]; if (!man) return false; src = recolor(key, L.mode); const bb = animBBox(key); const side = Math.max(bb.w, Math.round(bb.h * 0.6)); sx = Math.round(bb.x + bb.w / 2 - side / 2); sy = bb.y - 2; sw = side; sh = Math.round(side * h / w); flip = !!L.fl; }
+  else { const key = npcAnimKey(look, false), man = ASSET_MAN[key]; if (!man) return false; src = recolor(key, L.mode); const bb = animBBox(key); const k = Math.max(2, Math.floor(w / (bb.h * 0.42))); sw = Math.floor(w / k); sh = Math.floor(h / k); sx = headX(key) - (sw >> 1); sy = bb.y - 2; /* T-20261222-2: head and shoulders fill the box, not the whole body */ flip = !!L.fl; }
   const k = Math.min(w / sw, h / sh) | 0 || 1, dw = sw * k, dh = sh * k, dx = x + (w - dw) / 2, dy = y + 4;
   if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, sx, sy, sw, sh, 0, 0, dw, dh); ctx.restore(); }
   else ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);

@@ -88,7 +88,7 @@ function makeStatus() {
       txt('장비', 32, 308, UI.accent, 20);
       [['무기', P.eq.wpn], ['방어구', P.eq.arm], ['장신구', P.eq.acc]].forEach(([k, e], i) => {
         const y = 334 + i * 26; txt(k, 32, y, UI.dim, 20); if (e) drawEqIcon(e, 104, y - 4); txt(e ? eqName(e) : '—', 134, y, e ? rarOf(e).col : UI.dim, 20);
-        if (e) { let d = equipDesc(e); while (d.length > 4 && txtW(d, 20) > 250) d = d.slice(0, -2) + '…'; txt(d, W - 32, y, UI.dim, 20, 'right'); }
+        if (e) { let d = equipDesc(e); const room = 616 - 134 - txtW(eqName(e), 20) - 16; while (d.length > 4 && txtW(d, 20) > room) d = d.slice(0, -2) + '…'; txt(d, 616, y, UI.dim, 20, 'right'); /* T-20261222-3: in its own column, clear of 어울림 */ }
       });
       if (attrsOn()) { // 능력치 (06b_attrs): one per skill tree
         const a = attrs();
