@@ -9,13 +9,13 @@ function newKael1() {
 }
 const isTale1 = () => !!P && P.tale === 1;
 
-// ---- the boy: Kael's sheet, smaller, with the ice of his staff turned to ember colours, until REQ-ART-091 ----
+// ---- the boy: Kael's sheet, smaller, with the ice of his staff turned to ember colours, where the pictures are missing (REQ-ART-091 is in) ----
 const KID_K = 0.8, KID_COL = { '#c4e8ff': '#ffe070', '#82b6e2': '#ffa630', '#4a7eb6': '#ef6a3a', '#2e5284': '#8e2230', '#1e3458': '#5a1424', '#121c38': '#2a1a18' };
 {
   const hs = heroSheet;
   heroSheet = function (look) {
     if (look !== 'kaelkid' && look !== 'kaelfire') return hs(look); if (heroSheetCache[look]) return heroSheetCache[look];
-    if (look === 'kaelkid' && IMG.hero_kaelkid) return heroSheetCache.kaelkid = IMG.hero_kaelkid;
+    const own = IMG['hero_' + look]; if (own && own.width) { const c = mk(own.width, own.height); c.getContext('2d').drawImage(own, 0, 0); quantizeCanvas(c); c.facesLeft = false; return heroSheetCache[look] = c; } // REQ-ART-091, 093
     const im = hs('kael'); if (!im) return null; const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
     const map = {}; for (const k in KID_COL) map[parseInt(k.slice(1), 16)] = hexRgb(KID_COL[k]);
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
@@ -24,7 +24,7 @@ const KID_K = 0.8, KID_COL = { '#c4e8ff': '#ffe070', '#82b6e2': '#ffa630', '#4a7
   };
   const dh = drawHeroSprite;
   drawHeroSprite = function (h, cx, cy, look, o) {
-    if (look !== 'kaelkid') return dh(h, cx, cy, look, o);
+    if (look !== 'kaelkid' || IMG.hero_kaelkid) return dh(h, cx, cy, look, o);
     const x = R2(h.x + h.w / 2 - cx), y = R2(h.y + h.h - cy); ctx.save(); ctx.translate(x, y); ctx.scale(KID_K, KID_K); ctx.translate(-x, -y); dh(h, cx, cy, look, o); ctx.restore();
   };
 }

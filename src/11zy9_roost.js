@@ -1,8 +1,9 @@
 // ===================== 「거꾸로 매달린 재박쥐」 (2026-12-24, IDEAS 76차-3·77차-3) =====================
 // Ash bats sleep under the ceiling in threes. Walking past is safe. Fire near them, a loud noise (a burst, a quake, a roar) or a touch wakes the whole
 // cluster: they shiver for a moment, then drop and come together. Lose them and they go back up to sleep.
-// New flag only: roostTip. Asleep they stand on the folded-wing frame turned head down, until REQ-ART-099 (g2_ashbat_sleep).
-const ROOST = { light: 130, noise: 460, near: 190, back: 560 };
+// The first dive is blind: whatever other monster hangs about between the ceiling and the hero is struck too (IDEAS 79차-3).
+// New flags only: roostTip, diveTip. Asleep they stand on the folded-wing frame turned head down, until REQ-ART-099 (g2_ashbat_sleep).
+const ROOST = { light: 130, noise: 460, near: 190, back: 560, dive: 1.4, hurt: 2.5, daze: 0.7 };
 ENEMIES.minebat = Object.assign({}, ENEMIES.bat, { name: '재박쥐', hp: 90, exp: 12, gold: 7, sp: ENEMIES.ashbat.sp });
 const ROOSTS = { // map: [monster, clusters of [tile x, tile y]] - the tile above each spot is rock or a platform
   mines1: ['minebat', [[33, 18], [35, 18], [36, 18]], [[43, 26], [45, 26], [46, 26]]],
@@ -13,6 +14,14 @@ let roostNoise = 0;
 { const sf = Snd.sfx; Snd.sfx = function (n) { if (n === 'boom' || n === 'bigboom' || n === 'quake' || n === 'roar') roostNoise = 1; return sf.apply(this, arguments); }; }
 function roostWake(m) { // the whole cluster
   for (const o of World.mons) if (o.roost && o.asleep && o.alive && o.roost === m.roost && !o.wakeT) o.wakeT = 0.3 + 0.18 * o.roostI;
+}
+function roostDive(m, dt) { // each other monster is struck once by each bat
+  m.diveT -= dt; const b = { x: m.x - 6, y: m.y - 6, w: m.w + 12, h: m.h + 12 };
+  for (const o of World.mons) {
+    if (!o.alive || o.roost || o.boss || o.inv > 0 || o.spawnT > 0 || m.diveHit.has(o) || !ov(b, o)) continue;
+    m.diveHit.add(o); monTakeDmg(o, Math.round(m.d.atk * ROOST.hurt), false); if (o.alive) o.stun = Math.max(o.stun || 0, ROOST.daze); Snd.sfx('hit'); emit(o.x + o.w / 2, o.y + 8, 6, { cols: ['#fffaf0', '#9a90aa', '#6e6284'], smin: 40, smax: 140, size: 4, lmax: 0.35, layer: 1 });
+    if (!P.flags.diveTip) { P.flags.diveTip = 1; toast('놀란 재박쥐는 앞뒤를 가리지 않는다', UI.accent); }
+  }
 }
 {
   const ld = World.load; World.load = function (id) {
@@ -26,14 +35,14 @@ function roostWake(m) { // the whole cluster
     if (!m.alive) { mu(m, dt); if (m.alive) { m.asleep = 1; m.wakeT = 0; } return; }
     const h = World.hero, dx = heroCX() - m.x - m.w / 2;
     if (!m.asleep) {
-      mu(m, dt);
+      mu(m, dt); if (m.diveT > 0 && m.alive) roostDive(m, dt);
       if (m.alive && !(m.angry > 0) && Math.abs(dx) > ROOST.back) { m.asleep = 1; m.wakeT = 0; m.x = m.sx - m.w / 2; m.y = m.sy - m.h; m.vx = m.vy = 0; m.burn = null; } // out of sight: back to the ceiling
       return;
     }
     m.t += dt; m.vx = m.vy = 0; m.hurtT = Math.max(0, m.hurtT - dt); m.spawnT = Math.max(0, (m.spawnT || 0) - dt);
     if (m.wakeT > 0) {
       m.wakeT -= dt; if (m.wakeT > 0) return;
-      m.asleep = 0; m.wakeT = 0; m.angry = 6; m.vy = 240; m.face = Math.sign(dx) || 1; Snd.sfx('wing'); emit(m.x + m.w / 2, m.y, 7, { cols: ['#6e6284', '#4e4264'], smin: 20, smax: 90, grav: 300, size: 4, lmax: 0.5, layer: 1 });
+      m.asleep = 0; m.wakeT = 0; m.angry = 6; m.diveT = ROOST.dive; m.diveHit = new Set(); m.vy = 240; m.face = Math.sign(dx) || 1; Snd.sfx('wing'); emit(m.x + m.w / 2, m.y, 7, { cols: ['#6e6284', '#4e4264'], smin: 20, smax: 90, grav: 300, size: 4, lmax: 0.5, layer: 1 });
       return;
     }
     if (World.busy || h.dead) return;

@@ -30,9 +30,9 @@ const TitleMode = {
   },
   draw() {
     const tbg = IMG.title_bg, cx = W / 2;
-    if (tbg && tbg.width) { // REQ-ART-024 (Gemini): Rian before the cold altar, drawn 2x; the staff tip is the one warm light
+    if (tbg && tbg.width) { // REQ-ART-093 (Gemini): Rian on the cliff, looking at the ice citadel, drawn 2x; sparks rise from his staff
       ctx.drawImage(tbg, 0, 0, W, H);
-      if (Math.random() < 0.5) emit(440 + rnd(-3, 3), 376, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, lmax: 0.6, size: 4, grav: -30, layer: 4 });
+      if (Math.random() < 0.5) emit(505 + rnd(-3, 3), 424, 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, lmax: 0.6, size: 4, grav: -30, layer: 4 });
       if (Math.random() < 0.3) emit(rnd(0, W), -4, 1, { cols: ['#fffaf0', '#d4cede'], ang: Math.PI / 2, spread: 0.3, smin: 20, smax: 50, lmin: 6, lmax: 10, size: 2, grav: 0, drag: 0, layer: 4 });
       partsDraw(4);
     } else {
@@ -70,7 +70,7 @@ const TitleMode = {
       win(cx - 120, top, 240, o.length * pitch + 20);
       o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - 112, y - (many ? 0 : 2), 224, many ? 28 : 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
-    txt('Z 결정 · X 취소 · 방향키 이동', cx, H - 30, '#6e6284', 20, 'center');
+    { const s = 'Z 결정 · X 취소 · 방향키 이동'; ctx.fillStyle = UI.ink; ctx.fillRect(cx - 160, H - 34, 320, 28); txt(s, cx, H - 30, '#d4cede', 20, 'center'); } // on its own plate: the cliff behind it is pale
   }
 };
 

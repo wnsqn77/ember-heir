@@ -109,7 +109,7 @@ const NPC_LOOK = {
   granny: { k: 'pl_n_woman', mode: 'granny' }, farmer: { k: 'pl_n_oldman' }, miner: { k: 'pl_n_bearded', mode: 'hue330' }, hunter: { k: 'pl_n_hatman', mode: 'hue100' },
   woman: { k: 'pl_n_woman', mode: 'hue200' }, mina: { k: 'pl_n_woman', mode: 'hue320' }, boy: { k: 'pl_n_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'pl_n_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'pl_m_cultist', mode: 'frost' }, cultist: { mon: 'pl_m_cultist' },
-  elda: { mon: 'g2_elda', still: 'g2_elda_act', ds: BODY_K }, eldaWeak: { mon: 'g2_elda', still: 'g2_elda_act', ds: BODY_K, mode: 'pale' }, monk: { mon: 'npc_monk' },
+  elda: { k: 'fk_elda', fit: 1, ds: BODY_K }, eldaWeak: { k: 'fk_elda', fit: 1, ds: BODY_K, mode: 'pale' }, eldaCast: { mon: 'fk_elda_cast', fit: 1, ds: BODY_K }, eldaHurt: { mon: 'fk_elda_hurt', fit: 1, ds: BODY_K }, monk: { mon: 'npc_monk' },
   // REQ-ART-023/025 (Gemini): Frostvale folk and the refugee family
   refugee: { k: 'pl_n_fvelder' }, bram: { k: 'pl_n_bram2' }, sirin: { k: 'pl_n_sirin2' }, reffather: { k: 'pl_n_reffather' }, refmother: { k: 'pl_n_refmother' }, refkid: { k: 'pl_n_refkid' },
   fvhunter: { k: 'pl_n_fvhunter' }, fvchild: { k: 'pl_n_fvchild' }, smith: { k: 'pl_n_fvsmith' },
@@ -344,7 +344,7 @@ const World = {
     const liqFr = Math.floor(this.liqT * 4) % 4, liqKind = THEMES[th].liquid || 'water';
     const spikes = [], ter = terImg('ter', th), pltOn = terImg('plt', th) && !m.platVis; drawTerPlats(m, cx, cy, tx0, tx1, ty0, ty1);
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
-      const c = ty >= this.h ? (tx >= 0 && tx < this.w && this.grid[this.h - 1][tx] === '#' ? '#' : '.') : this.tileAt(tx, ty); if (!c || c === '.') continue;
+      const c = ty >= this.h ? (this.grid[this.h - 1][clamp(tx, 0, this.w - 1)] === '#' ? '#' : '.') : this.tileAt(tx, ty); if (!c || c === '.') continue;
       const X = tx * TS - cx, Y = ty * TS - cy;
       if (c === '#') {
         const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };

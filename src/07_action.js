@@ -982,7 +982,7 @@ function drawHUD() {
   ctx.fillStyle = hot ? '#c63a34' : UI.frame; ctx.fillRect(X + 2, Y + 2, PW - 4, PH - 4);
   ctx.fillStyle = UI.panel; ctx.fillRect(X + 4, Y + 4, PW - 8, PH - 8);
   ctx.fillStyle = UI.ink; ctx.fillRect(X + 4, Y + 4, 84, 84);
-  const kp = /^kael/.test(P.hero), por = (P.young && IMG.por_kaelkid) || IMG[kp ? 'por_kael' : 'por_rian'], [px, py] = kp ? [14, 6] : [14, 20];
+  const por = IMG[heroPor()], [px, py] = [14, 5];
   if (por && por.width) {
     ctx.drawImage(por, px, py, 80, 80, X + 6, Y + 6, 80, 80);
     if (HUD.hurtT > 0.3 || h.dead) { ctx.globalAlpha = 0.45; ctx.fillStyle = h.dead ? UI.ink : '#c63a34'; ctx.fillRect(X + 6, Y + 6, 80, 80); ctx.globalAlpha = 1; }

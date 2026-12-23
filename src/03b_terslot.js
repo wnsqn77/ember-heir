@@ -19,8 +19,8 @@ function drawTerPlats(m, cx, cy, tx0, tx1, ty0, ty1) {
     if (at(tx, ty) !== '=') continue;
     if (m.thinAt && m.thinAt(tx, ty)) { if (pass) (m.thinDraw || thinDraw)(tx, ty, tx * TS - cx, ty * TS - cy); continue; }
     const L = at(tx - 1, ty) !== '=', R = at(tx + 1, ty) !== '=', X = tx * TS - cx, Y = ty * TS - cy;
-    if (pass) { ctx.drawImage(im, L ? 0 : R ? 80 : 16 + (((tx % 4) + 4) % 4) * 16, 0, 16, 24, X, Y, TS, 48); continue; }
-    if (!leg || !(L || R)) continue;
+    const im2 = (m.pltAt && IMG[m.pltAt(ty)]) || im; if (pass) { ctx.drawImage(im2, L ? 0 : R ? 80 : 16 + (((tx % 4) + 4) % 4) * 16, 0, 16, 24, X, Y, TS, 48); continue; }
+    if (!leg || im2 !== im || !(L || R)) continue;
     let n = 1; while (n <= TER_LEG && ty + n < World.h && !['#', 'I', '='].includes(at(tx, ty + n))) n++;
     if (n > TER_LEG || ty + n >= World.h) continue; // nothing to stand on: no post
     for (let k = 1; k < n; k++) ctx.drawImage(leg, 0, ((k - 1) % 2) * 16, 16, 16, X, Y + k * TS, TS, TS);
@@ -29,9 +29,8 @@ function drawTerPlats(m, cx, cy, tx0, tx1, ty0, ty1) {
 // REQ-ART-077: ladders, spikes, liquids, ice blocks, tunnel walls. No picture -> the old drawn tile.
 const COLD_TH = { snow: 1, ice: 1, throne: 1, frostvale: 1 };
 const ladArt = th => terImg('lad', COLD_TH[th] ? 'ice' : th === 'forest' || th === 'ashwood' ? 'rope' : 'wood');
-// spk_thorn is kept but not used: green thorns could not be told from grass and moss, and a hazard must be seen
-const spkArt = th => terImg('spk', COLD_TH[th] ? 'ice' : 'iron');
-const wallArt = th => terImg('wall', COLD_TH[th] ? 'ice' : ['plains', 'forest', 'ashwood'].includes(th) ? 'dirt' : 'mine');
+const spkArt = th => terImg('spk', COLD_TH[th] ? 'ice' : ['plains', 'forest', 'ashwood'].includes(th) ? 'thorn' : 'iron'); // the thorns are red since the second picture: green ones were lost in the grass
+const wallArt = th => (World.m && World.m.wallArt && IMG[World.m.wallArt]) || terImg('wall', COLD_TH[th] ? 'ice' : ['plains', 'forest', 'ashwood'].includes(th) ? 'dirt' : 'mine');
 const drawTile16 = (im, old, sx, sy, X, Y) => im ? ctx.drawImage(im, sx, sy, 16, 16, X, Y, TS, TS) : ctx.drawImage(old, X, Y, TS, TS);
 function iceCut(W, tx, ty) { // the 32x64 block is cut by where the tile stands in its own mass
   let l = 0, u = 0; while (W.tileAt(tx - l - 1, ty) === 'I' && l < 40) l++; while (W.tileAt(tx, ty - u - 1) === 'I' && u < 40) u++;

@@ -79,6 +79,7 @@ async function shReunion() {
   World.ents.push(...crew); heroFace(1);
   await say('이그니', '리안, 갱도 쪽! 녹은 얼음 사이로 등불이 넷!');
   await Promise.all(crew.map((c, i) => npcWalk(c, 52 * TS + 40 + i * 24, 60)));
+  AudioF.jingle('jg_shiftbell', 7);
   await say('도린', '…루네. 종소리 들었어?');
   await say('광부의 아내 루네', '매일 들었어요. 매일. …바보, 바보 같은 사람.');
   await say('아이', '아빠! 오늘은 종 안 쳤잖아! 그래서 무서웠어!');

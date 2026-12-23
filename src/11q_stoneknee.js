@@ -39,7 +39,7 @@ placeObj('village', 52, 10, 'ⓧ', { type: 'npc', id: 'barka', look: 'barka', na
 placeObj('mines1', 17, 13, 'ⓨ', { type: 'door', to: ['stoneknee', 'D'], sp: 'ⓨ', prop: 'mine', cond: () => stoneOpen() && !!P.flags.stoneQ });
 
 MAPS.stoneknee = {
-  name: '돌무릎 마을', theme: 'snow', bg: 'snow', music: 'snow', safe: 1, dark: 0.15, darkCol: '10,12,26', lv: [14, 17],
+  name: '돌무릎 마을', theme: 'snow', bg: 'snow', music: () => skWarm() ? 'stonewarm' : 'stoneknee', safe: 1, dark: 0.15, darkCol: '10,12,26', lv: [14, 17],
   cold: () => !P.flags.stoneHearth,
   right: ['hotcave', 'L'],
   rows: level(90, 16, A => {

@@ -34,15 +34,15 @@ function folkKey(key, mode, f) {
   // the hero sheets, once per place
   const hs = heroSheet, moods = {}; heroSheet = function (look) { const sh = hs(look), md = moodName(); if (!sh || !md || sh.height < 96) return sh; const k = look + '~' + md; if (moods[k] && moods[k].of === sh) return moods[k]; const c = mk(sh.width, sh.height); c.getContext('2d').drawImage(sh, 0, 0); moodPaint(c, md); c.of = sh; c.facesLeft = sh.facesLeft; return moods[k] = c; };
   // running: the picture follows the ground covered (Rian short quick steps, Kael long calm ones), and rises between steps
-  const STRIDE = { hero: 27, kael: 34 }, BOB = [1.5, 0, 3], hf = heroFrame;
+  const STRIDE = { hero: 27, kael: 34 }, BOB = { hero: [3, 0, 1.5, 3, 0, 1.5], kael: [1, 0, 1.5, 0, 1.5, 1] }, hf = heroFrame;
   const kin = h => /^kael/.test(h.lookNow || '') ? 'kael' : 'hero';
-  heroFrame = function (h) { let f = hf(h); if (f === 14 && kin(h) === 'hero' && !h.dead) f = 12; /* after the thrust Rian draws the staff back the way it went, not over to the other side */ return f >= 4 && f <= 9 && h.runD != null ? 4 + Math.floor(h.runD / STRIDE[kin(h)]) % 6 : f; };
+  heroFrame = function (h) { const f = hf(h); return f >= 4 && f <= 9 && h.runD != null ? 4 + Math.floor(h.runD / STRIDE[kin(h)]) % 6 : f; };
   const dh = drawHeroSprite; drawHeroSprite = function (h, cx, cy, look, o = {}) {
     if (o.frame != null || h.dead) return dh(h, cx, cy, look, o);
     h.lookNow = look; if (h.lastX != null && h.onGround && Math.abs(h.x - h.lastX) < 40) h.runD = (h.runD || 0) + Math.abs(h.x - h.lastX); h.lastX = h.x;
     if (Math.abs(h.vx || 0) <= 20) h.runD = 0;
     const f = heroFrame(h); let dx = 0, dy = 0;
-    if (f >= 4 && f <= 9) dy = BOB[(f - 4) % 3] * (kin(h) === 'kael' ? 0.5 : 1);
+    if (f >= 4 && f <= 9) dy = BOB[kin(h)][f - 4];
     else if (f === 25) dx = -3; else if (f === 12) dx = h.castT > 0.26 ? -4.5 : h.castT > 0.2 ? -1.5 : h.castT > 0.05 ? 3 : 1.5; else if (f === 13) dx = 4.5; else if (f === 14) dx = h.castT > 0.05 ? 3 : 1.5;
     return dh(h, cx - dx * (h.face || 1), cy + dy, look, o);
   };

@@ -535,21 +535,23 @@ function heroSheet(look) {
 }
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT, dead, deadT, turnT, landT, launchT}
 // sheet: 0-3 idle, 4-9 run, 10 rise, 11 fall, 12-14 cast, 15 hurt, 16-17 climb, 18 dash, 19 ult,
-//        20 launch, 21 apex, 22 fall2, 23 land, 24 turn, 25 windup, 26 hurt2, 27-29 death
+//        20 launch, 21 apex, 22 fall2, 23 land, 24 turn, 25 windup, 26 hurt2, 27-29 death, 38 roll, 39 ult first half
 function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // on-screen size of one hero cell: 48 art px at 2x, or a 64 PixelLab cell at 1x (same pixel size as the 1x monster sheets)
 // 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
 // everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
 const BODY_K = 1.5;
-const HERO_FACE = [58,59,59,58,62,63,59,60,63,60,59,58,60,59,58,54,58,59,63,64,59,66,58,55,67,57,59,54,55,62,58,59,58,59,58,58,58,59]; // face height in each 96 cell (x is always 49), printed by hero_match.py
+const HERO_FACE = { hero: [54,52,51,54,60,61,60,60,59,59,58,60,55,56,54,50,50,50,72,49,58,64,60,59,54,55,54,65,66,79,50,54,50,54,54,54,52,51,84,59], kael: [53,53,53,53,54,55,55,54,56,53,52,52,52,52,52,51,49,49,58,64,52,51,52,66,52,52,51,64,64,63,49,50,49,51,50,50,53,53,60,66], kid: [65,65,64,65,65,65,63,65,65,65,60,64,63,63,62,60,57,57,66,63,60,68,64,63,62,63,63,63,63,67,57,59,57,59,59,59,65,64,85,63] }; // face height in each 96 cell (x is always 49), printed by hero_093.py
+const heroFaceY = (look, fi) => (HERO_FACE[look === 'kaelkid' ? 'kid' : /^kael/.test(look) ? 'kael' : 'hero'] || [])[fi] || 58;
 const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
-  if (h.poseT > 0 && h.pose === 'ult') return 19;
+  if (h.poseT > 0 && h.pose === 'ult') { if (!(h.poseM >= h.poseT)) h.poseM = h.poseT; return ((ASSET_MAN.hero && ASSET_MAN.hero.n) || 30) >= 40 && h.poseT > h.poseM * 0.72 ? 39 : 19; } h.poseM = 0; // he gathers it first, then lets go (REQ-ART-093)
   if (h.climb) { if (((ASSET_MAN.hero && ASSET_MAN.hero.n) || 30) >= 36) return h.climbMv > 0 ? 30 + Math.floor((h.anim || 0) * 8) % 4 : 34 + Math.floor(gameTime * 2) % 2; return 16 + (Math.floor((h.anim || 0) * 6) % 2); } // 30-33 climbing, 34-35 hanging (36-frame sheets)
+  if (h.roll && h.roll.t > 0.07 && ((ASSET_MAN.hero && ASSET_MAN.hero.n) || 30) >= 40) return 38; // Rian tumbles, Kael slides
   if (h.dash || h.roll) return 18;
   if (h.hurtT > 0) return h.hurtT > 0.1 ? 15 : 26; // 2026-12-23: only a blow (was tied to h.inv, which a hit no longer reaches)
-  if (h.castT > 0) { if (h.castAt != null && (h.anim || 0) - h.castAt < 0.05) return 25; return h.castT > 0.2 ? 12 : h.castT > 0.1 ? 13 : 14; }
+  if (h.castT > 0) { if (h.castAt != null && (h.anim || 0) - h.castAt < 0.05) return 25; const q = h.castAt === -9 ? 0.75 : 1; return h.castT > 0.2 * q ? 12 : h.castT > 0.08 * q ? 13 : 14; }
   if (!h.onGround) { if (h.launchT > 0) return 20; if (h.vy < -260) return 10; if (h.vy < 140) return 21; return Math.floor((h.anim || 0) * 8) % 2 ? 22 : 11; }
   if (h.landT > 0) return 23;
   if (h.turnT > 0) return 24;
@@ -604,7 +606,7 @@ function heroRim(look, sh) {
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
   const fi = o.frame != null ? o.frame : heroFrame(h), flip = (h.face < 0) !== !!sh.facesLeft;
-  const w = heroBox(sh), hh = w, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + (sh.height >= 64 ? 3 : 4));
+  const w = heroBox(sh), hh = w, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + (sh.height >= 64 ? 5 : 4));
   let src = heroRim(look, sh);
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
   if (o.alpha != null) ctx.globalAlpha = o.alpha;

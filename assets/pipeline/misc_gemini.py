@@ -24,6 +24,8 @@ def ladder(n, rungs):  # whole number of rungs in one 16px tile
 
 
 def spikes(n):
+    if n == 'thorn':  # the second, red one: one bush a tile
+        a = load('077_spike_thorn_v2'); on = a[..., 3] > 0; ys = np.where(on.mean(1) > .02)[0]; s = loop_x(reduce(HV(a, ys[0], ys[-1] + 1, 0, a.shape[1]), 20, 16, .4), 16); return np.hstack([s, s])
     a = load('077_spike_' + n); on = a[..., 3] > 0; on[:, int(a.shape[1] * .92):] &= n != 'iron'; ys, xs = np.where(on)
     if n == 'iron': s = reduce(HV(a, ys.min(), ys.max() + 1, xs.min(), xs.max() + 1), 32, 13, .45)
     else: s = loop_x(reduce(HV(a, ys.min(), ys.max() + 1, 0, a.shape[1] * .74), 38, 16, .45), 32)

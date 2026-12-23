@@ -1,5 +1,5 @@
 // ===================== 「한꺼번에」 기록판 (2026-12-24, IDEAS 75차-1·78차-1) =====================
-// Seven of the rebuilt maps have one thing to hit, roll or drop. The most monsters it ever caught in one go is kept per map: shown on the world map and
+// The eight rebuilt maps each have one thing to hit, roll or drop. The most monsters it ever caught in one go is kept per map: shown on the world map and
 // on the Harven notice board, where each entry also says where such a thing lies. 3, 5 and 8 for the first time in a map pay a little; five in every map pays once.
 // New save field: P.sweep { map: best }. New flag: sweepAll. Called where the count was already shown (11zv, 11zy2, 11zy3).
 const ONEGO = { // map: [name, where to look]
@@ -21,7 +21,7 @@ function sweepNote(n) {
 async function sweepBoard() {
   const ids = Object.keys(ONEGO), B = P.sweep || {};
   if (!P.flags.sweepAll && ids.every(id => B[id] >= 5)) {
-    P.flags.sweepAll = 1; await say('톰', '일곱 군데 전부 다섯 넘게? 게시판에 못을 박아 둬야겠다. 이 줄은 아무도 못 지우게.');
+    P.flags.sweepAll = 1; await say('톰', '여덟 군데 전부 다섯 넘게? 게시판에 못을 박아 둬야겠다. 이 줄은 아무도 못 지우게.');
     P.gold += 1500; await give('elixir', 2);
   }
   let i = 0; const known = id => B[id] > 1 || nodeSeen(id); // no names of places not reached yet, as on the world map

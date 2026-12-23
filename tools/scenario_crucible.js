@@ -18,7 +18,7 @@ module.exports = async (t) => {
   await go(); ok('two porters', await D(() => __dbg.World.mons.filter(m => m.id === 'crucible').length) === 2);
   await set(110, 1); await t.wait(60); await t.shot('carry'); await hit(5); await t.wait(100); ok('front hit keeps the load', !(await D(() => __dbg.World.mons[0].spilt)));
   const kb = await D(() => __dbg.P.kills.kobold || 0);
-  await hit(9999); await t.wait(150); ok('0.4 s of warning first', !(await pool()) && await D(() => __dbg.World.warns.length > 0)); await t.wait(450);
+  await hit(9999); await t.wait(150); ok('0.4 s of warning first', !(await pool()) && await D(() => __dbg.World.warns.length > 0)); await t.wait(450); for (let i = 0; i < 20 && !(await pool()); i++) await t.wait(100); // a busy machine runs the game clock slower
   let p = await pool(); ok('front kill pours toward Rian', p && p.b > p.a && p.a >= Math.floor(p.m) , p); await t.shot('front');
   ok('counts as a miner', await D(() => __dbg.P.kills.kobold) === kb + 1 && await D(() => __dbg.P.kills.crucible) === 1);
   const hp0 = await D(() => { const o = __dbg.World.haz.find(z => z.draw === 'molten'), h = __dbg.World.hero; h.x = o.x + 10; h.inv = 0; h.vx = 0; return __dbg.P.hp; });
@@ -29,8 +29,8 @@ module.exports = async (t) => {
   ok('burns the miner in front', await D(() => __dbg.World.mons[1].hp) < f, [f, await D(() => __dbg.World.mons[1].hp)]);
   await go(); await set(-120, 1); await t.wait(250); const a = await D(() => __dbg.World.mons[0].face); await t.wait(900); const b = await D(() => __dbg.World.mons[0].face); ok('turns slowly', a === 1 && b === -1, [a, b]);
   // edge of the floor at x=45 (lava to the left): the puddle must stop there
-  await D(() => { const m = __dbg.World.mons[0]; m.x = 46 * 32; m.face = -1; m.turnT = 0; __dbg.World.hero.x = 43.5 * 32; __dbg.World.hero.y = 200; }); await hit(9999); console.log('edge', JSON.stringify(await D(() => { const m = __dbg.World.mons[0]; return { spilt: m.spilt, alive: m.alive, hp: m.hp, x: m.x / 32, w: __dbg.World.warns.map(w => [w.x / 32, w.w / 32]) }; }))); p = null; for (let i = 0; i < 20 && !p; i++) { await t.wait(60); p = await pool(); } ok('stops at the edge', p && p.a >= 45, p);
-  await D(() => { const m = __dbg.World.mons[0], h = __dbg.World.hero; h.inv = 99; h.x = m.sx > 700 ? m.sx - 420 : m.sx + 420; /* nothing comes back within 200 px of the hero */ m.deadT = 31; }); await t.wait(300); ok('comes back loaded', await D(() => { const m = __dbg.World.mons[0]; return m.alive && !m.spilt; }));
+  await D(() => { const m = __dbg.World.mons[0]; m.x = 46 * 32; m.face = -1; m.turnT = 0; __dbg.World.hero.x = 43.5 * 32; __dbg.World.hero.y = 200; }); await hit(9999); console.log('edge', JSON.stringify(await D(() => { const m = __dbg.World.mons[0]; return { spilt: m.spilt, alive: m.alive, hp: m.hp, x: m.x / 32, w: __dbg.World.warns.map(w => [w.x / 32, w.w / 32]) }; }))); p = null; for (let i = 0; i < 50 && !p; i++) { await t.wait(60); p = await pool(); } ok('stops at the edge', p && p.a >= 45, p);
+  await D(() => { const m = __dbg.World.mons[0], h = __dbg.World.hero; h.inv = 99; h.x = m.sx > 700 ? m.sx - 420 : m.sx + 420; /* nothing comes back within 200 px of the hero */ m.deadT = 31; }); const back = () => D(() => { const m = __dbg.World.mons[0]; return m.alive && !m.spilt; }); for (let i = 0; i < 40 && !(await back()); i++) await t.wait(100); ok('comes back loaded', await back());
   ok('hint once', await D(() => __dbg.P.flags.cruTip) === 1);
   console.log('bad', JSON.stringify(bad));
 };

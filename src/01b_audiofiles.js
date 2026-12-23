@@ -5,11 +5,12 @@
 // Jingles duck the music. Volumes follow Snd.on / Snd.vol (the settings toggle). A file that fails to load is skipped
 // for good and the procedural sound stays.
 const AUDIO_DIR = 'music/';
-const MUSIC_FILE = { village: 'mus_town', field: 'mus_field', forest: 'mus_field', plains: 'mus_field', cave: 'mus_cave', snow: 'mus_snow', citadel: 'mus_snow', boss: 'mus_boss', final: 'mus_boss' };
+const MUSIC_FILE = { village: 'mus_town', field: 'mus_field', forest: 'mus_field', plains: 'mus_field', cave: 'mus_cave', snow: 'mus_snow', citadel: 'mus_snow', boss: 'mus_boss', final: 'mus_boss', stoneknee: 'mus_stoneknee', stonewarm: 'mus_stoneknee_warm' };
+const MUS_GAIN = { mus_stoneknee: 0.6, mus_stoneknee_warm: 0.55 }; // these two are about 5 dB louder than the others
 const SFX_FILE = { bigboom: 1, bolt: 1, boom: 1, buff: 1, crit: 1, dash: 1, fire: 1, heal: 1, ice: 1, ishot: 1, melt: 1, quake: 1, shatter: 1, slash: 1, ult: 1, wing: 1, land: 1, breath: 1 };
 const AudioF = {
   bad: {}, base: {}, last: {}, mus: null, musName: null, duck: 1, fades: [],
-  vol(kind) { return Snd.on ? Snd.vol * (kind === 'mus' ? 0.55 : 0.8) : 0; },
+  vol(kind) { return Snd.on ? Snd.vol * (kind === 'mus' ? 0.55 * (MUS_GAIN[this.musName] || 1) : 0.8) : 0; },
   el(name) {
     if (this.bad[name]) return null;
     let a = this.base[name];
