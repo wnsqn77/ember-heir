@@ -1076,5 +1076,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 원래 되던 것: 바닥의 통나무·건초는 지진 타격에 구르고, 자는 박쥐는 큰 소리에 깨고, 금 간 바닥은 꺼진다. 지진의 위력·범위·대기 시간은 그대로.
 - 스킬 설명에 한 줄 추가.
 - `src/11zyg_rumble.js`, `src/11zyb_icicle.js`·`src/11zy3_banquet.js`(떨어뜨리는 부분을 함수로 뺌), `src/05_data.js`, `tools/scenario_rumble.js`. 새 플래그: rumTip.
-- 테스트: `scenario_rumble`·`scenario_icicle`·`scenario_banquet` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_rumble`·`scenario_icicle`·`scenario_banquet` 통과. 관련 49개 모두 통과(errors 0).
 - 아이디어 86차는 대빵이 직접 씀.
