@@ -132,6 +132,7 @@ function drawBG(m, cx, cy) {
   ctx.fillStyle = S.layers ? (layerTop(S.layers[0][0], mode) || S.sky) : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
   const horizon = m.horizon != null ? m.horizon * TS : (World.h - 2) * TS; // world y the backgrounds stand on
   const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
+  let cTop = 0;
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
     const BGS = 3, w = im.width * BGS, h = im.height * BGS; /* 1280x720: backdrop art at 3x so it fills the taller view */ const yb = bottomAt(f, lift);
@@ -139,9 +140,10 @@ function drawBG(m, cx, cy) {
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
     ctx.globalCompositeOperation = 'source-over';
-    if (key === S.layers[0][0] && S.canopy && yb - h > 0) { // dark canopy fading into the far layer's sky
+    if (S.canopy) cTop = Math.max(cTop, yb - h);
+    if (key === S.layers[S.layers.length - 1][0] && cTop > 0) { // dark canopy over the cut top edge of every layer (the lit layers sat higher or lower than the far one)
       // solid canopy colour, then an ordered-dither fade into the layer (no smooth gradient)
-      const y0 = yb - h; ctx.fillStyle = '#1e1830'; ctx.fillRect(0, 0, W, y0 + 2);
+      const y0 = cTop; ctx.fillStyle = '#1e1830'; ctx.fillRect(0, 0, W, y0 + 2);
       const im2 = mistCanvas('#1e1830', 24); ctx.save(); ctx.translate(0, y0 + 48); ctx.scale(1, -1); let xx = -R2((cx * f) % 320); if (xx > 0) xx -= 320; for (; xx < W; xx += 320) ctx.drawImage(im2, xx, 0, 320, 48); ctx.restore();
     }
     if (key === S.layers[0][0] && yb < VIEW_H) { // extend the far layer's bottom colour downward

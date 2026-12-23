@@ -15,6 +15,19 @@ module.exports = function install() {
     mons.sort((a, b) => Math.abs(a.x - hx) - Math.abs(b.x - hx));
     const s = d.stats ? d.stats() : null;
     if (s && d.P.hp < s.hp * 0.35 && (d.P.inv.potion || d.P.inv.hipotion) && B.t - (B.lastPot || 0) > 2) { tap('hp'); B.lastPot = B.t; B.potions++; }
+    // packs come back all the time now, so a bot that only climbs when nothing is near never leaves a tunnel:
+    // 20 s within 7 tiles -> walk to the nearest ladder that goes up and take it, monsters or not
+    if (Math.abs(hx - (B.zx ?? -1e9)) > 7 * 32 || B.zm !== W.id) { B.zx = hx; B.zm = W.id; B.zt = B.t; }
+    if (B.lad && (B.t > B.lad.t || h.y + h.h < B.lad.y - 4)) { B.lad = null; B.zt = B.t; press('up', false); press('left', false); }
+    if (!B.lad && !W.fight && B.t - B.zt > 20) {
+      const ty = Math.floor((h.y + h.h - 6) / 32), c = Math.floor(hx / 32);
+      for (let r = 0; r <= 7 && !B.lad; r++) for (const x of [c + r, c - r]) if (W.grid[ty] && W.grid[ty][x] === 'H') { let y = ty; while (y > 0 && W.grid[y - 1][x] === 'H') y--; if (ty - y >= 2) { B.lad = { x: x * 32 + 16, y: y * 32, t: B.t + 12 }; B.log.push('ladder x' + x); break; } }
+      if (!B.lad) B.zt = B.t - 12;
+    }
+    if (B.lad) {
+      const dx = B.lad.x - hx; press('right', dx > 6 && !h.climb); press('left', dx < -6 && !h.climb); press('up', Math.abs(dx) <= 10 || !!h.climb);
+      if (Math.floor(B.t * 10) % 3 === 0 && !h.climb) tap('atk'); return;
+    }
     if (mons.length) {
       const m = mons[0], dx = m.x + m.w / 2 - hx, dir = Math.sign(dx) || 1;
       // a target that takes no damage for 8 s is out of reach (across a step, behind a wall): skip it for 20 s

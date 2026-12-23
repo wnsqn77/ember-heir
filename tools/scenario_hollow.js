@@ -24,7 +24,7 @@ module.exports = async (t) => {
   const plan = [[13, 15, 35, 12.6], [18, 20, 32, 15.6], [14, 16, 29, 18.4], [18, 33, 26, 16.5]];
   const climb = async (plan, tag) => { for (const [a, b, y, from] of plan) { await walk(from, 0.3); if (!(await hop(a, b, y))) { ok(tag + ' ' + [a, b, y], false, await st()); return false; } } return true; };
   ok('climb 1', await climb(plan, 'part 1')); 
-  await walk(30.5); await t.key('up'); await t.wait(200); ok('resin 2', /resin2/.test(await lit())); await t.shot('lit2');
+  await walk(31.2); await t.key('up'); await t.wait(300); ok('resin 2', /resin2/.test(await lit())); await t.shot('lit2');
   ok('climb 2', await climb([[27, 29, 23, 30.2], [22, 24, 20, 27.4], [17, 19, 17, 22.4], [8, 13, 15, 17.4]], 'part 2'));
   await walk(9.5); await t.key('up'); await t.wait(200); ok('resin 3', /resin3/.test(await lit()));
   ok('climb 3', await climb([[15, 17, 12, 13.4], [20, 22, 9, 17.6]], 'part 3'));
