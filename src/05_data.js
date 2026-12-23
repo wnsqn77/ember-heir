@@ -198,11 +198,12 @@ const TREE_ORDER = ['B', 'C', 'A', 'D']; // tab order: 소환사 / 마검사 / �
 // Lv 15 awakens the path's second form automatically. Class data below only drives looks, titles and growth.
 const PATH_CLASS = { A: 'inferno', B: 'phoenix', C: 'blade', D: 'lavamage', K: 'icemage' };
 const PATH_LV = 10, DEEP_LV = 17; // 2026-12-18 user: 기본스킬을 다 찍고 전직 (was 7/15)
-// choice pairs: learning one seals the other forever
+// choice pairs: learning one seals the other forever. Kael's story only: on Rian's trees both can be learned
+// (user 2026-12-22 「스킬트리 아무거나 찍어도 괜찮게」, the leftover lock was removed 2026-12-23). P.locked in old saves is kept but not read for Rian.
 const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales'], ['shatter', 'permafrost']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
-const exclOf = id => { for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };
+const exclOf = id => { if (P && P.hero !== 'kael') return null; for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };
 
 
 // ---- Items ----

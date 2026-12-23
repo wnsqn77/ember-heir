@@ -20,4 +20,8 @@ module.exports = async (t) => {
   await t.key('cancel'); await t.wait(300); await t.key('down'); await t.wait(150); await t.key('ok'); await t.wait(500);
   for (let i = 0; i < 3; i++) { await t.key('menu'); await t.wait(250); }
   await t.shot('tree');
+  // no either/or lock: both of every pair can be learned, also in a save that had one sealed
+  const e = await D(() => { const d = __dbg, P = d.P; P.lv = 40; P.sp = 200; P.locked = { surge: 1, bond: 1 }; const bad = [], ids = ['firebolt', 'mana', 'ignite', 'focus', 'fireball', 'flamewall', 'absorb', 'surge', 'scorch', 'amp', 'storm', 'meteor', 'overload', 'spirit', 'pact', 'golem', 'legion', 'bond', 'flameblade', 'ashguard', 'breath', 'counter', 'dance', 'scales', 'spikes', 'ashfall', 'magma', 'earthheart', 'quake', 'obsidian'];
+    for (const id of ids) for (let i = 0; i < 2; i++) { const c = d.canLearn(id); if (c.ok) d.learnSkill(id); else if (!P.skills[id]) bad.push(id + ':' + c.why); } return bad; });
+  console.log((e.length ? 'BAD  ' : 'ok   ') + 'every skill of the four trees can be learned together', JSON.stringify(e)); await t.wait(200); await t.shot('tree_free');
 };

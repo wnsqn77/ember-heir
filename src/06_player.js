@@ -68,7 +68,7 @@ function weaponSkill() { const e = EQUIP[P.eq.wpn]; return (e && e.ws) || null; 
 // why a skill can never be learned in this run (null = still open)
 function sealedWhy(id) {
   const s = SKILLS[id];
-  if (P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
+  if (P.hero === 'kael' && P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
   if (P.hero === 'kael' ? s.tree !== 'K' : s.tree === 'K') return P.hero === 'kael' ? '리안의 불꽃 기술이다' : '카엘의 얼음 기술이다';
   if (s.tree !== 'base' && P.path && P.path !== s.tree && P.hero === 'kael') return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`; // 2026-12-22: no path seal on Rian's trees
   return null;

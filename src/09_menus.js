@@ -213,7 +213,7 @@ function makeSkillTree() {
       }
       // choice pairs: red zigzag between the two nodes ('one or the other'), clear of the left node's rank badge
       for (const [pa, pb] of SKILL_EXCL) {
-        if (!ns.includes(pa)) continue;
+        if (!ns.includes(pa) || !exclOf(pa)) continue;
         const A2 = SKILLS[pa], B2 = SKILLS[pb], y = NY(A2.y) + 20;
         const x0 = NX(Math.min(A2.x, B2.x)) + 96, x1 = NX(Math.max(A2.x, B2.x)) - 8;
         for (let xx = x0; xx < x1; xx += 8) pxRect(xx, y + ((xx - x0) / 8 % 2 ? -2 : 2), 6, 2, '#8e2230');
