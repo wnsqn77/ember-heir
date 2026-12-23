@@ -6,7 +6,11 @@
 
 ## 1. 역할
 
-> **git 명령은 쓰지 않는다 (2026-12-22).** 제미나이는 PC 폴더에 파일만 저장한다(그림·음악, `design_talk.md`, `PROGRESS.md`의 자기 칸). `git add·commit·pull·rebase·push`는 개발팀이나 테스트팀이 한다. 2026-12-21에 pull 도중 멈춰서 하루치 그림이 올라오지 못한 일이 있었다. 폴더에 git 충돌이나 「rebase 중」 표시가 보이면 고치지 말고 `design_talk.md`에 한 줄만 적는다.
+> **제미나이도 GitHub에 직접 올린다 (2026-12-23, 사용자 뜻에 따라 12-22의 「git 금지」를 없앰).** 그림을 다 그리면 바로 올린다. 순서:
+> 1. `git add assets/design/raw/gemini handoff/gemini/design_talk.md PROGRESS.md` (자기 파일만)
+> 2. `git commit -m "제미나이: REQ-ART-번호 그림"`
+> 3. `git pull --rebase --autostash origin main` → `git push origin main`
+> 4. 3번에서 충돌이 나면 `git rebase --abort`로 되돌리고 `design_talk.md`에 한 줄만 적는다. 커밋은 PC에 남아 있으니 개발팀이나 테스트팀이 마저 올린다. (2026-12-21에 이 단계에서 멈춰 하루치 그림이 못 올라온 적이 있어서 적어 둔다.)
 
 | 누구 | 하는 일 | 못 하는 일 |
 |---|---|---|

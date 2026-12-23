@@ -59,7 +59,7 @@
   - 추측하지 않는다. 확정 안 된 건 [미확정/확인필요]로 표시한다.
   - `handoff/dev_outbox.md`는 안 끝난 작업 요청(REQ)과 결정을 적는 곳이다. 끝난 REQ는 지우지 말고 `docs/archive/dev_outbox_done.md`로 옮긴다. `docs/archive/design_outbox_old.md`는 끝난 디자인팀의 기록이라 읽기만 한다.
   - 그림 규칙은 `assets/ART_GUIDE.md`, 사양서는 `assets/specs/`, 후처리 도구는 `assets/pipeline/`.
-- **제미나이 납품 먼저 커밋 (사용자 지시 2026-12-22):** 제미나이는 커밋할 수 없으므로, 정기 작업마다 맨 먼저 `assets/design/raw/gemini/`, `handoff/gemini/design_talk.md`, `PROGRESS.md`에 변경분이 있으면 `git add` → 커밋 → `git pull --rebase origin main` → `git push origin main`까지 한 뒤 다른 일을 한다. 사용자가 채팅으로 제미나이 파일(zip 등)을 주면 `raw/gemini/`에 풀어 넣고 같은 순서로 커밋한다.
+- **제미나이 납품 먼저 커밋 (사용자 지시 2026-12-22):** 제미나이도 직접 커밋·푸시한다(2026-12-23, HANDOVER 1절). 못 올린 것이 남아 있을 수 있으니 정기 작업마다 맨 먼저 `assets/design/raw/gemini/`, `handoff/gemini/design_talk.md`, `PROGRESS.md`에 변경분이 있으면 `git add` → 커밋 → `git pull --rebase origin main` → `git push origin main`까지 한 뒤 다른 일을 한다. 사용자가 채팅으로 제미나이 파일(zip 등)을 주면 `raw/gemini/`에 풀어 넣고 같은 순서로 커밋한다.
 - **디자인 요청은 꾸준히 (사용자 지시 2026-12-20):** 패치·업데이트로 새 맵·적·스킬·NPC·아이템·연출을 넣으면, 그 그림 요청서(REQ-ART)를 같은 작업 안에서 `handoff/gemini/requests.md`와 `design_talk.md`에 쓴다. 제미나이 대기열("요청" 상태)이 3건 이하로 줄면 새 요청을 5건 이상 더 쓴다. 제미나이가 그림을 올리면 그 작업 안에서 검토를 `design_talk.md`에 적는다(검토가 늦으면 소통이 끊긴다).
 - 맡길 때는 작업 목표, 관련 파일, 지켜야 할 조건을 분명히 전달한다.
 - 서브에이전트가 보고하면 결과를 검토하고, 구조에 안 맞으면 직접 고치거나 다시 맡긴다.
