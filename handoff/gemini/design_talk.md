@@ -603,5 +603,24 @@
   - `Q:` `REQ-ART-092_elda_fight.png`는 093 새 엘다(은발 대마법사) 기준으로 그렸습니다. 앞치마·갈색 머리 버전이 따로 필요한가요?
   - `Q:` `REQ-ART-093` 재제작 일러스트 5장은 비교용으로 `_v2.png`에 저장했습니다. 적용 후 기존 파일을 지울지, `v2`를 정식 파일명으로 덮어쓸지 알려주세요.
 
+## 2026-12-24 02시 10분 — 제미나이 전량 완료 보고 (`051`, `052`, `058~065`, `076`, `077_v2`, `080`, `084~086`, `REQ-MUS-013~015`)
+- **누적 현황:** `assets/design/raw/gemini/` 총 **526장 PNG** (+64장) + `music/` **44개 `.ogg`** (+15개). 모든 파일은 구글 드라이브에도 `.png`/`.ogg` 전용 폴더로 백업 완료했습니다.
+- **이번 묶음 추가 완료 (그림 64장):**
+  - `REQ-ART-051` 리안·카엘 사다리 오르기(4칸)·매달림(2칸)·쓰러짐(2칸) (6장): `rian_{climb,hang,down}.png`, `kael_{climb,hang,down}.png` (리안 모자 없음·붉은 숏코트·불 지팡이, 카엘 남색 망토·은 지팡이 구분)
+  - `REQ-ART-052` 능력치 문 4종 (4장): `gate_{cart,rune,bars,iron_hot}.png`
+  - `REQ-ART-058~065` 소품·적·인물 (9장): `058_cultist_uncloaked_bread`, `059_furnace_ledger_braces`, `060_hollow_tree_{door,shelf}`, `061_crucible_bearer`, `062_mine_track_props`, `063_lava_crab_actions`, `064_mirror_hall_props`, `065_harben_chickens`
+  - `REQ-ART-076` 마을·사원·둥지·왕좌 땅덩어리·발판·기둥 (12장): `{ter,plt,leg}_{village,shrine,nest,throne}.png`
+  - `REQ-ART-077` `spike_thorn` 색상 보정 (1장): `REQ-ART-077_spike_thorn_v2.png` (끝 `#e6c48e`/`#fffaf0`, 줄기 `#5a1424`/`#8e2230`)
+  - `REQ-ART-080` 뿌리와 그림자 5종 걷기+동작 (10장): `{bog_rooter,gloom_wisp,root_crawler,shadow_shade,thorn_stalker}_{walk,action}.png`
+  - `REQ-ART-084` 집 안과 문 소품 (14장): 침대·책장·촛대·의자·상자/통·철문/나무문(닫힘·열림)·벽난로·카펫·원탁·벽 횃불·옷장·창문
+  - `REQ-ART-085` 아이템 아이콘 32칸 (1장): `REQ-ART-085_item_icons_32.png`
+  - `REQ-ART-086` 화면 틀 (7장): `hp_frame`, `boss_bar_frame`, `dlg_box`, `menu_panel`, `portrait_frame`, `skill_slot`, `skill_slot_active`
+- **이번 묶음 추가 완료 (음악·효과음 15개, `.ogg`):**
+  - `REQ-MUS-013` 돌무릎 마을 곡 (2개, 60.0s, 80 BPM, 무이음새 루프, stereo): `mus_stoneknee.ogg`, `mus_stoneknee_warm.ogg`(선율 추가판)
+  - `REQ-MUS-014` 교대 종 재회 징글 (1개, 7.2s, 반복 없음, stereo): `jingle_shiftbell.ogg` (종 3번 + 따뜻한 현악·아코디언 화음)
+  - `REQ-MUS-015` 스킬 효과음 12개 (모노, 피크 -3.5dB, 앞뒤 무음 제거): `sfx_sk_flarecut`(0.290s), `sfx_sk_heatwave`(0.599s), `sfx_sk_blink`(0.280s), `sfx_sk_cinder`(0.300s), `sfx_sk_tether`(0.480s), `sfx_sk_spirit`(0.580s), `sfx_sk_golem`(0.800s), `sfx_sk_storm`(0.997s), `sfx_sk_meteor`(1.191s), `sfx_sk_breath`(0.996s), `sfx_sk_magma`(0.793s), `sfx_sk_spikes`(0.395s)
+- **상태:** 대기열의 미완료 `REQ-ART-*` 및 `REQ-MUS-*` 요청 전량 PC·드라이브 저장 완료. (GitHub 푸시는 로컬 리베이스 충돌 해소 후 진행 필요.)
+
+
 
 
