@@ -58,7 +58,7 @@ function chStep(c, dt) {
     if (F && !P.flags[F.k] && ty >= F.y0 && c.tx >= F.x0 && c.tx <= F.x1) {
       P.flags[F.k] = 1; crkCells(F); c.vy *= 0.5; Snd.sfx('boom'); shake(9); for (let x = F.x0; x <= F.x1; x++) emit(x * TS + 16, F.y0 * TS + 8, 12, { cols: ['#4a7eb6', '#2e5284', '#c4e8ff'], smin: 60, smax: 280, grav: 600, size: 7, lmax: 0.9, layer: 1 }); toast('바닥이 꺼졌다. 밑에 술 창고가 있다'); return;
     }
-    if (solidT(c.tx, ty)) { c.y = ty * TS - CH.h; c.st = 'down'; c.t = 0; chCrush(c, CH.w / 2 + 34); Snd.sfx('quake'); Snd.sfx('shatter'); shake(6); for (let i = -2; i <= 2; i++) emit(c.x + i * 32, c.y + CH.h, 9, { cols: CH.cols, ang: -Math.PI / 2, spread: 1.3, smin: 60, smax: 280, grav: 600, size: 6, lmax: 0.8, layer: 1 }); if (c.n >= 3) floatW(c.x, c.y - 40, `샹들리에 ×${c.n}`, '#ffa630', 24, 1); c.last = c.n; }
+    if (solidT(c.tx, ty)) { c.y = ty * TS - CH.h; c.st = 'down'; c.t = 0; chCrush(c, CH.w / 2 + 34); Snd.sfx('quake'); Snd.sfx('shatter'); shake(6); for (let i = -2; i <= 2; i++) emit(c.x + i * 32, c.y + CH.h, 9, { cols: CH.cols, ang: -Math.PI / 2, spread: 1.3, smin: 60, smax: 280, grav: 600, size: 6, lmax: 0.8, layer: 1 }); if (c.n >= 3) floatW(c.x, c.y - 40, `샹들리에 ×${c.n}`, '#ffa630', 24, 1); sweepNote(c.n); c.last = c.n; }
     else if (c.y > World.h * TS) { c.st = 'gone'; c.t = 0; }
     return;
   }

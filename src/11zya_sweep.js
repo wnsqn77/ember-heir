@@ -1,0 +1,43 @@
+// ===================== 「한꺼번에」 기록판 (2026-12-24, IDEAS 75차-1·78차-1) =====================
+// Seven of the rebuilt maps have one thing to hit, roll or drop. The most monsters it ever caught in one go is kept per map: shown on the world map and
+// on the Harven notice board, where each entry also says where such a thing lies. 3, 5 and 8 for the first time in a map pay a little; five in every map pays once.
+// New save field: P.sweep { map: best }. New flag: sweepAll. Called where the count was already shown (11zv, 11zy2, 11zy3).
+const ONEGO = { // map: [name, where to look]
+  plains: ['건초 더미', '언덕 위에 놓인 둥근 건초 더미를 비탈 쪽으로 친다. 불을 붙이면 터지면서 한 번 더 휩쓴다.'],
+  forest: ['통나무', '높은 턱 위에 쌓인 통나무를 친다. 굴러 내려가는 길에 버섯과 늑대가 모여 있다.'],
+  mines1: ['광차', '레일 위의 빈 광차를 민다. 갱도 끝까지 달린다.'],
+  mines2: ['광차', '용암 강 위쪽 턱의 광차를 민다. 적이 모일 때까지 기다렸다가 밀어도 된다.'],
+  snow1: ['눈덩이', '비탈 꼭대기의 눈덩이를 친다. 구를수록 커진다.'],
+  citadel1: ['얼음 창', '성벽 위 큰 활을 쏜다. 한 줄로 선 적을 모두 꿰뚫는다.'],
+  citadel2: ['샹들리에', '연회장 천장의 샹들리에를 떨어뜨린다. 밑에 적이 모였을 때가 좋다.'],
+};
+const ONEGO_PAY = [[3, 80, null, 0], [5, 200, 'hipotion', 1], [8, 500, 'heatgem', 1]]; // count, gold, item, how many
+function sweepNote(n) {
+  const S = ONEGO[World.id]; if (!S || !(n >= 2)) return; P.sweep = P.sweep || {}; const was = P.sweep[World.id] || 0; if (n <= was) return;
+  P.sweep[World.id] = n; if (n < 3) return;
+  let gold = 0; const got = []; for (const [k, g, it, q] of ONEGO_PAY) if (was < k && n >= k) { gold += g; if (it) { addItem(it, q); got.push(itemName(it)); } }
+  P.gold += gold; Snd.sfx('coin'); toast(`한꺼번에 기록: ${S[0]} ×${n}` + (gold ? ` (+${gold}G${got.length ? ', ' + got.join(', ') : ''})` : ''), UI.accent);
+}
+async function sweepBoard() {
+  const ids = Object.keys(ONEGO), B = P.sweep || {};
+  if (!P.flags.sweepAll && ids.every(id => B[id] >= 5)) {
+    P.flags.sweepAll = 1; await say('톰', '일곱 군데 전부 다섯 넘게? 게시판에 못을 박아 둬야겠다. 이 줄은 아무도 못 지우게.');
+    P.gold += 1500; await give('elixir', 2);
+  }
+  let i = 0; const known = id => B[id] > 1 || nodeSeen(id); // no names of places not reached yet, as on the world map
+  for (;;) {
+    i = await choose(ids.map(id => !known(id) ? '???' : `${MAPS[id].name} · ${ONEGO[id][0]}  ${B[id] > 1 ? '×' + B[id] : '아직 없음'}`).concat(['그만둔다']), { cancel: ids.length });
+    if (i >= ids.length) return;
+    if (!known(ids[i])) { await say('톰의 기록판', '아직 가 보지 못한 곳이다.'); continue; }
+    const id = ids[i], nx = ONEGO_PAY.find(p => (B[id] || 0) < p[0]);
+    await say('톰의 기록판', ONEGO[id][1] + (nx ? `\n다음 목표: 한 번에 ${nx[0]}마리` : '\n더 적을 자리가 없다. 대단하다.'));
+  }
+}
+{
+  const bb = bountyBoard; bountyBoard = async function () {
+    if (!P.sweep || !Object.values(P.sweep).some(n => n >= 3)) return bb.apply(this, arguments);
+    const c = await choose(['의뢰를 본다', '「한꺼번에」 기록판을 본다', '그만둔다'], { cancel: 2 });
+    if (c === 0) return bb.apply(this, arguments); if (c === 1) return sweepBoard();
+  };
+}
+window.tSweep = n => sweepNote(n); // tests only

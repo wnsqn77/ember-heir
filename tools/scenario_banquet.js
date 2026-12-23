@@ -22,4 +22,5 @@ const miss = []; for (let y = 0; y < h; y++) [...rows[y]].forEach((ch, x) => { i
   await go(44, 33, 1); await t.wait(400); ok('Sirin does not start from the hall below', await D(() => !__dbg.World.busy)); await go(42, 13, 1); await t.key('right', 700); await t.wait(500); ok('and does on her own floor', await D(() => !!(__dbg.World.busy || __dbg.World.fight)));
   for (const [x, y] of [[10, 31], [24, 30], [38, 32], [51, 34], [66, 36], [80, 39], [30, 44]]) { await go(x, y); await t.wait(200); await t.shot('s' + x + '_' + y); }
   ok('hero never stuck in a wall', await D(() => __dbg.World.standable(__dbg.World.hero)));
+  ok('the chandelier left a record', await D(() => (__dbg.P.sweep || {}).citadel2 >= 3), await D(() => __dbg.P.sweep));
 };

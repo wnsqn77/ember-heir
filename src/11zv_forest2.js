@@ -58,7 +58,7 @@ function logStep(L, dt) {
   if (wall || cell === '~' || cell === '^' || L.t > 7 || L.x < 0 || L.x > World.w * TS || L.y > World.h * TS) {
     emit(L.x, L.y - 16, 22, { cols: K.cols, smin: 60, smax: 240, grav: 500, size: 6, lmax: 0.7, layer: 1 });
     if (wall && K.onWall && !L.foe) K.onWall(L);
-    Snd.sfx('boom'); if (L.n >= 3) floatW(L.x, L.y - 60, `${K.name} ×${L.n}`, '#ffa630', 24, 1); L.last = L.n; L.st = 'gone'; L.t = 0; L.foe = null;
+    Snd.sfx('boom'); if (L.n >= 3) floatW(L.x, L.y - 60, `${K.name} ×${L.n}`, '#ffa630', 24, 1); if (!L.foe) sweepNote(L.n); L.last = L.n; L.st = 'gone'; L.t = 0; L.foe = null;
   }
 }
 {
