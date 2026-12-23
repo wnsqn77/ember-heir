@@ -134,7 +134,7 @@ const SKILLS = {
     pass: r => ({ hpPct: 0.08 * r, defPct: 0.08 * r }), desc: r => `최대 HP +${8 * r}%, 방어 +${8 * r}%` },
   quake: { name: '지진', tree: 'D', x: 1, y: 2, max: 3, act: 1, icon: 'quake', col: '#bf9058', heat: 4, tier: 2,
     mp: r => 20 + r, cd: r => 9, pw: r => 2 + 0.3 * (r - 1),
-    desc: r => `땅을 내리쳐 좌우 넓은 범위의 땅 위 적 모두에게 피해 (위력 ${pct(SKILLS.quake.pw(r))})를 주고 0.8초 기절시킨다`,
+    desc: r => `땅을 내리쳐 좌우 넓은 범위의 땅 위 적 모두에게 피해 (위력 ${pct(SKILLS.quake.pw(r))})를 주고 0.8초 기절시킨다. 천장에 매달린 고드름과 샹들리에도 떨어진다`,
     cast: r => A.quake(r) },
   obsidian: { name: '흑요석 피부', tree: 'D', x: 3, y: 2, max: 3, icon: 'obsidian', col: '#6e6284', tier: 2,
     pass: r => ({ dmgRed: 0.05 * r, magPct: 0.06 * r }), desc: r => `받는 피해 -${5 * r}%, 마력 +${6 * r}%` },

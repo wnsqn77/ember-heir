@@ -42,13 +42,14 @@ function chCrush(c, r) {
     c.hit.add(m); c.n++; dmgMon(m, { x: c.x, y: c.y, pw: CH.pw, kind: 'mag', kb: m.boss ? 0 : 200, heat: 1 }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, 1.2);
   }
 }
+function chDrop(c) { Object.assign(c, { st: 'fall', vy: 0, t: 0, hit: new Set(), n: 0 }); chCells(c, false); Snd.sfx('crit'); emit(c.x, c.y - 20, 8, { cols: CH.cols, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.4, layer: 1 }); if (!P.flags.chanTip) { P.flags.chanTip = 1; toast('샹들리에가 떨어진다! 밑에 적을 몰아넣자', UI.accent); } }
 function chStep(c, dt) {
   c.t += dt; const h = World.hero;
   if (c.st === 'hang') {
     if (c.t > 0.5) for (const o of World.hits) {
       if (o.dead || !o.w || (o.delay && o.t < o.delay)) continue; const ow = o.w / 2, oh = (o.h || 8) / 2;
       const body = Math.abs(o.x - c.x) < ow + CH.w / 2 && o.y + oh > c.y + 2 && o.y - oh < c.y + CH.h, chain = Math.abs(o.x - c.x) < ow + 6 && o.y - oh < c.y && o.y + oh > c.top;
-      if (body || chain) { Object.assign(c, { st: 'fall', vy: 0, t: 0, hit: new Set(), n: 0 }); chCells(c, false); Snd.sfx('crit'); emit(c.x, c.y - 20, 8, { cols: CH.cols, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.4, layer: 1 }); if (!P.flags.chanTip) { P.flags.chanTip = 1; toast('샹들리에가 떨어진다! 밑에 적을 몰아넣자', UI.accent); } break; }
+      if (body || chain) { chDrop(c); break; }
     }
     return;
   }

@@ -12,14 +12,17 @@ function iclHit(c, r, top, bot, pw) {
     c.hit.add(m); c.n++; dmgMon(m, { x: c.x, y: c.y, pw, kind: 'mag', kb: m.boss ? 0 : 220, heat: 1 }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, 1.2);
   }
 }
+function iclCrack(c) {
+  Object.assign(c, { st: 'crack', t: 0, hit: new Set(), n: 0 }); Snd.sfx('ice'); emit(c.x, c.y + 8, 10, { cols: ICL.cols, ang: Math.PI / 2, spread: 0.8, smin: 30, smax: 120, grav: 500, size: 4, lmax: 0.5, rx: 40, layer: 1 });
+  if (!P.flags.iclTip) { P.flags.iclTip = 1; toast('고드름이 떨어진다! 밑에 적을 몰아넣자', UI.accent); }
+}
 function iclStep(c, dt) {
   c.t += dt;
   if (c.st === 'hang') {
     if (c.t < ICL.grow) return;
     for (const o of World.hits) {
       if (o.dead || !o.w || (o.delay && o.t < o.delay) || Math.abs(o.x - c.x) > o.w / 2 + 40) continue; const oh = (o.h || 8) / 2; if (o.y + oh < c.y + 2 || o.y - oh > c.y + ICL.h) continue;
-      Object.assign(c, { st: 'crack', t: 0, hit: new Set(), n: 0 }); Snd.sfx('ice'); emit(c.x, c.y + 8, 10, { cols: ICL.cols, ang: Math.PI / 2, spread: 0.8, smin: 30, smax: 120, grav: 500, size: 4, lmax: 0.5, rx: 40, layer: 1 });
-      if (!P.flags.iclTip) { P.flags.iclTip = 1; toast('고드름이 떨어진다! 밑에 적을 몰아넣자', UI.accent); } break;
+      iclCrack(c); break;
     }
     return;
   }

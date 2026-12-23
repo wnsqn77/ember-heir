@@ -1,0 +1,20 @@
+// 「지진은 어디서나」: the quake drops icicles and chandeliers in reach, nearest first, once each; far ones stay; bats wake; ordinary quake untouched; nothing carries over to another map
+module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, c || x === undefined ? '' : JSON.stringify(x));
+  const until = async (f, a, n = 60) => { for (let i = 0; i < n; i++) { if (await D(f, a)) return true; await t.wait(100); } return false; };
+  await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
+  await D(() => { const d = __dbg; window.__noHorde = 1; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, gateMine: 1, ember2: 1, gateSnow: 1, ember3: 1, sirinDone: 1, chSeen: {} }); d.P.lv = 25; Object.assign(d.P.base, { hp: 9000 }); d.P.hp = 9000; });
+  const go = (id, tx, row) => D(([id, tx, row]) => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); const h = W.hero; W.mons = W.mons.filter(m => m.roost); h.x = tx * 32; let y = row; while (!/[#=]/.test(W.tileAt(tx, y))) y++; h.y = y * 32 - h.h; h.vy = 0; h.inv = 999; return y; }, [id, tx, row]);
+  // icicles: 18 and 26 in reach of tile 21, 64 and 76 not
+  await go('snow2', 21, 35); await t.wait(700); const near = await D(() => { const W = __dbg.World, h = W.hero, fy = h.y + h.h; window.__v = [18, 26].map(x => { let y = tIcl().find(c => c.tx === x).y0 / 32; while (!/[#=]/.test(W.tileAt(x, y))) y++; const m = __dbg.spawnMon('frostwolf', x * 32 + 16, y * 32); m.d = Object.assign({}, m.d, { spd: 0, aggro: 0, atk: 0 }); m.hp = m.max = 90000; m.elite = null; m.spawnT = 0; return m; }); return [tIcl().map(c => c.st), Math.round(h.y)]; });
+  await t.wait(300); await t.shot('icicle_before'); await D(() => tQuake()); await t.wait(350); const s1 = await D(() => tIcl().map(c => c.st)); await t.shot('icicle_shake');
+  ok('the near one goes first, far ones stay', s1[0] !== 'hang' && s1[2] === 'hang' && s1[3] === 'hang', [near, s1]); await t.wait(500); await t.shot('icicle_fall');
+  ok('both in reach come down', await until(() => tIcl()[0].st === 'gone' && tIcl()[1].st === 'gone')); ok('each strikes what stands below', await D(() => __v.every(m => m.max - m.hp > 0) && tIcl()[0].last >= 1 && tIcl()[1].last >= 1), await D(() => [__v.map(m => m.max - m.hp), tIcl().map(c => c.last)]));
+  ok('far ones still hang, told once', await D(() => tIcl()[2].st === 'hang' && tIcl()[3].st === 'hang' && __dbg.P.flags.rumTip === 1));
+  await D(() => tQuake()); await t.wait(900); ok('a second quake finds nothing to drop', await D(() => tIcl().map(c => c.st).join() === 'gone,gone,hang,hang'), await D(() => tIcl().map(c => c.st)));
+  // chandeliers at 33 and 45: tile 39 reaches both
+  const fl = await go('citadel2', 39, 29); await t.wait(700); await t.shot('hall_before'); await D(() => tQuake()); await t.wait(420); await t.shot('hall_fall'); ok('two chandeliers come down', await until(() => ['down', 'gone'].includes(tChan()[0].st) && ['down', 'gone'].includes(tChan()[1].st)), [fl, await D(() => tChan().map(c => c.st))]); ok('the other two stay', await D(() => tChan()[2].st === 'hang' && tChan()[3].st === 'hang'), await D(() => tChan().map(c => c.st))); await t.shot('hall_after');
+  // leaving at once: nothing falls in the next map
+  await go('snow2', 21, 35); await t.wait(400); await D(() => tQuake()); await go('snow2', 70, 36); await t.wait(1200); ok('nothing carried over', await D(() => tIcl().every(c => c.st === 'hang')), await D(() => tIcl().map(c => c.st)));
+  await go('mines1', 35, 20); await t.wait(500); const sl = await D(() => tRoost().filter(m => m.asleep).length); await D(() => tQuake()); ok('sleeping bats wake', await until(() => tRoost().filter(m => m.roost === 1).every(m => !m.asleep), null, 25), sl); await t.shot('bats');
+  await go('plains', 40, 5); await t.wait(400); await D(() => tQuake()); await t.wait(400); await t.shot('open_sky'); ok('under the open sky nothing breaks', await D(() => __dbg.World.id === 'plains'));
+};
