@@ -9,6 +9,6 @@ for (const [x, y, nx, ny] of [[46, 8, 44, 8], [70, 9, 74, 11], [81, 11, 80, 11],
   const pa = packAlert;
   packAlert = function (m) {
     pa(m); if (World.id !== 'snow1') return;
-    for (const o of World.mons) if (o !== m && o.alive && !o.boss && (o.fly || m.fly) && Math.abs(o.x - m.x) < 240 && Math.abs(o.y + o.h - m.y - m.h) < 160) o.angry = Math.max(o.angry, 4);
+    for (const o of World.mons) if (o !== m && o.alive && !o.boss && (o.fly || m.fly) && Math.abs(o.x - m.x) < 300 && Math.abs(o.y + o.h - m.y - m.h) < 160) o.angry = Math.max(o.angry, 4);
   };
 }

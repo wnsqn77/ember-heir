@@ -541,6 +541,7 @@ function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
 // everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
 const BODY_K = 1.5;
+const HERO_FACE = [44,44,44,44,41,45,43,41,45,44,43,43,45,45,45,42,44,44,52,46,43,44,43,38,57,44,50,42,38,53,44,44,44,44,44,44,44,44]; // face height in each 96 cell (x is always 49), printed by hero_match.py
 const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
@@ -553,7 +554,7 @@ function heroFrame(h) {
   if (h.landT > 0) return 23;
   if (h.turnT > 0) return 24;
   if (h.breathT > 0 && Math.abs(h.vx) <= 20 && ((ASSET_MAN.hero && ASSET_MAN.hero.n) || 30) >= 38) return h.breathT > 0.7 ? 36 : 37; // 32차-5 「숨」 (REQ-ART-029)
-  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * (heroCell() === 64 ? 11 : 10)) % 6; // 2026-12-21: 64-cell sheets now have a 6-frame run too
+  if (Math.abs(h.vx) > 20) return 4 + Math.floor((h.anim || 0) * (heroCell() >= 64 ? 11 : 10)) % 6; // 2026-12-21: 64-cell sheets now have a 6-frame run too
   return Math.floor((h.anim || 0) * 4) % 4;
 }
 // ---------- Hero face portrait (16x16 art, drawn at 2x) with expressions ----------
@@ -591,10 +592,11 @@ function heroExpr() {
   return (gameTime % 3.2) < 0.12 ? 'blink' : 'normal';
 }
 const heroWhite = {};
-const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
+const sqCv = mk(136, 136), sqg = sqCv.getContext('2d');
 // a one-dot lit edge around the hero (Rian warm, Kael cold), so a dark coat never sinks into a dark cave or wood
 const heroRimC = {};
 function heroRim(look, sh) {
+  if (sh.height >= 96) return sh; // hero_match.py sheets carry the same ink line as the townsfolk (2026-12-23 user: match the heroes to the NPCs)
   const k = heroRimC[look]; if (k && k.of === sh) return k.c;
   const c = mk(sh.width, sh.height), g = c.getContext('2d'), s = silhouette(sh, /kael(?!kid|fire)/.test(look) ? '#82b6e2' : '#bf9058');
   for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(s, x, y); g.drawImage(sh, 0, 0); heroRimC[look] = { of: sh, c }; return c;

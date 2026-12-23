@@ -23,7 +23,7 @@ async function k10See(k) {
 }
 async function k10Temple() { Snd.sfx('door'); await kGo('kt10'); }
 async function k10Altar() {
-  const f = P.flags; if (f.k10stole) return; const al = ev('k3altar'), r = kE('k10ri', 'rian', '견습생', al.x - 60, al.y, 1); heroFace(1); await say('', '성화 앞에 견습 옷을 입은 아이가 서 있다. 모자가 조금 크다.'); await say('카엘', '…그 불꽃, 잠시 빌려 가겠다.'); r.face = -1; await say('견습생', '누, 누구세요? 사원은 화로지기 외에는 출입이…'); await say('카엘', '알고 있다. 나도 한때 이곳의 화로지기였으니까.');
+  const f = P.flags; if (f.k10stole) return; const al = ev('k3altar'), r = kE('k10ri', 'rian', '견습생', al.x - 60, al.y, 1); heroFace(1); await say('', '성화 앞에 견습 옷을 입은 아이가 서 있다. 소매가 조금 길다.'); await say('카엘', '…그 불꽃, 잠시 빌려 가겠다.'); r.face = -1; await say('견습생', '누, 누구세요? 사원은 화로지기 외에는 출입이…'); await say('카엘', '알고 있다. 나도 한때 이곳의 화로지기였으니까.');
   await say('', '그 말이 왜 나왔는지, 카엘은 모른다. 알고 있는 것은 그 한 줄뿐이다. 앞뒤가 없다.'); await heroWalk(al.x - 130, 80); await say('', '성화가 카엘 쪽으로 허리를 굽힌다. 오래 기다린 개처럼.'); await say('카엘', '…보지 마라.');
   Snd.sfx('quake'); for (let i = 0; i < 60; i++) { emit(al.x + rnd(-40, 40), al.y - 40 + rnd(-10, 50), 3, { cols: ICE, smin: 20, smax: 80, layer: 1 }); if (i % 8 === 0) shake(3); await frame(); } flash('#fffaf0', 1); Snd.sfx('bigboom'); f.k10stole = 1;
   for (let k = 0; k < 3; k++) emit(al.x, al.y - 40, 40, { cols: FIRE, ang: [Math.PI * 1.1, -Math.PI * 0.5, -0.1][k], spread: 0.15, smin: 250, smax: 500, lmax: 1.2, size: 8, grav: 0, layer: 1 }); await wait(1); await say('카엘', '…흩어졌나. 상관없다. 세 개의 불씨, 하나도 남김없이 얼려주지.'); await say('카엘', '견습생. 엘다에게 전해라. 「서리골의 밤을 기억하느냐」고.'); await say('', '돌아서는데, 바닥에 떨어진 것이 발에 밟힌다. 사원 문 옆 못에 걸려 있던, 낡은 화로지기 휘장이다. 누가 매일 닦은 것 같다.');

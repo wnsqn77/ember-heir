@@ -104,7 +104,7 @@ const NPC_LOOK = {
   granny: { k: 'pl_n_woman', mode: 'granny' }, farmer: { k: 'pl_n_oldman' }, miner: { k: 'pl_n_bearded', mode: 'hue330' }, hunter: { k: 'pl_n_hatman', mode: 'hue100' },
   woman: { k: 'pl_n_woman', mode: 'hue200' }, mina: { k: 'pl_n_woman', mode: 'hue320' }, boy: { k: 'pl_n_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'pl_n_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'pl_m_cultist', mode: 'frost' }, cultist: { mon: 'pl_m_cultist' },
-  elda: { k: 'pl_n_woman' }, eldaWeak: { k: 'pl_n_woman', mode: 'pale' }, monk: { mon: 'npc_monk' },
+  elda: { mon: 'g2_elda', still: 'g2_elda_act', ds: BODY_K }, eldaWeak: { mon: 'g2_elda', still: 'g2_elda_act', ds: BODY_K, mode: 'pale' }, monk: { mon: 'npc_monk' },
   // REQ-ART-023/025 (Gemini): Frostvale folk and the refugee family; the old look stays for Bram
   refugee: { k: 'pl_n_fvelder' }, bram: { k: 'pl_n_oldman', mode: 'pale' }, reffather: { k: 'pl_n_reffather' }, refmother: { k: 'pl_n_refmother' }, refkid: { k: 'pl_n_refkid' },
   fvhunter: { k: 'pl_n_fvhunter' }, fvchild: { k: 'pl_n_fvchild' }, smith: { k: 'pl_n_fvsmith' },
@@ -123,7 +123,7 @@ function drawNPC(e, cx, cy) {
   if (!e.noShadow) { const sw = Math.max(8, Math.round(bb.w * s * 0.6)); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(e.x - cx - sw / 2), R2(e.y - cy - 2), sw, 3); } // 46차-5: a short shadow under the feet, like the monsters'
   drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode, oy: foot });
 }
-function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); if (L.ds) return bb.h * L.ds; return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 / BODY_K : 1); }
+function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 90; const key = npcAnimKey(e.look, false), bb = animBBox(key); if (L.ds) return bb.h * L.ds; return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 / BODY_K : 1); }
 
 const AMBIENT = {
   forest: { n: 14, fall: 1, w: 4, a: 0.9, cols: ['#52783a', '#94663e', '#bf9058', '#8cae52'] },
@@ -468,7 +468,7 @@ function headX(key) { // middle of the head: the opaque columns in the top fifth
 function drawPortrait(look, x, y, w, h) {
   const L = NPC_LOOK[look] || (HERO_LOOKS[look] ? { hero: look } : null); if (!L) return false;
   let src, sx, sy, sw, sh, flip = false;
-  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; if (src.height >= 64) { sx = 18; sy = 2; sw = 28; sh = 30; } else { sx = 10; sy = 0; sw = 28; sh = 30; } }
+  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; if (src.height >= 96) { sx = 35; sy = 32; sw = 28; sh = 30; } else if (src.height >= 64) { sx = 18; sy = 2; sw = 28; sh = 30; } else { sx = 10; sy = 0; sw = 28; sh = 30; } }
   else { const key = npcAnimKey(look, false), man = ASSET_MAN[key]; if (!man) return false; src = recolor(key, L.mode); const bb = animBBox(key); const k = Math.max(2, Math.floor(w / (bb.h * 0.42))); sw = Math.floor(w / k); sh = Math.floor(h / k); sx = headX(key) - (sw >> 1); sy = bb.y - 2; /* T-20261222-2: head and shoulders fill the box, not the whole body */ flip = !!L.fl; }
   const k = Math.min(w / sw, h / sh) | 0 || 1, dw = sw * k, dh = sh * k, dx = x + (w - dw) / 2, dy = y + 4;
   if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, sx, sy, sw, sh, 0, 0, dw, dh); ctx.restore(); }

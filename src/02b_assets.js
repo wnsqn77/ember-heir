@@ -57,7 +57,7 @@ function paletteAssets() {
     if (k === 'hero' || k === 'hero_kael') continue; // recoloured per class by exact colours first (heroSheet quantises its output)
     const im = IMG[k]; if (!im || !im.width) continue;
     const c = mk(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0);
-    IMG[k] = quantizeCanvas(c, { mute: bgMute[k] || 0 });
+    IMG[k] = quantizeCanvas(c, { mute: bgMute[k] || (/^m_thing/.test(k) ? 0.7 : 0) });
   }
 }
 const hasImg = k => !!IMG[k];

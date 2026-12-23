@@ -41,7 +41,7 @@ async function k7End() {
   P.eq.acc = null; Snd.sfx('item'); await say('', '카엘은 화로지기 휘장을 떼어 다리 난간 위에 올려놓았다. 던지지 않았다. 내려놓았다.'); await say('카엘', '수프는, 눈을 한 숟갈 넣으면 바로 드실 수 있습니다. …건강하십시오.'); await heroWalk(50 * TS, 90);
   await say('엘다', '카엘…! 카엘! 내가, 내가 그 밤에—!'); await say('', '눈보라가 그 뒤를 지운다. 카엘은 듣지 못했다.'); await kFinish(7);
 }
-ENEMIES.k7elda = { name: '화로지기 엘다', sp: { key: 'pl_n_woman_walk', atk: 'pl_n_woman_walk', fps: 5, scale: BODY_K, box: [44, 82] }, look: 'elda', boss: 'k7elda', noLoot: 1, scale: 2, hp: 4300, atk: 40, def: 12, exp: 760, gold: 0, fire: 0.85, ice: 1.2 }; BOSS_EPI.k7elda = '겨눌 수 없는 사람';
+ENEMIES.k7elda = { name: '화로지기 엘다', sp: newLookSp(['elda', F4, BODY_K, 7], [44, 82], 1), look: 'elda', boss: 'k7elda', noLoot: 1, scale: 2, hp: 4300, atk: 40, def: 12, exp: 760, gold: 0, fire: 0.85, ice: 1.2 }; BOSS_EPI.k7elda = '겨눌 수 없는 사람';
 BOSS.k7elda = { // she guards more than she strikes: the ground next to her is always warm, never burning
   phases: [{ hp: 0.6, say: '엘다: 숨을 고르거라, 카엘. 불이 앞서 나간다!' }, { hp: 0.3, say: '엘다: …많이 컸구나. 언제, 이렇게….' }], gap: 1.0, init(m) { m.face = -1; }, move(m, dt) { K5WALK(m, dt); if (P.hp < stats().hp * 0.28 && !m['mercy' + m.phase]) m.wait1 = 1; if (m.walkT > 0) { m.walkT -= dt; m.x = clamp(m.x + m.face * 60 * dt, World.arena[0] + 10, World.arena[1] - m.w - 10); } },
   pats: m => (m.wait1 ? ['mercy'] : m.phase >= 2 ? ['hearth', 'orbs', 'wall', 'step', 'hearth'] : m.phase ? ['orbs', 'hearth', 'wall', 'step'] : ['orbs', 'wall', 'hearth']),
