@@ -5,7 +5,7 @@
   const ql0 = questList;
   questList = function () {
     const q = ql0.apply(this, arguments);
-    if (isKael() || !Array.isArray(q)) return q;
+    if (isKael() || P.tale === 1 || !Array.isArray(q)) return q;
     const head = [], main = [], side = [], tail = [];
     for (const e of q) { const k = chName(e[0]); if (CH_SKIP.has(k)) (k === '주 임무' || k === '불꽃의 길' || k === '각성' ? head : tail).push(e); else (CH_MAIN.has(k) ? main : side).push(e); }
     const n = main.filter(e => e[2]).length;

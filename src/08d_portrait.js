@@ -4,14 +4,15 @@
 const FACE = { s: 52, k: 2, cut: { por_rian: [31, 20], por_kael: [25, 12], por_igni: [2, 14, 104] } }; // [x, y, size]: Igni needs his whole flame
 function portraitKey(name, look) {
   if (!P) return null;
-  if (name === P.name) return P.hero === 'kael' ? 'por_kael' : 'por_rian';
+  if (P.young && name === P.name && IMG.por_kaelkid) return 'por_kaelkid'; // REQ-ART-091; the grown face stands in until it comes
+  if (name === P.name) return /^kael/.test(P.hero) ? 'por_kael' : 'por_rian';
   if (name === '카엘' || /^kael/.test(look || '')) return 'por_kael';
   if (name === '리안' || look === 'rian') return 'por_rian';
   const NPC_POR = { '엘다': 'por_elda', '문지기 브람': 'por_bram', '브람': 'por_bram', '시린': 'por_sirin', '대사제 시린': 'por_sirin', '이그니': 'por_igni' }; // REQ-ART-012 (Gemini)
   return NPC_POR[name] && IMG[NPC_POR[name]] ? NPC_POR[name] : null;
 }
 function heroFace40(x, y, d) { // small square of the hero's illustration at 1x, for the menu plates
-  const im = IMG[isKael() ? 'por_kael' : 'por_rian'], [cx, cy] = isKael() ? [52, 36] : [54, 50];
+  const kp = /^kael/.test(P.hero), im = IMG[kp ? 'por_kael' : 'por_rian'], [cx, cy] = kp ? [52, 36] : [54, 50];
   if (im && im.width) ctx.drawImage(im, cx - d / 2, cy - d / 2, d, d, x, y, d, d); else ctx.drawImage(heroPortrait(heroLook(), 'normal'), x, y, 32, 32);
 }
 function drawFace(key, x, y) {

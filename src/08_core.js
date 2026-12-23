@@ -476,7 +476,7 @@ function drawPortrait(look, x, y, w, h) {
   return true;
 }
 const WorldMode = { opaque: true, update(dt) { if (FX.stop > 0) { FX.stop -= dt; return; } World.update(dt); }, draw() { World.draw(); } };
-function basicSkill() { return P && P.hero === 'kael' ? 'icebolt' : 'firebolt'; }
+function basicSkill() { return P && P.hero === 'kael' ? 'icebolt' : P && P.hero === 'kaelf' && !P.flags.k1fire ? 'snowtoss' : 'firebolt'; }
 
 // ---------- Script helpers ----------
 async function runScript(fn) {
@@ -552,10 +552,11 @@ async function gameOver() {
   P.hp = 0;
   const has = !!loadSave();
   await narrate(['불꽃이 꺼졌다…', '…그러나 꺼진 불씨 속에도, 아직 온기는 남아 있었다.'], { col: '#ff9a7a' });
-  const opts = ['하르벤에서 다시 일어선다 (골드 절반)']; if (has) opts.push('마지막 기록에서 다시 시작'); opts.push('타이틀로');
+  const t1 = P.tale === 1, opts = [t1 ? '집에서 다시 눈을 뜬다' : '하르벤에서 다시 일어선다 (골드 절반)']; if (has) opts.push('마지막 기록에서 다시 시작'); opts.push('타이틀로');
   const c = await choose(opts);
   const pick = opts[c];
-  if (pick.startsWith('하르벤')) { P.gold = Math.floor(P.gold / 2); const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('village', 'inn'); await fadeTo(0, 3); await say('보리', '정신이 드냐? 마을 앞에 쓰러져 있는 걸 사냥꾼이 업고 왔다. 무리하지 마라.'); }
+  if (pick.startsWith('집에서')) { const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('kv1', 'L'); P.map = 'kv1'; await fadeTo(0, 3); await say('어머니', '정신이 드니? 사냥꾼 아저씨가 업고 내려왔단다. …조금만 더 누워 있으렴.'); }
+  else if (pick.startsWith('하르벤')) { P.gold = Math.floor(P.gold / 2); const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('village', 'inn'); await fadeTo(0, 3); await say('보리', '정신이 드냐? 마을 앞에 쓰러져 있는 걸 사냥꾼이 업고 왔다. 무리하지 마라.'); }
   else if (pick.startsWith('마지막')) { applySave(loadSave()); World.hero = null; World.load(P.map, [P.x + 11, P.y + 64]); await fadeTo(0, 3); }
   else { Game.stack = []; Game.push(TitleMode); FX.fade = 0; }
 }

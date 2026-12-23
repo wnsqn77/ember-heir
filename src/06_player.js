@@ -45,7 +45,7 @@ function stats() {
   return s;
 }
 function clampHP() { const s = stats(); P.hp = clamp(P.hp, 0, s.hp); P.mp = clamp(P.mp, 0, s.mp); }
-function heroLook() { return CLASSES[P.cls].look; }
+function heroLook() { return P.hero === 'kaelf' ? 'kaelkid' : CLASSES[P.cls].look; }
 function addItem(id, n = 1) { if (EQUIP[id]) { P.owned[id] = (P.owned[id] || 0) + n; } else { P.inv[id] = (P.inv[id] || 0) + n; } }
 function itemName(id) { return (ITEMS[id] || EQUIP[id] || { name: id }).name; }
 function gainExp(n) {
@@ -128,7 +128,9 @@ function changeClass(id) {
 // ---- save ----
 const SAVE_KEY = 'ember_heir_save_v2', KAEL_SAVE_KEY = 'ember_heir_kael_v1', CLEAR_KEY = 'ember_heir_clear';
 // two save slots: Rian's story and Kael's story (opens after the first ending)
-const saveKey = who => (who || (P && P.hero) || 'rian') === 'kael' ? KAEL_SAVE_KEY : SAVE_KEY;
+// 2026-12-23: Kael's part 1 (P.tale = 1, 11zz0_kael1.js) has a slot of its own
+const KAEL1_SAVE_KEY = 'ember_heir_kael1_v1';
+const saveKey = who => { const w = who || (P && (P.tale === 1 ? 'kael1' : P.hero)) || 'rian'; return w === 'kael1' ? KAEL1_SAVE_KEY : w === 'kael' ? KAEL_SAVE_KEY : SAVE_KEY; };
 function saveData() { return JSON.parse(JSON.stringify(P)); }
 function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(saveKey(), JSON.stringify(P)); if (P.hero !== 'kael' && P.flags.ending) localStorage.setItem(CLEAR_KEY, '1'); return true; } catch (e) { return false; } }
 function loadSave(who) { try { const s = localStorage.getItem(saveKey(who)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }

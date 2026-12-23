@@ -37,7 +37,7 @@ for (const th in SWARM) {
   const [id, pic, name, from, h] = SWARM[th], b = ENEMIES[from]; if (!b || !ASSET_MAN['g2_sw_' + pic]) continue;
   ENEMIES[id] = Object.assign({}, b, { name, ai: th === 'snow' || th === 'forest' ? 'hop' : 'walk', hp: Math.round(b.hp * (from === 'knight' ? 0.5 : 0.8)), spd: 70, shot: null, freeze: 0, scale: 2, look: null, drop: (b.drop || []).slice(0, 1), sp: { key: 'g2_sw_' + pic, atk: 'g2_sw_' + pic, fps: 9, ds: BODY_K, scale: 1, gm: 1, g2: 1, box: [Math.round(h * 1.25), Math.round(h * 1.3)] } });
 }
-function swarmPick(m) { const s = SWARM[m.theme]; return s && ENEMIES[s[0]] && Math.random() < 0.34 ? s[0] : null; }
+function swarmPick(m) { if (m.noSwarm) return null; const s = SWARM[m.theme]; return s && ENEMIES[s[0]] && Math.random() < 0.34 ? s[0] : null; }
 // ---- big structures behind the play layer, on flat open ground, always at the same spots ----
 const BIGP = { // [picture, tiles of flat ground it needs, clear tiles above, fewest tiles to the next one, 1 = only under the open sky]
   plains: [['big_tree', 6, 7, 26, 1], ['windmill', 5, 7, 40, 1], ['hay_cart', 4, 3, 34, 1], ['stone_arch', 6, 5, 26]],
