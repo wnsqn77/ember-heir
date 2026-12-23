@@ -1058,5 +1058,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 띄운 적 발밑에 점 네 개. 맞힐 때마다 하나씩 켜지고 소리가 한 음씩 높아진다. 넷 다 켜져 깜빡이면 다음 타격이 내리꽂기.
 - 가장자리에 내리꽂힌 적이 턱에 걸리던 것은 구멍 안으로 끌어들이게 고침.
 - `src/11zye_weakfloor.js`, `src/11zm_handfeel.js`, `tools/scenario_weakfloor.js`. 새 플래그: wfTip. 금 그림은 있던 floor_crack(REQ-ART-096)을 씀.
-- 테스트: `scenario_weakfloor`·`scenario_slamdown` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_weakfloor`·`scenario_slamdown` 통과. 관련 49개 모두 통과(errors 0).
 - 아이디어 84차는 대빵이 직접 씀.
