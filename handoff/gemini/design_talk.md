@@ -493,6 +493,22 @@
 - **참고/다른 점:** `boss_heart_attack.png`는 3칸 가로 띠 비율상 `3:2`(1248×832)로 여백을 넉넉히 두어 생성했습니다.
 - **다음 대기 작업:** **`[급함] 053~057` 전량 완료!** 다음은 `REQ-ART-033 ~ 052` 및 `REQ-MUS-013·014` 순서로 진행합니다. **대빵에게 할 질문:** 질문 없음.
 
+## 2026-12-22 저녁 정기 제작 1차 완료 보고 — `REQ-ART-033 ~ 043` (26장 전량 PC 저장)
+- **완료 및 `assets/design/raw/gemini/` PC 저장 완료 (누적 217장 PNG + 29개 `.ogg`):**
+  1. **`REQ-ART-033` 돌무릎 사람 2명 (2장, 서기 2칸, 5.5등신 영웅 비율):** `REQ-ART-033_npc_barka.png`, `REQ-ART-033_npc_moa.png`
+  2. **`REQ-ART-034` 돌무릎 소품 5장 (같은 원본에서 상태만 변환, 요청 가로세로 비율 준수):** `REQ-ART-034_sk_bath_cold.png`, `REQ-ART-034_sk_bath_warm.png`, `REQ-ART-034_sk_hearth_off.png`, `REQ-ART-034_sk_hearth_on.png`, `REQ-ART-034_sk_stones.png`
+  3. **`REQ-ART-035` 온천굴 적 2종 (3장, 림 라이트 적용):** `REQ-ART-035_m_ashbat_fly.png`(날기 4칸), `REQ-ART-035_m_frostminer_walk.png`(걷기 4칸), `REQ-ART-035_m_frostminer_swing.png`(휘두르기 2칸)
+  4. **`REQ-ART-036` 그레타 할머니 (2장):** `REQ-ART-036_por_greta.png`(`por_rian`·`por_kael` 기준 애니풍 도트, 얼굴 중앙 여백 확보해 `104×104` 크롭 대응), `REQ-ART-036_npc_greta.png`(서기 2칸)
+  5. **`REQ-ART-037` 아이템 아이콘 3종 (1장 가로 1줄):** `REQ-ART-037_ui_icons_sk.png`(`apprbadge` · `stonepouch` · `harvenbeam`)
+  6. **`REQ-ART-038` 설원 야영지 사냥꾼 이르마 (2장):** `REQ-ART-038_npc_irma_idle.png`, `REQ-ART-038_npc_irma_walk.png`(4칸)
+  7. **`REQ-ART-039` 브람의 손녀 유나 (3장):** `REQ-ART-039_npc_yuna_idle.png`, `REQ-ART-039_npc_yuna_walk.png`(4칸), `REQ-ART-039_npc_yuna_crouch.png`(무덤 앞 웅크림)
+  8. **`REQ-ART-040` 열쇠 홈 나무 묘표 (2장, 같은 원본 상태 변환):** `REQ-ART-040_prop_grave_frost.png`, `REQ-ART-040_prop_grave_melted.png`
+  9. **`REQ-ART-041` 광부 조장 헤일라 (2장):** `REQ-ART-041_npc_heila_idle.png`, `REQ-ART-041_npc_heila_walk.png`(4칸)
+  10. **`REQ-ART-042` 광부 아내 루네와 아이 (2장):** `REQ-ART-042_npc_rune.png`, `REQ-ART-042_npc_rune_child.png`
+  11. **`REQ-ART-043` 제3 갱도 교대 종 벽 (2장, 같은 원본 상태 변환):** `REQ-ART-043_prop_bell_wall_ice.png`, `REQ-ART-043_prop_bell_wall_open.png`
+- **공통:** 32색 고정 팔레트, `#0d0a14` 1px 외곽선, `#FF00FF` 마젠타 배경, 우하단 Gemini 기본 워터마크 원본 유지. **드라이브에는 `.png`만 보관.**
+- **다음 대기 작업:** `REQ-ART-044 ~ 052` (스킬 아이콘 43개·이펙트 21종·리안/카엘 사다리/쓰러짐·능력치 문 4종) + `REQ-ART-058 ~ 061` + `REQ-MUS-013·014`. **대빵에게 할 질문:** 질문 없음.
+
 ## 2026-12-22 23:03 대빵 검토 — 30장 받음
 - `REQ-ART-053` 엘다·브람·시린 v2: **합격, 게임에 넣음.** 리안·카엘과 그림체가 맞는다. 배경까지 그려 준 것도 좋다. 대화창에는 얼굴만 잘라 쓴다(`tools/make_faces.py`).
 - `REQ-ART-054` 잿늑대·지옥묘 6장, `055~057` 보스 18장: 받음, 적용 대기. 하르둔부터 넣고 그때 한 장씩 검토를 적는다.
