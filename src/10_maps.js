@@ -67,7 +67,7 @@ const villageNPCs = {
     await say('미나', '오빠, 속삭임 숲에 가면 나비 좀 찾아줘! 회색 고양이고, 목에 방울을 달고 있어!');
     P.flags.catQ = 1; toast('퀘스트: 잃어버린 나비');
   }, { w: 2 }),
-  'G': NPC('granny', 'granny', '그레타 할머니', async () => {
+  'G': NPC('granny', 'greta', '그레타 할머니', async () => {
     if (!P.flags.stolen) await say('그레타 할머니', '성화가 꺼진 적은 천 년 동안 한 번도 없었단다. 그 따뜻함 덕에 우리가 사는 게지.');
     else if (!P.flags.confess) await say('그레타 할머니', '15년 전 북쪽과의 전쟁 때에도 성화만은 꺼지지 않았는데… 그 무렵 엘다는 왕궁의 마법사였지. 사람들은 「홍염의 마녀」라 불렀어. 본인은 그 이름을 싫어하지만.');
     else await say('그레타 할머니', '엘다가 그런 얼굴을 하는 건 처음 봤구나. …리안, 엘다를 너무 미워하지 말아다오. 그 아이도 15년 동안 매일 밤 불 앞에서 기도했단다.');
@@ -455,7 +455,7 @@ MAPS.snow1 = {
       await say('상인 오토', '이런 눈보라 속에서도 장사는 계속되어야지! 북방 최고의 물건들이야.');
       await openShop(['hipotion', 'megapotion', 'hiether', 'elixir', 'antidote', 'bigbomb', 'heatgem', 'warp', 'forget', 'staff3', 'sword3', 'robe3', 'armor3', 'frostring', 'pendant'], '오토의 북방 상점');
     }, { face: 1 }),
-    'M': NPC('irma', 'hunter', '이르마', async () => {
+    'M': NPC('irma', 'irma', '이르마', async () => {
       const f = P.flags;
       if (f.wolfDone) { await say('이르마', '네 덕에 늑대들이 얌전해졌어. 장화는 잘 맞아?'); return; }
       if (!f.wolfQ) {

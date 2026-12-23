@@ -52,7 +52,7 @@ placeObj('snow1', 22, 11, 'ⓨ', { type: 'npc', id: 'yuna', look: 'yuna', name: 
   } });
 
 // ④ the grave marker at the east end of old Frostvale
-placeObj('frostvale', 85, 12, 'ⓩ', { type: 'obj', id: 'bkinGraveObj', prop: 'grave2', cond: () => !isKael() && (P.flags.bkinQ >= 2 || !!P.flags.bkinDone),
+placeObj('frostvale', 85, 12, 'ⓩ', { type: 'obj', id: 'bkinGraveObj', prop: null, cond: () => !isKael() && (P.flags.bkinQ >= 2 || !!P.flags.bkinDone),
   fn: async () => {
     const f = P.flags;
     if (f.bkinGrave) return say('', '「토르븐. 문지기의 아들. 하르벤을 보며 잠들다.」 묘표 위 서리가 녹아 있다.');

@@ -24,14 +24,13 @@ function folkKey(key, mode, f) {
   g.putImageData(out, 0, 0); IMG[nk] = moodPaint(c, mood); ASSET_MAN[nk] = Object.assign({}, m); return nk;
 }
 {
-  const dn = drawNPC; drawNPC = function (e, cx, cy) {
-    const L = NPC_LOOK[e.look]; if (e.cat || !L || L.hero) return dn(e, cx, cy);
-    const move = Math.abs(e.vx || 0) > 5, key = npcAnimKey(e.look, move), pl = /^pl_/.test(key), k2 = ASSET_MAN[key] && folkKey(key, L.mode, Math.round(FOLK_K * (L.scale || 2) * 50) / 100); if (!k2) return dn(e, cx, cy);
-    const s = L.ds || (pl ? BODY_K : 2), fi = L.still && key === L.still ? 0 : Math.floor((e.t || 0) * (pl && !move ? 2.5 : 7)), bb = animBBox(k2), foot = Math.max(0, ASSET_MAN[k2].fh - (bb.y + bb.h));
+  folkDraw = function (e, cx, cy, L) { // called from drawNPC itself, so the poses added around it (hammering, crouching) still come first
+    const move = Math.abs(e.vx || 0) > 5, key = npcAnimKey(e.look, move), own = L.fit, small = own || /^pl_/.test(key), k2 = ASSET_MAN[key] && folkKey(key, L.mode, own ? 1 : Math.round(FOLK_K * (L.scale || 2) * 50) / 100); if (!k2) return false;
+    const s = L.ds || (small ? BODY_K : 2), fi = L.still && key === L.still ? 0 : Math.floor((e.t || 0) * (small && !move ? (own ? 1.6 : 2.5) : 7)), bb = animBBox(k2), foot = Math.max(0, ASSET_MAN[k2].fh - (bb.y + bb.h));
     if (!e.noShadow) { const sw = Math.max(8, Math.round(bb.w * s * 0.6)); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(e.x - cx - sw / 2), R2(e.y - cy - 2), sw, 3); }
-    drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, oy: foot });
+    drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, oy: foot }); return true;
   };
-  const nh = npcHeight; npcHeight = function (e) { const L = NPC_LOOK[e.look]; return !L ? nh(e) : L.hero ? 74 : Math.round(nh(e) * FOLK_K); };
+  const nh = npcHeight; npcHeight = function (e) { const L = NPC_LOOK[e.look]; return !L ? nh(e) : L.hero ? 74 : L.fit ? Math.round(animBBox(npcAnimKey(e.look, false)).h * BODY_K) : Math.round(nh(e) * FOLK_K); };
   // the hero sheets, once per place
   const hs = heroSheet, moods = {}; heroSheet = function (look) { const sh = hs(look), md = moodName(); if (!sh || !md || sh.height < 96) return sh; const k = look + '~' + md; if (moods[k] && moods[k].of === sh) return moods[k]; const c = mk(sh.width, sh.height); c.getContext('2d').drawImage(sh, 0, 0); moodPaint(c, md); c.of = sh; c.facesLeft = sh.facesLeft; return moods[k] = c; };
   // running: the picture follows the ground covered (Rian short quick steps, Kael long calm ones), and rises between steps
@@ -48,4 +47,4 @@ function folkKey(key, mode, f) {
     return dh(h, cx - dx * (h.face || 1), cy + dy, look, o);
   };
 }
-window.tFit = { folk: l => npcHeight({ look: l }), sheet: k => heroSheet(k) }; // test hook
+window.tFit = { npc: (e, x, y) => drawNPC(e, x, y), look: NPC_LOOK, folk: l => npcHeight({ look: l }), sheet: k => heroSheet(k) }; // test hook

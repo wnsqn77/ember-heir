@@ -41,7 +41,7 @@ async function shRuneTalk() {
 }
 
 // ② the 제3 갱도 sign on the mines upper level: the bell answers through the rock
-if (MAPS.mines1.props) MAPS.mines1.props.push(['rb_bell', 106, 13, 0, () => shOpen() && !!P.flags.shQ && !P.flags.shOut]);
+if (MAPS.mines1.props) MAPS.mines1.props.push(['bell_ice', 106, 13, 0, () => shOpen() && !!P.flags.shQ && !P.flags.ember2], ['bell_open', 106, 13, 0, () => shOpen() && !!P.flags.shQ && !!P.flags.ember2]);
 placeObj('mines1', 106, 13, 'ⓑ', { type: 'obj', id: 'shBellWall', prop: null, cond: () => shOpen() && !!P.flags.shQ && !P.flags.shOut, talk: async () => {
   const f = P.flags;
   if (f.ember2) return say('', '무너진 바위벽이 녹아 물이 흐른다. 안쪽에서 바람이 분다. 사람이 지나간 흔적이 입구 쪽으로 이어진다.');

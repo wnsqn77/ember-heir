@@ -1773,7 +1773,7 @@
   "file": "ui_item_icons.png",
   "fw": 12,
   "fh": 12,
-  "n": 12
+  "n": 15
  },
  "pl_n_reffather_crouch": {
   "file": "pl_n_reffather_crouch.png",
@@ -2698,5 +2698,179 @@
   "fw": 96,
   "fh": 96,
   "n": 2
+ },
+ "fk_barka_idle": {
+  "file": "fk_barka_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_barka_walk": {
+  "file": "fk_barka_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_moa_idle": {
+  "file": "fk_moa_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_moa_walk": {
+  "file": "fk_moa_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_greta_idle": {
+  "file": "fk_greta_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_greta_walk": {
+  "file": "fk_greta_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_irma_idle": {
+  "file": "fk_irma_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_irma_walk": {
+  "file": "fk_irma_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 4
+ },
+ "fk_yuna_idle": {
+  "file": "fk_yuna_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_yuna_walk": {
+  "file": "fk_yuna_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 4
+ },
+ "fk_heila_idle": {
+  "file": "fk_heila_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_heila_walk": {
+  "file": "fk_heila_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 4
+ },
+ "fk_rune_idle": {
+  "file": "fk_rune_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_rune_walk": {
+  "file": "fk_rune_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_runekid_idle": {
+  "file": "fk_runekid_idle.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_runekid_walk": {
+  "file": "fk_runekid_walk.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "fk_yuna_crouch": {
+  "file": "fk_yuna_crouch.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "g2_ashbat": {
+  "file": "g2_ashbat.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "sk_bath_cold": {
+  "file": "sk_bath_cold.png",
+  "fw": 46,
+  "fh": 35,
+  "n": 1
+ },
+ "sk_bath_warm": {
+  "file": "sk_bath_warm.png",
+  "fw": 46,
+  "fh": 35,
+  "n": 1
+ },
+ "sk_hearth_off": {
+  "file": "sk_hearth_off.png",
+  "fw": 43,
+  "fh": 41,
+  "n": 1
+ },
+ "sk_hearth_on": {
+  "file": "sk_hearth_on.png",
+  "fw": 43,
+  "fh": 41,
+  "n": 1
+ },
+ "sk_stones": {
+  "file": "sk_stones.png",
+  "fw": 24,
+  "fh": 16,
+  "n": 1
+ },
+ "grave_frost": {
+  "file": "grave_frost.png",
+  "fw": 15,
+  "fh": 37,
+  "n": 1
+ },
+ "grave_melt": {
+  "file": "grave_melt.png",
+  "fw": 15,
+  "fh": 37,
+  "n": 1
+ },
+ "bell_ice": {
+  "file": "bell_ice.png",
+  "fw": 35,
+  "fh": 49,
+  "n": 1
+ },
+ "bell_open": {
+  "file": "bell_open.png",
+  "fw": 35,
+  "fh": 49,
+  "n": 1
+ },
+ "por_greta": {
+  "file": "por_greta.png",
+  "fw": 108,
+  "fh": 122,
+  "n": 1
+ },
+ "face_greta": {
+  "file": "face_greta.png",
+  "fw": 52,
+  "fh": 52,
+  "n": 1
  }
 }

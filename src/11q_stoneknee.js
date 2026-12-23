@@ -48,7 +48,7 @@ MAPS.stoneknee = {
     A.on(22, 'v'); A.on(34, 'M'); A.on(40, 'B'); A.on(48, 'w'); A.on(60, 'o'); A.on(72, 'R');
     A.put(88, 11, '>');
   }),
-  props: [['house_a', 20, 11], ['crates', 28, 11], ['gwell', 38, 11], ['gbarrel', 42, 11], ['house_c', 54, 11], ['glamp', 64, 11],
+  props: [['house_a', 20, 11], ['crates', 28, 11], ['gwell', 38, 11], ['sk_bath_cold', 43, 11, 0, () => !skWarm()], ['sk_bath_warm', 43, 11, 0, skWarm], ['sk_stones', 32, 11], ['house_c', 54, 11], ['glamp', 64, 11],
     ['house_b', 70, 11], ['crates', 80, 11], ['brazier', 38, 11, 0, skWarm]],
   legend: {
     'D': DOOR('mines1', 'ⓨ', { sp: 'D', prop: 'mine' }),
@@ -58,7 +58,7 @@ MAPS.stoneknee = {
     'v': NPC('skv1', 'miner', '광부', async () => skWarm()
       ? say('광부', '바닥이 따뜻하다. 장화를 벗고 서 있어 봤다. …한 달 만이야.')
       : say('광부', '…불씨 가져간 게 너라며. 할 말 없다. 지나가라.')),
-    'M': NPC('moa', 'child2', '모아', async () => skWarm()
+    'M': NPC('moa', 'moa', '모아', async () => skWarm()
       ? say('모아', '손이 따뜻해! 목욕간에서 김이 나. 오빠, 내일도 와?')
       : say('모아', '(언 손으로 돌을 나른다.) 이거 다 쌓으면 바람이 덜 들어온대. …오빠도 추워?')),
     'B': NPC('skbath', 'woman', '목욕간 주인', async () => skWarm()
@@ -86,13 +86,13 @@ MAPS.hotcave = {
     A.put(66, 7, 'b'); A.on(76, 'k'); A.put(78, 7, 'b'); A.on(82, 'k'); A.on(87, 'e'); A.on(90, 'c'); A.on(93, 'd'); A.on(96, '?'); A.on(101, 'Z');
   }),
   mons: { b: 'ashbat', k: 'frostminer', e: 'emberslime', d: 'cinderhound' },
-  props: [['crates', 8, 13], ['glamp', 26, 13], ['gbarrel', 48, 13], ['glamp', 72, 13], ['bash', 101, 13, 0, () => !P.flags.stoneHearth], ['brazier', 101, 13, 0, () => !!P.flags.stoneHearth]],
+  props: [['crates', 8, 13], ['glamp', 26, 13], ['gbarrel', 48, 13], ['glamp', 72, 13], ['sk_hearth_off', 101, 13, 0, () => !P.flags.stoneHearth], ['sk_hearth_on', 101, 13, 0, () => !!P.flags.stoneHearth]],
   legend: {
     'c': SAVE({ prop: 'campfire' }),
     '!': SIGN('온천 물길. 바닥이 차다. 물 대신 서리가 고여 있다.'),
     'C': CHEST('sk1', 'hiether', 2),
     '?': SIGN('화로 둘레 벽에 옛 광부들이 새긴 말: 「땅의 불을 빌려 쓴다. 다 쓰면 나눠 돌려준다.」'),
-    'Z': { e: { type: 'obj', id: 'skHearth', prop: null, talk: () => stoneHearthScene() } },
+    'Z': { e: { type: 'obj', id: 'skHearth', prop: null, fire: () => !!P.flags.stoneHearth, fireY: 10, fireS: 1.3, talk: () => stoneHearthScene() } },
   },
 };
 Object.assign(MAP_NODE, { stoneknee: [392, 176] });

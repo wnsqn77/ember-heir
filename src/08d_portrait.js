@@ -8,7 +8,7 @@ function portraitKey(name, look) {
   if (name === P.name) return /^kael/.test(P.hero) ? 'por_kael' : 'por_rian';
   if (name === '카엘' || /^kael/.test(look || '')) return 'por_kael';
   if (name === '리안' || look === 'rian') return 'por_rian';
-  const NPC_POR = { '엘다': 'por_elda', '문지기 브람': 'por_bram', '브람': 'por_bram', '시린': 'por_sirin', '대사제 시린': 'por_sirin', '이그니': 'por_igni' }; // REQ-ART-012 (Gemini)
+  const NPC_POR = { '엘다': 'por_elda', '문지기 브람': 'por_bram', '브람': 'por_bram', '시린': 'por_sirin', '대사제 시린': 'por_sirin', '이그니': 'por_igni', '그레타 할머니': 'por_greta' }; // REQ-ART-012 (Gemini)
   return NPC_POR[name] && IMG[NPC_POR[name]] ? NPC_POR[name] : null;
 }
 function heroFace40(x, y, d) { // small square of the hero's illustration at 1x, for the menu plates

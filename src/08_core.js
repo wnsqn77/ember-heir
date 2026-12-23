@@ -15,7 +15,7 @@ function floorBetween(e, h) {
   const a = Math.floor((e.y - 4) / TS), b = Math.floor((h.y + h.h - 4) / TS), x = Math.floor(e.x / TS); if (Math.abs(a - b) < 4) return false;
   for (let y = Math.min(a, b); y <= Math.max(a, b); y++) if (World.tileAt(x, y) === '#') return true; return false;
 }
-const SPEAKER_LOOK = { '리안': 'rian', '엘다': 'elda', '카엘': 'kael', '미나': 'mina', '톰': 'tom', '보리': 'inn', '한스': 'shop', '그레타 할머니': 'granny', '교단원': 'cultist', '볼드': 'miner', '이르마': 'hunter', '오토': 'merchant', '시린': 'priest', '피난민': 'refugee' };
+const SPEAKER_LOOK = { '리안': 'rian', '엘다': 'elda', '카엘': 'kael', '미나': 'mina', '톰': 'tom', '보리': 'inn', '한스': 'shop', '그레타 할머니': 'granny', '교단원': 'cultist', '볼드': 'miner', '이르마': 'irma', '모아': 'moa', '바르카': 'barka', '유나': 'yuna', '오토': 'merchant', '시린': 'priest', '피난민': 'refugee' };
 function makeDialog(name, text, o = {}) {
   return {
     name, o, pages: [], pi: 0, t: 0, done: null,
@@ -116,11 +116,13 @@ const NPC_LOOK = {
   kael: { hero: 'kael' }, kael2: { hero: 'kael2' }, rian: { hero: 'hero0' },
 };
 function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return !moving && L.still ? L.still : L.mon; return L.k + (moving ? '_walk' : '_idle'); }
+let folkDraw = () => false;
 function drawNPC(e, cx, cy) {
   const L = NPC_LOOK[e.look];
   if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(R2(e.x - cx), R2(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
   if (!L) { const s = charSprite(e.look || 'tom', e.face > 0 ? 2 : 1, 0); ctx.drawImage(s, Math.round(e.x - 18 - cx), Math.round(e.y - 44 - cy), 36, 44); return; }
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
+  if (folkDraw(e, cx, cy, L)) return; // 11zy6_fitin.js: townsfolk at the heroes' size
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
   const pl = /^pl_/.test(key), fi = L.still && key === L.still ? 0 : Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = L.ds || (pl ? BODY_K : 2), k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
   // feet on the ground: the art leaves empty rows under the feet (2 px on the 64 cells), the hero sheet is drawn down by the same

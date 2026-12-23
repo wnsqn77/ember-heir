@@ -1,7 +1,7 @@
 // 65차: drawn motion strips - every pose is used, hitboxes unchanged, zoomed arenas show the whole arena
 module.exports = async (t) => { const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, x === undefined ? '' : JSON.stringify(x));
   await t.wait(500); await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
-  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1 }); d.P.lv = 20; Object.assign(d.P.base, { hp: 90000 }); d.P.hp = 90000; window.__noHorde = 1;
+  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1 }); /* ember1: the shrine scene stays shut */ d.P.lv = 20; Object.assign(d.P.base, { hp: 90000 }); d.P.hp = 90000; window.__noHorde = 1;
     window.tPose = {}; });
   const boxes = { treant: [125, 150], crystal: [150, 136], giant: [112, 144], sirin: [88, 157], heart: [192, 222], dragon: [192, 225], golem: [88, 63], ashwolf: [42, 27] };
   for (const id of Object.keys(boxes)) {

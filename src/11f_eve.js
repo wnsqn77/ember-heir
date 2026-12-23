@@ -10,7 +10,7 @@ EQUIP.frostmitt = { slot: 'acc', name: '서리골 털실 장갑', mp: 20, res: 8
 
 // the promises: [who, condition, look, the farewell, gift, ending line]. find = an NPC already standing in the village.
 const EVE_PROMISES = [
-  { who: '그레타 할머니', find: e => e.name === '그레타 할머니', look: 'granny', cond: () => P.flags.proBraz,
+  { who: '그레타 할머니', find: e => e.name === '그레타 할머니', look: 'greta', cond: () => P.flags.proBraz,
     say: ['축제 날 화로에 불 붙여 준 거, 이 할미는 기억한다.', '엘다도 그날 밤 꼭 이렇게 떠났지. …수프 남았으니 데워 가거라.'], gift: ['hipotion', 2],
     end: '그레타 할머니는 그 겨울에도 광장 화로 앞에서 아이들에게 수프를 끓였다.' },
   { who: '톰', find: e => e.name === '톰', look: 'tom', cond: () => P.flags.badge1 && P.flags.badge2 && P.flags.badge3,
