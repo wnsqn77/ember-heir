@@ -1052,3 +1052,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zm_handfeel.js`, `tools/scenario_slamdown.js`. 새 플래그: slamTip.
 - 테스트: `scenario_slamdown`·`scenario_handfeel` 통과. 전투 쪽 61개 중 60개 통과. `scenario_lavacrab` 한 건은 날아가는 덩이를 한순간만 세다 놓친 것이라, 나온 덩이를 모두 세게 고쳐 네 번 모두 통과(errors 0). 게임은 그대로.
 - 아이디어 83차는 대빵이 직접 씀.
+
+### 2026-12-24 6시 — 「무너지는 바닥」(83차-4), 「몇 번 띄웠나」(83차-5)
+- 광산 위층과 아래층에 금 간 바닥이 두 곳씩. 적을 그 위로 내리꽂거나 지진을 쓰면 바닥이 꺼져 위에 있던 적이 아래층으로 떨어지고, 아래에 있던 적은 돌에 한 번 맞고 1.2초 비틀거린다. 리안은 떨어져도 다치지 않는다. 맵에 다시 들어오면 바닥이 돌아온다.
+- 띄운 적 발밑에 점 네 개. 맞힐 때마다 하나씩 켜지고 소리가 한 음씩 높아진다. 넷 다 켜져 깜빡이면 다음 타격이 내리꽂기.
+- 가장자리에 내리꽂힌 적이 턱에 걸리던 것은 구멍 안으로 끌어들이게 고침.
+- `src/11zye_weakfloor.js`, `src/11zm_handfeel.js`, `tools/scenario_weakfloor.js`. 새 플래그: wfTip. 금 그림은 있던 floor_crack(REQ-ART-096)을 씀.
+- 테스트: `scenario_weakfloor`·`scenario_slamdown` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 84차는 대빵이 직접 씀.
