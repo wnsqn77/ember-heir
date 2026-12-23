@@ -10,6 +10,11 @@ const DIRS = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // down left right up
 const DCH = { d: 0, l: 1, r: 2, u: 3 };
 
 // ---------- Dialog ----------
+// a scene trigger belongs to its own storey: with solid ground between it and the hero (halls dug under the road), it stays quiet
+function floorBetween(e, h) {
+  const a = Math.floor((e.y - 4) / TS), b = Math.floor((h.y + h.h - 4) / TS), x = Math.floor(e.x / TS); if (Math.abs(a - b) < 4) return false;
+  for (let y = Math.min(a, b); y <= Math.max(a, b); y++) if (World.tileAt(x, y) === '#') return true; return false;
+}
 const SPEAKER_LOOK = { '리안': 'rian', '엘다': 'elda', '카엘': 'kael', '미나': 'mina', '톰': 'tom', '보리': 'inn', '한스': 'shop', '그레타 할머니': 'granny', '교단원': 'cultist', '볼드': 'miner', '이르마': 'hunter', '오토': 'merchant', '시린': 'priest', '피난민': 'refugee' };
 function makeDialog(name, text, o = {}) {
   return {
@@ -295,7 +300,7 @@ const World = {
     // triggers & edges
     if (control) {
       const hx = h.x + h.w / 2;
-      if (!this.fight) for (const e of this.ents) if (e.type === 'trig' && this.vis(e) && Math.abs(hx - e.x) < (e.w || 1) * TS / 2 && !e.running && (!e.once || !P.flags['trig_' + this.id + e.tx])) {
+      if (!this.fight) for (const e of this.ents) if (e.type === 'trig' && this.vis(e) && Math.abs(hx - e.x) < (e.w || 1) * TS / 2 && !floorBetween(e, this.hero) && !e.running && (!e.once || !P.flags['trig_' + this.id + e.tx])) {
         if (e.once) setF('trig_' + this.id + e.tx); e.running = 1; runScript(async () => { try { await e.fn(e); } finally { e.running = 0; } }); break;
       }
       if (!this.busy && !this.arena) {

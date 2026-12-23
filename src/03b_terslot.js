@@ -17,6 +17,7 @@ function drawTerPlats(m, cx, cy, tx0, tx1, ty0, ty1) {
   const leg = terImg('leg', m.theme), at = (x, y) => World.tileAt(x, y);
   for (const pass of [0, 1]) for (let ty = Math.max(0, ty0 - TER_LEG); ty <= Math.min(World.h - 1, ty1); ty++) for (let tx = tx0; tx <= tx1; tx++) {
     if (at(tx, ty) !== '=') continue;
+    if (m.thinAt && m.thinAt(tx, ty)) { if (pass) thinDraw(tx, ty, tx * TS - cx, ty * TS - cy); continue; }
     const L = at(tx - 1, ty) !== '=', R = at(tx + 1, ty) !== '=', X = tx * TS - cx, Y = ty * TS - cy;
     if (pass) { ctx.drawImage(im, L ? 0 : R ? 80 : 16 + (((tx % 4) + 4) % 4) * 16, 0, 16, 24, X, Y, TS, 48); continue; }
     if (!leg || !(L || R)) continue;

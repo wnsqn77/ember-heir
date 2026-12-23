@@ -21,7 +21,7 @@ function hordeFloors() {
   const seen = new Uint8Array(w * h), q = []; const push = (x, y) => { if (open(x, y) && !seen[y * w + x]) { seen[y * w + x] = 1; q.push([x, y]); } };
   push(Math.floor(heroCX() / TS), Math.floor((W0.hero.y + W0.hero.h - 4) / TS));
   while (q.length) { const [x, y] = q.pop(); push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); }
-  const stand = (x, y) => y > 1 && y < h - 1 && seen[y * w + x] && W0.grid[y][x] === '.' && W0.grid[y - 1][x] === '.' && (W0.grid[y + 1][x] === '#' || W0.grid[y + 1][x] === '=');
+  const stand = (x, y) => y > 1 && y < h - 1 && seen[y * w + x] && W0.grid[y][x] === '.' && W0.grid[y - 1][x] === '.' && (W0.grid[y + 1][x] === '#' || W0.grid[y + 1][x] === '=') && !(W0.m.thinAt && W0.m.thinAt(x, y + 1)); // nobody is born on thin ice
   const runs = [];
   for (let y = 2; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (stand(x, y)) { let e = x; while (e + 1 < w - 1 && stand(e + 1, y)) e++; if (e - x >= 2) runs.push([x, e, y]); x = e + 1; }
   return runs;
