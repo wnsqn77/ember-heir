@@ -9,16 +9,17 @@ function camPunch(z, dur, wx, wy) {
 }
 function camTalking() { return typeof Game !== 'undefined' && Game.stack.some(s => s && s.pages && 'pi' in s); }
 // 2026-12-23 user, twice: "the character is too small, we drew it and it cannot be seen". The everyday view is pulled in:
-// 넓게 1 / 보통 1.25 / 크게 1.5 (default) / 아주 크게 1.75 (a 32 px tile = 32/40/48/56 px, so tile edges stay whole).
+// a third time the same day, so now 넓게 1.25 / 보통 1.5 / 크게 2 (default) / 아주 크게 2.5 (a 32 px tile = 40/48/64/80 px).
+// At 2 one dot of the hero (BODY_K 1.5) is exactly 3x3 screen dots: 156 px tall, before 104.
 // Boss arenas are pulled in too, as far as the whole arena still fits the width, so every pattern can be seen. The cart ride stays at 1.
-const CAM_VIEWS = [['넓게', 1], ['보통', 1.25], ['크게', 1.5], ['아주 크게', 1.75]];
+const CAM_VIEWS = [['넓게', 1.25], ['보통', 1.5], ['크게', 2], ['아주 크게', 2.5]];
 const camView = { i: 2 };
-try { const v = parseInt(localStorage.getItem('emberheir_view2'), 10); if (CAM_VIEWS[v]) camView.i = v; } catch (e) { }
-function camViewNext(d = 1) { camView.i = (camView.i + d + CAM_VIEWS.length) % CAM_VIEWS.length; try { localStorage.setItem('emberheir_view2', camView.i); } catch (e) { } }
+try { const v = parseInt(localStorage.getItem('emberheir_view3'), 10); if (CAM_VIEWS[v]) camView.i = v; } catch (e) { }
+function camViewNext(d = 1) { camView.i = (camView.i + d + CAM_VIEWS.length) % CAM_VIEWS.length; try { localStorage.setItem('emberheir_view3', camView.i); } catch (e) { } }
 function camBase(W0) {
   const v = CAM_VIEWS[camView.i][1]; if (W0.id === 'cartrun') return 1;
   if (W0.arena) return Math.max(1, Math.min(v, Math.floor(W / (W0.arena[1] - W0.arena[0]) * 32) / 32));
-  return W0.fight && W0.fight.boss ? Math.min(v, 1.25) : v;
+  return W0.fight && W0.fight.boss ? Math.min(v, 1.5) : v;
 }
 function camZoomTarget(W0) {
   const p = CAMZ.punch, h = W0.hero, b = camBase(W0);

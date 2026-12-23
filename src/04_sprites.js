@@ -540,7 +540,7 @@ function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // on-screen size of one hero cell: 48 art px at 2x, or a 64 PixelLab cell at 1x (same pixel size as the 1x monster sheets)
 // 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
 // everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
-const BODY_K = 4 / 3;
+const BODY_K = 1.5;
 const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
@@ -592,11 +592,18 @@ function heroExpr() {
 }
 const heroWhite = {};
 const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
+// a one-dot lit edge around the hero (Rian warm, Kael cold), so a dark coat never sinks into a dark cave or wood
+const heroRimC = {};
+function heroRim(look, sh) {
+  const k = heroRimC[look]; if (k && k.of === sh) return k.c;
+  const c = mk(sh.width, sh.height), g = c.getContext('2d'), s = silhouette(sh, /kael/.test(look) ? '#82b6e2' : '#bf9058');
+  for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(s, x, y); g.drawImage(sh, 0, 0); heroRimC[look] = { of: sh, c }; return c;
+}
 function drawHeroSprite(h, cx, cy, look, o = {}) {
   const sh = heroSheet(look); if (!sh) return;
   const fi = o.frame != null ? o.frame : heroFrame(h), flip = (h.face < 0) !== !!sh.facesLeft;
-  const w = heroBox(sh), hh = w, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + (w === 96 ? 4 : 2));
-  let src = sh;
+  const w = heroBox(sh), hh = w, x = R2(h.x + h.w / 2 - cx - w / 2), y = R2(h.y + h.h - cy - hh + (sh.height >= 64 ? 3 : 4));
+  let src = heroRim(look, sh);
   if (o.white) { const k = look; if (!heroWhite[k]) heroWhite[k] = silhouette(sh, '#ffffff'); src = heroWhite[k]; }
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
   const sqx = h.sqx || 1, sqy = h.sqy || 1;

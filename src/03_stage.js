@@ -110,13 +110,13 @@ function pineRow(g, w, base, col, snow, n, size, seed) {
 // Asset parallax layers. f = scroll factor; each layer's bottom is pinned to the map's horizon line, moved by f.
 const BG_SPEC = {
   town: { mist: ['#6e6284', 0.55, 40], sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
-  plains: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
-  dusk: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
+  plains: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
+  dusk: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
   forest: { mist: ['#6e4630', 0.45, 40], sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
   graveyard: { mist: ['#4e4264', 0.5, 40], sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
   cave: { mist: ['#342a48', 0.6, 44], sky: '#1a1626', layers: [['gcave_back', 0.06, 100], ['gcave_middle', 0.18, 50], ['gcave_front', 0.32, 10]] }, // REQ-ART-019 (Gemini)
   lair: { mist: ['#5a1424', 0.55, 44], sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
-  snow: { mist: ['#d4cede', 0.5, 46], sky: '#c8d8ec', layers: [['gsnow_back', 0.05, 30], ['gsnow_middle', 0.16, 20], ['gsnow_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
+  snow: { mist: ['#d4cede', 0.5, 46], sky: '#c8d8ec', k: 2, layers: [['gsnow_back', 0.05, 30], ['gsnow_middle', 0.16, 20], ['gsnow_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
   frostvale: { mist: ['#9a90aa', 0.45, 40], sky: '#0c1428', layers: [['gfrostvale_back', 0.05, 110], ['gfrostvale_middle', 0.18, 50], ['gfrostvale_front', 0.32, 10]] }, // REQ-ART-005
   citadel: { mist: ['#2e5284', 0.4, 36], sky: '#0c1428', layers: [['gcitadel_back', 0.05, 110], ['gcitadel_middle', 0.18, 50], ['gcitadel_front', 0.32, 10]] }, // REQ-ART-018 (Gemini)
   throne: { mist: ['#1e3458', 0.45, 36], sky: '#080c1e', layers: [['gthrone_back', 0.05, 100], ['gthrone_middle', 0.16, 40], ['gthrone_front', 0.32, 10]] }, // REQ-ART-020 (Gemini)
@@ -135,7 +135,7 @@ function drawBG(m, cx, cy) {
   let cTop = 0;
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
-    const BGS = 3, w = im.width * BGS, h = im.height * BGS; /* 1280x720: backdrop art at 3x so it fills the taller view */ const yb = bottomAt(f, lift);
+    const BGS = S.k || 3, w = im.width * BGS, h = im.height * BGS; /* 1280x720: backdrop art at 3x so it fills the taller view */ const yb = bottomAt(f, lift);
     let x = -R2((cx * f) % w); if (x > 0) x -= w;
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);

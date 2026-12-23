@@ -50,7 +50,7 @@ for (const th in BIGP) for (const [n] of BIGP[th]) defImgProp('bp_' + n, 'bp_' +
 const BIGP_OFF = ['trial', 'cartrun', 'mirrorhall', 'hollowtree', 'chaintower', 'roots'];
 function bigpFill() {
   const W0 = World, m = W0.m, L = BIGP[m.theme]; if (!L || m.bigp || BIGP_OFF.includes(W0.id) || m.noDecor) return; m.bigp = [];
-  const keep = W0.ents.filter(e => ['npc', 'save', 'door', 'portal', 'obj', 'chest', 'sign'].includes(e.type)).map(e => [e.x / TS, e.y / TS - 1]).concat((m.props || []).filter(p => /house|statue|column|tree|^bp_/.test(p[0])).map(p => [p[1], p[2]]), Object.values(W0.sps || {}).map(p => [p[0] / TS, p[1] / TS - 1]));
+  const keep = W0.ents.filter(e => ['npc', 'save', 'door', 'portal', 'obj', 'chest', 'sign'].includes(e.type)).map(e => [e.x / TS, e.y / TS - 1]).concat((m.props || []).filter(p => /house|statue|column|tree|^bp_/.test(p[0])).map(p => [p[1], p[2], 1]), Object.values(W0.sps || {}).map(p => [p[0] / TS, p[1] / TS - 1]));
   const g = (x, y) => W0.tileAt(x, y), put = []; let k = 0;
   for (let x = 3; x < W0.w - 3; x++) for (let y = 4; y < W0.h - 1; y++) {
     if (g(x, y) !== '.' || g(x, y + 1) !== '#') continue;
@@ -58,7 +58,7 @@ function bigpFill() {
       const [n, w, h, far, sky] = L[(k + j) % L.length], a = x - (w >> 1);
       if (sky && m.under != null && y > m.under - 2) continue;
       let ok = 1; for (let i = 0; i < w && ok; i++) { if (g(a + i, y + 1) !== '#') ok = 0; for (let u = 0; u < h && ok; u++) if (!'.='.includes(g(a + i, y - u) || '#')) ok = 0; }
-      if (!ok || keep.some(q => Math.abs(q[0] - x) < w / 2 + 1.5 && Math.abs(q[1] - y) < h) || put.some(q => Math.abs(q[0] - x) < (q[2] === n ? far : 13) && Math.abs(q[1] - y) < (q[2] === n ? 16 : 7))) continue;
+      if (!ok || keep.some(q => Math.abs(q[0] - x) < w / 2 + (q[2] ? 5 : 1.5) && Math.abs(q[1] - y) < h) || put.some(q => Math.abs(q[0] - x) < (q[2] === n ? far : 13) && Math.abs(q[1] - y) < (q[2] === n ? 16 : 7))) continue;
       put.push([x, y, n]); m.bigp.push(['bp_' + n, x, y, (x * 7 + y) % 2 === 0 && n !== 'windmill']); k++; break;
     }
   }
