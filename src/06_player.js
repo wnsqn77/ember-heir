@@ -45,7 +45,7 @@ function stats() {
   return s;
 }
 function clampHP() { const s = stats(); P.hp = clamp(P.hp, 0, s.hp); P.mp = clamp(P.mp, 0, s.mp); }
-function heroLook() { return P.hero === 'kaelf' ? 'kaelkid' : CLASSES[P.cls].look; }
+function heroLook() { return P.hero === 'kaelf' ? (P.young ? 'kaelkid' : 'kaelfire') : CLASSES[P.cls].look; }
 function addItem(id, n = 1) { if (EQUIP[id]) { P.owned[id] = (P.owned[id] || 0) + n; } else { P.inv[id] = (P.inv[id] || 0) + n; } }
 function itemName(id) { return (ITEMS[id] || EQUIP[id] || { name: id }).name; }
 function gainExp(n) {

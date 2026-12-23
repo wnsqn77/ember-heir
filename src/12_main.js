@@ -5,6 +5,7 @@ const TitleMode = {
   opts() {
     const o = ['새로운 모험']; if (loadSave('rian')) o.push('이어하기');
     if (rianCleared()) { o.push('카엘 1편'); if (loadSave('kael1')) o.push('카엘 1편 이어하기'); o.push('카엘의 이야기'); if (loadSave('kael')) o.push('카엘 이어하기'); } // second story, after the first ending
+    if (kael1Cleared()) o.push(RIAN2); // opened by the last scene of Kael's part 1
     o.push(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`); return o;
   },
   update(dt) {
@@ -21,6 +22,7 @@ const TitleMode = {
       Snd.sfx('ok');
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
       if (c === '카엘 1편') { P = newKael1(); Game.pop(this); kael1Intro(); }
+      if (c === RIAN2) { Game.pop(this); rian2Teaser(); }
       if (c === '카엘의 이야기') { P = newKael(); Game.pop(this); kaelIntroScene(); }
       const cont = c === '이어하기' ? 'rian' : c === '카엘 이어하기' ? 'kael' : c === '카엘 1편 이어하기' ? 'kael1' : null;
       if (cont) { applySave(loadSave(cont)); const last = P.lastSave; Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); recapMaybe(last); })(); }
@@ -94,7 +96,7 @@ function loop(t) {
     if (k < 1) ctx.restore();
   }
   if (FX.flash > 0) { ctx.globalAlpha = Math.min(1, FX.flash); ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-  if (FX.fade > 0) ditherFade(FX.fade, FX.fadeCol);
+  if (FX.fade > 0 && !(Game.top() && Game.top().overFade)) ditherFade(FX.fade, FX.fadeCol);
   inputEnd();
   requestAnimationFrame(loop);
 }
@@ -148,4 +150,4 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { say: (...a) => say(...a), get P() { return P; }, dmgMon: (m, o) => dmgMon(m, o), openQuests: () => Game.push(makeQuests()), openMenu: k => Game.push(k === 'tree' ? makeSkillTree() : makeStatus()), attrs: () => attrs(), treeMul: t => treeMul(t), canLearn: id => canLearn(id), learnSkill: id => learnSkill(id), heroTitle: () => heroTitle(), stats: () => stats(), get top() { return Game.stack ? Game.stack[Game.stack.length - 1] : null; }, loreN: () => loreN(), TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, canLearn: id => canLearn(id), expNext: l => expNext(l), baseDone: () => baseDone(), bountyBoard: () => bountyBoard(), questList: () => questList(), forgeScene: () => forgeScene(), restSave: e => restSave(e), startRaid: w => startRaid(w), pathNodes: () => pathNodes(), give, killMon: m => killMon(m), heroSheet: l => heroSheet(l), hurtHero: (...a) => hurtHero(...a), monTakeDmg: (...a) => monTakeDmg(...a), pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };
+window.__dbg = { hold: (a, on) => (on ? (Input.held[a] = true) : (Input.held[a] = false)), say: (...a) => say(...a), get P() { return P; }, dmgMon: (m, o) => dmgMon(m, o), openQuests: () => Game.push(makeQuests()), openMenu: k => Game.push(k === 'tree' ? makeSkillTree() : makeStatus()), attrs: () => attrs(), treeMul: t => treeMul(t), canLearn: id => canLearn(id), learnSkill: id => learnSkill(id), heroTitle: () => heroTitle(), stats: () => stats(), get top() { return Game.stack ? Game.stack[Game.stack.length - 1] : null; }, loreN: () => loreN(), TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, canLearn: id => canLearn(id), expNext: l => expNext(l), baseDone: () => baseDone(), bountyBoard: () => bountyBoard(), questList: () => questList(), forgeScene: () => forgeScene(), restSave: e => restSave(e), startRaid: w => startRaid(w), pathNodes: () => pathNodes(), give, killMon: m => killMon(m), heroSheet: l => heroSheet(l), hurtHero: (...a) => hurtHero(...a), monTakeDmg: (...a) => monTakeDmg(...a), pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };

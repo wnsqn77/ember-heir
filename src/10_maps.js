@@ -40,7 +40,7 @@ MAPS.home = {
   props: [['gwindow', 4, 4], ['gwindow', 14, 4], ['fireplace', 9, 7], ['table', 12, 7], ['shelf', 7, 7], ['bed', 17, 7]],
   legend: {
     'D': DOOR('village', 'home'),
-    'B': OBJ(null, async () => { await say('', '『화로지기 연대기』 — "성화가 꺼지는 날, 잿빛 겨울이 돌아오리라. 그러나 불씨는 결코 홀로 꺼지지 않으니…"'); await say('', '책 사이에 빛바랜 그림이 끼워져 있다. 젊은 엘다와 푸른 머리 소년이 함께 웃고 있다. 뒷면에 「카엘, 열두 살 생일」이라고 적혀 있다.'); }),
+    'B': OBJ(null, async () => { await say('', '『화로지기 연대기』 — "성화가 꺼지는 날, 잿빛 겨울이 돌아오리라. 그러나 불씨는 결코 홀로 꺼지지 않으니…"'); await say('', '책 사이에 빛바랜 그림이 끼워져 있다. 젊은 엘다와 흰 머리 소년이 함께 웃고 있다. 뒷면에 「카엘, 열두 살 생일」이라고 적혀 있다.'); }),
     's': SP('start'),
     'E': NPC('elda', 'elda', '엘다', async () => say('엘다', '사원은 마을 한가운데에 있단다. 긴장하지 말거라. 성화는 겁먹은 불꽃도 따뜻하게 안아주니까.'), { cond: () => !P.flags.stolen, face: -1 }),
     'b': OBJ(null, async () => { await say('', '리안의 침대다. 잠시 누워 쉴까?'); if (await choose(['쉰다', '그만둔다'], { cancel: 1 }) === 0) { await fadeTo(1, 3); const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); await wait(0.5); await fadeTo(0, 3); await say('', 'HP와 MP가 모두 회복되었다.'); } }),

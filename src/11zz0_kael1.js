@@ -14,13 +14,13 @@ const KID_K = 0.8, KID_COL = { '#c4e8ff': '#ffe070', '#82b6e2': '#ffa630', '#4a7
 {
   const hs = heroSheet;
   heroSheet = function (look) {
-    if (look !== 'kaelkid') return hs(look); if (heroSheetCache.kaelkid) return heroSheetCache.kaelkid;
-    if (IMG.hero_kaelkid) return heroSheetCache.kaelkid = IMG.hero_kaelkid;
+    if (look !== 'kaelkid' && look !== 'kaelfire') return hs(look); if (heroSheetCache[look]) return heroSheetCache[look];
+    if (look === 'kaelkid' && IMG.hero_kaelkid) return heroSheetCache.kaelkid = IMG.hero_kaelkid;
     const im = hs('kael'); if (!im) return null; const c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
     const map = {}; for (const k in KID_COL) map[parseInt(k.slice(1), 16)] = hexRgb(KID_COL[k]);
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
     for (let i = 0; i < p.length; i += 4) { const r = p[i + 3] && map[(p[i] << 16) | (p[i + 1] << 8) | p[i + 2]]; if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; } }
-    g.putImageData(d, 0, 0); c.facesLeft = false; return heroSheetCache.kaelkid = c;
+    g.putImageData(d, 0, 0); c.facesLeft = false; return heroSheetCache[look] = c;
   };
   const dh = drawHeroSprite;
   drawHeroSprite = function (h, cx, cy, look, o) {
@@ -103,7 +103,7 @@ MAPS.kv1 = {
   }),
   props: [['house_a', 7, 14], ['ftree2', 20, 14], ['gwell', 30, 16], ['house_b', 42, 16], ['house_c', 53, 16], ['prop_anvil', 49, 16], ['wagon', 57, 16], ['house_a', 68, 14], ['house_b', 80, 11], ['house_c', 88, 11], ['ftree3', 95, 8], ['ftree1', 104, 8], ['ftree2', 110, 8]],
   legend: {
-    'L': { sp: 1 }, 'c': SAVE({ prop: 'campfire', msg: '마당 모닥불에 손을 녹였다. HP와 MP가 회복되고, 여정이 기록되었다.' }),
+    'L': { e: { type: 'sp', id: 'L' } }, 'c': SAVE({ prop: 'campfire', msg: '마당 모닥불에 손을 녹였다. HP와 MP가 회복되고, 여정이 기록되었다.' }),
     'f': { e: { type: 'obj', id: 'k1square', prop: 'brazier', fire: () => true, fireY: 40, light: 130, talk: async () => say('', '광장 화로다. 서리골에서 불은 여기와 대장간, 두 곳에서만 크게 피운다.') } },
     'h': { e: { type: 'obj', id: 'k1hearth', prop: 'brazier', fire: () => true, fireY: 40, fireS: 1.2, light: 150, talk: async () => say('', P.flags.k1hearthSeen ? '화덕 불이 카엘 쪽으로 살짝 기운다.' : '아버지의 화덕이다. 숯이 얼마 남지 않아 불이 작다.') } },
     'M': NPC('k1mom', 'refmother', '어머니', async () => k1Mom()), 'F': NPC('k1dad', 'smith', '아버지', async () => k1Dad(), { face: -1 }),
@@ -157,7 +157,7 @@ LOGS.k1hill = [[98, 16, 'snow'], [66, 26, 'snow']]; // the crest ball runs down 
     if (!isTale1()) return wm();
     return { update() { if (pr('cancel') || pr('menu') || pr('ok')) { consume('cancel'); consume('menu'); consume('ok'); Snd.sfx('cancel'); Game.pop(this); } },
       draw() { ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H); win(16, 16, W - 32, 44); txt('어린 카엘이 아는 세상', 32, 26, UI.accent, 24);
-        [['kv1', '서리골', 300, 380], ['k1hill', '뒷산', 760, 260]].forEach(([id, n, x, y], i) => { if (!i) { ctx.fillStyle = UI.dim; for (let k = 0; k < 20; k++) ctx.fillRect(R2(320 + k * 21), R2(376 - k * 6), 10, 4); } const on = World.id === id; win(x - 80, y - 24, 160, 48); txt(n, x, y - 10, on ? UI.accent : UI.text, 20, 'center'); if (on) txt('지금 여기', x, y + 34, UI.accent, 20, 'center'); });
+        [['kv1', '서리골', 300, 380], ['k1hill', '뒷산', 760, 260]].forEach(([id, n, x, y], i) => { if (!i) { ctx.fillStyle = UI.dim; for (let k = 0; k < 20; k++) ctx.fillRect(R2(320 + k * 21), R2(376 - k * 6), 10, 4); } const on = id === 'kv1' ? World.id !== 'k1hill' : World.id === id; win(x - 80, y - 24, 160, 48); txt(n, x, y - 10, on ? UI.accent : UI.text, 20, 'center'); if (on) txt('지금 여기', x, y + 34, UI.accent, 20, 'center'); });
         txt('산 너머는 아직 가 본 적이 없다.', W / 2, 520, UI.dim, 20, 'center'); } };
   };
 }
@@ -168,6 +168,10 @@ async function kael1Intro() {
   await narrate(['아주 먼 옛날부터, 서리골에는 노래가 하나 있었다.', '「성화 구백팔십오 년, 눈과 불이 함께 내리는 밤」', '「서리골에서 한 아이가 난다. 그 아이가 끝나지 않는 겨울을 끝낸다」', '이것은 성화 구백팔십오 년, 겨울이 막 시작된 서리골의 이야기.', '아직 아무것도 불타지 않았고, 카엘은 불을 무서워하지 않았다.'], { col: '#ffe0b0' });
   World.hero = null; World.load('kv1', 'L'); P.map = 'kv1'; Game.stack = [WorldMode]; FX.fade = 1; await fadeTo(0, 1.4);
   await runScript(async () => { heroFace(1); await say('어머니', '카엘! 일어났으면 이리 좀 와 보렴.'); P.flags.intro = 1; saveGame(); toast('카엘 1편 1장 「대장간 집 아이」', '#ffd08a'); });
+}
+async function k1Wake() { // fallen: home while there is a home, later the start of the place he was in
+  const s = stats(), night = !/^(kv1|k1hill)$/.test(P.map) && !!MAPS[P.map], to = night ? P.map : 'kv1'; P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load(to, 'L'); P.map = to; await fadeTo(0, 3);
+  if (night) { if (!P.flags.k9took) await say('카엘', '…아직, 안 꺼졌어. 일어나야 해.'); } else await say('어머니', '정신이 드니? 사냥꾼 아저씨가 업고 내려왔단다. …조금만 더 누워 있으렴.');
 }
 async function k1Mom() {
   const f = P.flags;

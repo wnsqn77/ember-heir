@@ -596,7 +596,7 @@ const sqCv = mk(64, 64), sqg = sqCv.getContext('2d');
 const heroRimC = {};
 function heroRim(look, sh) {
   const k = heroRimC[look]; if (k && k.of === sh) return k.c;
-  const c = mk(sh.width, sh.height), g = c.getContext('2d'), s = silhouette(sh, /kael/.test(look) ? '#82b6e2' : '#bf9058');
+  const c = mk(sh.width, sh.height), g = c.getContext('2d'), s = silhouette(sh, /kael(?!kid|fire)/.test(look) ? '#82b6e2' : '#bf9058');
   for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(s, x, y); g.drawImage(sh, 0, 0); heroRimC[look] = { of: sh, c }; return c;
 }
 function drawHeroSprite(h, cx, cy, look, o = {}) {

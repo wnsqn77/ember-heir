@@ -77,7 +77,7 @@ function choose(opts, o = {}) {
 function narrate(lines, o = {}) {
   return new Promise(r => {
     const m = {
-      opaque: o.opaque !== false, i: 0, t: 0,
+      opaque: o.opaque !== false, overFade: o.opaque !== false, i: 0, t: 0, // its words stay readable after a fade to black
       update(dt) { this.t += dt; if ((pr('ok') || pr('cancel')) && this.t > 0.4) { consume('ok'); this.i++; this.t = 0; if (this.i >= lines.length) { Game.pop(this); r(); } } },
       draw() {
         if (this.opaque) { ctx.fillStyle = o.bg || '#06040a'; ctx.fillRect(0, 0, W, H); } else { ctx.fillStyle = 'rgba(6,4,10,0.75)'; ctx.fillRect(0, 0, W, H); }
@@ -552,10 +552,10 @@ async function gameOver() {
   P.hp = 0;
   const has = !!loadSave();
   await narrate(['불꽃이 꺼졌다…', '…그러나 꺼진 불씨 속에도, 아직 온기는 남아 있었다.'], { col: '#ff9a7a' });
-  const t1 = P.tale === 1, opts = [t1 ? '집에서 다시 눈을 뜬다' : '하르벤에서 다시 일어선다 (골드 절반)']; if (has) opts.push('마지막 기록에서 다시 시작'); opts.push('타이틀로');
+  const t1 = P.tale === 1, opts = [t1 ? '다시 눈을 뜬다' : '하르벤에서 다시 일어선다 (골드 절반)']; if (has) opts.push('마지막 기록에서 다시 시작'); opts.push('타이틀로');
   const c = await choose(opts);
   const pick = opts[c];
-  if (pick.startsWith('집에서')) { const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('kv1', 'L'); P.map = 'kv1'; await fadeTo(0, 3); await say('어머니', '정신이 드니? 사냥꾼 아저씨가 업고 내려왔단다. …조금만 더 누워 있으렴.'); }
+  if (pick === opts[0] && t1) await k1Wake();
   else if (pick.startsWith('하르벤')) { P.gold = Math.floor(P.gold / 2); const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('village', 'inn'); await fadeTo(0, 3); await say('보리', '정신이 드냐? 마을 앞에 쓰러져 있는 걸 사냥꾼이 업고 왔다. 무리하지 마라.'); }
   else if (pick.startsWith('마지막')) { applySave(loadSave()); World.hero = null; World.load(P.map, [P.x + 11, P.y + 64]); await fadeTo(0, 3); }
   else { Game.stack = []; Game.push(TitleMode); FX.fade = 0; }
