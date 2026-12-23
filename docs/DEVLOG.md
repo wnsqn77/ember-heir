@@ -1037,3 +1037,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zyc_chicks.js`, `tools/scenario_chicks.js`. 새 플래그: chickQ, chick1~6, chickHome, chickDone, eggAt. 새 아이템: eggbread. 리안 편에서만.
 - 그림은 있던 병아리(pr_chick)와 빵(ui_items2)을 씀. 새 요청 없음.
 - 아이디어 81차는 대빵이 직접 씀.
+
+### 2026-12-24 4시 — 「소리로 찾는 보물」(81차-1)
+- 평원·숲·광산 위아래·설원·서리의 사당 굴에 숨은 방이 하나씩. 가까이 가면 바람 소리가 나고 벽에서 먼지가 샌다. 그 벽을 마법으로 치면 무너지고 계속 열려 있다. 열기 전에는 온통 바위라 벽 너머로 비치지 않는다.
+- 방마다 상자 하나(골드 350·500, 고급 마나 물약 2, 열기 결정, 엘릭서 2곳). 여섯 곳을 다 열면 장신구 「바람 듣는 귀걸이」.
+- `src/11zyd_hiddenroom.js`, `tools/scenario_hiddenroom.js`(진짜 불꽃탄으로 부수고 걸어 들어가 상자까지). 새 플래그: wb1~6, wbTip, wbAll. 새 장비: windcharm.
+- 금 간 벽, 큰 고드름, 아이템 그림은 REQ-ART-101로 요청.
+- 테스트: `scenario_hiddenroom` 통과. 관련 121개는 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 82차는 대빵이 직접 씀.
