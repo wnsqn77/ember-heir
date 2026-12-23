@@ -3,9 +3,11 @@
 //   Power, cooldown and hitbox are the same. Not for blades, not for Kael; bosses are never shoved.
 // 「띄워 놓고 몰아치기」: 대지 가시 said it lifts enemies but hardly did. Now it throws them about 2.5 tiles up (heavy ones about 1), and other
 //   hits on an enemy in the air keep it up a little, four times at most. Damage is unchanged; flyers and bosses stay put.
-// New flags only: b3Tip, jugTip.
+// 「내리꽂기」 (IDEAS 81차-2): the next hit after those four slams it into the ground. Landing staggers and shoves the others around it. No extra damage;
+//   bosses and flyers do not mind.
+// New flags only: b3Tip, jugTip, slamTip.
 const BEAT = { gap: 0.6, kb: 160, n: 0, t: -9 };
-const JUG = { up: 520, heavy: 360, again: 220, max: 4 };
+const JUG = { up: 520, heavy: 360, again: 220, max: 4, slam: 900, wave: 120, daze: 0.9 };
 {
   const b0 = A.basic;
   A.basic = function (r) {
@@ -40,12 +42,27 @@ const JUG = { up: 520, heavy: 360, again: 220, max: 4 };
       emit(m.x + m.w / 2, m.y + m.h, 8, { cols: ['#e6c48e', '#bf9058', '#6e4630'], ang: -Math.PI / 2, spread: 0.8, smin: 60, smax: 180, size: 4, lmax: 0.4, grav: 600, layer: 1 });
       if (!P.flags.jugTip) { P.flags.jugTip = 1; toast('떠 있는 적을 맞히면 조금 더 뜬다', UI.accent); }
     } else if (m.jug && !o.lift && gameTime - m.jug.t > 0.08 && m.jug.n < JUG.max) { m.jug.n++; m.jug.t = gameTime; up(JUG.again); }
+    else if (m.jug && !o.lift && !m.jug.slam && m.jug.n >= JUG.max && gameTime - m.jug.t > 0.08) {
+      m.jug.slam = 1; m.vy = JUG.slam; m.vx = 0; m.stun = Math.max(m.stun, 0.6); Snd.sfx('crit');
+      emit(m.x + m.w / 2, m.y, 8, { cols: ['#fffaf0', '#ffe070', '#ffa630'], ang: -Math.PI / 2, spread: 0.6, smin: 80, smax: 220, size: 5, lmax: 0.3, layer: 1 });
+    }
     return d;
+  };
+  const slamLand = m => { // the ground shakes: whoever stands near is staggered and pushed off
+    const x = m.x + m.w / 2, y = m.y + m.h; let n = 0; m.jug = null; m.vx = 0; m.stun = Math.max(m.stun, JUG.daze);
+    for (const o of World.mons) {
+      if (o === m || !o.alive || o.boss || o.fly || o.spawnT > 0 || !o.onGround || Math.abs(o.x + o.w / 2 - x) > JUG.wave + o.w / 2 || Math.abs(o.y + o.h - y) > 40) continue;
+      n++; o.stun = Math.max(o.stun || 0, JUG.daze); o.vx = (Math.sign(o.x + o.w / 2 - x) || 1) * 120;
+    }
+    m.slamN = n; Snd.sfx('quake'); shake(4); fxMark('ring', x, y - 6, 0.25, { id: 'firebolt', r0: 14, r1: JUG.wave * 0.7, th: 5, ci: 2 });
+    for (const s of [-1, 1]) for (let i = 1; i < 4; i++) emit(x + s * i * 30, y - 3, 4, { cols: ['#e6c48e', '#bf9058', '#6e4630'], ang: -Math.PI / 2 + s * 0.5, spread: 0.5, smin: 60, smax: 200, size: 5, lmax: 0.45, grav: 600, layer: 1 });
+    if (!P.flags.slamTip) { P.flags.slamTip = 1; toast('내리꽂기! 띄운 적을 계속 맞히면 땅으로 떨어지며 둘레의 적이 비틀거린다', UI.accent); }
   };
   const mu0 = monUpdate;
   monUpdate = function (m, dt) {
     mu0(m, dt); if (!m.jug) return;
     if (!m.alive) { m.jug = null; return; }
+    if (m.jug.slam && m.onGround) return slamLand(m);
     if (m.onGround && gameTime - m.jug.t > 0.05) { m.jug = null; m.vx = 0; m.stun = Math.min(m.stun, 0.15); emit(m.x + m.w / 2, m.y + m.h, 6, { cols: ['#d4cede', '#9a90aa'], ang: -Math.PI / 2, spread: 1.4, smin: 20, smax: 70, size: 4, lmax: 0.3, layer: 1 }); }
   };
 }
