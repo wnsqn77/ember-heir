@@ -11,7 +11,10 @@ module.exports = async (t) => {
     ok(id, r.all >= r.placed * 1.5 && !r.near && !r.stuck, r);
   }
   await D(() => { const W = __dbg.World; W.hero = null; W.load('forest', 'L'); W.hero.x = 40 * 32; W.hero.y = 200; W.hero.inv = 99; }); await t.wait(1500); await t.shot('forest');
+  await D(() => { __dbg.P.hunt = { id: 'plains', left: 60, n: 0 }; const W = __dbg.World; W.hero = null; W.load('forest', 'L'); W.hero.x = 40 * 32; W.hero.y = 200; W.hero.inv = 99; }); await t.wait(500); // the nail (11zyf) is elsewhere: ordinary return time
   const k = await D(() => { const W = __dbg.World, m = W.mons.filter(m => m.horde && Math.abs(m.x - W.hero.x) > 900)[0]; __dbg.dmgMon(m, { pw: 1, fixed: 99999, x: m.x, el: 'fire' }); window.__k = m; return m.alive; }); await t.wait(5000); const mid = await D(() => window.__k.alive); await t.wait(3500); ok('returns after 7 s off screen', !k && !mid && await D(() => window.__k.alive), [k, mid]);
+  await D(() => { __dbg.P.hunt = { id: 'forest', left: 60, n: 0 }; const W = __dbg.World; W.hero = null; W.load('forest', 'L'); W.hero.x = 40 * 32; W.hero.y = 200; W.hero.inv = 99; const m = W.mons.filter(m => m.horde && Math.abs(m.x - W.hero.x) > 900)[0]; __dbg.killMon(m); window.__k = m; });
+  await t.wait(2500); const early = await D(() => window.__k.alive); await t.wait(3000); ok('on the hunting ground after 4 s', !early && await D(() => window.__k.alive), early); await D(() => { __dbg.P.hunt = { id: 'mines2', left: 60, n: 0 }; });
   for (const [id, x] of [['plains', 60], ['mines1', 60], ['snow2', 50], ['citadel1', 45]]) { await D(([id, x]) => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); W.hero.x = x * 32; W.hero.y = 200; W.hero.inv = 99; }, [id, x]); await t.wait(1500); await t.shot(id); }
   console.log('bad', JSON.stringify(bad));
 };

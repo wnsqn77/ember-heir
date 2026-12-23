@@ -1068,5 +1068,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 날짜가 아니라 60마리마다 바뀐다(실제 시계를 쓰지 않음).
 - `src/11zyf_hunt.js`, `src/11zya_sweep.js`, `src/09c_worldmap.js`, `tools/scenario_hunt.js`. 새 저장 값: P.hunt. 새 플래그: huntTip.
 - 숲에서 떼 61마리일 때 초당 61프레임(시험 기계 기준). 다른 PC에서는 [확인필요].
-- 테스트: `scenario_hunt`는 기능 항목 통과. 맵당 전체 마릿수 상한(시험 쪽 숫자)을 90에서 100으로 고친 뒤의 재시험과 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: 관련 69개 중 68개 통과. `scenario_horde` 하나는 숲이 마침 사냥터로 뽑혀 7초가 아니라 4초 만에 돌아온 것이라, 시험에서 사냥터를 정해 두고 두 시간을 따로 재게 고침(세 번 모두 통과). `scenario_hunt`의 맵 전체 마릿수 기준은 90에서 100으로 올림(광산·설원 92~97).
 - 아이디어 85차는 대빵이 직접 씀.
