@@ -521,7 +521,7 @@ function monUpdate(m, dt) {
     m.deadT += dt;
     if (m.boss) return;
     if (m.dvx != null && m.deadT < 0.5) { m.x += m.dvx * dt; m.y = Math.min(m.y + m.dvy * dt, m.deadY ?? (m.deadY = m.y)); m.dvy += 1100 * dt; m.dvx *= Math.pow(0.02, dt); }
-    if (m.respawn && m.deadT > 18 && !World.arena) { const h = World.hero; if (Math.abs(heroCX() - m.sx) > 260 || m.deadT > 30) { Object.assign(m, { dvx: null, deadY: null, alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
+    if (m.respawn && !World.arena) { if (monBack(m)) { Object.assign(m, { dvx: null, deadY: null, alive: true, hp: m.max, x: m.sx - m.w / 2, y: m.sy - m.h, vx: 0, vy: 0, burn: null, angry: 0, st: 'move', deadT: 0, spawnT: 0.6 }); } }
     return;
   }
   m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.stun = Math.max(0, m.stun - dt); m.angry = Math.max(0, m.angry - dt); m.inv = Math.max(0, m.inv - dt); m.stkT = Math.max(0, (m.stkT || 0) - dt); if (m.spawnT) m.spawnT = Math.max(0, m.spawnT - dt);

@@ -334,19 +334,20 @@ const World = {
     // tiles
     const tx0 = Math.floor(cx / TS) - 1, tx1 = Math.floor((cx + W) / TS) + 1, ty0 = Math.floor(cy / TS) - 1, ty1 = Math.floor((cy + VIEW_H) / TS) + 1;
     const liqFr = Math.floor(this.liqT * 4) % 4, liqKind = THEMES[th].liquid || 'water';
-    const spikes = [];
+    const spikes = [], ter = terImg('ter', th), pltOn = terImg('plt', th) && !m.platVis; drawTerPlats(m, cx, cy, tx0, tx1, ty0, ty1);
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
       const c = ty >= this.h ? (tx >= 0 && tx < this.w && this.grid[this.h - 1][tx] === '#' ? '#' : '.') : this.tileAt(tx, ty); if (!c || c === '.') continue;
       const X = tx * TS - cx, Y = ty * TS - cy;
       if (c === '#') {
         const open = t => { if (t[1] >= this.h) return false; const q = this.tileAt(t[0], t[1]); return !(q === '#' || q === 'I'); };
+        if (ter) { const q = terTile(ter, tx, ty, open); ctx.drawImage(ter, q[0], q[1], 16, q[2], X, Y + q[3], TS, q[2] * 2); continue; }
         let mask = (open([tx, ty - 1]) ? 1 : 0) | (open([tx - 1, ty]) ? 2 : 0) | (open([tx + 1, ty]) ? 4 : 0) | (open([tx, ty + 1]) ? 8 : 0);
         let depth = mask & 1 ? 0 : (open([tx, ty - 2]) ? 1 : 2);
         const thin = !mask && CEIL_THEMES[th] ? this.wallEnd(tx, ty) : 0; // T-20261222-4: a wall between rooms keeps the ceiling and floor lines whole
         if (thin === 1 || thin === 2) { mask |= 1; depth = 0; } else if (thin === 3) depth = 1;
         if (!(mask & 1) && !(mask & 6) && CEIL_THEMES[th] && (thin > 3 || this.ceilAt(tx, ty))) { if (thin === 5) mask |= 8; const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
-      } else if (c === '=') { const v = m.platVis ? m.platVis(tx, ty) : 1; if (v > 0) { ctx.globalAlpha = v; ctx.drawImage(platTile(th), X, Y, TS, TS); ctx.globalAlpha = 1; } } // platVis: shelves seen only by firelight (11zh)
+      } else if (c === '=') { if (pltOn) continue; const v = m.platVis ? m.platVis(tx, ty) : 1; if (v > 0) { ctx.globalAlpha = v; ctx.drawImage(platTile(th), X, Y, TS, TS); ctx.globalAlpha = 1; } } // platVis: shelves seen only by firelight (11zh)
       else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
       else if (c === '^') spikes.push([X, Y]);
       else if (c === '~') ctx.drawImage(liquidTile(liqKind, this.tileAt(tx, ty - 1) !== '~', liqFr), X, Y, TS, TS);
