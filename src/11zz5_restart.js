@@ -62,7 +62,7 @@ if (ASSET_MAN.pr_bed) {
 }
 // ---- item pictures, 24 px ----
 if (ASSET_MAN.ui_items2) {
-  const PIC = { potion: 24, hipotion: 24, megapotion: 24, ether: 25, hiether: 25, heatgem: 27, ore: 29, stonepouch: 30, gatekey: 31, robe0: 8, armor1: 8, robe1: 9, robe2: 9, robe3: 10, robe4: 9, armor2: 11, armor3: 11, armor4: 11, ash_a: 11, see_a: 12, chain_a: 13, robe: 9, armor: 11,
+  const PIC = { eggbread: 26, bread: 26, potion: 24, hipotion: 24, megapotion: 24, ether: 25, hiether: 25, heatgem: 27, ore: 29, stonepouch: 30, gatekey: 31, robe0: 8, armor1: 8, robe1: 9, robe2: 9, robe3: 10, robe4: 9, armor2: 11, armor3: 11, armor4: 11, ash_a: 11, see_a: 12, chain_a: 13, robe: 9, armor: 11,
     ring1: 16, frostring: 17, valeband: 17, serinring: 17, ring: 16, bracering: 16, pendant: 18, neck1: 19, neck: 19, chain_c: 19, charm: 20, dheart: 20, eldabrooch: 20, trial15: 20, ash_c: 20, featherhat: 21, catcharm: 22, shiftcord: 22, hermitband: 23, havenscarf: 23, boots: 14, eldaglove: 15, frostmitt: 15, bramglove: 15, railglove: 15 };
   const put = (id, x, y) => { ctx.drawImage(IMG.ui_items2, PIC[id] * 24, 0, 24, 24, Math.round(x), Math.round(y), 24, 24); };
   const gi = drawItemGlyph, ei = drawEqIcon;
