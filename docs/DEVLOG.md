@@ -1060,3 +1060,13 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zye_weakfloor.js`, `src/11zm_handfeel.js`, `tools/scenario_weakfloor.js`. 새 플래그: wfTip. 금 그림은 있던 floor_crack(REQ-ART-096)을 씀.
 - 테스트: `scenario_weakfloor`·`scenario_slamdown` 통과. 관련 49개 모두 통과(errors 0).
 - 아이디어 84차는 대빵이 직접 씀.
+
+### 2026-12-24 7시 — 「오늘의 사냥터」(83차-1)
+- 하르벤 의뢰 게시판에 붉은 못이 박힌 맵 하나. 그 맵에서는 떼가 1.6~2배쯤 많고 더 빨리 돌아오며, 떼가 떨어뜨리는 골드가 1.5배. 60마리를 잡으면 골드(200 + 레벨×20)와 고급 회복 물약 하나를 받고, 못은 가 본 다른 맵으로 옮겨 간다.
+- 첫 불씨를 얻은 뒤, 가 본 맵이 둘 이상일 때부터. 하라고 시키지는 않고 들어가서 잡으면 세어진다. 카엘 편에는 없다.
+- 게시판 메뉴는 의뢰 / 기록판 / 사냥터를 한 목록으로 합침. 세계 지도에는 붉은 못과 남은 수가 보인다.
+- 날짜가 아니라 60마리마다 바뀐다(실제 시계를 쓰지 않음).
+- `src/11zyf_hunt.js`, `src/11zya_sweep.js`, `src/09c_worldmap.js`, `tools/scenario_hunt.js`. 새 저장 값: P.hunt. 새 플래그: huntTip.
+- 숲에서 떼 61마리일 때 초당 61프레임(시험 기계 기준). 다른 PC에서는 [확인필요].
+- 테스트: `scenario_hunt`는 기능 항목 통과. 맵당 전체 마릿수 상한(시험 쪽 숫자)을 90에서 100으로 고친 뒤의 재시험과 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 85차는 대빵이 직접 씀.
