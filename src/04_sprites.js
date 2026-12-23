@@ -541,7 +541,7 @@ function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
 // everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
 const BODY_K = 1.5;
-const HERO_FACE = [44,44,44,44,41,45,43,41,45,44,43,43,45,45,45,42,44,44,52,46,43,44,43,38,57,44,50,42,38,53,44,44,44,44,44,44,44,44]; // face height in each 96 cell (x is always 49), printed by hero_match.py
+const HERO_FACE = [58,59,59,58,62,63,59,60,63,60,59,58,60,59,58,54,58,59,63,64,59,66,58,55,67,57,59,54,55,62,58,59,58,59,58,58,58,59]; // face height in each 96 cell (x is always 49), printed by hero_match.py
 const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
