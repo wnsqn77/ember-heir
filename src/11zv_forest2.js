@@ -22,37 +22,42 @@ if (MAPS.forest) reshape('forest', 40, A => {
 
 // ---------- rolling logs: any hit sends one off; it runs down the hill, knocks the pack over, breaks up at a wall and is back a little later ----------
 const LOGS = { forest: [[22, 8], [69, 12], [92, 23]] }; // tile x, floor row
-const LOG = { k: 3, w: 81, h: 36, v: 330, pw: 2.2, back: 12 }; // k: draw scale of the received log picture (a bigger one is requested, REQ-ART-087)
+const LOG_KIND = {
+  log: { img: 'prop_forest_log', k: 3, w: 81, h: 36, v: 330, turn: 1, name: '통나무', cols: ['#bf9058', '#94663e', '#6e4630', '#52783a'] },
+  cart: { img: 'prop_mine_cart', k: 3, w: 84, h: 60, v: 380, name: '광차', cols: ['#9a90aa', '#6e6284', '#94663e', '#6e4630'] }, // 11zw_mines2.js
+};
+const LOG = { pw: 2.2, back: 12 }; // k: draw scale of the received log picture (a bigger one is requested, REQ-ART-087)
 let logMap = null, logs = [];
-function logReset() { logMap = World.m; logs = (LOGS[World.id] || []).map(([x, y]) => ({ hx: x * TS + TS / 2, hy: y * TS, x: x * TS + TS / 2, y: y * TS, vx: 0, vy: 0, st: 'rest', t: 0, hit: null })); }
+function logReset() { logMap = World.m; logs = (LOGS[World.id] || []).map(([x, y, kind]) => ({ K: LOG_KIND[kind || 'log'], hx: x * TS + TS / 2, hy: y * TS, x: x * TS + TS / 2, y: y * TS, vx: 0, vy: 0, st: 'rest', t: 0, hit: null })); }
 function logStep(L, dt) {
-  L.t += dt;
+  const K = L.K; L.t += dt;
   if (L.st === 'gone') { const d = Math.abs(heroCX() - L.hx); if (L.t > LOG.back && d > 100) Object.assign(L, { x: L.hx, y: L.hy, vx: 0, vy: 0, st: 'rest', t: 0 }); return; }
   if (L.st === 'rest') {
     for (const o of World.hits) {
-      if (o.dead || (o.delay && o.t < o.delay) || !o.w || Math.abs(o.x - L.x) > (o.w + LOG.w) / 2 || Math.abs(o.y - (L.y - LOG.h / 2)) > (o.h + LOG.h) / 2) continue;
+      if (o.dead || (o.delay && o.t < o.delay) || !o.w || Math.abs(o.x - L.x) > (o.w + K.w) / 2 || Math.abs(o.y - (L.y - K.h / 2)) > (o.h + K.h) / 2) continue;
       const dir = Math.sign(o.vx || o.dir || L.x - heroCX()) || 1;
-      Object.assign(L, { st: 'roll', vx: dir * LOG.v, vy: -140, t: 0, hit: new Set(), n: 0 }); Snd.sfx('quake'); shake(3); return;
+      Object.assign(L, { st: 'roll', vx: dir * K.v, vy: -140, t: 0, hit: new Set(), n: 0 }); Snd.sfx('quake'); shake(3); return;
     }
     return;
   }
   L.vy = Math.min(700, L.vy + 1300 * dt);
-  const nx = L.x + L.vx * dt, side = nx + Math.sign(L.vx) * LOG.w * 0.4;
+  const nx = L.x + L.vx * dt, side = nx + Math.sign(L.vx) * K.w * 0.4;
   let ny = L.y + L.vy * dt, land = false;
   if (L.vy > 0) { // too heavy for planks: only solid ground carries it
     const ty = Math.floor(ny / TS), tx = Math.floor(nx / TS);
     if (ty * TS >= L.y - 2 && solidT(tx, ty)) { ny = ty * TS; land = true; }
   }
-  const wall = solidT(Math.floor(side / TS), Math.floor((L.y - LOG.h * 0.5) / TS)), cell = World.tileAt(Math.floor(L.x / TS), Math.floor((L.y - 6) / TS));
-  if (land) { if (L.vy > 260) { Snd.sfx('quake'); shake(3); emit(nx, ny, 8, { cols: ['#94663e', '#6e4630', '#52783a'], ang: -Math.PI / 2, spread: 1.3, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.5, layer: 1 }); } L.vy = L.vy > 200 ? -L.vy * 0.25 : 0; }
+  const wall = solidT(Math.floor(side / TS), Math.floor((L.y - K.h * 0.5) / TS)), cell = World.tileAt(Math.floor(L.x / TS), Math.floor((L.y - 6) / TS));
+  if (land) { if (L.vy > 260) { Snd.sfx('quake'); shake(3); emit(nx, ny, 8, { cols: K.cols, ang: -Math.PI / 2, spread: 1.3, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.5, layer: 1 }); } L.vy = L.vy > 200 ? -L.vy * 0.25 : 0; }
   L.x = nx; L.y = ny;
   for (const m of World.mons) {
-    if (!m.alive || m.boss || L.hit.has(m) || m.x > L.x + LOG.w / 2 || m.x + m.w < L.x - LOG.w / 2 || m.y > L.y || m.y + m.h < L.y - LOG.h - 14) continue;
+    if (!m.alive || m.boss || L.hit.has(m) || m.x > L.x + K.w / 2 || m.x + m.w < L.x - K.w / 2 || m.y > L.y || m.y + m.h < L.y - K.h - 14) continue;
     L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y - 20, pw: LOG.pw, kind: 'mag', kb: 260, heat: 1 });
   }
-  if (wall || cell === '~' || cell === '^' || L.t > 5 || L.x < 0 || L.x > World.w * TS || L.y > World.h * TS) {
-    emit(L.x, L.y - 16, 22, { cols: ['#bf9058', '#94663e', '#6e4630', '#52783a'], smin: 60, smax: 240, grav: 500, size: 6, lmax: 0.7, layer: 1 });
-    Snd.sfx('boom'); if (L.n >= 3) floatW(L.x, L.y - 60, `통나무 ×${L.n}`, '#ffa630', 24, 1); L.last = L.n; L.st = 'gone'; L.t = 0;
+  if (wall || cell === '~' || cell === '^' || L.t > 7 || L.x < 0 || L.x > World.w * TS || L.y > World.h * TS) {
+    emit(L.x, L.y - 16, 22, { cols: K.cols, smin: 60, smax: 240, grav: 500, size: 6, lmax: 0.7, layer: 1 });
+    if (wall && K.onWall) K.onWall(L);
+    Snd.sfx('boom'); if (L.n >= 3) floatW(L.x, L.y - 60, `${K.name} ×${L.n}`, '#ffa630', 24, 1); L.last = L.n; L.st = 'gone'; L.t = 0;
   }
 }
 {
@@ -62,9 +67,9 @@ function logStep(L, dt) {
   const dh = drawHits;
   drawHits = function (cx, cy, back) {
     if (back && logMap === World.m && logs.length) {
-      const im = recolor('prop_forest_log'); if (im) for (const L of logs) {
-        if (L.st === 'gone') continue; const w = im.width * LOG.k, h = im.height * LOG.k, x = R2(L.x - cx - w / 2), up = L.st === 'roll' && Math.floor(L.t * 14) % 2; // it rolls towards the viewer's side: flipping the bark reads as turning
-        if (up) { ctx.save(); ctx.translate(x, R2(L.y - cy) + 2); ctx.scale(1, -1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); } else ctx.drawImage(im, x, R2(L.y - cy) - h + 2, w, h);
+      for (const L of logs) {
+        const K = L.K, im = recolor(K.img); if (!im || L.st === 'gone') continue; const w = im.width * K.k, h = im.height * K.k, x = R2(L.x - cx - w / 2), odd = L.st === 'roll' && Math.floor(L.t * 14) % 2, up = K.turn && odd; // it rolls towards the viewer's side: flipping the bark reads as turning
+        if (up) { ctx.save(); ctx.translate(x, R2(L.y - cy) + 2); ctx.scale(1, -1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); } else ctx.drawImage(im, x, R2(L.y - cy) - h + (odd ? 0 : 2), w, h);
       }
     }
     return dh.apply(this, arguments);

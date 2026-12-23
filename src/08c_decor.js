@@ -55,6 +55,7 @@ function drawDecor(cx, cy) {
     if (World.tileAt(tx, ty) !== '#' || World.tileAt(tx, ty - 1) !== '.') continue; // only on open ground surfaces
     const h = decorHash(tx, ty); if ((h % 1000) / 1000 >= dens) continue;
     let r = (h >>> 10) % total, d = set[0]; for (const s of set) { if (r < s[2]) { d = s; break; } r -= s[2]; }
+    if ((d[0] === '@prop_forest_log' || d[0] === '@prop_mine_cart') && LOGS[World.id]) continue; // on maps where they roll, only the real ones are shown (11zv)
     const im = d[0][0] === '@' ? IMG[d[0].slice(1)] : decorImg(d[0], d[1]); if (!im || !im.width) continue;
     const w = im.width * 2, hh = im.height * 2;
     if (w > TS && (World.tileAt(tx + 1, ty) !== '#' || World.tileAt(tx + 1, ty - 1) !== '.')) continue; // wide prop: no overhang
