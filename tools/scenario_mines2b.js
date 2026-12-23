@@ -13,7 +13,8 @@ const miss = []; for (let y = 0; y < h; y++) [...rows[y]].forEach((ch, x) => { i
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1 }); d.P.lv = 8; Object.assign(d.P.base, { hp: 9000 }); d.P.hp = 9000; });
   const go = async (x, y) => { await D(([x, y]) => { const W = __dbg.World; W.hero = null; W.load('mines2', 'L'); W.hero.x = x * 32; W.hero.y = y * 32 - 64; W.hero.inv = 99; W.cam.x = W.camTarget().x; W.cam.y = W.camTarget().y; }, [x, y]); await t.wait(500); };
   await go(24, 13); ok('one cart', await D(() => tLogs().length === 1 && tLogs()[0].st === 'rest'));
-  await D(() => { __dbg.World.hero.face = 1; }); await t.shot('cart'); await t.key('atk', 120); await t.wait(400); ok('it rolls', await D(() => tLogs()[0].st !== 'rest'));
+  await D(() => { __dbg.World.hero.face = 1; __dbg.World.mons.length = 0; }); // its keeper would take the bolt
+  await t.shot('cart'); await t.key('atk', 120); await t.wait(400); ok('it rolls', await D(() => tLogs()[0].st !== 'rest'));
   // hold down on the rail: the view goes down, and comes back
   await go(48, 32); const y0 = await D(() => __dbg.World.cam.y); await D(() => __dbg.pressKey('down')); await t.wait(1600); const p = await D(() => [tPeek(), __dbg.World.cam.y]); await t.shot('peek'); await D(() => __dbg.releaseKey('down')); await t.wait(1400); const y1 = await D(() => __dbg.World.cam.y);
   ok('look down', p[0] > 0.8 && p[1] > y0 + 60 && Math.abs(y1 - y0) < 12, [y0, p, y1]); ok('still on the rail', await D(() => Math.abs((__dbg.World.hero.y + 64) / 32 - 32) < 0.2));

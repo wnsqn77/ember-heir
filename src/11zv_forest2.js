@@ -36,7 +36,7 @@ function logStep(L, dt) {
     for (const o of World.hits) {
       if (o.dead || (o.delay && o.t < o.delay) || !o.w || Math.abs(o.x - L.x) > (o.w + K.w) / 2 || Math.abs(o.y - (L.y - K.h / 2)) > (o.h + K.h) / 2) continue;
       const dir = Math.sign(o.vx || o.dir || L.x - heroCX()) || 1;
-      Object.assign(L, { st: 'roll', vx: dir * K.v, vy: -140, t: 0, hit: new Set(), n: 0 }); Snd.sfx('quake'); shake(3); return;
+      Object.assign(L, { st: 'roll', vx: dir * K.v, vy: -140, t: 0, hit: new Set(), n: 0, foe: null }); Snd.sfx('quake'); shake(3); return;
     }
     return;
   }
@@ -50,14 +50,15 @@ function logStep(L, dt) {
   const wall = solidT(Math.floor(side / TS), Math.floor((L.y - K.h * 0.5) / TS)), cell = World.tileAt(Math.floor(L.x / TS), Math.floor((L.y - 6) / TS));
   if (land) { if (L.vy > 260) { Snd.sfx('quake'); shake(3); emit(nx, ny, 8, { cols: K.cols, ang: -Math.PI / 2, spread: 1.3, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.5, layer: 1 }); } L.vy = L.vy > 200 ? -L.vy * 0.25 : 0; }
   L.x = nx; L.y = ny;
-  for (const m of World.mons) {
+  if (L.foe) logFoe(L); // sent by a monster (11zy4_pushers.js): it hurts the hero instead
+  else for (const m of World.mons) {
     if (!m.alive || m.boss || L.hit.has(m) || m.x > L.x + K.w / 2 || m.x + m.w < L.x - K.w / 2 || m.y > L.y || m.y + m.h < L.y - K.h - 14) continue;
     L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y - 20, pw: L.pw || LOG.pw, kind: 'mag', kb: L.kb || 260, heat: 1 });
   }
   if (wall || cell === '~' || cell === '^' || L.t > 7 || L.x < 0 || L.x > World.w * TS || L.y > World.h * TS) {
     emit(L.x, L.y - 16, 22, { cols: K.cols, smin: 60, smax: 240, grav: 500, size: 6, lmax: 0.7, layer: 1 });
-    if (wall && K.onWall) K.onWall(L);
-    Snd.sfx('boom'); if (L.n >= 3) floatW(L.x, L.y - 60, `${K.name} ×${L.n}`, '#ffa630', 24, 1); L.last = L.n; L.st = 'gone'; L.t = 0;
+    if (wall && K.onWall && !L.foe) K.onWall(L);
+    Snd.sfx('boom'); if (L.n >= 3) floatW(L.x, L.y - 60, `${K.name} ×${L.n}`, '#ffa630', 24, 1); L.last = L.n; L.st = 'gone'; L.t = 0; L.foe = null;
   }
 }
 {
