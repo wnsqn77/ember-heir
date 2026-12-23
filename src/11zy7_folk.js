@@ -8,4 +8,4 @@ if (NPC_LOOK.greta) SPEAKER_LOOK['그레타 할머니'] = 'greta'; else NPC_LOOK
 { const dn = drawNPC; drawNPC = function (e, cx, cy) { return dn(e.id === 'yuna' && !P.flags.bkinGrave && !World.busy ? Object.assign({}, e, { look: 'yunasit' }) : e, cx, cy); }; }
 MAPS.frostvale.props.push(['grave_frost', 85, 12, 0, () => !P.flags.bkinGrave], ['grave_melt', 85, 12, 0, () => !!P.flags.bkinGrave]);
 // the ash bat really beats its wings now
-if (ASSET_MAN.g2_ashbat) ENEMIES.ashbat.sp = Object.assign({}, ENEMIES.ashbat.sp, { key: 'g2_ashbat', fps: 10, box: [57, 30] }); // hit size of the old drawing
+if (ASSET_MAN.g2_ashbat) ENEMIES.ashbat.sp = Object.assign({}, ENEMIES.ashbat.sp, { key: 'g2_ashbat', fps: 10, ds: BODY_K, box: [57, 30] }); // hit size of the old drawing

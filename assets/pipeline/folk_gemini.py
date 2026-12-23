@@ -70,3 +70,9 @@ save('por_greta', np.array(im.crop((0, 0, im.width, round(im.width * 122 / 108))
 save('face_greta', np.array(im.crop((x, y, x + s, y + s)).resize((52, 52), Image.BOX).convert('RGBA')), 52, 52, 1)
 if OUT == 'assets/game':
     p = 'assets/game/manifest.json'; M = json.load(open(p, encoding='utf8')); M.update(man); json.dump(M, open(p, 'w', encoding='utf8', newline='\n'), indent=1)
+
+# the ash bat lives in dark caves: its greys go one step up the palette so it can be seen (2026-12-24)
+UP = {(0x34,0x2a,0x48): (0x6e,0x62,0x84), (0x4e,0x42,0x64): (0x9a,0x90,0xaa), (0x6e,0x62,0x84): (0xd4,0xce,0xde), (0x1e,0x18,0x30): (0x4e,0x42,0x64)}
+_p = os.path.join(OUT, 'g2_ashbat.png'); _a = np.array(Image.open(_p).convert('RGBA')); _b = _a.copy()
+for _k, _v in UP.items(): _b[(_a[..., :3] == _k).all(-1) & (_a[..., 3] > 0), :3] = _v
+Image.fromarray(_b).save(_p)
