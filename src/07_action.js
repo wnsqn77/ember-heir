@@ -836,7 +836,7 @@ function drawMonAsset(m, cx, cy) {
   const sp = m.d.sp, attacking = sp.atk && (m.st === 'wind' || m.st === 'cast' || m.atkAnim > 0);
   const running = sp.run && Math.abs(m.vx) > 60;
   const gp = sp.gm ? gmPose(m, sp) : null; // drawn motion strips pick a frame by what the monster is doing (11zu_mobmotion)
-  const key = gp ? gp[0] : attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = m.sc <= 1.2 ? (bb.h > bb.w * 1.1 ? BODY_K : 1) : Math.round(m.sc); /* people-shaped ones grow with the hero, beasts stay */ // integer draw scale keeps the pixel grid (hitbox still uses m.sc)
+  const key = gp ? gp[0] : attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = sp.ds ? sp.ds : m.sc <= 1.2 ? (bb.h > bb.w * 1.1 ? BODY_K : 1) : Math.round(m.sc); /* people-shaped ones grow with the hero, beasts stay */ // integer draw scale keeps the pixel grid (hitbox still uses m.sc)
   const fi = gp ? gp[1] % man.n : Math.floor((attacking ? (m.atkT || m.t) : m.t) * (sp.fps || 8)) % man.n;
   const flip = sp.fl ? m.face > 0 : m.face < 0;
   const bx = m.x + m.w / 2 - cx, by = m.y + m.h - cy;

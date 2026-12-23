@@ -96,7 +96,7 @@ wrapGate('snow2', 'G', async () => {
 async function execScene() {
   if (P.flags.citSigil) return;
   const h = World.hero, sx = 22 * TS;
-  const ex = { type: 'npc', id: 'execS', look: 'priest', name: '베르크', x: sx, y: h.y + h.h, face: -1, t: 0, vx: 0 };
+  const ex = { type: 'npc', id: 'execS', look: 'berk', name: '베르크', x: sx, y: h.y + h.h, face: -1, t: 0, vx: 0 };
   World.ents.push(ex); Snd.sfx('ice');
   await say('베르크', '화로지기가 여기까지 오다니. 시린 님의 결계는 내 인장으로만 풀린다.');
   await say(R_(), '그 인장, 받아 가겠어요.');

@@ -43,7 +43,7 @@ function hordeFill() {
       if (keep.some(k => Math.abs(k[0] - x) < 6 && Math.abs(k[1] - y) < 4) || doors.some(k => Math.abs(k[0] - x) < 8 && Math.abs(k[1] - y) < 5) || (Math.abs(hx - x) < 12 && Math.abs(hy - y) < 6)) continue;
       let best = null, bd = 1e9; for (const b of pool) { const d = Math.abs(b.t[0] - x) + Math.abs(b.t[1] - y) * 1.5 + rnd(0, 8); if (d < bd) { bd = d; best = b; } }
       if (!bt.some(b => Math.abs(b.t[0] - x) < HORDE.reach)) continue;
-      const px = x * TS + TS / 2 - TS / 2, py = (y + 1) * TS, o = spawnMon(best.o.id, px, best.o.fly ? py - rnd(1, 2.5) * TS : py);
+      const px = x * TS + TS / 2 - TS / 2, py = (y + 1) * TS, o = spawnMon(!best.o.fly && typeof swarmPick === 'function' && swarmPick(m) || best.o.id, px, best.o.fly ? py - rnd(1, 2.5) * TS : py);
       const bad = [0, 1].some(k => solidT(Math.floor((o.x + (k ? o.w - 2 : 2)) / TS), Math.floor((o.y + 4) / TS))); // too tall for a low ceiling
       if (bad) { W0.mons.pop(); continue; }
       hordeWeak(o); n++;

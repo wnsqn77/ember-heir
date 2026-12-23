@@ -25,4 +25,16 @@ function drawTerPlats(m, cx, cy, tx0, tx1, ty0, ty1) {
     for (let k = 1; k < n; k++) ctx.drawImage(leg, 0, ((k - 1) % 2) * 16, 16, 16, X, Y + k * TS, TS, TS);
   }
 }
+// REQ-ART-077: ladders, spikes, liquids, ice blocks, tunnel walls. No picture -> the old drawn tile.
+const COLD_TH = { snow: 1, ice: 1, throne: 1, frostvale: 1 };
+const ladArt = th => terImg('lad', COLD_TH[th] ? 'ice' : th === 'forest' || th === 'ashwood' ? 'rope' : 'wood');
+// spk_thorn is kept but not used: green thorns could not be told from grass and moss, and a hazard must be seen
+const spkArt = th => terImg('spk', COLD_TH[th] ? 'ice' : 'iron');
+const wallArt = th => terImg('wall', COLD_TH[th] ? 'ice' : ['plains', 'forest', 'ashwood'].includes(th) ? 'dirt' : 'mine');
+const drawTile16 = (im, old, sx, sy, X, Y) => im ? ctx.drawImage(im, sx, sy, 16, 16, X, Y, TS, TS) : ctx.drawImage(old, X, Y, TS, TS);
+function iceCut(W, tx, ty) { // the 32x64 block is cut by where the tile stands in its own mass
+  let l = 0, u = 0; while (W.tileAt(tx - l - 1, ty) === 'I' && l < 40) l++; while (W.tileAt(tx, ty - u - 1) === 'I' && u < 40) u++;
+  const r = W.tileAt(tx + 1, ty) !== 'I', d = W.tileAt(tx, ty + 1) !== 'I';
+  return [l && r ? 16 : (l & 1) * 16, u === 0 ? 0 : d ? 48 : 16 + ((u - 1) & 1) * 16];
+}
 window.TERIMG = IMG;

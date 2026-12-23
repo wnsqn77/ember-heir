@@ -110,20 +110,20 @@ const NPC_LOOK = {
   fvhunter: { k: 'pl_n_fvhunter' }, fvchild: { k: 'pl_n_fvchild' }, smith: { k: 'pl_n_fvsmith' },
   kael: { hero: 'kael' }, kael2: { hero: 'kael2' }, rian: { hero: 'hero0' },
 };
-function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return L.mon; return L.k + (moving ? '_walk' : '_idle'); }
+function npcAnimKey(look, moving) { const L = NPC_LOOK[look]; if (!L) return null; if (L.mon) return !moving && L.still ? L.still : L.mon; return L.k + (moving ? '_walk' : '_idle'); }
 function drawNPC(e, cx, cy) {
   const L = NPC_LOOK[e.look];
   if (e.cat) { const c = CAT[Math.floor(gameTime * 2) % 2]; ctx.save(); ctx.translate(R2(e.x - cx), R2(e.y - cy - c.height * 2)); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(c, -c.width, 0, c.width * 2, c.height * 2); ctx.restore(); return; }
   if (!L) { const s = charSprite(e.look || 'tom', e.face > 0 ? 2 : 1, 0); ctx.drawImage(s, Math.round(e.x - 18 - cx), Math.round(e.y - 44 - cy), 36, 44); return; }
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
-  const pl = /^pl_/.test(key), fi = Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = pl ? BODY_K : 2, k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
+  const pl = /^pl_/.test(key), fi = L.still && key === L.still ? 0 : Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = L.ds || (pl ? BODY_K : 2), k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
   // feet on the ground: the art leaves empty rows under the feet (2 px on the 64 cells), the hero sheet is drawn down by the same
   const bb = animBBox(key), foot = Math.max(0, man.fh - (bb.y + bb.h));
   if (!e.noShadow) { const sw = Math.max(8, Math.round(bb.w * s * 0.6)); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(e.x - cx - sw / 2), R2(e.y - cy - 2), sw, 3); } // 46차-5: a short shadow under the feet, like the monsters'
   drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode, oy: foot });
 }
-function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 / BODY_K : 1); }
+function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 76; const key = npcAnimKey(e.look, false), bb = animBBox(key); if (L.ds) return bb.h * L.ds; return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 / BODY_K : 1); }
 
 const AMBIENT = {
   forest: { n: 14, fall: 1, w: 4, a: 0.9, cols: ['#52783a', '#94663e', '#bf9058', '#8cae52'] },
@@ -146,7 +146,7 @@ const World = {
     this.id = id; this.m = m; P.map = id; if (P.flags.ember1 && !isKael()) P.flags.igni = 1; if (isKael()) P.flags.igni = 0;
     const w = Math.max(...m.rows.map(r => r.length)); this.w = w; this.h = m.rows.length;
     this.grid = m.rows.map(r => (r + '.'.repeat(w)).slice(0, w).split(''));
-    this.ents = []; this.mons = []; this.hits = []; this.haz = []; this.warns = []; this.drops = []; this.wt = []; this.fight = null; this.arena = null; this.shout = null;
+    this.ents = []; this.mons = []; this.hits = []; this.haz = []; this.warns = []; this.drops = []; this.wt = []; this.fight = null; this.zone = null; this.arena = null; this.shout = null;
     const sps = {};
     for (let ty = 0; ty < this.h; ty++) for (let tx = 0; tx < w; tx++) {
       const ch = this.grid[ty][tx];
@@ -196,7 +196,7 @@ const World = {
     if (tx < 0 || tx >= this.w) { if (this.arena) return '#'; const e = tx < 0 ? this.m.left : this.m.right; if (e) return this.grid[ty][tx < 0 ? 0 : this.w - 1]; return '#'; }
     return this.grid[ty][tx];
   },
-  bounds(b) { const A = this.arena; if (A && (b === this.hero || b.inFight || b.add)) return A; if (A && b.x + b.w <= A[0] + 2) return [0, A[0]]; if (A && b.x >= A[1] - 2) return [A[1], this.w * TS]; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
+  bounds(b) { const A = this.arena; if (A && (b === this.hero || b.inFight || b.add)) return A; if (A && b.x + b.w <= A[0] + 2) return [0, A[0]]; if (A && b.x >= A[1] - 2) return [A[1], this.w * TS]; const Z = this.zone; if (Z && this.fight && (b === this.hero || b.inFight)) return [Math.max(0, Z[0]), Math.min(this.w * TS, Z[1])]; const hero = b === this.hero; return [hero && this.m.left ? -TS * 2 : 0, hero && this.m.right ? this.w * TS + TS * 2 : this.w * TS]; },
   vis(e) { return !e.cond || e.cond(); },
   ceilAt(tx, ty) { for (let k = 1; k <= 10; k++) { const yy = ty + k; if (yy >= this.h) return false; const q = this.grid[yy] && this.grid[yy][Math.max(0, Math.min(this.w - 1, tx))]; if (q !== '#' && q !== 'I') return true; } return false; },
   // inside a wall that comes down from the ceiling (up to 3 wide): what do the rooms on both sides show on this row?
@@ -260,7 +260,7 @@ const World = {
     const h = this.hero, control = !this.busy && !h.dead;
     if (control && pr('menu')) { consume('menu'); consume('cancel'); openMenu(); return; }
     if (!Input.held.atk) h.atkLock = false; if (!control) h.atkLock = true;
-    heroUpdate(h, dt, control);
+    heroUpdate(h, dt, control); zoneStep(dt);
     if (control) {
       if (h.castBuf) { h.castBuf.t -= dt; if (h.castBuf.t <= 0 || h.dead) h.castBuf = null; else if (h.castT <= 0.12 && !h.roll && !h.dash) { const id = h.castBuf.id; h.castBuf = null; tryCast(id); } } // 31차-1 buffered skill
       if (Input.held.atk && !h.atkLock) tryCast(basicSkill());
@@ -330,6 +330,7 @@ const World = {
     drawBG(m, cx, cy);
     if (typeof drawUnder === 'function') drawUnder(cx, cy);
     // props behind
+    for (const p of (m.bigp || [])) drawProp(p[0], p[1] * TS + TS / 2, (p[2] + 1) * TS, cx, cy, { flip: p[3] });
     for (const p of (m.props || [])) if (!p[4] || p[4]()) drawProp(p[0], p[1] * TS + TS / 2, (p[2] + 1) * TS, cx, cy, { flip: p[3] });
     // tiles
     const tx0 = Math.floor(cx / TS) - 1, tx1 = Math.floor((cx + W) / TS) + 1, ty0 = Math.floor(cy / TS) - 1, ty1 = Math.floor((cy + VIEW_H) / TS) + 1;
@@ -348,12 +349,12 @@ const World = {
         if (!(mask & 1) && !(mask & 6) && CEIL_THEMES[th] && (thin > 3 || this.ceilAt(tx, ty))) { if (thin === 5) mask |= 8; const C = CEIL_THEMES[th]; ctx.fillStyle = C[0]; ctx.fillRect(X, Y, TS, TS); if (mask & 8) { ctx.fillStyle = C[1]; ctx.fillRect(X, Y + TS - 10, TS, 6); ctx.fillStyle = C[2]; ctx.fillRect(X, Y + TS - 4, TS, 4); if ((tx & 1) === 0) { ctx.fillStyle = C[1]; ctx.fillRect(X + 12, Y + TS, 8, 6); } } continue; }
         ctx.drawImage(groundTile(th, mask, ((tx * 7 + ty * 13) & 0xffff), depth), X, Y - TOV * 2, TS, TS + TOV * 2);
       } else if (c === '=') { if (pltOn) continue; const v = m.platVis ? m.platVis(tx, ty) : 1; if (v > 0) { ctx.globalAlpha = v; ctx.drawImage(platTile(th), X, Y, TS, TS); ctx.globalAlpha = 1; } } // platVis: shelves seen only by firelight (11zh)
-      else if (c === 'H') ctx.drawImage(ladderTile(th), X, Y, TS, TS);
+      else if (c === 'H') drawTile16(ladArt(th), ladderTile(th), 0, 0, X, Y);
       else if (c === '^') spikes.push([X, Y]);
-      else if (c === '~') ctx.drawImage(liquidTile(liqKind, this.tileAt(tx, ty - 1) !== '~', liqFr), X, Y, TS, TS);
-      else if (c === 'I') ctx.drawImage(iceBlockTile((tx + ty) % 3), X, Y, TS, TS);
+      else if (c === '~') { const top = this.tileAt(tx, ty - 1) !== '~'; drawTile16(terImg('liq', liqKind), liquidTile(liqKind, top, liqFr), ((tx & 1) * 16 + Math.floor(this.liqT * (liqKind === 'lava' ? 5 : 9))) % 32, top ? 0 : 16, X, Y); }
+      else if (c === 'I') drawTile16(IMG.iceblock, iceBlockTile((tx + ty) % 3), ...iceCut(this, tx, ty), X, Y);
     }
-    for (const [X, Y] of spikes) ctx.drawImage(spikeTile(th), X, Y, TS, TS); // after the ground, whose grass or snow cap hid them
+    for (const [X, Y] of spikes) drawTile16(spkArt(th), spikeTile(th), (Math.round((X + cx) / TS) & 1) * 16, 0, X, Y); // after the ground, whose grass or snow cap hid them
     drawDecor(cx, cy);
     // entities
     const near = !this.busy ? this.nearEnt() : null;
@@ -520,13 +521,29 @@ async function restSave(e) {
   saveGame();
   await say('', e.msg || '따뜻한 불 곁에서 쉬었다. HP와 MP가 회복되고, 여정이 기록되었다.');
 }
+// a story foe that is left behind (rock between, another storey) for 2.5 s comes to the hero
+function zoneStep(dt) {
+  const W0 = World, h = W0.hero; if (!W0.zone || !W0.fight || !h || !h.onGround) return;
+  for (const m of W0.zoneL || []) {
+    if (!m.alive || m.spawnT > 0) continue;
+    const dx = Math.abs(m.x + m.w / 2 - heroCX()), dy = Math.abs(m.y + m.h - h.y - h.h); m.lostT = dx > 620 || dy > 150 ? (m.lostT || 0) + dt : 0; if (m.lostT < 2.5) continue;
+    for (const d of [200, -200, 130, -130, 70, -70]) {
+      const x = heroCX() + d * h.face, y = floorY(x, h.y); if (x < W0.zone[0] + 40 || x > W0.zone[1] - 40 || Math.abs(y - h.y - h.h) > 100 || solidT(Math.floor(x / TS), Math.floor((y - m.h) / TS)) || solidT(Math.floor(x / TS), Math.floor((y - 8) / TS)) || W0.tileAt(Math.floor(x / TS), Math.floor((y - 8) / TS)) !== '.') continue;
+      for (let k = 0; k < 2; k++) { emit(m.x + m.w / 2, m.y + m.h / 2, 10, { cols: ['#6e6284', '#4e4264', '#342a48'], smin: 30, smax: 120, size: 6, lmax: 0.5, layer: 1 }); if (!k) { m.x = x - m.w / 2; m.y = y - m.h; m.vx = m.vy = 0; m.lostT = 0; Snd.sfx('dash'); } }
+      break;
+    }
+  }
+}
 // spawn monsters and fight them (cutscene battles)
 async function battle(ids, o = {}) {
   const h = World.hero, list = [];
   const base = o.x ?? (h.x + h.w / 2 + h.face * 220);
   [].concat(ids).forEach((id, i) => { const x = base + (i - (ids.length - 1) / 2) * 70; const y = floorY(x, h.y - 40); list.push(spawnMon(id, x, y, { respawn: false, angry: 30, spawnT: 0.6, inFight: 1 })); });
   if (o.arena) { World.arenaFloor = floorY((o.arena[0] + o.arena[1]) / 2, h.y); for (const m of World.mons) if (m.alive && !list.includes(m) && m.x + m.w > o.arena[0] - 480 && m.x < o.arena[1] + 480) { m.alive = false; emit(m.x + m.w / 2, m.y + m.h / 2, 12, { cols: ['#888', '#555'], layer: 1 }); m.deadT = 9; m.respawnT = 0; } }
-  const r = await fight(list, o);
+  // a story fight on the open road: nobody walks out of it. While a fight is on, story spots are asleep, so leaving one
+  // running (2026-12-23: past Bella, all the way through the boss ground) skipped them. ~31 tiles each way; the foes keep up (zoneStep).
+  World.zone = o.arena ? null : [h.x - 1000, h.x + 1000]; World.zoneL = list;
+  const r = await fight(list, o); World.zone = null;
   if (r === 'lose' && !o.canLose) return 'lose';
   if (!o.music) Snd.music(typeof World.m.music === 'function' ? World.m.music() : World.m.music);
   return r;

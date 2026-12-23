@@ -144,6 +144,8 @@ function drawUnder(cx, cy) {
   const C = UNDER_COL[m.theme] || ['#1e1830', '#342a48'];
   const top = Math.max(0, (m.under - 2) * TS - cy);
   ctx.fillStyle = C[0]; ctx.fillRect(0, top, W, VIEW_H - top);
+  const wa = wallArt(m.theme);
+  if (wa) { const w = wa.width * 2, h = wa.height * 2, wy = m.under * TS; for (let y = top - (((cy + top - wy) % h) + h) % h; y < VIEW_H; y += h) for (let x = -(((cx % w) + w) % w); x < W; x += w) { const c = Math.max(0, top - y); ctx.drawImage(wa, 0, c / 2, wa.width, wa.height - c / 2, x, y + c, w, h - c); } return; }
   ctx.fillStyle = C[1]; // loose stone courses
   const tx0 = Math.floor(cx / TS) - 1, tx1 = Math.floor((cx + W) / TS) + 1, ty0 = Math.max(m.under - 2, Math.floor(cy / TS) - 1), ty1 = Math.floor((cy + VIEW_H) / TS) + 1;
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {

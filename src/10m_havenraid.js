@@ -34,7 +34,7 @@ async function havenRaidScene() {
   await say('미나', '그 사람, 사원 쪽으로 갔어! 할아버지 할머니들도 거기로 도망갔는데…!');
   // the lieutenant at the temple stairs
   await heroWalk(30 * TS);
-  const iska = { type: 'npc', id: 'iskaS', look: 'priest', name: '이스카', x: 18 * TS, y: h.y + h.h, face: 1, t: 0, vx: 0 };
+  const iska = { type: 'npc', id: 'iskaS', look: 'iska', name: '이스카', x: 18 * TS, y: h.y + h.h, face: 1, t: 0, vx: 0 };
   World.ents.push(iska); Snd.sfx('ice');
   await say('이스카', '역시 왔군, 꼬마 화로지기. 불씨 두 개라… 시린 님께 좋은 선물이 되겠어.');
   await say(R_(), '마을 사람들을 얼린 건 당신이에요? 다들 불이랑 아무 상관 없는 사람들이라고요!');

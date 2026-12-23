@@ -12,7 +12,7 @@ async function vaylenScene(e) {
   const h = World.hero, f = P.flags;
   { const fy = floorY(h.x + h.w / 2, h.y + h.h + 40); if (fy && fy - h.h > h.y + 40) { await fadeTo(1, 4); h.y = fy - h.h; h.vy = 0; await fadeTo(0, 4); } } // down off the beacon ledge, where there's room
   await say('', '봉화대 아래에서 검은 연기가 오른다. 작은 천막 하나가 불타고 있고, 그 앞에 붉은 망토를 두른 사람이 서 있다.');
-  const v = { type: 'npc', id: 'vaylenN', look: 'priest', name: '베일런', x: h.x + 200, y: h.y + h.h, face: -1, t: 0, vx: 0 };
+  const v = { type: 'npc', id: 'vaylenN', look: 'vaylen', name: '베일런', x: h.x + 200, y: h.y + h.h, face: -1, t: 0, vx: 0 };
   const r1 = { type: 'npc', id: 'refA', look: 'refugee', name: '피난민', x: h.x + 300, y: h.y + h.h, face: -1, t: 0, vx: 0 };
   World.ents.push(v, r1); heroFace(1);
   await say('피난민', '제발…! 우리는 그냥 남쪽으로 내려가던 길이에요. 아이가 아파서…');

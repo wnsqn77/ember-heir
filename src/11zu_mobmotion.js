@@ -6,8 +6,9 @@
   if (!ASSET_MAN[key]) return; // same sp object, so the monsters copied from these get the new look too
   Object.assign(ENEMIES[id].sp, { key, atk: key + '_atk', hurt: ASSET_MAN[key + '_hurt'] ? key + '_hurt' : null, low: ASSET_MAN[key + '_low'] ? key + '_low' : null, fps, gm: 1, box });
 });
-function gmPose(m, sp) { const r = gmPose0(m, sp); if (window.tPose) (tPose[m.id] = tPose[m.id] || {})[r[0].replace(/^gm_[a-z]+/, '') + ':' + (r[1] % ASSET_MAN[r[0]].n)] = 1; return r; } // window.tPose: test only
+function gmPose(m, sp) { const r = gmPose0(m, sp); if (window.tPose) (tPose[m.id] = tPose[m.id] || {})[r[0].replace(/^gm_[a-z]+|^g2_(sw_)?[a-z]+/, '') + ':' + (r[1] % ASSET_MAN[r[0]].n)] = 1; return r; } // window.tPose: test only
 function gmPose0(m, sp) {
+  if (sp.g2) return g2Pose(m, sp);
   const n = ASSET_MAN[sp.atk].n, last = n - 1;
   if (sp.hurt && (!m.alive || m.groggy > 0 || m.stun > 0 || (!m.boss && m.hurtT > 0))) return [sp.hurt, 0];
   if (m.st === 'wind') return [sp.atk, 0];

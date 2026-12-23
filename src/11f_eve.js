@@ -22,7 +22,7 @@ const EVE_PROMISES = [
   { who: '문지기 브람', find: e => e.id === 'bram', look: 'refugee', cond: () => P.flags.doorDone,
     say: ['그날 문을 연 건 나였다. 15년을 그 생각만 했지.', '이번엔 내가 문을 지키마. 너는 돌아올 길만 생각해라.'], gift: ['hiether', 2],
     end: '문지기 브람은 북쪽에서 돌아오는 사람들을 위해 마을 문을 밤에도 열어 두었다.' },
-  { who: '벨라', find: null, look: 'cultist', cond: () => P.flags.bella3,
+  { who: '벨라', find: null, look: 'bella', cond: () => P.flags.bella3,
     say: ['…왜 그렇게 봐. 오라며. 기억은 해 둔다고 했잖아.', '(서리꽃 매듭이 화롯불에 반짝인다.) 갔다 와, 화로지기. 그 다음 일은 그때 생각할게.'], gift: null,
     end: '봄이 오자, 사원 문 옆에 서리꽃 매듭을 단 아가씨가 자리를 잡았다. 교단 망토는 다시 입지 않았다.' },
   { who: '서리골 피난민', find: null, look: 'refugee', cond: () => P.flags.vaylenDone,

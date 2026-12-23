@@ -8,7 +8,7 @@ ENEMIES.bella2 = Object.assign({}, ENEMIES.bella1, { hp: 520, atk: 15, def: 5, s
 ENEMIES.bella3 = Object.assign({}, ENEMIES.bella1, { hp: 1100, atk: 27, def: 10, spd: 80, exp: 220, gold: 120 });
 EQUIP.bellacharm = { slot: 'acc', name: '벨라의 서리꽃 매듭', spd: 4, luk: 6, res: 6, price: 0 };
 
-const bellaNpc = (x, y) => ({ type: 'npc', id: 'bellaN', look: 'cultist', name: '벨라', x, y, face: -1, t: 0, vx: 0 });
+const bellaNpc = (x, y) => ({ type: 'npc', id: 'bellaN', look: 'bella', name: '벨라', x, y, face: -1, t: 0, vx: 0 });
 async function bellaFlee(b) {
   Snd.sfx('ice'); flash('#cfeaff', 0.4);
   for (let j = 0; j < 30; j++) emit(b.x + rnd(-20, 20), b.y - rnd(0, 60), 1, { cols: ICE, smin: 30, smax: 120, grav: -30, size: 6, lmax: 0.8, layer: 1 });
