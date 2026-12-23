@@ -28,7 +28,7 @@ if (MAPS.snow2) {
   for (const [x, y, ch] of [[25, 22, 'w'], [50, 17, 'p'], [39, 20, 'y'], [50, 23, 'w'], [51, 29, 'y'], [39, 32, 'w'], [50, 35, 'p'], [36, 41, 'y'], [14, 39, 'w'], [18, 39, 'y'], [27, 41, 'k'], [62, 41, 'w'], [66, 41, 'y'], [76, 39, 'k'], [80, 33, 'p'], [95, 37, 'w'], [105, 37, 'y'], [105, 32, 'p']])
     if (S.rows[y][x] === '.') patchCell('snow2', x, y, ch);
   patchCell('snow2', 9, 39, 'Ⓓ'); patchCell('snow2', 85, 43, 'Ⓔ'); patchCell('snow2', 110, 37, 'Ⓕ'); patchCell('snow2', 37, 26, 'Ⓖ'); patchCell('snow2', 31, 13, 'Ⓢ');
-  S.under = 17; S.thinAt = (x, y) => thinAt(x, y);
+  S.under = 16; S.thinAt = (x, y) => thinAt(x, y);
 }
 
 // ---------- thin ice: two tiles a piece. The first step cracks it; a second step, or standing still, breaks it; it freezes over again ----------
