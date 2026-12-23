@@ -1050,5 +1050,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 대지 가시로 띄운 적은 네 번까지 더 뜬다(그대로). 그다음 타격, 곧 다섯 번째가 땅으로 내리꽂는다. 떨어지면 둘레 네 칸 안팎의 적이 0.9초 비틀거리며 밀려난다.
 - 피해는 더하지 않음. 보스와 나는 적은 영향 없음. 전에는 다섯 번째 타격에 아무 일도 없었으므로 손해 보는 것이 없다.
 - `src/11zm_handfeel.js`, `tools/scenario_slamdown.js`. 새 플래그: slamTip.
-- 테스트: `scenario_slamdown`·`scenario_handfeel` 통과. 전투 쪽 61개는 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_slamdown`·`scenario_handfeel` 통과. 전투 쪽 61개 중 60개 통과. `scenario_lavacrab` 한 건은 날아가는 덩이를 한순간만 세다 놓친 것이라, 나온 덩이를 모두 세게 고쳐 네 번 모두 통과(errors 0). 게임은 그대로.
 - 아이디어 83차는 대빵이 직접 씀.

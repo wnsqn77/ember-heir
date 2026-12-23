@@ -12,8 +12,8 @@ module.exports = async (t) => {
   await t.wait(700); await t.shot('idle');
   for (let i = 0; i < 9 && !(await D(() => __dbg.World.mons[0].vent > 0)); i++) await t.key('atk', 330);
   ok('stoked by real shots', await D(() => __dbg.World.mons[0].vent > 0)); ok('hint', await D(() => __dbg.P.flags.crabTip) === 1); await t.shot('glow');
-  await t.wait(500); await D(() => { window.__n = __dbg.World.haz.filter(o => o.draw === 'crablump').length; }); await t.wait(150);
-  const l = await D(() => Math.max(window.__n, __dbg.World.haz.filter(o => o.draw === 'crablump').length)); ok('three lumps', l === 3, l); await t.shot('erupt');
+  await D(() => { window.__seen = new Set(); window.__iv2 = setInterval(() => { for (const o of __dbg.World.haz) if (o.draw === 'crablump') __seen.add(o); }, 8); }); await t.wait(500); for (let i = 0; i < 20 && !(await D(() => __seen.size)); i++) await t.wait(60); await t.wait(150); /* every lump thrown, not how many are up at one look */
+  const l = await D(() => { clearInterval(__iv2); return __seen.size; }); ok('three lumps', l === 3, l); await t.shot('erupt');
   ok('cold', await D(() => __dbg.World.mons[0].coolT > 0)); await t.wait(600); await t.shot('cold');
   const dmg = await D(() => { const m = __dbg.World.mons[0], f = n => { let s = 0; for (let i = 0; i < n; i++) { const h = m.hp; __dbg.dmgMon(m, { pw: 1, el: 'none', x: m.x, fixed: 100, t: 0 }); s += h - m.hp; } return s / n; }; const cold = f(40), x = m.x; m.coolT = 0.01; return [cold, x]; });
   await t.wait(200); const warm = await D(() => { const m = __dbg.World.mons[0]; let s = 0; for (let i = 0; i < 40; i++) { const h = m.hp; __dbg.dmgMon(m, { pw: 1, el: 'none', x: m.x, fixed: 100, t: 0 }); s += h - m.hp; } return s / 40; });
