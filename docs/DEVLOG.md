@@ -1043,5 +1043,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 방마다 상자 하나(골드 350·500, 고급 마나 물약 2, 열기 결정, 엘릭서 2곳). 여섯 곳을 다 열면 장신구 「바람 듣는 귀걸이」.
 - `src/11zyd_hiddenroom.js`, `tools/scenario_hiddenroom.js`(진짜 불꽃탄으로 부수고 걸어 들어가 상자까지). 새 플래그: wb1~6, wbTip, wbAll. 새 장비: windcharm.
 - 금 간 벽, 큰 고드름, 아이템 그림은 REQ-ART-101로 요청.
-- 테스트: `scenario_hiddenroom` 통과. 관련 121개는 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_hiddenroom` 통과. 관련 121개 중 115개 통과. 나머지 6개는 상자까지 걸어서 닿는지 재는 시험이 닫힌 숨은 방을 못 가는 곳으로 센 것이라, 벽을 연 상태로 재게 고쳐 모두 통과(errors 0). 게임은 고치지 않음.
 - 아이디어 82차는 대빵이 직접 씀.
