@@ -361,7 +361,7 @@ const World = {
     // name labels: nearest first, a label that would overlap one already shown is left out
     const hx0 = this.hero ? this.hero.x + 11 : 0, lbl = new Set(), spans = [];
     if (this.hero && !this.busy) for (const e of this.ents.filter(e => e.type === 'npc' && e.name && !e.hidden && this.vis(e) && Math.abs(e.x - hx0) < 140).sort((a, b) => Math.abs(a.x - hx0) - Math.abs(b.x - hx0))) {
-      const tw = txtW(e.name, 14) + 12, a = e.x - tw / 2, b = e.x + tw / 2;
+      const tw = (txtW(e.name, 14) + 12) / CAMZ.z, a = e.x - tw / 2, b = e.x + tw / 2;
       if (spans.some(([p, q]) => a < q && b > p)) continue; spans.push([a, b]); lbl.add(e);
     }
     for (const e of this.ents) {
@@ -375,8 +375,8 @@ const World = {
       else if (e.prop) drawProp(coldProp(e), e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
       if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
-      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { const nm = MAPS[e.to[0]].name; const tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(Math.round(X - tw / 2 - 6), Math.round(Y - 156), tw + 12, 26); txt(nm, Math.round(X - tw / 2), Math.round(Y - 153), e.to[0] === 'temple' ? UI.accent : UI.text, 20); } // feedback #1: door names readable from afar
-      if (lbl.has(e)) { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(Math.round(X - tw / 2 - 4), Math.round(Y + 2), tw + 8, 18); txt(e.name, Math.round(X - tw / 2), Math.round(Y + 3), '#ffe0b0', 14); }
+      if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { unzoom(X, Y - 130, () => { const nm = MAPS[e.to[0]].name, tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(-Math.round(tw / 2) - 6, -26, tw + 12, 26); txt(nm, -Math.round(tw / 2), -23, e.to[0] === 'temple' ? UI.accent : UI.text, 20); }); } // feedback #1: door names readable from afar
+      if (lbl.has(e)) unzoom(X, Y + 2, () => { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-Math.round(tw / 2) - 4, 0, tw + 8, 20); txt(e.name, -Math.round(tw / 2), 1, '#ffe0b0', 14); });
     }
     drawExits(cx, cy);
     partsDraw(0, cx, cy);

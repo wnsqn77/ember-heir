@@ -30,7 +30,7 @@ const LOG = { pw: 2.2, back: 12 }; // k: draw scale of the received log picture 
 let logMap = null, logs = [];
 function logReset() { logMap = World.m; logs = (LOGS[World.id] || []).map(([x, y, kind]) => ({ K: LOG_KIND[kind || 'log'], hx: x * TS + TS / 2, hy: y * TS, x: x * TS + TS / 2, y: y * TS, vx: 0, vy: 0, st: 'rest', t: 0, hit: null })); }
 function logStep(L, dt) {
-  const K = L.K; L.t += dt;
+  const K = L.K; L.t += dt; if (K.step) K.step(L, dt);
   if (L.st === 'gone') { const d = Math.abs(heroCX() - L.hx); if (L.t > LOG.back && d > 100) Object.assign(L, { x: L.hx, y: L.hy, vx: 0, vy: 0, st: 'rest', t: 0 }); return; }
   if (L.st === 'rest') {
     for (const o of World.hits) {
@@ -45,14 +45,14 @@ function logStep(L, dt) {
   let ny = L.y + L.vy * dt, land = false;
   if (L.vy > 0) { // too heavy for planks: only solid ground carries it
     const ty = Math.floor(ny / TS), tx = Math.floor(nx / TS);
-    if (ty * TS >= L.y - 2 && solidT(tx, ty)) { ny = ty * TS; land = true; }
+    if (ty * TS >= L.y - 2 && (solidT(tx, ty) || (World.tileAt(tx, ty) === 'H' && World.tileAt(tx, ty - 1) !== 'H'))) { ny = ty * TS; land = true; } // a ladder's top end carries it too
   }
   const wall = solidT(Math.floor(side / TS), Math.floor((L.y - K.h * 0.5) / TS)), cell = World.tileAt(Math.floor(L.x / TS), Math.floor((L.y - 6) / TS));
   if (land) { if (L.vy > 260) { Snd.sfx('quake'); shake(3); emit(nx, ny, 8, { cols: K.cols, ang: -Math.PI / 2, spread: 1.3, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.5, layer: 1 }); } L.vy = L.vy > 200 ? -L.vy * 0.25 : 0; }
   L.x = nx; L.y = ny;
   for (const m of World.mons) {
     if (!m.alive || m.boss || L.hit.has(m) || m.x > L.x + K.w / 2 || m.x + m.w < L.x - K.w / 2 || m.y > L.y || m.y + m.h < L.y - K.h - 14) continue;
-    L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y - 20, pw: LOG.pw, kind: 'mag', kb: 260, heat: 1 });
+    L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y - 20, pw: L.pw || LOG.pw, kind: 'mag', kb: L.kb || 260, heat: 1 });
   }
   if (wall || cell === '~' || cell === '^' || L.t > 7 || L.x < 0 || L.x > World.w * TS || L.y > World.h * TS) {
     emit(L.x, L.y - 16, 22, { cols: K.cols, smin: 60, smax: 240, grav: 500, size: 6, lmax: 0.7, layer: 1 });
@@ -68,6 +68,7 @@ function logStep(L, dt) {
   drawHits = function (cx, cy, back) {
     if (back && logMap === World.m && logs.length) {
       for (const L of logs) {
+        if (L.K.draw) { if (L.st !== 'gone') L.K.draw(L, cx, cy); continue; }
         const K = L.K, im = recolor(K.img); if (!im || L.st === 'gone') continue; const w = im.width * K.k, h = im.height * K.k, x = R2(L.x - cx - w / 2), odd = L.st === 'roll' && Math.floor(L.t * 14) % 2, up = K.turn && odd; // it rolls towards the viewer's side: flipping the bark reads as turning
         if (up) { ctx.save(); ctx.translate(x, R2(L.y - cy) + 2); ctx.scale(1, -1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); } else ctx.drawImage(im, x, R2(L.y - cy) - h + (odd ? 0 : 2), w, h);
       }

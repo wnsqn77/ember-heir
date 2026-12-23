@@ -19,7 +19,7 @@ module.exports = async (t) => {
   await D(() => { __dbg.World.hero = null; __dbg.World.load('snow2', 'L'); }); await t.wait(1000); await t.shot('snow2');
   await D(() => { __dbg.World.hero.x = 82 * 32; }); await t.wait(300); await t.hold('right', 700); await t.skip(80); await t.wait(600);
   await stat('giant'); await fightOut('giant'); await t.skip(120); await t.wait(800); await stat('rival'); await t.shot('rival_start'); await fightOut('kaelR'); await t.skip(300); await stat('after rival'); await t.shot('snow2_after');
-  await D(() => { __dbg.World.hero.x = 124 * 32 - 11; }); await t.wait(300); await t.key('up'); await t.skip(200); await t.wait(300); await t.key('up'); await t.skip(100); await t.wait(800); await t.shot('gate_scene'); await t.skip(300); await t.wait(600); await stat('gate'); await t.shot('citadel1_with_kael');
+  await D(() => { __dbg.World.hero.x = 124 * 32 - 11; }); await t.wait(300); await t.key('up'); await t.skip(200); await t.wait(300); await t.key('up'); await t.skip(100); await t.wait(800); await t.shot('gate_scene'); await t.skip(200); await t.wait(600); await stat('gate fight'); await t.shot('gate_fight'); await fightOut('kaelG'); await t.wait(500); await t.skip(300); await t.wait(600); await stat('gate'); await t.shot('citadel1_with_kael');
   console.log('allies', await D(() => JSON.stringify(__dbg.World.allies && __dbg.World.allies.map(a => a.kind))));
   await D(() => { __dbg.World.hero.x = 9 * 32; }); await t.wait(300); await t.key('up'); await t.skip(60); await t.key('cancel'); await t.skip(60);
   await D(() => { __dbg.World.hero = null; __dbg.World.load('citadel2', 'L'); }); await t.wait(1000); await t.shot('citadel2');

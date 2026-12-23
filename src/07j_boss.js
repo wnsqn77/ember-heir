@@ -1,7 +1,7 @@
 // 2026-12-18 user: "보스 시스템이 좀 허무하다" -- boss overhaul pass 1 (planner spec C).
 // Intro card, segmented HP bar with lag, pattern deck with openings, stagger -> groggy, phase break, enrage, defeat record.
 const BOSS_EPI = { treant: '썩은 뿌리의 악몽', crystal: '광맥에 갇힌 불꽃', forgekeeper: '식은 용광로의 문지기', giant: '설원의 거인', sirin: '서리 교단의 사제',
-  kael: '얼음의 계승자', heart: '모든 겨울의 끝', dragon: '잿불의 근원', executor: '서리 문장을 지키는 자' };
+  kael: '얼음의 계승자', kaelG: '슬픔에 붙들린 그릇', heart: '모든 겨울의 끝', dragon: '잿불의 근원', executor: '서리 문장을 지키는 자' };
 const BOSS_T = { intro: 1.6, groggy: 2.5, open: 1.3, enrage: 150, enrageLate: 210 };
 
 // intro: when a fight starts with a boss, the boss holds still and a name card plays

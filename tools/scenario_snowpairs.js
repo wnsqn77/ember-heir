@@ -5,7 +5,7 @@ module.exports = async (t) => {
   await t.wait(500); await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, gateMine: 1, ember2: 1, gateSnow: 1 }); d.P.lv = 18; Object.assign(d.P.base, { hp: 3000, mag: 20 }); d.P.hp = 3000; });
   ok('ten monsters on the road', await D(() => __dbg.MAPS.snow1.rows.slice(0, 13).join('').replace(/[^wpy]/g, '').length), await D(() => __dbg.MAPS.snow1.rows.slice(0, 13).join('').replace(/[^wpy]/g, '')));
-  for (const [n, a, b, hx, row] of [['water', 39, 44, 36, 10], ['spikes', 74, 80, 71, 9], ['hill', 102, 107, 99, 11], ['pit', 125, 131, 118, 11]]) {
+  for (const [n, a, b, hx, row] of [['pass', 44, 48, 41, 5], ['spikes', 74, 80, 71, 9], ['hill', 102, 107, 99, 11], ['pit', 125, 131, 118, 11]]) {
     await D(([hx, row]) => { const d = __dbg, W = d.World; W.hero = null; W.load('snow1', 'start'); const h = W.hero; h.x = hx * 32; h.y = (row + 1) * 32 - h.h; h.face = 1; h.inv = 99; }, [hx, row]); await t.wait(250);
     const r = await D(([a, b]) => { const M = __dbg.World.mons, f = x => M.filter(m => m.sy < 13 * 32).sort((p, q) => Math.abs(p.sx - x * 32 - 16) - Math.abs(q.sx - x * 32 - 16))[0], p = f(a), q = f(b); q.angry = 0; __dbg.dmgMon(p, { pw: 1, fixed: 5, x: p.x, el: 'fire' }); return [Math.round(p.sx / 32), Math.round(q.sx / 32), q.angry > 0, p !== q, Math.round(q.x - p.x), Math.round(q.y + q.h - p.y - p.h)]; }, [a, b]); ok(n + ' pair wakes together', r[2] && r[3], r); await t.wait(700); await t.shot(n);
   }

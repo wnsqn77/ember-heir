@@ -47,6 +47,8 @@ function camZoomApply(W0, cx, cy, dt) {
   CAMZ.ox = ox; CAMZ.oy = oy;
   ctx.translate(ox + c0 * z, oy + c1 * z); ctx.scale(z, z);
 }
+// words written into the world (names, door signs) keep their own size however close the camera is
+function unzoom(x, y, f) { ctx.save(); ctx.translate(R2(x), R2(y)); ctx.scale(1 / CAMZ.z, 1 / CAMZ.z); f(); ctx.restore(); }
 function camScr(wx, wy) { return [R2(wx * CAMZ.z + CAMZ.ox), R2(wy * CAMZ.z + CAMZ.oy)]; } // world point -> screen, for HUD pieces that follow something
 {
   const _r = reap;

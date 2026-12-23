@@ -4,7 +4,7 @@
 // a bobbing arrow when close, and the destination's name on a small plate.
 const EXIT_ART = { stone: '#4e4264', stoneL: '#6e6284', stoneD: '#342a48', key: '#ffa630', keyL: '#ffe070' };
 function exitDest(to) { const m = to && MAPS[to[0]]; return m ? m.name : null; }
-function exitPlate(label, x, y) {
+function exitPlate0(label, x, y) {
   setFont(20); const w = R2(txtW(label, 20) + 20);
   win(R2(x - w / 2), R2(y), w, 32, { border: 'dim' });
   txt(label, R2(x), R2(y + 6), UI.text, 20, 'center');
@@ -18,6 +18,11 @@ function drawExitArrow(x, y, dir) { // dir: 'up' | 'left' | 'right'; two-step bo
     for (let pass = 0; pass < 2; pass++) { ctx.fillStyle = pass ? c : UI.ink; const o = pass ? 0 : 2;
       for (let r = 0; r < 12; r++) { const len = (12 - Math.abs(r - 5.5) * 2 | 0) + 2; const x0 = sg > 0 ? xx : xx - len; ctx.fillRect(x0 - o, yy + r * 2 - o, len + o * 2, 2 + o * 2); } }
   }
+}
+// the plate keeps its size however close the camera is, and slides to stay on the screen; x, y = map point minus the camera corner
+function exitPlate(t, x, y) {
+  const sx = x + World.cam.x, [px] = camScr(sx, 0), half = txtW(t, 20) / 2 + 20, dx = clamp(px, half, W - half) - px;
+  unzoom(x, y + 28, () => exitPlate0(t, dx, -28));
 }
 function drawExits(cx, cy) {
   const h = World.hero, hx = h.x + h.w / 2, m = World.m;
@@ -44,7 +49,7 @@ function drawExits(cx, cy) {
       }
     }
     if (d < 260 && !World.busy) drawExitArrow(X, Y - 116, 'up');
-    if (d < 110 && !World.busy) { const nm = exitDest(e.to); if (nm) exitPlate((locked ? '잠김 · ' : '') + nm, clamp(X, txtW((locked ? '잠김 · ' : '') + nm, 20) / 2 + 20, W - txtW((locked ? '잠김 · ' : '') + nm, 20) / 2 - 20), Y - 156); }
+    if (d < 110 && !World.busy) { const nm = exitDest(e.to); if (nm) exitPlate((locked ? '잠김 · ' : '') + nm, X, Y - 152); }
   }
   // map-edge exits
   for (const [side, dir] of [['left', 'left'], ['right', 'right']]) {
@@ -53,6 +58,6 @@ function drawExits(cx, cy) {
     const ix = side === 'left' ? 4 : World.w * TS - 4, gy = floorY(ix, h.y) - cy;
     const ax = side === 'left' ? X + 30 : X - 30;
     for (let k = 0; k < 2; k++) drawExitArrow(ax, gy - 150 - k * 34, dir);
-    if (Math.abs(hx - ex) < 220 && !World.busy) { const nm = exitDest(to); if (nm) exitPlate(nm, clamp(side === 'left' ? X + 90 : X - 90, 90, W - 90), gy - 168); }
+    if (Math.abs(hx - ex) < 220 && !World.busy) { const nm = exitDest(to); if (nm) exitPlate(nm, side === 'left' ? X + 45 : X - 45, gy - 168); }
   }
 }

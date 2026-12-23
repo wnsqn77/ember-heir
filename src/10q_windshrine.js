@@ -68,7 +68,7 @@ placeObj('forest', 122, 13, 'Ё', { type: 'door', to: ['windshrine', 'O'], sp: '
   const q = MAPS.forest.legend.Q.e, old = q.fn;
   q.fn = async () => {
     if (!mainQ.shrineNeeded()) return old();
-    const h = World.hero; h.x = 120 * TS - 20; h.vx = 0; Snd.sfx('dash'); shake(3);
+    const h = World.hero; h.x = 120 * TS - 20; h.vx = 0; liftOut(h); Snd.sfx('dash'); shake(3);
     for (let j = 0; j < 20; j++) emit(h.x + 40 + rnd(0, 40), h.y + rnd(0, h.h), 1, { cols: ['#fffaf0', '#cfeaff'], ang: Math.PI, spread: 0.2, smin: 200, smax: 380, size: 3, lmax: 0.4, layer: 1 });
     if (!P.flags.shrineQ) {
       P.flags.shrineQ = 1;

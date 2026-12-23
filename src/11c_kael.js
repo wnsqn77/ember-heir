@@ -1,7 +1,7 @@
 // ---------- 카엘: rival mid-boss → companion ----------
 // Story beats (docs/STORY.md):
 //   1. 서리 봉우리 (snow2), right after 하르둔: Kael comes for the three embers — rival fight #1 (kaelR). He loses, the heart drags him away.
-//   2. 얼음 성채 입구 (citadel1, first entry): Kael waits, half frozen. Elda finally says the words she held back. Kael joins (P.flags.kaelAlly).
+//   2. 얼음 성채 입구 (citadel1, first entry): the heart moves Kael's body — fight #2 (kaelG, flag kaelGate2). Beaten, he is himself again. Elda finally says the words she held back. Kael joins (P.flags.kaelAlly).
 //   3. From then until the heart falls, Kael walks with Rian in the citadel: ice lances, a frost ward when Rian is in danger.
 //   4. 시린 and the throne play out with Kael at Rian's side; the heart is fought together (no Kael boss any more).
 
@@ -12,6 +12,53 @@ BOSS.kaelR = Object.assign({}, BOSS.kael, {
   gap: 1.1,
   pats: m => m.phase ? ['fan', 'blink', 'patch', 'prison', 'fan'] : ['fan', 'blink', 'patch'],
 });
+
+// second fight at the citadel gate (2026-12-23 user: 「11에서 카엘이랑 한판 더 싸우자」): the heart moves his body, Kael himself pushes back.
+// Every few patterns he holds his own arm still: he stands open, takes 1.5x, and the ice on him cracks.
+ENEMIES.kaelG = Object.assign({}, ENEMIES.kael, { name: '심장에 묶인 카엘', boss: 'kaelG', hp: 6200, atk: 50, def: 22, exp: 1300, gold: 600 });
+BOSS.kaelG = Object.assign({}, BOSS.kael, {
+  phases: [{ hp: 0.6, say: '심장의 목소리: 멈추지 마라, 그릇이여. 불씨가 바로 앞에 있다.' }, { hp: 0.3, say: '카엘: 리안…! 내 팔이… 멈추질 않는다. 쏴라. 이번엔, 끝까지!' }],
+  gap: 1.0,
+  pats: m => m.phase >= 2 ? ['fan', 'hold', 'perma', 'patch', 'hold', 'zero', 'blink'] : m.phase ? ['fan', 'perma', 'hold', 'blink', 'patch', 'prison'] : ['fan', 'blink', 'patch', 'hold', 'prison'],
+  async hold(m) {
+    if (!m.alive) return; m.holdT = gameTime + 2.6; m.vx = 0;
+    if (!P.flags.kaelHoldTip) { P.flags.kaelHoldTip = 1; World.shout = { text: '카엘이 자기 팔을 붙잡았다! 지금이다!', t: 0 }; }
+    const A = World.arena || [m.x - 400, m.x + 400]; floatW(clamp(m.x + m.w / 2, A[0] + 110, A[1] - 110), m.y - 14, KAEL_HOLD[(m.holdN = (m.holdN || 0) + 1) % KAEL_HOLD.length], '#fffaf0', 14, 1); Snd.sfx('ice');
+    for (let i = 0; i < 13; i++) { emit(m.x + m.w / 2 + rnd(-14, 14), m.y + rnd(0, m.h), 3, { cols: ICE, smin: 40, smax: 150, size: 4, lmax: 0.5, layer: 1 }); if (!await bwA(m, 0.2)) return; }
+  },
+});
+const KAEL_HOLD = ['…멈춰라, 내 손이다!', '스승님… 비켜 서십시오!', '…지금이다, 리안!'];
+{
+  const dm = dmgMon; // held arm: the ice cracks under any hit
+  dmgMon = function (m, ...a) {
+    if (!(m && m.alive && m.holdT > gameTime)) return dm.call(this, m, ...a);
+    const h0 = m.hp, r = dm.call(this, m, ...a), d = h0 - m.hp;
+    if (d > 0 && m.hp > 1) { m.hp = Math.max(1, m.hp - Math.round(d * 0.5)); emit(m.x + m.w / 2, m.y + m.h * 0.4, 6, { cols: ICE, smin: 80, smax: 220, size: 5, lmax: 0.4, layer: 1 }); }
+    return r;
+  };
+}
+async function kaelGateFight() {
+  const h = World.hero, ar = [1 * TS, 19 * TS];
+  const k = { type: 'npc', id: 'kaelG0', look: 'kael', name: '카엘', x: h.x + 230, y: h.y + h.h, face: -1, t: 0, vx: 0 }, el = { type: 'npc', id: 'eldaG0', look: 'elda', name: '엘다', x: h.x - 50, y: h.y + h.h, face: 1, t: 0, vx: 0 };
+  World.ents.push(k, el); heroFace(1);
+  await say('', '성채 문 안쪽. 카엘이 길 한가운데 서 있다. 오른팔이 어깨까지 하얗게 얼었고, 눈에는 아무것도 비치지 않는다.');
+  await say('엘다', '카엘.');
+  await say('카엘', '…불씨를 내놓아라.');
+  await say(R_(), '카엘, 저예요. 스승님도 같이 왔어요. 하고 싶은 말이 있다고 했잖아요.');
+  Snd.sfx('quake'); shake(5); flash('#9ad8ff', 0.4);
+  await say('심장의 목소리', '그릇은 듣지 않는다. 그 입으로는 이제 내가 말한다.', { top: 1 });
+  await npcWalk(el, h.x + 40, 90); el.face = 1;
+  await say('엘다', '카엘, 나다. 네 스승이다.');
+  Snd.sfx('ishot'); for (let i = 0; i < 26; i++) { emit(lerp(k.x, el.x, i / 26), k.y - 44, 4, { cols: ICE, smin: 20, smax: 90, layer: 1 }); await frame(); }
+  Snd.sfx('fire'); flash('#ffb060', 0.4); await npcWalk(el, h.x - 50, 200); el.face = 1;
+  await say('이그니', '리안이 막았어! 할머니 스승님, 뒤로 가 있어!');
+  await say(R_(), '들리게 해 드릴게요. 저 얼음부터 걷어 내고요!');
+  k.cond = () => false; el.cond = () => false;
+  const r = await battle(['kaelG'], { x: clamp(k.x, ar[0] + 200, ar[1] - 60), arena: ar, music: 'boss' });
+  if (r !== 'win') { World.ents = World.ents.filter(e => e !== k && e !== el); return false; }
+  P.flags.kaelGate2 = 1; const s = stats(); P.hp = Math.max(P.hp, Math.round(s.hp * 0.7)); P.mp = Math.max(P.mp, Math.round(s.mp * 0.7)); Snd.music('sad');
+  return true;
+}
 
 async function kaelRivalFight(arena, at) {
   const h = World.hero;
@@ -49,12 +96,21 @@ async function kaelRivalFight(arena, at) {
 async function kaelGateScene() {
   if (P.flags.kaelAlly || P.flags.kaelDone) return;
   const h = World.hero;
-  if (!P.flags.kaelRival) { if (!await kaelRivalFight([1 * TS, 18 * TS], h.x + 260)) return; }
+  if (!P.flags.kaelRival) { if (!await kaelRivalFight([1 * TS, 18 * TS], h.x + 260)) return; P.flags.kaelGate2 = 2; } // both fights in one breath would be too much
+  if (!P.flags.kaelGate2 && !await kaelGateFight()) return;
+  const won = P.flags.kaelGate2 === 1; if (won) { h.x = clamp(h.x, 6 * TS, 11 * TS); }
   const k = { type: 'npc', id: 'kaelGate', look: 'kael', name: '카엘', x: h.x + 200, y: h.y + h.h, face: -1, t: 0, vx: 0 };
   const el = { type: 'npc', id: 'eldaGate', look: 'elda', name: '엘다', x: h.x - 60, y: h.y + h.h, face: 1, t: 0, vx: 0 };
   World.ents.push(k, el); heroFace(1);
-  await say('', '성채 안쪽, 얼어붙은 회랑 기둥에 카엘이 기대어 서 있다. 오른팔이 어깨까지 하얗게 얼어 있다.');
-  await say('카엘', '…올 줄 알았다. 둘 다.');
+  if (won) {
+    await say('', '카엘이 무릎을 꿇는다. 어깨를 덮었던 얼음이 쩍 갈라지며 바닥에 떨어진다. 눈에 빛이 돌아온다.');
+    await say('카엘', '…리안. 이번에도 마지막 한 발을 안 쐈군.');
+    await say(R_(), '쏠 데가 없었어요. 거기 카엘이 서 있었으니까.');
+    await say('카엘', '…두 번이나 졌으니, 이제 듣는 수밖에 없겠지.');
+  } else {
+    await say('', '성채 안쪽, 얼어붙은 회랑 기둥에 카엘이 기대어 서 있다. 오른팔이 어깨까지 하얗게 얼어 있다.');
+    await say('카엘', '…올 줄 알았다. 둘 다.');
+  }
   await npcWalk(el, h.x + 20, 80); el.face = 1;
   await say('엘다', '카엘.');
   await say('카엘', '스승님. 하실 말씀이 있다고 들었습니다.');
