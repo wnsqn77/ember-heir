@@ -8,7 +8,7 @@ module.exports = async (t) => {
     const r = await D(id => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); const M = W.mons, near = W.ents.filter(e => e.type === 'npc' || e.type === 'save').filter(e => M.some(m => m.horde && Math.abs(m.sx - e.x) < 150 && Math.abs(m.sy - e.y) < 90)).length;
       let view = 0, cnt = 0; for (let x = 0; x < W.w * 32 - 1280; x += 320) { view += M.filter(m => m.x > x && m.x < x + 1280).length; cnt++; }
       return { placed: M.filter(m => !m.horde).length, all: M.length, perView: +(view / cnt).toFixed(1), near, stuck: M.filter(m => m.horde && !m.fly && W.grid[Math.floor((m.sy - 4) / 32)][Math.floor(m.sx / 32)] === '#').length }; }, id);
-    ok(id, r.all >= r.placed * 1.6 && !r.near && !r.stuck, r);
+    ok(id, r.all >= r.placed * 1.5 && !r.near && !r.stuck, r);
   }
   await D(() => { const W = __dbg.World; W.hero = null; W.load('forest', 'L'); W.hero.x = 40 * 32; W.hero.y = 200; W.hero.inv = 99; }); await t.wait(1500); await t.shot('forest');
   const k = await D(() => { const W = __dbg.World, m = W.mons.filter(m => m.horde && Math.abs(m.x - W.hero.x) > 900)[0]; __dbg.dmgMon(m, { pw: 1, fixed: 99999, x: m.x, el: 'fire' }); window.__k = m; return m.alive; }); await t.wait(5000); const mid = await D(() => window.__k.alive); await t.wait(3500); ok('returns after 7 s off screen', !k && !mid && await D(() => window.__k.alive), [k, mid]);

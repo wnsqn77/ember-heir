@@ -8,19 +8,27 @@ function camPunch(z, dur, wx, wy) {
   CAMZ.punch = { z, t0: gameTime, t1: gameTime + dur, wx, wy };
 }
 function camTalking() { return typeof Game !== 'undefined' && Game.stack.some(s => s && s.pages && 'pi' in s); }
-// 2026-12-23 user: "the character looks small". The everyday view is pulled in too: 넓게 1 / 보통 1.25 (a 32 px tile = 40 px, so edges stay whole) / 크게 1.5.
-// Boss fights, closed arenas and the cart ride keep the full 1280x720 view so every pattern can be seen.
-const CAM_VIEWS = [['넓게', 1], ['보통', 1.25], ['크게', 1.5]];
-const camView = { i: 1 };
-try { const v = parseInt(localStorage.getItem('emberheir_view'), 10); if (CAM_VIEWS[v]) camView.i = v; } catch (e) { }
-function camViewNext(d = 1) { camView.i = (camView.i + d + CAM_VIEWS.length) % CAM_VIEWS.length; try { localStorage.setItem('emberheir_view', camView.i); } catch (e) { } }
-function camBase(W0) { return W0.arena || (W0.fight && W0.fight.boss) || W0.id === 'cartrun' ? 1 : CAM_VIEWS[camView.i][1]; }
+// 2026-12-23 user, twice: "the character is too small, we drew it and it cannot be seen". The everyday view is pulled in:
+// 넓게 1 / 보통 1.25 / 크게 1.5 (default) / 아주 크게 1.75 (a 32 px tile = 32/40/48/56 px, so tile edges stay whole).
+// Boss arenas are pulled in too, as far as the whole arena still fits the width, so every pattern can be seen. The cart ride stays at 1.
+const CAM_VIEWS = [['넓게', 1], ['보통', 1.25], ['크게', 1.5], ['아주 크게', 1.75]];
+const camView = { i: 2 };
+try { const v = parseInt(localStorage.getItem('emberheir_view2'), 10); if (CAM_VIEWS[v]) camView.i = v; } catch (e) { }
+function camViewNext(d = 1) { camView.i = (camView.i + d + CAM_VIEWS.length) % CAM_VIEWS.length; try { localStorage.setItem('emberheir_view2', camView.i); } catch (e) { } }
+function camBase(W0) {
+  const v = CAM_VIEWS[camView.i][1]; if (W0.id === 'cartrun') return 1;
+  if (W0.arena) return Math.max(1, Math.min(v, Math.floor(W / (W0.arena[1] - W0.arena[0]) * 32) / 32));
+  return W0.fight && W0.fight.boss ? Math.min(v, 1.25) : v;
+}
 function camZoomTarget(W0) {
   const p = CAMZ.punch, h = W0.hero, b = camBase(W0);
   if (p && gameTime < p.t1) return { z: b * p.z, wx: p.wx, wy: p.wy };
   if (!h) return { z: b, wx: CAMZ.wx, wy: CAMZ.wy };
   const wx = h.x + h.w / 2, wy = h.y + h.h / 2;
   if (camTalking()) return { z: Math.max(1.15, b * 1.08), wx, wy };
+  if (W0.arena && b > 1) { // the whole arena across, its floor at four fifths of the height; follows the hero up when needed
+    const f = W0.arenaFloor || h.y + h.h; return { z: b, wx: (W0.arena[0] + W0.arena[1]) / 2, wy: Math.min(f - VIEW_H * 0.3 / b, wy + VIEW_H * 0.2 / b) };
+  }
   return { z: b, wx: wx + h.face * 40, wy: wy - VIEW_H * 0.14 / b }; // same framing as World.camTarget
 }
 // called by World.draw right after the view clip: scale about the focus point

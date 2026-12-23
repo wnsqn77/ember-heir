@@ -44,7 +44,7 @@ function scarfStep(h, ax, ay, flip) {
       if (f) {
         const flip = (h.face < 0) !== !!sh.facesLeft, fx = flip ? 64 - f[0] : f[0];
         // the back of the collar: a few px behind the face, whichever way the sheet is drawn
-        const ax = h.x + h.w / 2 - 32 + fx - (h.face < 0 ? -5 : 5), ay = h.y + h.h - 64 + 2 + f[1] + 7;
+        const ax = h.x + h.w / 2 + (fx - 32 - (h.face < 0 ? -5 : 5)) * BODY_K, ay = h.y + h.h + 2 + (f[1] - 57) * BODY_K;
         const s = scarfStep(h, ax, ay, h.face < 0);
         for (const [c, r] of [[SCARF_COL[0], 2], [SCARF_COL[1], 1]]) {
           ctx.fillStyle = c;

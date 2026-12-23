@@ -1948,5 +1948,149 @@
   "fw": 13,
   "fh": 26,
   "n": 1
+ },
+ "gm_hardun": {
+  "file": "gm_hardun.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_hardun_atk": {
+  "file": "gm_hardun_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_hardun_hurt": {
+  "file": "gm_hardun_hurt.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 1
+ },
+ "gm_nightmare": {
+  "file": "gm_nightmare.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_nightmare_atk": {
+  "file": "gm_nightmare_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_nightmare_hurt": {
+  "file": "gm_nightmare_hurt.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 1
+ },
+ "gm_ifrit": {
+  "file": "gm_ifrit.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_ifrit_atk": {
+  "file": "gm_ifrit_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_ifrit_hurt": {
+  "file": "gm_ifrit_hurt.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 1
+ },
+ "gm_ignar": {
+  "file": "gm_ignar.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 4
+ },
+ "gm_ignar_atk": {
+  "file": "gm_ignar_atk.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 4
+ },
+ "gm_ignar_hurt": {
+  "file": "gm_ignar_hurt.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 1
+ },
+ "gm_heart": {
+  "file": "gm_heart.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 4
+ },
+ "gm_heart_atk": {
+  "file": "gm_heart_atk.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 3
+ },
+ "gm_heart_low": {
+  "file": "gm_heart_low.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 1
+ },
+ "gm_sirin": {
+  "file": "gm_sirin.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_sirin_atk": {
+  "file": "gm_sirin_atk.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 4
+ },
+ "gm_sirin_hurt": {
+  "file": "gm_sirin_hurt.png",
+  "fw": 128,
+  "fh": 128,
+  "n": 1
+ },
+ "gm_hellcat": {
+  "file": "gm_hellcat.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 4
+ },
+ "gm_hellcat_atk": {
+  "file": "gm_hellcat_atk.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 4
+ },
+ "gm_hellcat_hurt": {
+  "file": "gm_hellcat_hurt.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 1
+ },
+ "gm_ashwolf": {
+  "file": "gm_ashwolf.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 4
+ },
+ "gm_ashwolf_atk": {
+  "file": "gm_ashwolf_atk.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 4
+ },
+ "gm_ashwolf_hurt": {
+  "file": "gm_ashwolf_hurt.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 1
  }
 }

@@ -506,7 +506,7 @@ function dropsUpdate(dt) {
 function spawnMon(id, x, y, o = {}) {
   const d = ENEMIES[id];
   let spr = null, sc = d.scale || 2, w, h;
-  if (d.sp && ASSET_MAN[d.sp.key]) { sc = d.sp.scale || 2; const bb = animBBox(d.sp.key); w = Math.round(bb.w * sc * 0.7); h = Math.round(bb.h * sc * 0.88); }
+  if (d.sp && ASSET_MAN[d.sp.key]) { sc = d.sp.scale || 2; const bb = d.sp.box ? { w: d.sp.box[0], h: d.sp.box[1] } : animBBox(d.sp.key); w = Math.round(bb.w * sc * 0.7); h = Math.round(bb.h * sc * 0.88); }
   else if (d.sp && d.sp.hero) { sc = 2; w = 24; h = 70; }
   else { spr = d.look ? charMon(d.look) : monSprite(d.art, d.pal); w = Math.round(spr.n.width * sc * (d.look ? 0.6 : 0.72)); h = Math.round(spr.n.height * sc * (d.look ? 0.88 : 0.82)); }
   const m = Object.assign({ id, d, spr, sc, w, h, x: x - w / 2, y: y - h, vx: 0, vy: 0, face: Math.random() < 0.5 ? -1 : 1, hp: d.hp, max: d.hp, alive: true, t: rnd(0, 5), aiT: rnd(0.5, 2), shotT: rnd(1, 3), hurtT: 0, stun: 0, angry: 0, respawn: true, sx: x, sy: y, inv: 0, deadT: 0, st: 'move' }, o);
@@ -835,12 +835,13 @@ function whiteOf(c) { let t = whiteCache.get(c); if (!t) { t = silhouette(c, '#f
 function drawMonAsset(m, cx, cy) {
   const sp = m.d.sp, attacking = sp.atk && (m.st === 'wind' || m.st === 'cast' || m.atkAnim > 0);
   const running = sp.run && Math.abs(m.vx) > 60;
-  const key = attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = Math.max(1, Math.round(m.sc)); // integer draw scale keeps the pixel grid (hitbox still uses m.sc)
-  const fi = Math.floor((attacking ? (m.atkT || m.t) : m.t) * (sp.fps || 8)) % man.n;
+  const gp = sp.gm ? gmPose(m, sp) : null; // drawn motion strips pick a frame by what the monster is doing (11zu_mobmotion)
+  const key = gp ? gp[0] : attacking ? sp.atk : running ? sp.run : sp.key, man = ASSET_MAN[key], bb = animBBox(sp.key), s = m.sc <= 1.2 ? (bb.h > bb.w * 1.1 ? BODY_K : 1) : Math.round(m.sc); /* people-shaped ones grow with the hero, beasts stay */ // integer draw scale keeps the pixel grid (hitbox still uses m.sc)
+  const fi = gp ? gp[1] % man.n : Math.floor((attacking ? (m.atkT || m.t) : m.t) * (sp.fps || 8)) % man.n;
   const flip = sp.fl ? m.face > 0 : m.face < 0;
   const bx = m.x + m.w / 2 - cx, by = m.y + m.h - cy;
-  const ox = (man.fw / 2 - (bb.x + bb.w / 2)) * s * (flip ? -1 : 1) * (key === sp.key ? 1 : 0);
-  const oy = (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
+  const ox = gp ? 0 : (man.fw / 2 - (bb.x + bb.w / 2)) * s * (flip ? -1 : 1) * (key === sp.key ? 1 : 0);
+  const oy = gp ? 2 * s : (man.fh - (bb.y + bb.h)) * s * (key === sp.key ? 1 : 0) + (key !== sp.key ? (man.fh - ASSET_MAN[sp.key].fh) * 0 : 0);
   let x = bx + ox, y = by + oy + (m.fly && !m.boss ? Math.sin(m.t * 6) * 3 : 0);
   if (m.st === 'wind' || m.shake) x += rnd(-2, 2) > 0 ? 2 : -2;
   if (m.hurtT > 0 && m.hitDir) x += m.hitDir * (m.hurtT > 0.07 ? 4 : 2);

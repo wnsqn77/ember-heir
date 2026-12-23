@@ -92,8 +92,8 @@ function recolor(key, mode) {
       else { p[i] = r * 0.55 + 30 * l; p[i + 1] = gg * 0.6 + 40 * l; p[i + 2] = Math.min(255, b * 0.9 + 70 * l + 10); } // earth → cold stone
     }
   } else if (mode.startsWith('hue')) {
-    const deg = +mode.slice(3);
-    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const [r, gg, b] = hueRot(p[i], p[i + 1], p[i + 2], deg); p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
+    const deg = +mode.slice(3), folk = /^pl_n_/.test(key); // townsfolk: only the clothes and hair turn, never the skin (it came out green and blue)
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3] || (folk && p[i] >= 180 && p[i] - p[i + 2] >= 70 && p[i + 1] >= 130)) continue; const [r, gg, b] = hueRot(p[i], p[i + 1], p[i + 2], deg); p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
   } else if (mode === 'granny') { // T-20261221-4: woman sprite → grey bun, plum dress (Greta)
     for (let i = 0; i < p.length; i += 4) {
       if (!p[i + 3]) continue; const r = p[i], gg = p[i + 1], b = p[i + 2], l = (r * 0.3 + gg * 0.59 + b * 0.11) / 255;

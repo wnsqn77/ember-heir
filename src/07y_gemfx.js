@@ -76,7 +76,7 @@ function gfx(key, x, y, sc, ax, ay, flip, alpha) { // (ax, ay) = anchor inside t
     const was = m.busy; bu(m, dt);
     const sp = m.d && m.d.sp, man = sp && sp.atk && ASSET_MAN[sp.atk];
     if (!man) return;
-    if (m.busy && !was) { m.atkT = 0; m.atkAnim = man.n / (sp.fps || 8); }
+    if (m.busy && !was) { m.atkT = 0; m.atkAnim = sp.gm ? 1.1 : man.n / (sp.fps || 8); }
     else if (m.atkAnim > 0) { m.atkT += dt; m.atkAnim = Math.max(0, m.atkAnim - dt); }
   };
 }

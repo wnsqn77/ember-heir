@@ -538,7 +538,10 @@ function heroSheet(look) {
 //        20 launch, 21 apex, 22 fall2, 23 land, 24 turn, 25 windup, 26 hurt2, 27-29 death
 function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // on-screen size of one hero cell: 48 art px at 2x, or a 64 PixelLab cell at 1x (same pixel size as the 1x monster sheets)
-const heroBox = src => src.height >= 64 ? src.height : src.height * 2;
+// 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
+// everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
+const BODY_K = 4 / 3;
+const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
   if (h.poseT > 0 && h.pose === 'ult') return 19;
@@ -602,7 +605,7 @@ function drawHeroSprite(h, cx, cy, look, o = {}) {
     const HC = src.height, aw = Math.round(HC * sqx), ah = Math.round(HC * sqy);
     if (sqCv.width < aw) sqCv.width = aw + 8; sqg.clearRect(0, 0, sqCv.width, sqCv.height); sqg.imageSmoothingEnabled = false;
     sqg.drawImage(src, fi * HC, 0, HC, HC, 0, 0, aw, ah);
-    const dw = aw * w / HC, dh = ah * w / HC, dx = x + w / 2 - aw, dy = y + hh - dh;
+    const dw = aw * w / HC, dh = ah * w / HC, dx = x + w / 2 - dw / 2, dy = y + hh - dh;
     if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(sqCv, 0, 0, aw, ah, 0, 0, dw, dh); ctx.restore(); }
     else ctx.drawImage(sqCv, 0, 0, aw, ah, dx, dy, dw, dh);
   } else if (flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(src, fi * src.height, 0, src.height, src.height, 0, 0, w, hh); ctx.restore(); }
