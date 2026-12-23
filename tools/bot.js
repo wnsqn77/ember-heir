@@ -11,7 +11,9 @@ module.exports = function install() {
     if (W.busy > 0 && !W.fight) { for (const k in held) press(k, false); return; }
     if (d.P.hp <= 0) return;
     const hx = h.x + h.w / 2, hy = h.y + h.h / 2;
-    B.ign = B.ign || new Map(); const mons = W.mons.filter(m => m.alive && !(m.spawnT > 0) && !((B.ign.get(m) || 0) > B.t) && Math.abs(m.x + m.w / 2 - hx) < 360 && Math.abs(m.y + m.h / 2 - hy) < 200);
+    // a target behind rock (a pack in the cave under the road) cannot be hit: do not stop for it
+    const clear = m => { const mx = m.x + m.w / 2, my = m.y + m.h / 2, n = Math.ceil(Math.hypot(mx - hx, my - hy) / 16); for (let i = 1; i < n; i++) if (W.tileAt(Math.floor((hx + (mx - hx) * i / n) / 32), Math.floor((hy + (my - hy) * i / n) / 32)) === '#') return false; return true; };
+    B.ign = B.ign || new Map(); const mons = W.mons.filter(m => m.alive && !(m.spawnT > 0) && !((B.ign.get(m) || 0) > B.t) && Math.abs(m.x + m.w / 2 - hx) < 360 && Math.abs(m.y + m.h / 2 - hy) < 200 && clear(m));
     mons.sort((a, b) => Math.abs(a.x - hx) - Math.abs(b.x - hx));
     const s = d.stats ? d.stats() : null;
     if (s && d.P.hp < s.hp * 0.35 && (d.P.inv.potion || d.P.inv.hipotion) && B.t - (B.lastPot || 0) > 2) { tap('hp'); B.lastPot = B.t; B.potions++; }
