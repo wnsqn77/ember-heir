@@ -212,7 +212,7 @@ async function giantScene() {
 async function sirinScene() {
   if (P.flags.sirinDone) return;
   const fy = World.hero.y + World.hero.h, sx = 62 * TS;
-  const si = { type: 'npc', id: 'sirinS', look: 'priest', name: '시린', x: sx, y: fy, face: -1, t: 0, vx: 0 };
+  const si = { type: 'npc', id: 'sirinS', look: 'sirin', name: '시린', x: sx, y: fy, face: -1, t: 0, vx: 0 };
   World.ents.push(si); Snd.sfx('ice'); flash('#bfe8ff', 0.4);
   await heroWalk(sx - 260); heroFace(1);
   await say('시린', '멈춰라, 하르벤의 화로지기. 이 너머는 카엘님의 왕좌다.');

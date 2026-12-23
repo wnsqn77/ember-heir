@@ -105,8 +105,8 @@ const NPC_LOOK = {
   woman: { k: 'pl_n_woman', mode: 'hue200' }, mina: { k: 'pl_n_woman', mode: 'hue320' }, boy: { k: 'pl_n_hatman', mode: 'hue60', scale: 1.6 },
   child2: { k: 'pl_n_woman', mode: 'hue180', scale: 1.6 }, priest: { mon: 'pl_m_cultist', mode: 'frost' }, cultist: { mon: 'pl_m_cultist' },
   elda: { mon: 'g2_elda', still: 'g2_elda_act', ds: BODY_K }, eldaWeak: { mon: 'g2_elda', still: 'g2_elda_act', ds: BODY_K, mode: 'pale' }, monk: { mon: 'npc_monk' },
-  // REQ-ART-023/025 (Gemini): Frostvale folk and the refugee family; the old look stays for Bram
-  refugee: { k: 'pl_n_fvelder' }, bram: { k: 'pl_n_oldman', mode: 'pale' }, reffather: { k: 'pl_n_reffather' }, refmother: { k: 'pl_n_refmother' }, refkid: { k: 'pl_n_refkid' },
+  // REQ-ART-023/025 (Gemini): Frostvale folk and the refugee family
+  refugee: { k: 'pl_n_fvelder' }, bram: { k: 'pl_n_bram2' }, sirin: { k: 'pl_n_sirin2' }, reffather: { k: 'pl_n_reffather' }, refmother: { k: 'pl_n_refmother' }, refkid: { k: 'pl_n_refkid' },
   fvhunter: { k: 'pl_n_fvhunter' }, fvchild: { k: 'pl_n_fvchild' }, smith: { k: 'pl_n_fvsmith' },
   kael: { hero: 'kael' }, kael2: { hero: 'kael2' }, rian: { hero: 'hero0' },
 };

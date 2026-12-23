@@ -2674,5 +2674,29 @@
   "fw": 96,
   "fh": 80,
   "n": 4
+ },
+ "pl_n_bram2_idle": {
+  "file": "pl_n_bram2.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "pl_n_bram2_walk": {
+  "file": "pl_n_bram2.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "pl_n_sirin2_idle": {
+  "file": "pl_n_sirin2.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
+ },
+ "pl_n_sirin2_walk": {
+  "file": "pl_n_sirin2.png",
+  "fw": 96,
+  "fh": 96,
+  "n": 2
  }
 }

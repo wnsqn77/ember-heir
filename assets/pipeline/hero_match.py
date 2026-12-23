@@ -97,7 +97,11 @@ if __name__ == '__main__':
     for who, fn in (('rian', 'hero.png'), ('kael', 'hero_kael.png')):
         sh = Image.new('RGBA', (CELL * len(ORDER), CELL)); faces = []
         for i, (k, j) in enumerate(ORDER):
-            c, f = cell(who, k, j, S, sc[k]); sh.alpha_composite(c, (i * CELL, 0)); faces.append(f)
+            ready = who == 'rian' and k == 'idle'  # his own way of standing: knees bent, both hands on the staff (Kael stands straight)
+            c, f = cell(who, *(('extra', 3) if ready else (k, j)), S, sc['extra' if ready else k])
+            if ready and j in (1, 2):  # breath: everything above the waist sinks one dot
+                q = np.array(c); w = CELL - 30; q[1:w] = q[:w - 1].copy(); c = Image.fromarray(q, 'RGBA'); f = [f[0], f[1] + 1]
+            sh.alpha_composite(c, (i * CELL, 0)); faces.append(f)
         sh.save(os.path.join(OUT, fn)); print('FACE', who, faces)
     # Elda: the townswoman's apron made her a housewife. Until REQ-ART-093 she is the staff bearer (g2_iska) in her portrait's colours
     for part in ('', '_act'):

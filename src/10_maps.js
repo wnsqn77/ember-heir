@@ -564,7 +564,7 @@ MAPS.citadel2 = {
     'C': CHEST('c4', 'armor4'), 'F': CHEST('c5', 'elixir'), 'E': CHEST('c6', 'megapotion', 2),
     'Q': TRIG(() => sirinScene(), { w: 1, cond: () => !P.flags.sirinDone }),
     'B': { e: { type: 'sp', id: 'arena' } },
-    'S': NPC('sirinD', 'priest', '시린', async () => { await say('시린', '…카엘님을 부탁한다. 저 심장이 그분을 삼키기 전에.'); }, { cond: () => P.flags.sirinDone && !P.flags.kaelDone, face: -1 }),
+    'S': NPC('sirinD', 'sirin', '시린', async () => { await say('시린', '…카엘님을 부탁한다. 저 심장이 그분을 삼키기 전에.'); }, { cond: () => P.flags.sirinDone && !P.flags.kaelDone, face: -1 }),
     'V': DOOR('throne', 'L', { prop: 'gate', lock: () => !!P.flags.sirinDone, locked: async () => say('', '두꺼운 얼음 문이 굳게 닫혀 있다. 안쪽에서 차가운 고동 소리가 울린다.') }),
   },
 };
