@@ -1155,3 +1155,12 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zym_firefear.js`(새 파일), `src/11zk_grassfire.js`, `src/11zv_forest2.js`, `src/07h_newskills.js`, `tools/scenario_firefear.js`. 새 플래그 fearTip.
 - 테스트: `scenario_firefear` 통과. 관련 99개 중 98개 통과. 걸린 하나는 `scenario_firefear` 자신으로, 바쁠 때 뒤쪽 들개가 벌써 돌아오던 순간을 잰 것이라 달아난 거리로 재게 고침(12번 모두 통과).
 - 아이디어 95차는 대빵이 직접 씀.
+
+### 2026-12-24 18시 — 「톰의 내기」(94차-1)
+- 하르벤 게시판에서 짧은 목표를 하나씩 받는다. 다섯 가지: 물건 하나로 여럿 맞히기, 불길 잇기, 다치지 않고 잡기, 물건으로 잡기, 10초 안에 잡기. 이기면 그 자리에서 200 + 레벨×15 G. 져도 잃는 것이 없고 다른 내기로 바꿀 수 있다.
+- 이긴 뒤 서른 마리를 잡으면 새 내기가 붙는다. 다섯 번, 열 번 이길 때마다 목표가 늘고, 열 번 이기면 한 번만 엘릭서 2개.
+- 수가 바뀔 때만 화면 왼쪽 위에 3초쯤 보이고, 메뉴의 퀘스트에도 적힌다. 큰 「옆이야기」 알림판에는 넣지 않는다.
+- 첫 불씨를 켜고 맵 두 곳을 다녀온 뒤부터, 리안 이야기에서만.
+- `src/11zyn_tombet.js`(새 파일), `src/11zya_sweep.js`, `tools/scenario_tombet.js`. 새 저장 칸 `P.bet`, 새 플래그 betTip·bet10.
+- 테스트: `scenario_tombet` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 96차는 대빵이 직접 씀.
