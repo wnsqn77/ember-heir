@@ -1269,4 +1269,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - 버섯은 있는 그림(072) 한 장을 늘이고 눌러 쓴다. 그림 요청 REQ-ART-107.
 - `src/11zyu_nest.js`(새), `src/11zz5_restart.js`(브로치 그림), `tools/scenario_nest.js`(새). 새 플래그는 상자의 chest_ms1뿐.
 - 테스트: `scenario_nest` 두 번 통과. 달려서 지나가면 마지막 버섯이 부풀기까지 1.8초쯤 남는다.
-- 관련 58개 시험은 올리는 시점에 도는 중이고 결과는 다음 커밋에 적는다.
+- 관련 58개 시험 모두 통과(errors 0).
