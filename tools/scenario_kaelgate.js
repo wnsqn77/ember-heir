@@ -12,7 +12,7 @@ module.exports = async t => {
   await t.wait(1500); await t.shot('fight1');
   let held = 0; for (let i = 0; i < 60 && !held; i++) { await D(() => { __dbg.World.hero.inv = 9; __dbg.P.hp = 900; }); await t.wait(250); held = await D(() => { const m = __dbg.World.mons.find(m => m.alive && m.boss); return m && m.holdN ? 1 : 0; }); }
   ok('he holds his own arm', !!held); await t.wait(200); await t.shot('hold');
-  const ar = await D(() => { const W = __dbg.World; return [W.arena, W.hero.x]; }); ok('inside the arena', ar[0] && ar[1] > ar[0][0] && ar[1] < ar[0][1], ar);
+  const ar = await D(() => { const W = __dbg.World; return [W.arena, W.hero.x]; }); ok('inside the arena', ar[0] && ar[1] >= ar[0][0] && ar[1] < ar[0][1], ar);
   // lose once
   await D(() => { __dbg.World.hero.inv = 0; __dbg.P.hp = 1; __dbg.P.base.def = 0; }); let dead = 0; for (let i = 0; i < 60 && !dead; i++) { await t.wait(250); dead = await D(() => __dbg.P.hp <= 0 || !!__dbg.World.hero && !!__dbg.World.hero.dead); }
   ok('he can be lost to', !!dead); await t.skip(200); await t.wait(1500); ok('losing keeps the fight open', await D(() => !__dbg.P.flags.kaelGate2 && !__dbg.P.flags.kaelAlly));

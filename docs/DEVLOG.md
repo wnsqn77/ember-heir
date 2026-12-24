@@ -1112,5 +1112,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 큰 고드름과 샹들리에가 떨어질 때 떨어질 바닥에 납작한 네모 그림자가 먼저 생기고, 내려올수록 여섯 단계로 넓어진다. 어두운 바닥에서도 보이게 양 끝에 밝은 모서리 표시를 둔다. 떨어지는 빠르기와 위력은 그대로.
 - 리안이 소환한 화염 골렘의 내리찍기도 머리 위의 고드름·샹들리에를 떨어뜨리고 금 간 바닥을 꺼뜨린다. 스킬 설명에 한 문장 추가. 골렘의 위력은 그대로.
 - `src/11zyj_dropshadow.js`(새 파일), `src/11zyi_stomp.js`, `src/05_data.js`, `tools/scenario_dropshadow.js`. 새 플래그 없음.
-- 테스트: `scenario_dropshadow`·`scenario_stomp` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_dropshadow`·`scenario_stomp` 통과. 관련 59개 중 58개 통과. `scenario_kaelgate` 하나는 리안이 밀려 결투장 벽(32)에 딱 붙으면 「안에 있다」로 치지 않던 시험의 부등호 문제(이전 판에서도 걸림)라 시험만 고침.
 - 아이디어 90차는 대빵이 직접 씀.
