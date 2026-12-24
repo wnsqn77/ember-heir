@@ -27,7 +27,7 @@ ENEMIES.post = { name: '연습용 통', sp: { key: 'town_barrel', fps: 1, ds: 2 
       J: SIGN('큰 고드름. 뛰어올라 맞히면 잠깐 떨다가 떨어진다.') },
   };
   LOGS.tomyard = [[33, YARD.y, 'hay'], [51, YARD.y, 'log'], [68, YARD.y, 'snow']]; GRASS.tomyard = [[24, 32, YARD.y]]; BALS.tomyard = [[84, YARD.y]]; CHAN.tomyard = [[99, 8]]; ICICLE.tomyard = [[110, 5]];
-  MAPS.tomyard.thinAt = (x, y) => y === 8 && Math.abs(x - 99) < 3; MAPS.tomyard.thinDraw = () => {};
+  MAPS.tomyard.thinAt = (x, y) => y === 8 && Math.abs(x - 99) < 3; MAPS.tomyard.thinDraw = () => {}; NODE_OF.tomyard = 'village'; // on the world map it is Harven
 }
 async function yardGo() { if (!P.flags.yardTip) { P.flags.yardTip = 1; await say('톰', '마을 뒤 빈터를 치워 뒀어. 네가 쓰는 물건들을 비슷하게 만들어 놨으니까 마음껏 쳐 봐. 통은 안 부서져. 내가 해 봤거든.'); } return warpTo(YARD.id, 'L'); }
 {

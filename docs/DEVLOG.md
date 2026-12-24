@@ -1183,5 +1183,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 연습장에서는 경험치·골드가 없고, 불길 기록·「한꺼번에」·수첩·톰의 내기도 세지 않는다.
 - 광차, 금 간 바닥, 깃발은 아직 없다(98차-4). 통은 마을 나무통 그림을 빌렸고 허수아비는 REQ-ART-103으로 요청했다.
 - `src/11zyp_tomyard.js`(새 파일), `src/11zya_sweep.js`, `tools/scenario_tomyard.js`. 새 플래그 yardTip.
-- 테스트: 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: 관련 95개 중 94개 통과. `scenario_mapnodes` 실패: 새 맵이 세계 지도의 어디인지 안 적혀 있었다. 하르벤에 속하게 고친 뒤 지도·연습장 시험 다시 통과.
 - 아이디어 98차는 대빵이 직접 씀.
