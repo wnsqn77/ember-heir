@@ -11,7 +11,7 @@ for (const id of ['plains', 'forest', 'ashpath']) SLT[id] = { re: /^beacon\d$/, 
 // both pictures had a flame painted in, so an unlit brazier looked lit: the cold pictures are the same ones with the flame taken off
 defImgProp('brazier_cold', 'prop_brazier_cold'); defImgProp('beacon_cold', 'prop_beacon_cold');
 function coldProp(e) {
-  if (e.prop === 'brazier' && typeof e.fire === 'function' && !e.fire()) return 'brazier_cold';
+  if (e.prop === 'brazier' && typeof e.fire === 'function' && (!e.fire() || (e.fireCols && e.fireCols() === ICE))) return 'brazier_cold'; // a flame of frost has no red coals
   if (e.prop === 'prop_beacon' && !P.flags[e.id]) return 'beacon_cold';
   return e.prop;
 }

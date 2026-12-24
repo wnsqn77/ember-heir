@@ -6,7 +6,7 @@ module.exports = async (t) => { await t.wait(700); const D = (f, a) => t.ev(f, a
   const W6 = await D(() => tWind().W); let shots = 0;
   for (let i = 0; i < W6.length; i++) {
     const [id, wx, s, y] = W6[i]; await go(id, wx - s * 5, y, s); await t.wait(500);
-    const a = await D(([wx, s, y]) => { const W = __dbg.World; let rock = 0, all = 0; for (let k = -0; k < 10; k++) for (let h = -1; h < 5; h++) { all++; if (W.tileAt(wx + s * k, y - h) === '#') rock++; } return { rock, all, open: W.tileAt(wx - s, y) !== '#', chest: W.ents.filter(e => /^wb/.test(e.id || '') && (!e.cond || e.cond())).length }; }, [wx, s, y]);
+    const a = await D(([wx, s, y]) => { const W = __dbg.World; let rock = 0, all = 0; for (let k = 0; k < 9; k++) for (let h = -1; h < 5; h++) { if (k === 8 && (h < 0 || h > 3)) continue; all++; /* the room and one layer around it */ if (W.tileAt(wx + s * k, y - h) === '#') rock++; } return { rock, all, open: W.tileAt(wx - s, y) !== '#', chest: W.ents.filter(e => /^wb/.test(e.id || '') && (!e.cond || e.cond())).length }; }, [wx, s, y]);
     ok(id + ' closed: solid rock, open side, chest hidden', a.rock === a.all && a.open && a.chest === 0, a); if (i % 2 === 0) await t.shot('closed' + i);
     await D(([wx, s, y]) => { const h = __dbg.World.hero; h.x = (wx - s * 3) * 32; h.y = (y + 1) * 32 - h.h; h.vx = 0; h.face = s; }, [wx, s, y]); for (let k = 0; k < 4 && await D(() => tWind().now !== null); k++) { await t.key('atk', 60); await t.wait(500); } if (i % 2 === 0) await t.shot('open' + i);
     ok(id + ' a real shot opens it', await D(i => __dbg.P.flags['wb' + (i + 1)] === 1, i), await D(() => [__dbg.World.hero.x / 32, __dbg.World.hero.y / 32]));
