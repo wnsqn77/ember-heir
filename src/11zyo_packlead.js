@@ -6,12 +6,16 @@ const LEAD = { maps: { plains: 'dog', forest: 'wolf', snow1: 'frostwolf', snow2:
 let leads = [];
 const leadNear = (a, m) => m !== a && m.alive && !m.boss && FEAR.ids.includes(m.id) && Math.abs(m.x + m.w / 2 - a.x - a.w / 2) < LEAD.r && Math.abs(m.y + m.h - a.y - a.h) < LEAD.dy;
 function leadMake(m) { m.leadD = m.d; m.d = Object.assign({}, m.d, { hp: Math.round(m.d.hp * LEAD.hp), exp: Math.round(m.d.exp * LEAD.pay), gold: Math.round((m.d.gold || 0) * LEAD.pay) }); m.hp = m.max = m.d.hp; m.lead = 1; m.howlCD = 2; m.howlT = 0; leads.push(m); return m; }
+function packRoom(max = 95) { // before one more is put beside a leader: on a crowded map (the day's hunting ground) an ordinary one far from every leader gives way
+  const M = World.mons; if (M.length < max) return true; const L = M.filter(m => m.lead || m.foreman || m.bearer);
+  for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; if (m.horde && !m.elite && !m.keeper && !m.lead && !m.foreman && !m.bearer && !m.packed && L.every(l => Math.abs(l.x - m.x) > 500 || Math.abs(l.y - m.y) > 200)) { M.splice(i, 1); return true; } } return false;
+}
 function leadCall(m) { // a thin pack is made up to three with weaker ones of its kind, on the same floor
   let n = World.mons.filter(o => leadNear(m, o)).length; const y = m.y + m.h, row = Math.round(y / TS);
   const keep = World.ents.filter(e => ['npc', 'save', 'door', 'portal', 'trig', 'obj'].includes(e.type)).map(e => [e.x, e.y]).concat(Object.values(World.sps || {})); // as in hordeFill: people, saves and doors stay clear
   for (const d of [56, -56, 104, -104, 152, -152]) {
     if (n >= LEAD.need) break; const x = m.x + m.w / 2 + d, c = Math.floor(x / TS); if ([-1, 0, 1].some(k => !(solidT(c + k, row) || (World.grid[row] || [])[c + k] === '=') || solidT(c + k, row - 1) || solidT(c + k, row - 2)) || keep.some(k => Math.abs(k[0] - x) < 6 * TS && Math.abs(k[1] - y) < 4 * TS)) continue;
-    const o = hordeWeak(spawnMon(m.id, x, y)); o.elite = null; n++;
+    if (!packRoom()) break; const o = hordeWeak(spawnMon(m.id, x, y)); o.elite = null; o.packed = 1; n++;
   }
 }
 function leadFill() {

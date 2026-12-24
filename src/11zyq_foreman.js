@@ -14,7 +14,7 @@ function frmFill() {
   for (const L of logs) {
     if (L.K !== LOG_KIND.cart) continue;
     const ways = [1, -1].map(d => pushPath(L, d)).map(p => p.slice(p.length >= FRM.at + 4 ? FRM.at - 3 : 2, FRM.at + 8).filter(clear)).filter(p => p.length >= 5).sort((a, b) => b.length - a.length), W0 = ways[0]; if (!W0) continue;
-    const mid = W0[Math.min(3, W0.length - 1)], mk = ([tx, ty]) => { const m = hordeWeak(spawnMon(FRM.id, tx * TS + TS / 2, ty * TS)); m.elite = null; return m; }, f = frmMake(mk(mid));
+    const mid = W0[Math.min(3, W0.length - 1)], mk = ([tx, ty]) => { packRoom(); const m = hordeWeak(spawnMon(FRM.id, tx * TS + TS / 2, ty * TS)); m.elite = null; m.packed = 1; return m; }, f = frmMake(mk(mid));
     let n = World.mons.filter(m => frmNear(f, m)).length; for (const c of W0) { if (n >= FRM.crew) break; if (c === mid) continue; mk(c); n++; }
   }
 }
