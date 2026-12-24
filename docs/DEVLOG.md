@@ -1270,3 +1270,12 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zyu_nest.js`(새), `src/11zz5_restart.js`(브로치 그림), `tools/scenario_nest.js`(새). 새 플래그는 상자의 chest_ms1뿐.
 - 테스트: `scenario_nest` 두 번 통과. 달려서 지나가면 마지막 버섯이 부풀기까지 1.8초쯤 남는다.
 - 관련 58개 시험 모두 통과(errors 0).
+
+### 2026-12-25 4시 — 「석상인 척」 잿불 가고일 (104차-3)
+- 새 그림·PC 시험 보고 새것 없음.
+- 광산 심층에 둘, 얼음 성채 외성에 셋. 진짜 석상과 나란히 서 있다. 바라보는 동안은 돌이라 움직이지 않고 피해를 5분의 1만 받는다. 닿아도 아프지 않다.
+- 등을 보이면 다가오고, 가까워지면 몸을 웅크렸다가 덤빈다. 그 전에 돌아보면 다시 돌이 된다. 덤빈 뒤 1.6초는 굳지 않아 제대로 맞는다. 되받아친 돌에 맞으면 껍질이 깨져 3초 동안 무르다.
+- 제미나이 자유 그림(cinder_gargoyle) 한 장을 돌 색과 깨어난 색 두 칸으로 썼다. 다가오는 소리는 귀로 확인하지 못했다 [확인필요].
+- 능력치는 광산은 지옥묘와 같은 급, 성채는 얼음 해골병과 같은 급으로 잡았다. 직접 오래 싸워 본 균형 확인은 아직 [확인필요].
+- `src/11zyv_gargoyle.js`(새), `assets/pipeline/art_097.py`, `assets/game/g2_garg.png`, `tools/scenario_gargoyle.js`(새). 새 플래그 gargTip. 그림 요청 REQ-ART-108.
+- 테스트: `scenario_gargoyle` 통과. 관련 57개 시험은 올리는 시점에 도는 중이고 결과는 다음 커밋에 적는다.

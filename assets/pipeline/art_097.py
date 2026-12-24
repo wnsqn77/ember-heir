@@ -88,4 +88,6 @@ if __name__ == '__main__':
         q = [c[:int(c.shape[0] * .955)] if n == 'rooster' else c for c in (big(c) for c in cells('100_%s_walk' % n, 6))]; row(k, q, w, h, (h - 4) / q[0].shape[0], h - 1, w / 2)
     # FREE
     one('pr_board', 'FREE_20261224_sweep_scoreboard', 48, 48); one('pr_qlamp', 'FREE_20261224_quarry_lantern_post', 26, 54); one('fx_howl', 'FREE_20261224_howl_shockwave_fx', 56, 58, foot=False, line=False)
+    # the gargoyle: a dead statue (its embers and eyes turned to stone), then the same awake
+    q = big(clean('FREE_20261224_cinder_gargoyle')); w = fit(q, 78, 72); g = w.copy(); hot = (g[..., 3] > 0) & (g[..., 0].astype(int) - g[..., 2] > 50); L = (g[..., :3] * [.3, .59, .11]).sum(2); g[hot] = [[78, 66, 100, 255] if v < 150 else [110, 98, 132, 255] for v in L[hot]]; save('g2_garg', np.hstack([g, w]), 78)
     if OUT == GAME: mp = GAME + 'manifest.json'; m = json.load(open(mp, encoding='utf8')); m.update(man); json.dump(m, open(mp, 'w', encoding='utf8', newline='\n'), indent=1)
