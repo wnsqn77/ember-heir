@@ -1232,5 +1232,11 @@ Source fragments needed for the rewrite are in `wip/`.
 - 벽 뒤 상자: 「투석꾼의 팔찌」(장신구, 방어 4·체력 40). 되받아친 돌이 1.4배 세고 조금 넓게 터진다.
 - 만들며 고친 것: 단이 적의 눈높이 한계보다 높아 광부가 던지지 않던 것.
 - `src/11zyt_quarry.js`(새 파일), `src/11zz5_restart.js`(팔찌 그림 연결), `tools/scenario_quarry.js`. 새 플래그 qwall, chest_qr1. 그림 요청 REQ-ART-105.
-- 테스트: `scenario_quarry`·`scenario_hunt` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_quarry`·`scenario_hunt` 통과. 관련 54개 중 52개 통과. 남은 둘은 `scenario_mines2b`(새 벽을 깨진 것으로 치지 않아 상자가 막힌 것으로 봄 → 시험 고침)와 `scenario_quarry`(아래).
 - 아이디어 102차는 대빵이 직접 씀.
+
+### 2026-12-25 1시 (이어서) — 되받아치기를 넉넉하게
+- `scenario_quarry`가 바쁠 때 실패해 재 보니 게임 쪽 문제도 있었다. 돌이 몸 60 안쪽일 때 누르면 12개 중 11개를 되받는데, 조금 일찍(100 안쪽) 누르면 15개 중 2개뿐이었다. 돌이 아직 높이 떠 있어 받는 범위 밖이었다.
+- 받는 범위를 위로 넓히고(92→150), 누른 뒤 0.2초까지 들어오는 돌도 받아친다. 고친 뒤 일찍 눌러도 제때 눌러도 24개 중 24개.
+- `src/11zyr_stoneback.js`, `tools/scenario_quarry.js`, `tools/scenario_mines2b.js`.
+- 테스트: `scenario_quarry` 두 번 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
