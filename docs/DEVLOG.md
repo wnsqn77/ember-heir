@@ -1173,5 +1173,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 불을 피한 늑대는 이제 바로 되돌아오지 않고, 불 건너에서 불 쪽을 보며 기다린다. 그동안 눈이 반짝인다. 눈 자리는 세 종류를 따로 재서 맞췄다.
 - 새 그림은 없다. 우는 동작과 송곳니 표시는 REQ-ART-102로 요청했다. 울음소리는 있는 소리를 섞은 것이고 귀로 들어 보지 못했다 [확인필요].
 - `src/11zyo_packlead.js`(새 파일), `src/11zym_firefear.js`, `tools/scenario_packlead.js`. 새 플래그 leadTip.
-- 테스트: `scenario_packlead` 통과. 관련 129개 중 128개 통과, `scenario_hunt` 1개 실패: 채운 늑대가 저장 지점 옆에 섰다. 사람·저장 지점·문 둘레를 비우고, 숲의 나무 발판도 바닥으로 쳐서 고침. 다시 도는 시험 결과는 뒤에 적는다.
+- 테스트: `scenario_packlead` 통과. 관련 129개 중 128개 통과, `scenario_hunt` 1개 실패: 채운 늑대가 저장 지점 옆에 섰다. 사람·저장 지점·문 둘레를 비우고, 숲의 나무 발판도 바닥으로 쳐서 고침. 고친 뒤 관련 75개 모두 통과.
 - 아이디어 97차는 대빵이 직접 씀.
