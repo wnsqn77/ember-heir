@@ -2,7 +2,7 @@
 // In the mines a foreman stands on the way every loose cart would take, with four diggers about him. When Rian comes near he blows a whistle: the diggers run to
 // his side and stand in a heap for a moment, then come on together and throw their stones all at once, and faster for a while. The heap is on the cart's way: that is the time to send the cart.
 // A blow while he blows breaks it off. When he falls the diggers near him stand lost for a while. Twice the life, three times the pay; back as an ordinary digger.
-// No new art: a yellow helmet mark over his head until REQ-ART-104. New flag: bossTip2.
+// His own figure and marks: REQ-ART-104 (11zz6). New flag: bossTip2.
 const FRM = { id: 'kobold', maps: ['mines1', 'mines2'], at: 6, crew: 4, hp: 2, pay: 3, see: 420, r: 430, wind: 0.8, every: 11, call: 2.8, run: 3.4, rush: 4, rspd: 1.6, cd: 0.6, broke: 0.9, lost: 1.8 };
 let foremen = [];
 const frmNear = (f, m) => m !== f && m.alive && m.id === FRM.id && !m.boss && !m.keeper && !m.bearer && !m.foreman && Math.abs(m.x + m.w / 2 - f.x - f.w / 2) < FRM.r && Math.abs(m.y + m.h - f.y - f.h) < 60;
@@ -23,7 +23,7 @@ function frmBlow(f) {
   let i = 0; for (const m of World.mons) if (frmNear(f, m)) { m.callT = FRM.call; m.callBy = f; m.callX = [-34, 34, -62, 62, -18, 18, -48, 48][i++ % 8]; m.rushT = 0; }
 }
 function frmDown(f) {
-  foremen = foremen.filter(o => o !== f); f.foreman = 0; f.whT = 0; f.d = f.frmD; f.max = f.d.hp; let n = 0;
+  foremen = foremen.filter(o => o !== f); f.foreman = 0; f.whT = 0; f.fell = f.d.sp; f.d = f.frmD; f.max = f.d.hp; let n = 0;
   for (const m of World.mons) if (frmNear(f, m)) { m.callT = 0; m.rushT = 0; m.stun = Math.max(m.stun || 0, FRM.lost); n++; } if (n) floatW(f.x + f.w / 2, f.y - 50, '어쩔 줄 모른다', '#c4e8ff', 24, 1);
 }
 {
@@ -52,6 +52,7 @@ function frmDown(f) {
   };
   const dm = drawMon; drawMon = function (m, cx, cy) {
     const r = dm.apply(this, arguments); if (!m.alive || m.spawnT > 0 || !(m.foreman || m.callT > 0)) return r; const x = R2(m.x + m.w / 2 - cx), y = R2(m.y - cy) - 34 - (m.whT > 0 ? (Math.floor(gameTime * 12) % 2) * 4 : 0);
+    if (ASSET_MAN.call_mark) { if (!m.foreman) ctx.drawImage(IMG.call_mark, 20, 0, 20, 14, x - 20, y - 6, 40, 28); return r; } // he wears the helmet himself
     if (!m.foreman) { ctx.fillStyle = '#0d0a14'; ctx.fillRect(x - 4, y + 6, 8, 18); ctx.fillStyle = '#ffa630'; ctx.fillRect(x - 2, y + 8, 4, 8); ctx.fillRect(x - 2, y + 18, 4, 4); return r; } // called: !
     ctx.fillStyle = '#0d0a14'; ctx.fillRect(x - 10, y - 2, 20, 6); ctx.fillRect(x - 14, y + 2, 28, 10); ctx.fillRect(x - 18, y + 10, 36, 8); ctx.fillStyle = m.whT > 0 ? '#ffa630' : '#ffe070'; ctx.fillRect(x - 8, y, 16, 4); ctx.fillRect(x - 12, y + 4, 24, 8); ctx.fillRect(x - 16, y + 12, 32, 4); ctx.fillStyle = '#fffaf0'; ctx.fillRect(x - 2, y + 4, 4, 6); return r;
   };

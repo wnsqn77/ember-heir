@@ -3,7 +3,7 @@
 // Posts never fall: they show what they have taken in one go. Things come back in about three seconds, mana is always full, and nothing here pays or counts for a record or a dare.
 // 「합계 견주기」 (98차-2): what one cast of a skill has dealt to all the posts together, burning included, is listed at the left, best first. The list lasts for the visit, so it always
 // compares skills at today's level. The heat is full too, for the great skills; it is as it was on leaving.
-// Rian's run only, from the first ember on. No new save fields. New flag: yardTip. The posts are barrels until REQ-ART-103.
+// Rian's run only, from the first ember on. No new save fields. New flag: yardTip. The posts are Tom's scarecrows (REQ-ART-103).
 const YARD = { id: 'tomyard', y: 13, w: 118, sum: 2.5, quick: 3, posts: [12, 14, 16, 36, 38, 40, 55, 57, 59, 71, 73, 75, 86, 88, 90, 97, 99, 101, 108, 110, 112], bumps: [44, 63, 79] };
 const YCMP = { rows: 7, list: [], cs: null, last: null, heat: 0 }; // list: { id, best, posts }; cs: the cast being made right now
 function yardNote(cs, m, d) { // cs: one cast { id, sum, hit }
@@ -12,7 +12,7 @@ function yardNote(cs, m, d) { // cs: one cast { id, sum, hit }
 }
 const yardOpen = () => !isKael() && !P.tale && !!P.flags.ember1;
 const yardHere = () => World.id === YARD.id;
-ENEMIES.post = { name: '연습용 통', sp: { key: 'town_barrel', fps: 1, ds: 2 }, art: 'slime', pal: 'slime', ai: 'walk', hp: 9999999, atk: 0, def: 0, spd: 0, exp: 0, gold: 0, fire: 1, drop: [], aggro: 0 };
+ENEMIES.post = { name: '허수아비', sp: { key: 'town_barrel', fps: 1, ds: 2 }, art: 'slime', pal: 'slime', ai: 'walk', hp: 9999999, atk: 0, def: 0, spd: 0, exp: 0, gold: 0, fire: 1, drop: [], aggro: 0 };
 {
   const G = [], w = YARD.w, H = 17; for (let y = 0; y < H; y++) G.push(Array(w).fill('.'));
   const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) G[y][x] = c; }, on = (x, c) => { G[YARD.y - 1][x] = c; };
@@ -25,7 +25,7 @@ ENEMIES.post = { name: '연습용 통', sp: { key: 'town_barrel', fps: 1, ds: 2 
     name: '톰의 연습장', theme: 'town', bg: 'town', safe: 1, music: 'village', noDecor: 1, rows: G.map(r => r.join('')), mons: { o: 'post' }, ents: [],
     props: [['house_c', 27, 12], ['house_a', 57, 12], ['house_b', 73, 12, 1], ['glamp', 9, 12], ['crates', 18, 12], ['glamp', 46, 12], ['gcrate', 65, 12], ['glamp', 81, 12], ['gcrate', 115, 12]],
     legend: { D: back(), E: back(),
-      A: SIGN('톰의 연습장. 통은 부서지지 않는다. 마음껏 쳐라.\n통 아래의 수는 한 번에 받은 피해를 더한 것이다.\n여기서는 MP와 열기가 늘 가득하고 스킬도 빨리 돌아온다. 기록과 내기는 세지 않는다.\n왼쪽 표는 스킬을 한 번 썼을 때 통이 모두 합쳐 받은 피해다.'),
+      A: SIGN('톰의 연습장. 허수아비는 부서지지 않는다. 마음껏 쳐라.\n허수아비 아래의 수는 한 번에 받은 피해를 더한 것이다.\n여기서는 MP와 열기가 늘 가득하고 스킬도 빨리 돌아온다. 기록과 내기는 세지 않는다.\n왼쪽 표는 스킬을 한 번 썼을 때 허수아비가 모두 합쳐 받은 피해다.'),
       B: SIGN('마른 풀과 건초. 풀에 불을 놓으면 건초까지 옮겨붙는다.\n불붙은 건초는 굴러가다가 벽에 닿으면 터진다.'),
       C: SIGN('통나무. 치면 친 쪽으로 구른다. 벽에 닿으면 부서진다.'),
       F: SIGN('눈덩이. 치면 구른다. 오래 구를수록 커진다.'),
@@ -36,7 +36,7 @@ ENEMIES.post = { name: '연습용 통', sp: { key: 'town_barrel', fps: 1, ds: 2 
   LOGS.tomyard = [[33, YARD.y, 'hay'], [51, YARD.y, 'log'], [68, YARD.y, 'snow']]; GRASS.tomyard = [[24, 32, YARD.y]]; BALS.tomyard = [[84, YARD.y]]; CHAN.tomyard = [[99, 8]]; ICICLE.tomyard = [[110, 5]];
   MAPS.tomyard.thinAt = (x, y) => y === 8 && Math.abs(x - 99) < 3; MAPS.tomyard.thinDraw = () => {}; NODE_OF.tomyard = 'village'; // on the world map it is Harven
 }
-async function yardGo() { if (!P.flags.yardTip) { P.flags.yardTip = 1; await say('톰', '마을 뒤 빈터를 치워 뒀어. 네가 쓰는 물건들을 비슷하게 만들어 놨으니까 마음껏 쳐 봐. 통은 안 부서져. 내가 해 봤거든.'); } return warpTo(YARD.id, 'L'); }
+async function yardGo() { if (!P.flags.yardTip) { P.flags.yardTip = 1; await say('톰', '마을 뒤 빈터를 치워 뒀어. 네가 쓰는 물건들을 비슷하게 만들어 놨으니까 마음껏 쳐 봐. 허수아비는 안 부서져. 투구는 우리 집 냄비야. 내가 해 봤거든.'); } return warpTo(YARD.id, 'L'); }
 {
   const mu = monUpdate; monUpdate = function (m, dt) {
     if (m.id !== 'post') return mu.apply(this, arguments); if (m.postX == null) { m.postX = m.x; m.elite = null; m.sum = 0; m.sumT = 9; }
@@ -64,7 +64,7 @@ async function yardGo() { if (!P.flags.yardTip) { P.flags.yardTip = 1; await say
   const dg = dmgMon; dmgMon = function (m, o) { const b0 = m && m.burn, r = dg.apply(this, arguments); if (m && m.id === 'post') { const cs = !o.prop && (o.cs || YCMP.cs); yardNote(cs, m, r); if (cs && m.burn && m.burn !== b0) m.burn.cs = cs; } return r; };
   const hud = drawHUD; drawHUD = function () {
     hud.apply(this, arguments); if (!yardHere() || !YCMP.list.length || World.busy) return; const L = YCMP.list.slice(0, YCMP.rows), e = YCMP.list.find(o => o.id === YCMP.last); if (e && !L.includes(e)) L[L.length - 1] = e;
-    const X = 12, Y = 150, w = 332; ctx.fillStyle = UI.ink; ctx.fillRect(X, Y, w, 32 + L.length * 24); txt('한 번 쓴 피해', X + 10, Y + 5, UI.accent, 20); txt('통', X + w - 10, Y + 5, UI.accent, 20, 'right');
+    const X = 12, Y = 150, w = 332; ctx.fillStyle = UI.ink; ctx.fillRect(X, Y, w, 32 + L.length * 24); txt('한 번 쓴 피해', X + 10, Y + 5, UI.accent, 20); txt('수', X + w - 10, Y + 5, UI.accent, 20, 'right');
     L.forEach((o, i) => { const y = Y + 30 + i * 24, on = o.id === YCMP.last; if (on) { ctx.fillStyle = UI.accent; ctx.fillRect(X, y, 4, 22); } txt(SKILLS[o.id].name, X + 10, y, on ? UI.accent : UI.text, 20); txt(String(Math.round(o.best)), X + w - 48, y, UI.text, 20, 'right'); txt(String(o.posts), X + w - 10, y, UI.text, 20, 'right'); });
   };
   const quiet = f => function () { if (!yardHere()) return f.apply(this, arguments); const b = P.fireBest, B = P.bet; P.fireBest = 1e9; P.bet = null; try { return f.apply(this, arguments); } finally { P.bet = B; if (b == null) delete P.fireBest; else P.fireBest = b; } };

@@ -597,7 +597,7 @@
   "file": "hero.png",
   "fw": 96,
   "fh": 96,
-  "n": 40
+  "n": 60
  },
  "skicons": {
   "file": "skill_icons.png",
@@ -843,7 +843,7 @@
   "file": "hero_kael.png",
   "fw": 96,
   "fh": 96,
-  "n": 40
+  "n": 60
  },
  "fx_s_firebolt": {
   "file": "pl_fx_firebolt.png",
@@ -2877,13 +2877,13 @@
   "file": "hero_kaelfire.png",
   "fw": 96,
   "fh": 96,
-  "n": 40
+  "n": 60
  },
  "hero_kaelkid": {
   "file": "hero_kaelkid.png",
   "fw": 96,
   "fh": 96,
-  "n": 40
+  "n": 60
  },
  "fk_elda_idle": {
   "file": "fk_elda_idle.png",
@@ -4003,19 +4003,19 @@
  },
  "g2_crab": {
   "file": "g2_crab.png",
-  "fw": 62,
+  "fw": 78,
   "fh": 66,
   "n": 4
  },
  "g2_crab_act": {
   "file": "g2_crab_act.png",
-  "fw": 62,
+  "fw": 78,
   "fh": 66,
   "n": 3
  },
  "g2_crabcool": {
   "file": "g2_crabcool.png",
-  "fw": 62,
+  "fw": 78,
   "fh": 66,
   "n": 1
  },
@@ -4102,5 +4102,215 @@
   "fw": 46,
   "fh": 34,
   "n": 4
+ },
+ "roll_hay": {
+  "file": "roll_hay.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 4
+ },
+ "hay_fire": {
+  "file": "hay_fire.png",
+  "fw": 40,
+  "fh": 40,
+  "n": 4
+ },
+ "roll_log2": {
+  "file": "roll_log2.png",
+  "fw": 44,
+  "fh": 30,
+  "n": 4
+ },
+ "cart_fire": {
+  "file": "cart_fire.png",
+  "fw": 50,
+  "fh": 50,
+  "n": 1
+ },
+ "sc_plains_shut": {
+  "file": "sc_plains_shut.png",
+  "fw": 44,
+  "fh": 44,
+  "n": 1
+ },
+ "sc_plains_open": {
+  "file": "sc_plains_open.png",
+  "fw": 44,
+  "fh": 44,
+  "n": 1
+ },
+ "sc_forest_shut": {
+  "file": "sc_forest_shut.png",
+  "fw": 48,
+  "fh": 50,
+  "n": 1
+ },
+ "sc_forest_open": {
+  "file": "sc_forest_open.png",
+  "fw": 48,
+  "fh": 50,
+  "n": 1
+ },
+ "sc_cave_shut": {
+  "file": "sc_cave_shut.png",
+  "fw": 46,
+  "fh": 48,
+  "n": 1
+ },
+ "sc_cave_open": {
+  "file": "sc_cave_open.png",
+  "fw": 46,
+  "fh": 48,
+  "n": 1
+ },
+ "sc_snow_shut": {
+  "file": "sc_snow_shut.png",
+  "fw": 42,
+  "fh": 50,
+  "n": 1
+ },
+ "sc_snow_open": {
+  "file": "sc_snow_open.png",
+  "fw": 42,
+  "fh": 50,
+  "n": 1
+ },
+ "sc_ice_shut": {
+  "file": "sc_ice_shut.png",
+  "fw": 34,
+  "fh": 48,
+  "n": 1
+ },
+ "sc_ice_open": {
+  "file": "sc_ice_open.png",
+  "fw": 34,
+  "fh": 48,
+  "n": 1
+ },
+ "g2_ashbat_sleep": {
+  "file": "g2_ashbat_sleep.png",
+  "fw": 52,
+  "fh": 32,
+  "n": 4
+ },
+ "icicle_big": {
+  "file": "icicle_big.png",
+  "fw": 56,
+  "fh": 70,
+  "n": 3
+ },
+ "icicle_break": {
+  "file": "icicle_break.png",
+  "fw": 96,
+  "fh": 48,
+  "n": 3
+ },
+ "icicle_stump": {
+  "file": "icicle_stump.png",
+  "fw": 56,
+  "fh": 16,
+  "n": 1
+ },
+ "ui_items3": {
+  "file": "ui_items3.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 2
+ },
+ "wall_crack": {
+  "file": "wall_crack.png",
+  "fw": 32,
+  "fh": 48,
+  "n": 3
+ },
+ "g2_wilddog_howl": {
+  "file": "g2_wilddog_howl.png",
+  "fw": 96,
+  "fh": 64,
+  "n": 3
+ },
+ "g2_forestwolf_howl": {
+  "file": "g2_forestwolf_howl.png",
+  "fw": 96,
+  "fh": 64,
+  "n": 3
+ },
+ "g2_frostwolf_howl": {
+  "file": "g2_frostwolf_howl.png",
+  "fw": 96,
+  "fh": 64,
+  "n": 3
+ },
+ "lead_mark": {
+  "file": "lead_mark.png",
+  "fw": 16,
+  "fh": 14,
+  "n": 3
+ },
+ "straw_post": {
+  "file": "straw_post.png",
+  "fw": 60,
+  "fh": 48,
+  "n": 4
+ },
+ "yard_sign": {
+  "file": "yard_sign.png",
+  "fw": 32,
+  "fh": 32,
+  "n": 1
+ },
+ "yard_fence": {
+  "file": "yard_fence.png",
+  "fw": 64,
+  "fh": 24,
+  "n": 1
+ },
+ "g2_foreman": {
+  "file": "g2_foreman.png",
+  "fw": 96,
+  "fh": 80,
+  "n": 4
+ },
+ "g2_foreman_act": {
+  "file": "g2_foreman_act.png",
+  "fw": 96,
+  "fh": 80,
+  "n": 4
+ },
+ "call_mark": {
+  "file": "call_mark.png",
+  "fw": 20,
+  "fh": 14,
+  "n": 2
+ },
+ "pr_henw": {
+  "file": "pr_henw.png",
+  "fw": 26,
+  "fh": 24,
+  "n": 6
+ },
+ "pr_roosterw": {
+  "file": "pr_roosterw.png",
+  "fw": 30,
+  "fh": 26,
+  "n": 6
+ },
+ "pr_board": {
+  "file": "pr_board.png",
+  "fw": 48,
+  "fh": 48,
+  "n": 1
+ },
+ "pr_qlamp": {
+  "file": "pr_qlamp.png",
+  "fw": 26,
+  "fh": 54,
+  "n": 1
+ },
+ "fx_howl": {
+  "file": "fx_howl.png",
+  "fw": 56,
+  "fh": 58,
+  "n": 1
  }
 }

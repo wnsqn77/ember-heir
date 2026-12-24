@@ -535,13 +535,13 @@ function heroSheet(look) {
 }
 // frame index for a hero-like body {onGround, vx, vy, climb, castT, dash, inv, poseT, anim, hurtT, dead, deadT, turnT, landT, launchT}
 // sheet: 0-3 idle, 4-9 run, 10 rise, 11 fall, 12-14 cast, 15 hurt, 16-17 climb, 18 dash, 19 ult,
-//        20 launch, 21 apex, 22 fall2, 23 land, 24 turn, 25 windup, 26 hurt2, 27-29 death, 38 roll, 39 ult first half
+//        20 launch, 21 apex, 22 fall2, 23 land, 24 turn, 25 windup, 26 hurt2, 27-29 death, 38 roll, 39 ult first half, 40-59 five skill poses of four (11zz6_art097.js)
 function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // on-screen size of one hero cell: 48 art px at 2x, or a 64 PixelLab cell at 1x (same pixel size as the 1x monster sheets)
 // 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
 // everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
 const BODY_K = 1.5;
-const HERO_FACE = { hero: [54,52,51,54,60,61,60,60,59,59,58,60,55,56,54,50,50,50,72,49,58,64,60,59,54,55,54,65,66,79,50,54,50,54,54,54,52,51,84,59], kael: [53,53,53,53,54,55,55,54,56,53,52,52,52,52,52,51,49,49,58,64,52,51,52,66,52,52,51,64,64,63,49,50,49,51,50,50,53,53,60,66], kid: [65,65,64,65,65,65,63,65,65,65,60,64,63,63,62,60,57,57,66,63,60,68,64,63,62,63,63,63,63,67,57,59,57,59,59,59,65,64,85,63] }; // face height in each 96 cell (x is always 49), printed by hero_093.py
+const HERO_FACE = { hero: [54,52,51,54,60,61,60,60,59,59,58,60,55,56,54,50,50,49,72,49,58,64,60,59,54,55,54,65,66,79,50,50,49,49,50,50,52,51,84,59,54,55,58,59,63,57,59,62,56,59,63,62,59,58,61,58,53,53,53,53], kael: [53,53,53,53,54,55,55,54,56,53,52,52,52,52,52,51,50,49,58,64,52,51,52,66,52,52,51,60,65,81,50,50,49,47,50,50,53,53,60,66,53,54,51,53,53,54,51,53,50,55,56,52,53,54,51,53,53,54,51,53], kid: [65,65,64,65,65,65,63,65,65,65,60,64,63,63,62,60,57,57,66,63,60,68,64,63,62,63,63,63,63,67,57,59,57,59,59,59,65,64,85,63,63,63,63,62,63,63,63,62,63,63,63,62,63,63,63,62,63,63,63,62] }; // face height in each 96 cell (x is always 49), printed by hero_093.py
 const heroFaceY = (look, fi) => (HERO_FACE[look === 'kaelkid' ? 'kid' : /^kael/.test(look) ? 'kael' : 'hero'] || [])[fi] || 58;
 const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
 function heroFrame(h) {

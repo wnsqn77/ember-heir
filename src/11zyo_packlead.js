@@ -1,7 +1,7 @@
 // ===================== 「우두머리 늑대」 (2026-12-24, IDEAS 95차-3) =====================
 // One dog or wolf with a pack around it leads it. It stops and howls: for five seconds the pack runs in at once and no longer minds a fire (and so burns in it).
 // A blow while it howls breaks the howl. When it falls, the pack near it bolts away from Rian for a while. A leader has twice the life and pays three times.
-// It is an ordinary one of its kind again when it comes back. No new art: a white fang mark over its head. New flag: leadTip.
+// It is an ordinary one of its kind again when it comes back. A fang mark over its head and three howling poses (REQ-ART-102). New flag: leadTip.
 const LEAD = { maps: { plains: 'dog', forest: 'wolf', snow1: 'frostwolf', snow2: 'frostwolf' }, r: 400, dy: 130, need: 3, gap: 34, max: 2, hp: 2, pay: 3, wind: 0.8, every: 9, brave: 5, spd: 1.2, bolt: 2.5, broke: 0.9 };
 let leads = [];
 const leadNear = (a, m) => m !== a && m.alive && !m.boss && FEAR.ids.includes(m.id) && Math.abs(m.x + m.w / 2 - a.x - a.w / 2) < LEAD.r && Math.abs(m.y + m.h - a.y - a.h) < LEAD.dy;
@@ -24,7 +24,7 @@ function leadFill() {
   for (const a of L) { if (leads.length >= LEAD.max) break; if (!leads.some(l => Math.abs(l.x - a.m.x) < LEAD.gap * TS)) { leadCall(a.m); if (World.mons.filter(o => leadNear(a.m, o)).length >= LEAD.need) leadMake(a.m); } }
 }
 function leadHowl(m) {
-  m.howlCD = LEAD.every; Snd.sfx('roar'); Snd.tone(520, 0.7, 'triangle', 0.09, 0, null, 340); fxMark('ring', m.x + m.w / 2, m.y + 10, 0.5, { id: 'fireball', r0: 30, r1: 150, th: 6, ci: 1 });
+  m.howlCD = LEAD.every; m.howlAt = gameTime; Snd.sfx('roar'); Snd.tone(520, 0.7, 'triangle', 0.09, 0, null, 340); fxMark('ring', m.x + m.w / 2, m.y + 10, 0.5, { id: 'fireball', r0: 30, r1: 150, th: 6, ci: 1 });
   for (const o of World.mons) if (leadNear(m, o)) { o.braveT = LEAD.brave; o.fearT = 0; o.fearW = 0; o.boltT = 0; o.dashCD = Math.min(o.dashCD || 0, rnd(0.1, 0.6)); o.angry = Math.max(o.angry || 0, LEAD.brave); }
 }
 function leadDown(m) {
@@ -56,6 +56,9 @@ function leadDown(m) {
   const up = World.update; World.update = function (dt) { if (leads.length) leads = leads.filter(l => this.mons.includes(l)); return up.call(this, dt); };
   const dm = drawMon; drawMon = function (m, cx, cy) {
     const r = dm.apply(this, arguments); if (!m.alive || m.spawnT > 0) return r; const x = R2(m.x + m.w / 2 - cx), y = R2(m.y - cy) - 30;
+    if (ASSET_MAN.lead_mark && (m.lead || (m.braveT > 0 && FEAR.ids.includes(m.id)))) {
+      const i = !m.lead ? 2 : m.howlT > 0 || gameTime - (m.howlAt ?? -9) < 0.35 ? 1 : 0; ctx.drawImage(IMG.lead_mark, i * 16, 0, 16, 14, x - 16, y - 8 - (i === 1 ? (Math.floor(gameTime * 12) % 2) * 4 : 0), 32, 28); return r;
+    }
     if (m.lead) { // two fangs; they rise while it howls
       const Y = y - (m.howlT > 0 ? (Math.floor(gameTime * 12) % 2) * 4 : 0); ctx.fillStyle = '#0d0a14'; ctx.fillRect(x - 12, Y - 2, 24, 8); ctx.fillRect(x - 12, Y + 6, 10, 8); ctx.fillRect(x + 2, Y + 6, 10, 8);
       ctx.fillStyle = m.howlT > 0 ? '#ffa630' : '#fffaf0'; ctx.fillRect(x - 10, Y, 20, 4); ctx.fillRect(x - 10, Y + 4, 6, 4); ctx.fillRect(x - 8, Y + 8, 3, 4); ctx.fillRect(x + 4, Y + 4, 6, 4); ctx.fillRect(x + 5, Y + 8, 3, 4);

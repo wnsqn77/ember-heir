@@ -1,0 +1,40 @@
+// REQ-ART-097~104 in the game: a movement of its own for each kind of skill, climbing and falling poses, scarecrows, hens (ART=a); doors, bats, icicles, wolves, the foreman, cracks, the board (ART=b)
+const part = process.env.ART || 'ab';
+module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, c || x === undefined ? '' : JSON.stringify(x));
+  const until = async (f, a, n = 200) => { for (let i = 0; i < n; i++) { if (await D(f, a)) return true; await t.wait(30); } return false; };
+  await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
+  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, gateMine: 1, ember2: 1, gateSnow: 1, ember3: 1, chSeen: {}, yardTip: 1, setTip: 1 }); d.P.lv = 30; Object.assign(d.P.base, { hp: 9000, mp: 900 }); d.P.hp = 9000; d.P.mp = 900; window.__noHorde = 1; });
+  const load = (id, x, y, face = 1, keep = 0) => D(([id, x, y, face, keep]) => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); if (!keep) W.mons = W.mons.filter(m => m.roost || m.id === 'post'); const h = W.hero; h.x = x * 32 + 5; h.y = (y + 1) * 32 - h.h - 1; h.vx = h.vy = 0; h.face = face; h.inv = 999; }, [id, x, y, face, keep]);
+  if (part.includes('a')) for (const who of ['rian', 'kael']) {
+    await D(who => { const P = __dbg.P; P.hero = who; P.cls = who === 'kael' ? 'icemage' : 'apprentice'; P.eq.wpn = P.eq.wpn; const ids = Object.keys(tArt.pose); for (const k of ids) P.skills[k] = 3; P.eq.wpn = who === 'rian' ? Object.keys(tArt.eq).find(k => tArt.eq[k].ws === 'w_claw') : P.eq.wpn; }, who); await load('tomyard', 21, 12);
+    const ids = who === 'rian' ? ['breath', 'storm', 'spikes', 'flameblade', 'spirit', 'w_claw'] : ['shards', 'glacier', 'frostarmor'];
+    for (const id of ids) {
+      const r = await D(id => new Promise(res => { const h = __dbg.World.hero, seen = []; h.cd = {}; h.castT = 0; h.heat = 100; h.vx = 0; __dbg.P.mp = 900; tArt.cast(id); const t0 = performance.now(), f = () => { const n = tArt.frame(); if (seen[seen.length - 1] !== n) seen.push(n); performance.now() - t0 < 1300 ? requestAnimationFrame(f) : res({ seen, base: tArt.pose[id], cast: h.castAt }); }; f(); }), id);
+      ok(who + ' ' + id, r.seen.includes(r.base + 1) && r.seen.includes(r.base + 2) && r.seen.includes(r.base + 3) && r.seen[r.seen.length - 1] < 40 || (id === 'breath' && r.seen.includes(42) && r.seen.includes(43) && r.seen[r.seen.length - 1] < 40), r);
+      await D(id => { const h = __dbg.World.hero; h.cd = {}; h.castT = 0; h.heat = 100; tArt.cast(id); }, id); await t.wait(150); await t.shot(who + '_' + id);
+    }
+    if (who === 'kael') { await D(() => { const h = __dbg.World.hero; h.cd = {}; h.castT = 0; delete h.buffs.wall; tArt.cast('frostarmor'); }); ok('the frost armour is ice, not fire', await until(() => (__dbg.World.hero.buffs.wall || {}).ice === 1)); }
+    await D(() => { const h = __dbg.World.hero; h.cd = {}; h.castT = 0; h.skPose = 0; }); await t.wait(500); await D(() => { __dbg.pressKey('atk'); }); await t.wait(60); ok(who + ' basic keeps its own', await D(() => tArt.frame() < 40)); await D(() => __dbg.releaseKey('atk'));
+  }
+  if (part.includes('a')) {
+    await D(() => { __dbg.P.hero = 'rian'; __dbg.P.cls = 'apprentice'; }); await load('tomyard', 35, 12); await D(() => { __dbg.World.hits.push({ x: 37 * 32, y: 12 * 32, w: 140, h: 60, vx: 1, vy: 0, dir: 1, t: 0, life: 0.6, pw: 1, el: 'fire', hitSet: new Map(), hit: new Map(), pierce: 9, kb: 0 }); }); await t.wait(120); await t.shot('scarecrows');
+    await load('tomyard', 47, 12); await D(() => { __dbg.World.hits.push({ x: 51 * 32 + 16, y: 12 * 32 + 12, w: 26, h: 26, vx: 1, vy: 0, dir: 1, t: 0, life: 0.6, pw: 0, el: 'none', noDmg: 1, hit: new Map(), pierce: 9, kb: 0 }); }); await t.wait(330); await t.shot('log');
+    await load('tomyard', 30, 12); await D(() => { __dbg.World.hits.push({ x: 33 * 32 + 16, y: 12 * 32 + 12, w: 26, h: 26, vx: 1, vy: 0, dir: 1, t: 0, life: 0.6, pw: 0, el: 'fire', noDmg: 1, hit: new Map(), pierce: 9, kb: 0 }); }); await t.wait(520); await t.shot('hayfire');
+    await load('village', 80, 10); await t.wait(400); await t.shot('board'); ok('the board has its picture', await D(() => __dbg.World.ents.some(e => e.prop === 'pr_board')));
+    await load('village', 19, 10); await t.wait(500); await t.shot('hens');
+  }
+  if (!part.includes('b')) return;
+  const S = await D(() => { const o = {}; for (const k in tShort) o[k] = tShort[k].deep; return o; });
+  for (const id of ['plains', 'forest', 'mines1', 'snow1', 'citadel1']) for (const open of [0, 1]) { await D(([id, open]) => { if (open) __dbg.P.flags['sc_' + id] = 1; else delete __dbg.P.flags['sc_' + id]; }, [id, open]); await load(id, S[id].tx - 2, S[id].ty); await t.wait(350); await t.shot('door_' + id + open); }
+  const R = await (async () => { await load('mines1', 34, 21); await D(() => { const W = __dbg.World, m = tRoost()[0], h = W.hero; let y = Math.floor(m.y / 32); while (W.grid[y][33] !== '#' && W.grid[y][33] !== '=') y++; h.x = 33 * 32; h.y = y * 32 - h.h - 1; }); await t.wait(500); return D(() => tRoost().map(m => [m.asleep, m.wakeT])); })(); await t.shot('bats'); ok('bats sleep', R.length > 2, R);
+  await D(() => tNoise('quake')); await t.wait(200); await t.shot('batswake');
+  await load('tomyard', 107, 12); await t.wait(400); await t.shot('icicle'); await D(() => { __dbg.World.hits.push({ x: 110 * 32 + 16, y: 5 * 32 + 60, w: 26, h: 26, vx: 1, vy: 0, dir: 1, t: 0, life: 0.3, pw: 0, el: 'none', noDmg: 1, hit: new Map(), pierce: 9, kb: 0 }); });
+  await until(() => tIcl()[0].st === 'crack'); await t.wait(120); await t.shot('icicle_crack'); await until(() => tIcl()[0].st === 'fall' && tIcl()[0].y > tIcl()[0].y0 + 20); await t.shot('icicle_fall'); await until(() => tIcl()[0].st === 'gone'); await t.wait(110); await t.shot('icicle_break');
+  const wolf = async (map, id, x, y) => { await load(map, x, y); await D(([id, x, y]) => { const d = __dbg, W = d.World; W.mons = []; const mk = k => { const m = d.spawnMon(id, (x + k) * 32, (y + 1) * 32); m.elite = null; m.spawnT = 0; W.mons.push(m); return m; }; mk(5); mk(8); window.__l = leadMakeT(mk(6.5)); __l.howlCD = 0; W.hero.inv = 999; window.__seen = 0; const f = () => { if (tArt.howl(__l)) __seen++; else if (__seen) return; requestAnimationFrame(f); }; f(); }, [id, x, y]); await until(() => __l.howlT > 0 && __l.howlT < 0.3); await t.shot('howl_' + id); ok('howls ' + id, await D(() => __seen > 2)); await until(() => __dbg.World.mons.some(m => m.braveT > 0)); await t.wait(90); await t.shot('wave_' + id); };
+  await wolf('plains', 'dog', 64, 10); await wolf('forest', 'wolf', 12, 12); await wolf('snow1', 'frostwolf', 24, 10);
+  await D(() => { window.__noHorde = 0; }); await load('mines1', 20, 10, 1, 1);
+  await D(() => { const W = __dbg.World, f = tFrm()[0], L = tLogs().slice().sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0], s = Math.sign(L.x - f.x), h = W.hero; window.__f = f; window.__L = L; h.x = L.x + s * 60; h.y = L.y - h.h - 2; h.vy = 0; h.inv = 999; h.face = -s; W.mons = W.mons.filter(m => m === f || Math.abs(m.x - f.x) < 420 && Math.abs(m.y + m.h - f.y - f.h) < 60 && m.id === 'kobold' && !m.keeper); }); await t.wait(900); await t.shot('foreman');
+  await D(() => { __f.whCD = 0; }); ok('whistle', await until(() => __f.whT > 0 && __f.whT < 0.4)); await t.shot('foreman_blow'); await until(() => __f.waitT > 0 && __f.waitT < 2); await t.shot('foreman_point');
+  await D(() => { const s = Math.sign(__f.x - __L.x); __dbg.World.hits.push({ x: __L.x, y: __L.y - 24, w: 30, h: 30, vx: s, vy: 0, dir: s, t: 0, life: 0.3, pw: 0, el: 'none', noDmg: 1, hit: new Map(), pierce: 9, kb: 0 }); }); await until(() => __L.st === 'roll'); await t.wait(160); await t.shot('cart');
+  await D(() => { window.__noHorde = 1; }); await load('mines2', 103, 24); await t.wait(500); await t.shot('quarry'); await load('plains', 18, 28, -1); await t.wait(500); await t.shot('windwall');
+};

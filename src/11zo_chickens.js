@@ -91,7 +91,7 @@ function chkUpdate(dt) {
     if (World.id === 'village' && CHK.hens.length) {
       for (const c of CHK.hens) {
         const air = c.y < CHK.fl * TS - 2, f = air || c.st === 'run' ? (Math.floor(gameTime * 14) % 2 ? 2 : 1) : c.st === 'charge' ? Math.floor(gameTime * 14) % 2 : c.st === 'aim' ? 3 : c.vx ? Math.floor(gameTime * 6) % 2 : Math.floor(gameTime * 1.5 + c.x) % 3 === 0 ? 3 : 0;
-        drawProp((c.k ? 'chk_cock' : 'chk_hen') + f, c.x + (c.st === 'aim' && Math.floor(gameTime * 20) % 2 ? 2 : 0), c.y, cx, cy, { flip: c.face < 0 });
+        drawProp((c.k ? 'chk_cock' : 'chk_hen') + f, c.x + (c.st === 'aim' && Math.floor(gameTime * 20) % 2 ? 2 : 0), c.y, cx, cy, { flip: c.face < 0, hen: c });
       }
       drawProp('chk_pen', (CHK.pen[0] + CHK.pen[1]) / 2 * TS, CHK.fl * TS, cx, cy);
     }

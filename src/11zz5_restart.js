@@ -21,9 +21,9 @@ if (ASSET_MAN.g2_rootling) {
   };
   const dm = drawMon;
   drawMon = function (m, cx, cy) {
-    if (m.id === 'lavacrab' && m.d === ENEMIES.lavacrab && VENT) { // one crater, not three chimneys: it burns higher with every fire hit, then blows
-      const v = m.vent, s = m.stoke, st = m.st; m.vent = 0; m.stoke = 0; if (v > 0) { m.d = VENT; m.st = 'rec'; } try { dm(m, cx, cy); } finally { m.vent = v; m.stoke = s; m.d = ENEMIES.lavacrab; m.st = st; }
-      if (!m.alive || m.spawnT > 0 || v > 0 || !(s > 0)) return; const h = 4 + s * 4 + (Math.floor(gameTime * 12) % 2) * 2, x = R2(m.x + m.w / 2 - cx - m.face * 14), y = R2(m.y + m.h - cy - 58); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(x - 6, y - h, 12, h); ctx.fillStyle = '#ffe070'; ctx.fillRect(x - 2, y - (h >> 1), 4, h >> 1); return;
+    if (m.id === 'lavacrab' && m.d !== CRAB_COLD && m.d.sp.g2 && VENT) { // one crater, not three chimneys: it burns higher with every fire hit, then blows
+      const v = m.vent, s = m.stoke, st = m.st, d0 = m.d; m.vent = 0; m.stoke = 0; if (v > 0) { m.d = Object.assign({}, d0, { sp: VENT.sp }); m.st = 'rec'; } try { dm(m, cx, cy); } finally { m.vent = v; m.stoke = s; m.d = d0; m.st = st; }
+      if (!m.alive || m.spawnT > 0 || v > 0 || !(s > 0)) return; const h = 4 + s * 4 + (Math.floor(gameTime * 12) % 2) * 2, x = R2(m.x + m.w / 2 - cx - m.face * 14), y = R2(m.y + m.h - cy - 64); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(x - 6, y - h, 12, h); ctx.fillStyle = '#ffe070'; ctx.fillRect(x - 2, y - (h >> 1), 4, h >> 1); return;
     }
     if (m.id === 'crucible' && m.d === ENEMIES.crucible && EMPTY && m.d.sp.g2) { // he carries the pot in his arms and tips it forward
       const sp0 = m.spilt, t0 = m.tipT, st = m.st, wt = m.wT; m.spilt = 1; m.tipT = 0; if (t0 > 0) { m.st = 'dash'; } else if (sp0) m.d = EMPTY;
@@ -37,7 +37,7 @@ if (ASSET_MAN.g2_rootling) {
 if (ASSET_MAN.pr_hen) {
   const dp = drawProp;
   drawProp = function (name, x, y, cx, cy, o = {}) {
-    if (name.charCodeAt(0) === 99 && name.startsWith('chk_')) { const m = /^chk_(hen|cock)(\d)$/.exec(name); if (m) { drawAnim(m[1] === 'hen' ? 'pr_hen' : 'pr_rooster', [0, 1, 1, 2][+m[2]], x - cx, y - cy + (m[2] === '2' ? -2 : 0), { scale: BODY_K, flip: o.flip }); return; } }
+    if (name.charCodeAt(0) === 99 && name.startsWith('chk_')) { const m = /^chk_(hen|cock)(\d)$/.exec(name); if (m && o.hen && ASSET_MAN.pr_henw) { const c = o.hen, f = c.y < CHK.fl * TS - 2 || c.st === 'run' || c.st === 'charge' ? 4 + Math.floor(gameTime * 12) % 2 : c.st === 'aim' ? (m[1] === 'hen' ? 0 : 4) : c.vx ? Math.floor(gameTime * 8 + c.x * 0.01) % 4 : 0; drawAnim(m[1] === 'hen' ? 'pr_henw' : 'pr_roosterw', f, x - cx, y - cy, { scale: BODY_K, flip: o.flip }); return; } if (m) { drawAnim(m[1] === 'hen' ? 'pr_hen' : 'pr_rooster', [0, 1, 1, 2][+m[2]], x - cx, y - cy + (m[2] === '2' ? -2 : 0), { scale: BODY_K, flip: o.flip }); return; } }
     return dp.apply(this, arguments);
   };
   if (MAPS.village.props) MAPS.village.props.push(['pr_coop', 16.6, 10]);
@@ -64,7 +64,8 @@ if (ASSET_MAN.pr_bed) {
 if (ASSET_MAN.ui_items2) {
   const PIC = { eggbread: 26, bread: 26, potion: 24, hipotion: 24, megapotion: 24, ether: 25, hiether: 25, heatgem: 27, ore: 29, stonepouch: 30, gatekey: 31, robe0: 8, armor1: 8, robe1: 9, robe2: 9, robe3: 10, robe4: 9, armor2: 11, armor3: 11, armor4: 11, ash_a: 11, see_a: 12, chain_a: 13, robe: 9, armor: 11,
     windcharm: 18, ring1: 16, frostring: 17, valeband: 17, serinring: 17, ring: 16, bracering: 16, slingband: 16, pendant: 18, neck1: 19, neck: 19, chain_c: 19, charm: 20, dheart: 20, eldabrooch: 20, trial15: 20, ash_c: 20, featherhat: 21, catcharm: 22, shiftcord: 22, hermitband: 23, havenscarf: 23, boots: 14, eldaglove: 15, frostmitt: 15, bramglove: 15, railglove: 15 };
-  const put = (id, x, y) => { ctx.drawImage(IMG.ui_items2, PIC[id] * 24, 0, 24, 24, Math.round(x), Math.round(y), 24, 24); };
+  const own = { eggbread: 0, windcharm: 1 }; // REQ-ART-101
+  const put = (id, x, y) => { if (own[id] != null && IMG.ui_items3) { ctx.drawImage(IMG.ui_items3, own[id] * 24, 0, 24, 24, Math.round(x), Math.round(y), 24, 24); return; } ctx.drawImage(IMG.ui_items2, PIC[id] * 24, 0, 24, 24, Math.round(x), Math.round(y), 24, 24); };
   const gi = drawItemGlyph, ei = drawEqIcon;
   drawItemGlyph = function (id, x, y) { if (PIC[id] == null) return gi.apply(this, arguments); put(id, R2(x - 6), R2(y - 4)); };
   drawEqIcon = function (id, x, y) { if (PIC[id] == null || wpnIcon(id)) return ei.apply(this, arguments); put(id, x, y); };

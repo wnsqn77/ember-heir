@@ -84,7 +84,7 @@ Object.assign(A, {
   },
   frostarmor(r) {
     const h = World.hero; Snd.sfx('buff'); Snd.sfx('ice');
-    h.buffs.wall = { t: 12, red: 0.15 + 0.05 * r, tickT: 0, tick: (b, dt) => { b.tickT -= dt; if (Math.random() < 0.2) { const a = rnd(0, Math.PI * 2); emit(heroCX() + Math.cos(a) * 30, h.y + 34 + Math.sin(a) * 34, 1, { cols: ICE, ang: Math.PI / 2, spread: 0.3, smin: 10, smax: 40, lmax: 0.4, size: 2, layer: 0 }); } if (b.tickT <= 0) { b.tickT = 0.5; addHit({ x: heroCX(), y: h.y + 32, w: 76, h: 66, life: 0.05, pw: SKILLS.frostarmor.pw(r), el: 'ice', pierce: 99, heat: 1, kb: 40, frz: 0.6, frzCh: 0.35 }); } } };
+    h.buffs.wall = { t: 12, ice: 1, red: 0.15 + 0.05 * r, tickT: 0, tick: (b, dt) => { b.tickT -= dt; if (Math.random() < 0.2) { const a = rnd(0, Math.PI * 2); emit(heroCX() + Math.cos(a) * 30, h.y + 34 + Math.sin(a) * 34, 1, { cols: ICE, ang: Math.PI / 2, spread: 0.3, smin: 10, smax: 40, lmax: 0.4, size: 2, layer: 0 }); } if (b.tickT <= 0) { b.tickT = 0.5; addHit({ x: heroCX(), y: h.y + 32, w: 76, h: 66, life: 0.05, pw: SKILLS.frostarmor.pw(r), el: 'ice', pierce: 99, heat: 1, kb: 40, frz: 0.6, frzCh: 0.35 }); } } };
     fxMark('ring', heroCX(), h.y + 34, 0.25, { id: 'frostarmor', r0: 70, r1: 34, th: 4, ci: 2 });
   },
   absolutezero(r) {

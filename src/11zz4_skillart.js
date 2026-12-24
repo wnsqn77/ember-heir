@@ -49,6 +49,10 @@ if (ASSET_MAN.sk_golem) {
   // the wall of fire stands round the hero: flames that circle, the far ones behind
   drawWallAura = function (cx, cy, back) {
     const h = World.hero, b = h && h.buffs.wall; if (!b || h.dead || (b.t < 2 && Math.floor(gameTime * 8) % 2)) return;
+    if (b.ice) { // Kael's frost armour: ice shards circle him, never fire
+      for (let i = 0; i < 6; i++) { const a = gameTime * 1.6 + i * Math.PI / 3; if ((Math.sin(a) > 0) === !!back) continue; ctx.drawImage(IMG.fx_m_ice_shard, R2(heroCX() - cx + Math.cos(a) * 44) - 5, R2(h.y + h.h / 2 - cy + Math.sin(a) * 12) - 15 + (i % 2) * 8); }
+      return;
+    }
     for (let i = 0; i < 4; i++) { const a = gameTime * 2 + i * Math.PI / 2; if ((Math.sin(a) > 0) === !!back) continue; dvCell('sk_wall', 2 + (Math.floor(gameTime * 10) + i) % 3, R2(heroCX() - cx + Math.cos(a) * 44) - 14, R2(h.y + h.h - cy + Math.sin(a) * 8) - 46, 28, 48, 1); }
   };
   const fd = fxDraw;
