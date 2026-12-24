@@ -1146,5 +1146,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 한 번에 이은 불길의 가장 긴 수를 남긴다(`P.fireBest`). 이제 불이 옮겨붙은 적도 센다. 처음 5·10·15를 넘으면 100·300·600 G.
 - 15시에 넣은 불길 세기는 물건만 세어서, 실제 맵에서는 셋이 이어질 자리가 거의 없었다. 적도 세게 바꾸고 평원 가운데 길에 풀밭, 건초, 풀밭을 한 줄로 놓았다. 타는 풀 곁에 선 건초에도 이제 불이 붙는다.
 - 고침: 광산 상층의 풀밭 하나가 금 간 바닥과 두 칸 겹쳐, 바닥이 꺼지면 풀이 공중에 남을 자리였다. 겹치지 않게 줄임.
-- 테스트: `scenario_bookpin`·`scenario_firechain`·`scenario_tombook`·`scenario_haybale` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_bookpin`·`scenario_firechain`·`scenario_tombook`·`scenario_haybale` 통과. 관련 99개 중 98개 통과. `scenario_sweep` 하나는 타는 건초로 넷을 잡으면 새 불길 기록 보상 100 G가 함께 들어와 골드 계산이 달라진 것이라, 시험에서 그 보상을 빼고 셈(3번 통과).
 - 아이디어 94차는 대빵이 직접 씀.

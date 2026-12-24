@@ -2,6 +2,7 @@
 module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, x === undefined ? '' : JSON.stringify(x));
   await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
   await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, shrineDone: 1 }); d.P.lv = 12; Object.assign(d.P.base, { hp: 9000 }); d.P.hp = 9000; window.__noHorde = 1; });
+  await D(() => { __dbg.P.fireBest = 99; }); // the fire record (11zyl) pays on its own: keep it out of these sums
   const load = id => D(id => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); W.mons.length = 0; W.hero.inv = 99; }, id), st = () => D(() => [JSON.stringify(__dbg.P.sweep || {}), __dbg.P.gold, __dbg.P.inv.hipotion || 0, __dbg.P.inv.heatgem || 0]);
   const roll = n => D(async n => { const W = __dbg.World, h = W.hero; h.x = 21 * 32; h.y = 8 * 32 - h.h; h.face = 1; W.cam.x = W.camTarget().x; W.cam.y = W.camTarget().y; for (let i = 0; i < n; i++) { const m = spawnMon('slime', (27 + i) * 32, 10 * 32); m.stun = 9; m.hp = m.max = 9000; } }, n);
   await load('plains'); await roll(4); const g0 = (await st())[1]; await t.key('atk', 80); await D(async () => { for (let i = 0; i < 120 && tLogs()[0].st !== 'gone'; i++) await new Promise(r => setTimeout(r, 40)); }); await t.wait(150); await t.shot('record');
