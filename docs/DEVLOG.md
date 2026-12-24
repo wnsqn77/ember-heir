@@ -1095,5 +1095,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 리안이 받는 피해는 그대로(같은 자리에서 고드름이 있을 때와 없을 때 여섯 번씩 재서 둘 다 100 안팎).
 - 배치는 바꾸지 않음. 고드름·샹들리에·금 간 바닥 대부분의 근처에 무거운 적이 이미 있다(광산 위층 왼쪽 금 간 바닥만 없음).
 - `src/11zyi_stomp.js`, `tools/scenario_stomp.js`. 새 플래그: stompTip.
-- 테스트: `scenario_stomp` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_stomp` 통과. 관련 78개 모두 통과(errors 0).
 - 아이디어 88차는 대빵이 직접 씀.
