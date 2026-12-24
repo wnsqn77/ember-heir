@@ -4324,5 +4324,35 @@
   "fw": 38,
   "fh": 38,
   "n": 4
+ },
+ "roll_ice0": {
+  "file": "roll_ice0.png",
+  "fw": 20,
+  "fh": 20,
+  "n": 4
+ },
+ "roll_ice1": {
+  "file": "roll_ice1.png",
+  "fw": 26,
+  "fh": 26,
+  "n": 4
+ },
+ "roll_ice2": {
+  "file": "roll_ice2.png",
+  "fw": 32,
+  "fh": 32,
+  "n": 4
+ },
+ "roll_ice3": {
+  "file": "roll_ice3.png",
+  "fw": 38,
+  "fh": 38,
+  "n": 4
+ },
+ "roll_ice4": {
+  "file": "roll_ice4.png",
+  "fw": 46,
+  "fh": 46,
+  "n": 4
  }
 }
