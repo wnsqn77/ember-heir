@@ -1224,3 +1224,13 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zys_skillset.js`(새 파일), `src/09_menus.js`(조작 안내), `tools/scenario_skillset.js`. 새 저장 칸 `P.keysB`·`P.setB`, 새 플래그 setTip.
 - 테스트: `scenario_skillset` 통과. 관련 104개 모두 통과(errors 0).
 - 아이디어 101차는 대빵이 직접 씀.
+
+### 2026-12-25 1시 — 「투석 갱도」(101차-4)
+- 제미나이 새 그림(097~104) 아직 없음. PC 시험 보고도 새것 없음.
+- 광산 심층 가운데 갱도의 동쪽 끝(사다리 오른쪽)에 짧은 갱도가 열렸다. 단 위에서 광부 둘이 돌을 던지고, 그 뒤의 벽은 되받아친 돌로만 깨진다. 돌 세 개면 무너지고 다시 막히지 않는다.
+- 벽이 서 있는 동안 쓰러진 광부는 잠시 뒤 다시 나온다. 다시 나온 광부는 경험치와 골드를 주지 않는다. 다른 몬스터는 방 어귀에서 멈춘다.
+- 벽 뒤 상자: 「투석꾼의 팔찌」(장신구, 방어 4·체력 40). 되받아친 돌이 1.4배 세고 조금 넓게 터진다.
+- 만들며 고친 것: 단이 적의 눈높이 한계보다 높아 광부가 던지지 않던 것.
+- `src/11zyt_quarry.js`(새 파일), `src/11zz5_restart.js`(팔찌 그림 연결), `tools/scenario_quarry.js`. 새 플래그 qwall, chest_qr1. 그림 요청 REQ-ART-105.
+- 테스트: `scenario_quarry`·`scenario_hunt` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 102차는 대빵이 직접 씀.
