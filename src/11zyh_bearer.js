@@ -24,7 +24,7 @@ function sparkStep(dt) {
   for (const s of flagSparks) {
     s.t += dt; s.vy = Math.min(260, s.vy + 420 * dt); s.x += s.vx * dt; s.y += s.vy * dt; if (s.t > 2.5 || solidT(Math.floor(s.x / TS), Math.floor(s.y / TS))) { s.dead = 1; continue; }
     const m = World.mons.find(m => m.alive && !m.boss && !m.burn && m !== s.from && !(m.inv > 0) && !(m.spawnT > 0) && (m.d.fire ?? 1) >= 0.5 && s.x > m.x - 5 && s.x < m.x + m.w + 5 && s.y > m.y && s.y < m.y + m.h); if (!m) continue;
-    s.dead = 1; m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)) }; Snd.sfx('fire'); emit(s.x, s.y, 7, { cols: ['#ffe070', '#ffa630', '#ef6a3a'], smin: 30, smax: 110, size: 5, lmax: 0.4, layer: 1 }); // the same burning as the grass fire (11zk)
+    s.dead = 1; m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)), prop: 'flag' }; Snd.sfx('fire'); emit(s.x, s.y, 7, { cols: ['#ffe070', '#ffa630', '#ef6a3a'], smin: 30, smax: 110, size: 5, lmax: 0.4, layer: 1 }); // the same burning as the grass fire (11zk)
   }
   flagSparks = flagSparks.filter(s => !s.dead);
 }

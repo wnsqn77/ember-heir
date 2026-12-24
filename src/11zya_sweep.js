@@ -38,6 +38,7 @@ async function sweepBoard() {
     const L = [['의뢰를 본다', () => bb.apply(this, arguments)]]; // one list for everything pinned on the board
     if (P.sweep && Object.values(P.sweep).some(n => n >= 3)) L.push(['「한꺼번에」 기록판을 본다', sweepBoard]);
     if (huntNow()) L.push([`오늘의 사냥터: ${MAPS[P.hunt.id].name}`, huntBoard]); // 11zyf
+    if (P.tbook) L.push(['톰의 사냥 수첩을 본다', tomBookOpen]); // 11zyk
     if (L.length < 2) return bb.apply(this, arguments);
     const c = await choose(L.map(a => a[0]).concat(['그만둔다']), { cancel: L.length }); if (L[c]) return L[c][1]();
   };

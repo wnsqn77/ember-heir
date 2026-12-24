@@ -525,7 +525,7 @@ function monUpdate(m, dt) {
     return;
   }
   m.t += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.stun = Math.max(0, m.stun - dt); m.angry = Math.max(0, m.angry - dt); m.inv = Math.max(0, m.inv - dt); m.stkT = Math.max(0, (m.stkT || 0) - dt); if (m.spawnT) m.spawnT = Math.max(0, m.spawnT - dt);
-  if (m.burn) { const b = m.burn; b.t -= dt; b.k += dt; if (Math.random() < 0.3) emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 1, { ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 60, size: 4, lmax: 0.4, layer: 1 }); if (b.k >= 0.5) { b.k = 0; monTakeDmg(m, Math.max(1, Math.round(b.dps / 2)), false, '#ff8a3a'); } if (b.t <= 0) m.burn = null; if (!m.alive) return; }
+  if (m.burn) { const b = m.burn; b.t -= dt; b.k += dt; if (Math.random() < 0.3) emit(m.x + rnd(0, m.w), m.y + rnd(0, m.h), 1, { ang: -Math.PI / 2, spread: 0.3, smin: 20, smax: 60, size: 4, lmax: 0.4, layer: 1 }); if (b.k >= 0.5) { b.k = 0; bookAs(b.prop || null, () => monTakeDmg(m, Math.max(1, Math.round(b.dps / 2)), false, '#ff8a3a')); } if (b.t <= 0) m.burn = null; if (!m.alive) return; }
   if (m.boss) { bossUpdate(m, dt); return; }
   eliteUpdate(m, dt);
   const h = World.hero, d = m.d;

@@ -53,7 +53,7 @@ function logStep(L, dt) {
   if (L.foe) logFoe(L); // sent by a monster (11zy4_pushers.js): it hurts the hero instead
   else for (const m of World.mons) {
     if (!m.alive || m.boss || L.hit.has(m) || m.x > L.x + K.w / 2 || m.x + m.w < L.x - K.w / 2 || m.y > L.y || m.y + m.h < L.y - K.h - 14) continue;
-    L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y - 20, pw: L.pw || LOG.pw, kind: 'mag', kb: L.kb || 260, heat: 1 });
+    L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y - 20, pw: L.pw || LOG.pw, kind: 'mag', kb: L.kb || 260, heat: 1, prop: K.prop });
   }
   if (wall || cell === '~' || cell === '^' || L.t > 7 || L.x < 0 || L.x > World.w * TS || L.y > World.h * TS) {
     emit(L.x, L.y - 16, 22, { cols: K.cols, smin: 60, smax: 240, grav: 500, size: 6, lmax: 0.7, layer: 1 });

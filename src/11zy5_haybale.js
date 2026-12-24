@@ -6,7 +6,7 @@ function hayLight(L) { L.lit = 0.01; L.pw = HAY.lit; Snd.sfx('fire'); emit(L.x, 
 function hayBurst(L) {
   const x = L.x, y = L.y - 22; Snd.sfx('boom'); shake(5); L.lit = 0;
   emit(x, y, 34, { cols: FIRE, smin: 80, smax: 320, grav: 200, size: 8, lmax: 0.8, layer: 1 }); emit(x, y, 14, { cols: ['#e6c48e', '#bf9058', '#94663e'], smin: 60, smax: 240, grav: 500, size: 5, lmax: 0.9, layer: 1 });
-  for (const m of World.mons) if (m.alive && !(m.boss && !(World.fight && World.fight.boss === m)) && Math.abs(m.x + m.w / 2 - x) < HAY.rad + m.w / 2 && Math.abs(m.y + m.h / 2 - y) < HAY.rad) { dmgMon(m, { x, y, pw: HAY.burst, kind: 'mag', kb: 220, heat: 1 }); if (!L.hit || !L.hit.has(m)) L.n = (L.n || 0) + 1; }
+  for (const m of World.mons) if (m.alive && !(m.boss && !(World.fight && World.fight.boss === m)) && Math.abs(m.x + m.w / 2 - x) < HAY.rad + m.w / 2 && Math.abs(m.y + m.h / 2 - y) < HAY.rad) { dmgMon(m, { x, y, pw: HAY.burst, kind: 'mag', kb: 220, heat: 1, prop: 'hay' }); if (!L.hit || !L.hit.has(m)) L.n = (L.n || 0) + 1; }
 }
 LOG_KIND.hay = { w: HAY.r, h: HAY.r, v: 340, name: '건초 더미', cols: ['#e6c48e', '#bf9058', '#94663e', '#6e4630'],
   step(L, dt) {
@@ -21,7 +21,7 @@ LOG_KIND.hay = { w: HAY.r, h: HAY.r, v: 340, name: '건초 더미', cols: ['#e6c
     L.lit += dt; const wx = Math.floor((L.x + Math.sign(L.vx) * HAY.r * 0.4 + L.vx * dt) / TS), wy = Math.floor((L.y - 22) / TS), c = World.tileAt(Math.floor(L.x / TS), Math.floor((L.y - 6) / TS));
     if (c === '~') { L.lit = 0; Snd.sfx('melt'); return; }
     if (Math.random() < dt * (20 + L.lit * 14)) emit(L.x + rnd(-16, 16), L.y - rnd(8, 40), 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.5, smin: 40, smax: 130, grav: -90, size: 6, lmax: 0.6, layer: 1 });
-    for (const m of World.mons) if (m.alive && !m.boss && L.hit.has(m) && !m.burn) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.25)) };
+    for (const m of World.mons) if (m.alive && !m.boss && L.hit.has(m) && !m.burn) m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.25)), prop: 'hay' };
     if (solidT(wx, wy) || L.lit > HAY.life) { hayBurst(L); L.t = 9; } // logStep ends it this frame
   },
   draw(L, cx, cy) {

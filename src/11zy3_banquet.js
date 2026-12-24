@@ -39,7 +39,7 @@ function crkCells(F) { for (let y = F.y0; y <= F.y1; y++) for (let x = F.x0; x <
 function chCrush(c, r) {
   for (const m of World.mons) {
     if (!m.alive || c.hit.has(m) || m.x > c.x + r || m.x + m.w < c.x - r || m.y > c.y + CH.h + 12 || m.y + m.h < c.y - 6) continue;
-    c.hit.add(m); c.n++; dmgMon(m, { x: c.x, y: c.y, pw: CH.pw, kind: 'mag', kb: m.boss ? 0 : 200, heat: 1 }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, 1.2);
+    c.hit.add(m); c.n++; dmgMon(m, { x: c.x, y: c.y, pw: CH.pw, kind: 'mag', kb: m.boss ? 0 : 200, heat: 1, prop: 'chan' }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, 1.2);
   }
 }
 function chDrop(c) { Object.assign(c, { st: 'fall', vy: 0, t: 0, hit: new Set(), n: 0 }); chCells(c, false); Snd.sfx('crit'); emit(c.x, c.y - 20, 8, { cols: CH.cols, smin: 40, smax: 160, grav: 500, size: 4, lmax: 0.4, layer: 1 }); if (!P.flags.chanTip) { P.flags.chanTip = 1; toast('샹들리에가 떨어진다! 밑에 적을 몰아넣자', UI.accent); } }

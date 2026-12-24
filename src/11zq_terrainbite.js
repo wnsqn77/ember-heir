@@ -44,7 +44,7 @@ function trbBite(m, k) {
   floatW(x, m.y - 50, { water: '풍덩', spike: '푹', lava: '치익' }[k], { water: '#c4e8ff', spike: '#d4cede', lava: '#ffa630' }[k], 24);
   if ((f.trbN || 0) < 3) f.trbN = (f.trbN || 0) + 1;
   if (!f.trbTip) { f.trbTip = 1; toast('밀려난 적은 가시와 물에도 당한다', UI.accent); }
-  if (k !== 'water') { if (k === 'lava') m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)) }; monTakeDmg(m, Math.max(1, Math.round(m.max * (m.elite ? 0.12 : 0.25))), false, k === 'lava' ? '#ffa630' : '#d4cede'); }
+  if (k !== 'water') { if (k === 'lava') m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)), prop: 'trap' }; bookAs('trap', () => monTakeDmg(m, Math.max(1, Math.round(m.max * (m.elite ? 0.12 : 0.25))), false, k === 'lava' ? '#ffa630' : '#d4cede')); }
 }
 function trbOut(m) { // hop to the nearer, lower brink
   const fy = Math.floor((m.y + m.h - 4) / TS), cx = Math.floor((m.x + m.w / 2) / TS); let best = null;

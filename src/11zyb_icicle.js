@@ -9,7 +9,7 @@ const iclReset = () => { iclMap = World.m; icls = (ICICLE[World.id] || []).map((
 function iclHit(c, r, top, bot, pw) {
   for (const m of World.mons) {
     if (!m.alive || c.hit.has(m) || m.x > c.x + r || m.x + m.w < c.x - r || m.y > bot || m.y + m.h < top) continue;
-    c.hit.add(m); c.n++; dmgMon(m, { x: c.x, y: c.y, pw, kind: 'mag', kb: m.boss ? 0 : 220, heat: 1 }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, 1.2);
+    c.hit.add(m); c.n++; dmgMon(m, { x: c.x, y: c.y, pw, kind: 'mag', kb: m.boss ? 0 : 220, heat: 1, prop: 'icl' }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, 1.2);
   }
 }
 function iclCrack(c) {

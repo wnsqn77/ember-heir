@@ -81,7 +81,7 @@ function boltStep(L, dt) {
   L.x = nx;
   if (L.who === 'hero') for (const m of World.mons) {
     if (!m.alive || L.hit.has(m) || Math.abs(m.x + m.w / 2 - L.x) > m.w / 2 + 28 || m.y > L.y + 10 || m.y + m.h < L.y - 10) continue;
-    L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y, pw: BAL.pw, kind: 'mag', kb: m.boss ? 0 : 300, heat: 1 });
+    L.hit.add(m); L.n++; dmgMon(m, { x: L.x - Math.sign(L.vx) * 40, y: L.y, pw: BAL.pw, kind: 'mag', kb: m.boss ? 0 : 300, heat: 1, prop: 'spear' });
   } else { const h = World.hero; if (!L.hit.has(h) && Math.abs(heroCX() - L.x) < h.w / 2 + 24 && h.y < L.y + 6 && h.y + h.h > L.y - 6) { L.hit.add(h); hurtHero(Math.round((L.who.d ? L.who.d.atk : 60) * 1.4), 'phys', L.who); } }
   if (L.dead) { Snd.sfx('ice'); emit(L.x, L.y, 14, { cols: IG_COLS, smin: 50, smax: 220, grav: 500, size: 5, lmax: 0.6, layer: 1 }); if (L.n >= 3) floatW(L.x, L.y - 50, `얼음 창 ×${L.n}`, '#ffa630', 24, 1); if (L.who === 'hero') sweepNote(L.n); }
 }

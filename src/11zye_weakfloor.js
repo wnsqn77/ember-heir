@@ -19,7 +19,7 @@ function weakFloorHit(x, y, r = 0, by) { // x, y: where the blow meets the groun
 function wfStep(F, dt) {
   if (F.st !== 1) return; F.t += dt; if (F.t < WFL.fall) return; F.st = 2; let fy = F.y1 + 1; while (fy < World.h && !/[#=]/.test(World.tileAt((F.x0 + F.x1) >> 1, fy))) fy++;
   const a = F.x0 * TS - 20, b = (F.x1 + 1) * TS + 20; let n = F.on.size;
-  for (const m of World.mons) if (m.alive && !F.on.has(m) && m.x + m.w > a && m.x < b && m.y + m.h > (F.y1 + 1) * TS && m.y < fy * TS + 8) { n++; dmgMon(m, { x: (a + b) / 2, y: m.y, pw: WFL.pw, kind: 'mag', kb: 0, heat: 1 }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, WFL.daze); }
+  for (const m of World.mons) if (m.alive && !F.on.has(m) && m.x + m.w > a && m.x < b && m.y + m.h > (F.y1 + 1) * TS && m.y < fy * TS + 8) { n++; dmgMon(m, { x: (a + b) / 2, y: m.y, pw: WFL.pw, kind: 'mag', kb: 0, heat: 1, prop: 'floor' }); if (m.alive && !m.boss) m.stun = Math.max(m.stun || 0, WFL.daze); }
   F.n = n; Snd.sfx('quake'); shake(5); for (let x = F.x0; x <= F.x1; x++) emit(x * TS + 16, fy * TS - 6, 7, { cols: WFL.cols, ang: -Math.PI / 2, spread: 1.2, smin: 60, smax: 220, grav: 600, size: 6, lmax: 0.7, layer: 1 });
   if (n >= 2) floatW((a + b) / 2, fy * TS - 90, `무너진 바닥 ×${n}`, '#ffa630', 24, 1);
 }

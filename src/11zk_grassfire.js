@@ -24,7 +24,7 @@ function grassUpdate(dt) {
       if (!c.sent && c.t >= GRS.step) { c.sent = 1; for (const n of C) if (n.p === c.p && !n.s && Math.abs(n.x - c.x) === 1) grassLight(n); }
       if (Math.random() < 0.3) emit(c.x * TS + rnd(4, 28), c.y * TS - rnd(6, 26), 1, { cols: FIRE, ang: -Math.PI / 2, spread: 0.4, smin: 40, smax: 120, size: 5, lmax: 0.5, layer: 1 });
       const box = { x: c.x * TS, y: c.y * TS - 36, w: TS, h: 36 };
-      for (const m of World.mons) if (m.alive && !m.boss && !m.burn && !(m.inv > 0) && (m.d.fire ?? 1) >= 0.5 && ov(box, m)) { m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)) }; m.angry = Math.max(m.angry || 0, 7); }
+      for (const m of World.mons) if (m.alive && !m.boss && !m.burn && !(m.inv > 0) && (m.d.fire ?? 1) >= 0.5 && ov(box, m)) { m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)), prop: 'grass' }; m.angry = Math.max(m.angry || 0, 7); }
       if (c.t >= GRS.burn) { c.s = 2; c.t = 0; grassPouch(c.p); }
     } else if (c.t >= GRS.back && Math.abs(c.x * TS - heroCX()) > 48) { c.s = 0; c.t = 0; }
   }
