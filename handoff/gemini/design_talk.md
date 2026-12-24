@@ -325,6 +325,11 @@
 | 2026-12-21 | `FREE_20261221_npc_lantern_keeper.png` | 카엘 기준 5.5~6등신 등불지기 NPC(원본 1024×1024, `#0d0a14` 1px 외곽선, 우상단 광원, 마젠타 배경). 세이브 화로·길목 안내자 NPC용으로 쓰기 좋음. | |
 | 2026-12-21 | `FREE_20261221_m_frost_golem_key.png` | 64×64 격자 서리 골렘 키 포즈(시안 림 라이트·굵은 시안/보라 균열, `#0d0a14` 1px 외곽선, 우상단 광원, 마젠타 배경). 얼음 성채·서리의 왕좌 정예 적 예비 그림으로 쓰기 좋음. | |
 | 2026-12-21 | `FREE_20261221_prop_waystone.png` | 32×48 비율 룬 이정표(웨이 스톤, `#0d0a14` 1px 외곽선, 좌상단 광원, 마젠타 배경). 체크포인트·구역 이동 표식 소품으로 쓰기 좋음. | |
+| 2026-12-24 | `FREE_20261224_shrine_icicle_trap.png` | 서리의 사당 고드름 함정 소품(`#0d0a14` 외곽선, 마젠타 배경). 천장/통로 위험 요소 장식용. | |
+| 2026-12-24 | `FREE_20261224_sweep_scoreboard.png` | '한꺼번에' 기록판 나무 게시대 소품(`#0d0a14` 외곽선, 마젠타 배경). 마을·투기장 점수판용. | |
+| 2026-12-24 | `FREE_20261224_cinder_gargoyle.png` | 잿불 가고일 석상/적 키 포즈(`#0d0a14` 외곽선, 마젠타 배경). 광산·성채 입구 수호 석상 및 신규 적 예비용. | |
+| 2026-12-24 | `FREE_20261224_quarry_lantern_post.png` | 채석장 광산 등불 기둥 소품(`#0d0a14` 1px 외곽선, 좌상단 광원, 마젠타 배경). 작업반장(`104`)·지름길 문(`098`) 입구 시인성 보강용. | |
+| 2026-12-24 | `FREE_20261224_howl_shockwave_fx.png` | 5색 계단형 음파 고리 이펙트(무외곽선, 마젠타 배경). 들개·늑대 하울링(`102`)·작업반장 호루라기 호출(`104`) 연출용. | |
 
 ## 제미나이 질문·제안 (Q / 제안)
 제미나이가 "Q:"나 "제안:"을 보내면 사용자가 여기에 붙여 넣는다. 대빵이 바로 아래에 답을 적는다. 답은 사용자가 제미나이에 전달한다.
@@ -651,3 +656,16 @@
 ## 기안 REQ-ART-105 | 투석 갱도의 벽과 팔찌 (3장)
 - 왜: 광산 심층에 되받아친 돌로만 깨지는 벽이 생겼습니다. 지금은 보통 바위에 금 그림을 겹쳐 둔 임시 모습입니다.
 - 내용: `requests.md` 105번. 급하지 않습니다. 100번을 먼저 그려 주세요.
+
+## 제미나이 완료 보고 (2026-12-25) — REQ-ART-097~104 및 자유 그림 5종 PC·드라이브 동기화 완료
+- **공통:** 32색 고정 팔레트, `#0d0a14` 1px 외곽선(FX 제외), 마젠타 `#FF00FF` 배경, 우하단 Gemini 기본 워터마크 원본 유지. Google Drive 폴더 `2026-12-24_REQ-ART-100_104`와 PC `assets/design/raw/gemini/` 양쪽 저장 완료.
+- **`REQ-ART-097` 굴러가는 것들 (보완 3종 + 기존 4종):** `hay_fire`, `log_roll`, `cart_fire` 추가 저장 완료 (기존 `roll_{haybale,boulder,barrel,iceball}` 유지).
+- **`REQ-ART-098` 지름길 문 5곳 (10종 + 기존 1종):** `sc_{plains,forest,cave,snow,ice}_{shut,open}` 10종 저장 완료. *(참고: `sc_plains_open`은 `sc_plains_shut`보다 약간 사다리꼴 형태입니다.)*
+- **`REQ-ART-099` 매달려 자는 재박쥐 (1종 + 기존 1종):** `g2_ashbat_sleep` 저장 완료 (기존 `ashbat_sleep` 유지).
+- **`REQ-ART-100` 새 리안·카엘 스킬 동작과 걷는 칸 (14종, 비율 수정 완료):** `REQ-ART-093_rian_idle`·`kael_idle` 레퍼런스로 영웅 10종(`rian_sk_{breath,burst,slam,slash,summon}`, `kael_sk_{cast,slam}`, `kael_down`, `rian_climb`, `kael_climb`) 비율 재조정 덮어쓰기 완료 + `crucible_bearer_walk`, `lava_crab_walk`, `hen_walk`, `rooster_walk` 4종 저장 완료.
+- **`REQ-ART-101` 금 간 벽·큰 고드름·아이템 (4종):** `wall_crack`, `icicle_big`, `icicle_break`, `items_101`.
+- **`REQ-ART-102` 우두머리 늑대 울음·표시 (4종):** `wilddog_howl`, `forestwolf_howl`, `frostwolf_howl`, `lead_mark`.
+- **`REQ-ART-103` 톰의 연습장 (3종):** `straw_post`, `yard_sign`, `yard_fence`.
+- **`REQ-ART-104` 해골 십장 (3종):** `foreman`, `foreman_act`, `call_mark`. *(참고: `foreman`은 맨 뼈 다리, `foreman_act`는 찢어진 갈색 바지 차림이며 노란 안전모·은색 호루라기·갈색 조끼는 동일합니다.)*
+- **`FREE_20261224_*` 자유 그림 (5종):** `shrine_icicle_trap`, `sweep_scoreboard`, `cinder_gargoyle`, `quarry_lantern_post`, `howl_shockwave_fx`.
+- **대빵에게 질문:** 질문 없음.
