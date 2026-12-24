@@ -8,14 +8,15 @@ const leadNear = (a, m) => m !== a && m.alive && !m.boss && FEAR.ids.includes(m.
 function leadMake(m) { m.leadD = m.d; m.d = Object.assign({}, m.d, { hp: Math.round(m.d.hp * LEAD.hp), exp: Math.round(m.d.exp * LEAD.pay), gold: Math.round((m.d.gold || 0) * LEAD.pay) }); m.hp = m.max = m.d.hp; m.lead = 1; m.howlCD = 2; m.howlT = 0; leads.push(m); return m; }
 function leadCall(m) { // a thin pack is made up to three with weaker ones of its kind, on the same floor
   let n = World.mons.filter(o => leadNear(m, o)).length; const y = m.y + m.h, row = Math.round(y / TS);
+  const keep = World.ents.filter(e => ['npc', 'save', 'door', 'portal', 'trig', 'obj'].includes(e.type)).map(e => [e.x, e.y]).concat(Object.values(World.sps || {})); // as in hordeFill: people, saves and doors stay clear
   for (const d of [56, -56, 104, -104, 152, -152]) {
-    if (n >= LEAD.need) break; const x = m.x + m.w / 2 + d, c = Math.floor(x / TS); if ([-1, 0, 1].some(k => !solidT(c + k, row) || solidT(c + k, row - 1) || solidT(c + k, row - 2))) continue;
+    if (n >= LEAD.need) break; const x = m.x + m.w / 2 + d, c = Math.floor(x / TS); if ([-1, 0, 1].some(k => !(solidT(c + k, row) || (World.grid[row] || [])[c + k] === '=') || solidT(c + k, row - 1) || solidT(c + k, row - 2)) || keep.some(k => Math.abs(k[0] - x) < 6 * TS && Math.abs(k[1] - y) < 4 * TS)) continue;
     const o = hordeWeak(spawnMon(m.id, x, y)); o.elite = null; n++;
   }
 }
 function leadFill() {
   const id = LEAD.maps[World.id]; if (!id || window.__noHorde) return;
-  const L = World.mons.filter(m => m.alive && m.id === id && !m.elite && !m.keeper && Math.abs(m.x - heroCX()) > 500).map(m => ({ m, n: World.mons.filter(o => leadNear(m, o)).length })).filter(a => a.n >= 1).sort((a, b) => b.n - a.n);
+  const L = World.mons.filter(m => m.alive && m.id === id && !m.elite && !m.keeper && Math.abs(m.x - heroCX()) > 500).map(m => ({ m, n: World.mons.filter(o => leadNear(m, o)).length })).sort((a, b) => b.n - a.n);
   for (const a of L) { if (leads.length >= LEAD.max) break; if (!leads.some(l => Math.abs(l.x - a.m.x) < LEAD.gap * TS)) { leadCall(a.m); if (World.mons.filter(o => leadNear(a.m, o)).length >= LEAD.need) leadMake(a.m); } }
 }
 function leadHowl(m) {
