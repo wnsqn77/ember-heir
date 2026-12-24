@@ -1162,5 +1162,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 수가 바뀔 때만 화면 왼쪽 위에 3초쯤 보이고, 메뉴의 퀘스트에도 적힌다. 큰 「옆이야기」 알림판에는 넣지 않는다.
 - 첫 불씨를 켜고 맵 두 곳을 다녀온 뒤부터, 리안 이야기에서만.
 - `src/11zyn_tombet.js`(새 파일), `src/11zya_sweep.js`, `tools/scenario_tombet.js`. 새 저장 칸 `P.bet`, 새 플래그 betTip·bet10.
-- 테스트: `scenario_tombet` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_tombet` 통과. 관련 98개 모두 통과.
 - 아이디어 96차는 대빵이 직접 씀.
