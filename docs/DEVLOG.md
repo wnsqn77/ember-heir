@@ -1153,5 +1153,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 들개, 숲 늑대, 서리 늑대는 타는 풀 앞에서 멈칫하고 돌아서 달아난다. 불이 꺼지면 다시 온다. 이미 불붙었거나 돌진하는 중이거나 풀밭 안에 선 놈은 못 피한다. 다른 적은 그대로 걸어 들어온다.
 - 잿불 지뢰: 전에는 풀밭에 놓는 순간 불이 붙고, 건초 곁에 놓으면 건초가 굴러갔다. 이제 기다렸다가 터질 때 붙는다. 번지던 불이 지뢰에 닿으면 지뢰가 터진다. 스킬 설명에 한 문장 추가(두 줄 안). 위력과 시간은 그대로.
 - `src/11zym_firefear.js`(새 파일), `src/11zk_grassfire.js`, `src/11zv_forest2.js`, `src/07h_newskills.js`, `tools/scenario_firefear.js`. 새 플래그 fearTip.
-- 테스트: `scenario_firefear` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_firefear` 통과. 관련 99개 중 98개 통과. 걸린 하나는 `scenario_firefear` 자신으로, 바쁠 때 뒤쪽 들개가 벌써 돌아오던 순간을 잰 것이라 달아난 거리로 재게 고침(12번 모두 통과).
 - 아이디어 95차는 대빵이 직접 씀.
