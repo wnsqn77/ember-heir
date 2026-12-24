@@ -1278,4 +1278,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - 제미나이 자유 그림(cinder_gargoyle) 한 장을 돌 색과 깨어난 색 두 칸으로 썼다. 다가오는 소리는 귀로 확인하지 못했다 [확인필요].
 - 능력치는 광산은 지옥묘와 같은 급, 성채는 얼음 해골병과 같은 급으로 잡았다. 직접 오래 싸워 본 균형 확인은 아직 [확인필요].
 - `src/11zyv_gargoyle.js`(새), `assets/pipeline/art_097.py`, `assets/game/g2_garg.png`, `tools/scenario_gargoyle.js`(새). 새 플래그 gargTip. 그림 요청 REQ-ART-108.
-- 테스트: `scenario_gargoyle` 통과. 관련 57개 시험은 올리는 시점에 도는 중이고 결과는 다음 커밋에 적는다.
+- 테스트: `scenario_gargoyle` 통과. 관련 57개 시험 모두 통과(errors 0).
