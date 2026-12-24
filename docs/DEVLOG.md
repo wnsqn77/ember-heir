@@ -1137,5 +1137,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 마른 풀밭을 더 놓음: 평원 2곳, 숲 2곳, 광산 상층 2곳, 심층 1곳.
 - 불똥과 터진 건초 자리에 이미 있던 그을음 자국(07r)을 3초 남긴다.
 - `src/11zyl_firechain.js`(새 파일), `src/11zyh_bearer.js`(불똥이 떨어진 자리 알림), `tools/scenario_firechain.js`. 새 플래그 chainTip.
-- 테스트: `scenario_firechain` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_firechain` 통과. 관련 108개 모두 통과.
 - 아이디어 93차는 대빵이 직접 씀.
