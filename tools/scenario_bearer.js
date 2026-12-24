@@ -7,6 +7,7 @@ module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a
   for (const id of ['mines1', 'mines2', 'citadel1', 'citadel2']) { const b = await load(id); console.log(id, JSON.stringify(b)); ok(`${id} has one or two, apart`, b.length >= 1 && b.length <= 2 && (b.length < 2 || Math.abs(b[0][1] - b[1][1]) >= 29), b);
     await D(() => { const b = tBear()[0], h = __dbg.World.hero; h.x = b.x - 170; h.y = b.y + b.h - h.h - 2; h.vy = 0; h.face = 1; b.stun = 0.6; }); await t.wait(700); await t.shot(id); }
   await load('mines1'); await t.wait(300); ok('sleepers are left out', await D(() => tRoost().every(m => !m.asleep || !m.rally)));
+  await load('citadel1'); await D(() => { const W = __dbg.World, b = tBear()[0]; W.mons.length = 0; window.__g = __dbg.spawnMon('knight', b.x + 60, b.y + b.h); }); await t.wait(300); ok('no banner left by one taken off the map', await D(() => tBear().length === 0 && !__g.rally));
   ok('none in the forest', (await load('forest')).length === 0); await D(() => { window.__noHorde = 1; }); ok('none when packs are off', (await load('mines1')).length === 0);
   // on an empty floor: one bearer, two followers in reach, one far away
   await D(() => { window.__noHorde = 1; const d = __dbg, W = d.World; W.hero = null; W.load('mines1', 'L'); window.__bearTest = 1; W.mons = []; const h = W.hero; h.x = 48 * 32; h.y = 23 * 32 - h.h - 2; h.inv = 999; });

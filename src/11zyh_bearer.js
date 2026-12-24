@@ -29,6 +29,7 @@ function bearerDown(m) {
     m.d = m.rallyD; try { return mu(m, dt); } finally { if (m.d === m.rallyD) m.d = d; }
   };
   const up = World.update; World.update = function (dt) {
+    if (brrs.length) brrs = brrs.filter(b => this.mons.includes(b)); // one taken off the map without a fight leaves no banner behind
     const r = up.call(this, dt); for (const f of brrFall) f.t += dt; if (brrFall.length) brrFall = brrFall.filter(f => f.t < 1.6);
     if (brrs.length && !P.flags.bearTip && !this.busy && this.hero && brrs.some(b => b.alive && Math.abs(b.x - heroCX()) < 420 && Math.abs(b.y - this.hero.y) < 160)) { P.flags.bearTip = 1; toast('깃발 둘레의 적은 더 빠르다. 깃발부터 쓰러뜨리자', UI.accent); }
     return r;
