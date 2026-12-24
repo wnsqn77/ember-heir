@@ -40,6 +40,7 @@ async function sweepBoard() {
     if (huntNow()) L.push([`오늘의 사냥터: ${MAPS[P.hunt.id].name}`, huntBoard]); // 11zyf
     if (P.tbook) L.push(['톰의 사냥 수첩을 본다', tomBookOpen]); // 11zyk
     if (betOpen()) L.push([P.bet && P.bet.on ? `톰의 내기 (${P.bet.got}/${P.bet.n})` : '톰의 내기', betBoard]); // 11zyn
+    if (yardOpen()) L.push(['톰의 연습장에 간다', yardGo]); // 11zyp
     if (L.length < 2) return bb.apply(this, arguments);
     const c = await choose(L.map(a => a[0]).concat(['그만둔다']), { cancel: L.length }); if (L[c]) return L[c][1]();
   };
