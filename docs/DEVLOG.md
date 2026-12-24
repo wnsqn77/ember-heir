@@ -1222,5 +1222,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 재사용 대기는 스킬마다 따로 흘러 바꿔도 빨리 돌아오지 않는다. 보스와 이야기 싸움 중에는 이 키로 바꿀 수 없다. 메뉴에서 한 칸씩 바꾸는 것은 전과 같다.
 - 원래 안은 저장 지점에서만 바꾸는 것이었으나, 메뉴로는 이미 어디서나 바꿀 수 있어 들판에서도 되게 했다.
 - `src/11zys_skillset.js`(새 파일), `src/09_menus.js`(조작 안내), `tools/scenario_skillset.js`. 새 저장 칸 `P.keysB`·`P.setB`, 새 플래그 setTip.
-- 테스트: `scenario_skillset` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_skillset` 통과. 관련 104개 모두 통과(errors 0).
 - 아이디어 101차는 대빵이 직접 씀.
