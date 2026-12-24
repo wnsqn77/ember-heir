@@ -34,7 +34,7 @@ function logStep(L, dt) {
   if (L.st === 'gone') { const d = Math.abs(heroCX() - L.hx); if (L.t > LOG.back && d > 100) Object.assign(L, { x: L.hx, y: L.hy, vx: 0, vy: 0, st: 'rest', t: 0 }); return; }
   if (L.st === 'rest') {
     for (const o of World.hits) {
-      if (o.dead || (o.delay && o.t < o.delay) || !o.w || Math.abs(o.x - L.x) > (o.w + K.w) / 2 || Math.abs(o.y - (L.y - K.h / 2)) > (o.h + K.h) / 2) continue;
+      if (o.dead || o.mine || (o.delay && o.t < o.delay) || !o.w || Math.abs(o.x - L.x) > (o.w + K.w) / 2 || Math.abs(o.y - (L.y - K.h / 2)) > (o.h + K.h) / 2) continue;
       const dir = Math.sign(o.vx || o.dir || L.x - heroCX()) || 1;
       Object.assign(L, { st: 'roll', vx: dir * K.v, vy: -140, t: 0, hit: new Set(), n: 0, foe: null }); Snd.sfx('quake'); shake(3); return;
     }

@@ -15,7 +15,7 @@ function grassLight(c) {
 function grassUpdate(dt) {
   const C = GRS.cells; if (!C.length) return;
   for (const o of World.hits) {
-    if (o.dead || o.el !== 'fire') continue; const b = cbox(o);
+    if (o.dead || o.el !== 'fire' || o.mine) continue; const b = cbox(o); // a mine waits: its blast lights the grass (11zym)
     for (const c of C) if (!c.s && ov(b, { x: c.x * TS, y: c.y * TS - 42, w: TS, h: 42 })) grassLight(c);
   }
   for (const c of C) {
