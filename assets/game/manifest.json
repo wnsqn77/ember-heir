@@ -4318,5 +4318,11 @@
   "fw": 78,
   "fh": 72,
   "n": 2
+ },
+ "roll_boulder": {
+  "file": "roll_boulder.png",
+  "fw": 38,
+  "fh": 38,
+  "n": 4
  }
 }

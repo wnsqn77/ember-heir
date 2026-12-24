@@ -47,6 +47,7 @@ if __name__ == '__main__':
     # 097 rolling things
     strip('roll_hay', [big(c) for c in cells('097_roll_haybale', 4)], 24, 24, foot=False)
     q = figs('097_hay_fire', 4); bale = min(c.shape[1] for c in q); row('hay_fire', q, 40, 40, 26 / 190, 38, 25, lambda c, i: c.shape[1] - 95)
+    q = [big(c) for c in cells('097_roll_boulder', 4)]; row('roll_boulder', q, 38, 38, 36 / max(c.shape[0] for c in q), 36, 19)
     strip('roll_log2', cells('097_log_roll', 4), 44, 30); one('cart_fire', '097_cart_fire', 50, 50)
     # 098 shortcut doors: shut and open are drawn at different sizes, both are brought to the same frame
     for th, w, h in (('plains', 44, 44), ('forest', 48, 50), ('cave', 46, 48), ('snow', 42, 50), ('ice', 34, 48)):

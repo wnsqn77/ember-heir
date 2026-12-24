@@ -35,4 +35,14 @@ function gargStone(m, seen) { gargSet(m, 'stone'); m.vx = 0; Snd.noise(0.12, 0.0
   };
   const dh = drawHits; drawHits = function (cx, cy, bk) { if (bk && GRG.fake[World.id] && IMG.g2_garg) for (const [x, y] of GRG.fake[World.id]) { const X = R2(x * TS + TS / 2 - cx), Y = R2(y * TS - cy); if (X > -80 && X < W + 80 && Y > -20 && Y < H + 140) dvCell('g2_garg', 0, X - 39 * BODY_K, Y + 2 * BODY_K - 72 * BODY_K, 78, 72, BODY_K, x % 2 === 0); } return dh.apply(this, arguments); };
 }
-window.tGarg = () => World.mons.filter(m => m.id === 'gargoyle' && m.alive); window.tGrg = { G: GRG, make: gargMake, stone: o => stoneFly(o) }; // tests only
+// 「등 뒤의 눈」 (105차-5): as one sets out behind his back, two embers show for a moment at the edge of the screen, on its side and at its height
+const GEYE = { t: 0.9 }; let gEyes = null;
+{
+  const gs = gargSet; gargSet = function (m, g, t) { if (g === 'creep' && m.g === 'stone') gEyes = { m, at: gameTime }; return gs.call(this, m, g, t || 0); };
+  const hud = drawHUD; drawHUD = function () { // with the HUD: the dark at the edges of a mine does not cover it
+    const r = hud.apply(this, arguments), e = gEyes; if (!e || World.busy) return r; const a = gameTime - e.at; if (a < 0 || a > GEYE.t || !e.m.alive || gargHard(e.m) && e.m.g === 'stone' || !World.mons.includes(e.m)) { gEyes = null; return r; }
+    if (a < 0.12 || a > GEYE.t - 0.12 ? Math.floor(a * 40) % 2 : 0) return r; const left = e.m.x + e.m.w / 2 < heroCX(), X = left ? 14 : W - 48, Y = R2(clamp(e.m.y - World.cam.y, 170, H - 120));
+    for (const dx of [0, 20]) { ctx.fillStyle = '#5a1424'; ctx.fillRect(X + dx - 2, Y - 2, 14, 12); ctx.fillStyle = '#ffa630'; ctx.fillRect(X + dx, Y, 10, 8); ctx.fillStyle = '#ffe070'; ctx.fillRect(X + dx + (left ? 6 : 0), Y + 2, 4, 4); } return r;
+  };
+}
+window.tEyes = () => gEyes && [gEyes.m.g, gameTime - gEyes.at]; window.tGarg = () => World.mons.filter(m => m.id === 'gargoyle' && m.alive); window.tGrg = { G: GRG, make: gargMake, stone: o => stoneFly(o) }; // tests only

@@ -9,6 +9,7 @@ const TBK = { // kind: [name, map it is first met on, how]
   grass: ['타는 풀밭', 'plains', '마른 풀에 불을 놓고 적을 끌어들인다.'],
   log: ['통나무', 'forest', '높은 턱의 통나무를 쳐서 굴린다.'],
   cart: ['광차', 'mines1', '레일 위의 빈 광차를 민다.'],
+  rock: ['비탈의 바위', 'mines2', '비탈 위의 바위를 친다. 구를수록 빨라지고 금 간 바닥도 뚫는다.'],
   floor: ['무너진 바닥', 'mines1', '금 간 바닥을 세게 쳐서 아래의 적에게 떨어뜨린다.'],
   flag: ['깃발의 불똥', 'mines1', '적이 든 깃발에 불을 붙이면 둘레로 불똥이 떨어진다.'],
   snow: ['눈덩이', 'snow1', '비탈 꼭대기의 눈덩이를 친다. 구를수록 커진다.'],
@@ -84,7 +85,7 @@ function bookSpots() { // [x, y above it] of the marked things ready to use on t
 }
 async function tomBookOpen() {
   if (!P.flags.tbookAll && Object.keys(TBK).every(k => ((P.tbook || {})[k] || 0) >= 10)) {
-    P.flags.tbookAll = 1; await say('톰', '열한 가지를 다 써먹었다고? 마법사가 아니라 사냥꾼을 했어도 됐겠는데. 이건 내가 주는 거야.'); P.gold += TBK_ALL; await give('elixir', 2);
+    P.flags.tbookAll = 1; await say('톰', '열두 가지를 다 써먹었다고? 마법사가 아니라 사냥꾼을 했어도 됐겠는데. 이건 내가 주는 거야.'); P.gold += TBK_ALL; await give('elixir', 2);
   }
   await tomBook();
 }
