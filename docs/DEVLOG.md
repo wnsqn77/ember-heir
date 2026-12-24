@@ -1105,5 +1105,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 처음에는 뛰어올라 천을 맞히는 방식이었으나 불꽃이 적의 몸으로 휘어 날아가 닿지 않아, 세 번 맞으면 붙는 것으로 바꿈.
 - 타는 그림은 제미나이의 깃발 그림을 단계별로 잘라 씀(새 그림 없음).
 - `src/11zyh_bearer.js`, `tools/scenario_flagburn.js`. 새 플래그: flagTip.
-- 테스트: `scenario_flagburn`·`scenario_bearer` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_flagburn`·`scenario_bearer` 통과. 관련 57개 중 56개 통과. `scenario_crucible` 하나는 짐꾼이 무작위로 정예로 뽑히면 되살아나지 않는 원래 규칙(07d) 때문에 가끔 걸리던 것이라, 시험에서 보통 짐꾼으로 고정(고친 뒤 16번 모두 통과). 게임은 고치지 않음.
 - 아이디어 89차는 대빵이 직접 씀.
