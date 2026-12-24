@@ -1120,5 +1120,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - 가까운 마지막 깃발이 사라지면 북소리가 어긋나게 세 번 울리고 멎는다. 소리는 기존 북과 같은 방식으로 만들었고 귀로는 못 들어 봄 [확인필요].
 - `src/11zyh_bearer.js`, `tools/scenario_flagsparks.js`(새 파일). 새 플래그 없음.
 - `scenario_crucible`: 가끔 「되살아나지 않는다」로 걸리던 까닭을 하나 더 찾음. 앞 단계에서 데인 리안이 용암 위에서 쓰러져 세상이 멈춘 것. 시험에서 체력을 채우고 무적으로 둠(12번 모두 통과).
-- 테스트: `scenario_flagsparks` 통과(3번). 관련 63개는 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_flagsparks` 통과(3번). 관련 63개 중 62개 통과, 걸린 하나는 위의 `scenario_crucible`(고친 뒤 통과).
 - 아이디어 91차는 대빵이 직접 씀.
