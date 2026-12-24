@@ -1247,5 +1247,5 @@ Source fragments needed for the rewrite are in `wip/`.
 - **톰의 내기**에 여섯째 내기 「날아오는 돌이나 포자를 N번 되받아치기」(4·6·8번). 숲이나 광산에 가 본 뒤에 나온다.
 - 3초 안에 이어서 되받아치면 「×2, ×3」이 뜨고 소리가 한 음씩 높아진다. 소리는 귀로 확인하지 못했다 [확인필요].
 - `src/11zyr_stoneback.js`, `src/11zyn_tombet.js`, `tools/scenario_stoneback.js`, `tools/scenario_tombet.js`. 새 플래그 sporeTip.
-- 테스트: `scenario_stoneback`·`tombet`·`quarry` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 테스트: `scenario_stoneback`·`tombet`·`quarry` 통과. 관련 101개 모두 통과(errors 0).
 - 아이디어 103차는 대빵이 직접 씀.
