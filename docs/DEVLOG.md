@@ -1078,3 +1078,12 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zyg_rumble.js`, `src/11zyb_icicle.js`·`src/11zy3_banquet.js`(떨어뜨리는 부분을 함수로 뺌), `src/05_data.js`, `tools/scenario_rumble.js`. 새 플래그: rumTip.
 - 테스트: `scenario_rumble`·`scenario_icicle`·`scenario_banquet` 통과. 관련 49개 모두 통과(errors 0).
 - 아이디어 86차는 대빵이 직접 씀.
+
+### 2026-12-24 9시 — 「깃발 든 해골」(85차-3)
+- 광산 두 곳의 해골 광부, 얼음 성채 두 곳의 얼음 해골병 가운데 맵마다 한둘이 등에 붉은 깃발을 진다. 동료가 가장 많이 모인 자리의 적이 맡고, 서로 30칸 넘게 떨어진다.
+- 깃발 둘레(좌우 300점)의 적은 1.35배 빨리 움직이고 더 멀리서 리안을 알아본다. 때리는 힘은 그대로. 머리 위에 작은 붉은 표시가 붙는다.
+- 깃발 든 적은 느리고(0.6배) 체력이 1.8배, 경험치와 골드는 3배. 쓰러뜨리면 둘레의 적이 1.6초 비틀거린다. 다시 살아날 때는 깃발이 없고, 맵에 다시 들어오면 새로 정한다.
+- 깃발 그림은 제미나이의 찢어진 깃발(REQ-ART-073)을 그대로 씀. 새 그림 요청 없음. 연회장에 장식으로 꽂힌 깃발과 같은 그림이라 헷갈리는지는 [확인필요].
+- `src/11zyh_bearer.js`, `tools/scenario_bearer.js`. 새 플래그: bearTip.
+- 테스트: `scenario_bearer` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 87차는 대빵이 직접 씀.

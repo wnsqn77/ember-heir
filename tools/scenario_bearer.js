@@ -1,0 +1,20 @@
+// 「깃발 든 해골」: up to two bearers per map among packs, hurry their neighbours (speed only), fall -> neighbours stagger, back without the banner, normal data restored
+module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, c || x === undefined ? '' : JSON.stringify(x));
+  const until = async (f, a, n = 60) => { for (let i = 0; i < n; i++) { if (await D(f, a)) return true; await t.wait(100); } return false; };
+  await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
+  await D(() => { const d = __dbg; window.__noHorde = 0; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, gateMine: 1, ember2: 1, gateSnow: 1, ember3: 1, gateCit: 1, sirinDone: 1, chSeen: {} }); d.P.lv = 25; Object.assign(d.P.base, { hp: 9000 }); d.P.hp = 9000; d.P.hunt = { id: 'plains', left: 60, n: 0 }; });
+  const load = id => D(id => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); W.hero.inv = 999; return tBear().map(b => [b.id, Math.round(b.x / 32), Math.round(b.y / 32)]); }, id);
+  for (const id of ['mines1', 'mines2', 'citadel1', 'citadel2']) { const b = await load(id); console.log(id, JSON.stringify(b)); ok(`${id} has one or two, apart`, b.length >= 1 && b.length <= 2 && (b.length < 2 || Math.abs(b[0][1] - b[1][1]) >= 29), b);
+    await D(() => { const b = tBear()[0], h = __dbg.World.hero; h.x = b.x - 170; h.y = b.y + b.h - h.h - 2; h.vy = 0; h.face = 1; b.stun = 0.6; }); await t.wait(700); await t.shot(id); }
+  await load('mines1'); await t.wait(300); ok('sleepers are left out', await D(() => tRoost().every(m => !m.asleep || !m.rally)));
+  ok('none in the forest', (await load('forest')).length === 0); await D(() => { window.__noHorde = 1; }); ok('none when packs are off', (await load('mines1')).length === 0);
+  // on an empty floor: one bearer, two followers in reach, one far away
+  await D(() => { window.__noHorde = 1; const d = __dbg, W = d.World; W.hero = null; W.load('mines1', 'L'); window.__bearTest = 1; W.mons = []; const h = W.hero; h.x = 48 * 32; h.y = 23 * 32 - h.h - 2; h.inv = 999; });
+  const r = await D(() => { const d = __dbg, W = d.World, y = 23 * 32, mk = x => { const m = d.spawnMon('kobold', x * 32, y); m.elite = null; m.spawnT = 0; m.respawn = true; return m; }; const b = mk(58), a = mk(61), c = mk(64), far = mk(84); W.hero.x = 20 * 32; window.__q = { b, a, c, far }; bearerMakeT(b); return [a.d.spd, b.d.spd, b.max, a.max]; });
+  ok('the bearer is slower and tougher', r[1] < r[0] * 0.7 && r[2] > r[3] * 1.7, r); await t.wait(400);
+  ok('neighbours hurry, far one not', await D(() => __q.a.rally === 1 && __q.c.rally === 1 && !__q.far.rally && !__q.b.rally)); ok('speed only, own data untouched', await D(() => __q.a.rallyD.spd > __q.a.d.spd * 1.3 && __q.a.rallyD.atk === __q.a.d.atk && __q.a.d.spd === __q.far.d.spd), await D(() => [__q.a.rallyD, __q.a.d]));
+  await D(() => { const h = __dbg.World.hero; h.x = 55 * 32; h.y = 23 * 32 - h.h - 2; h.face = 1; for (const k of ['a', 'b', 'c']) { __q[k].stun = 0; } }); await t.wait(250); await t.shot('pack'); const k0 = await D(() => __dbg.P.kills.kobold || 0);
+  await D(() => __dbg.dmgMon(__q.b, { pw: 1, fixed: 99999, x: __q.b.x - 40, el: 'fire' })); await t.wait(120); ok('struck down: the others stagger', await D(() => !__q.b.alive && __q.a.stun > 0.9 && __q.c.stun > 0.9 && !(__q.far.stun > 0) && tBear().length === 0), await D(() => [__q.a.stun, __q.c.stun, __q.far.stun])); await t.shot('fall'); await t.wait(450); await t.shot('fallen');
+  ok('counted as an ordinary kill', await D(() => __dbg.P.kills.kobold) === k0 + 1); await D(() => { __dbg.World.hero.x = 20 * 32; }); await t.wait(300); ok('no longer hurried', await D(() => !__q.a.rally && !__q.c.rally));
+  ok('returns without the banner', await until(() => __q.b.alive, null, 200) && await D(() => !__q.b.bearer && __q.b.max === __q.a.max && __q.b.hp === __q.a.max && __q.b.d.spd === __q.a.d.spd), await D(() => [__q.b.alive, __q.b.max, __q.a.max]));
+};
