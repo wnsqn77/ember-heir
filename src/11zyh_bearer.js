@@ -4,7 +4,9 @@
 // Strike it down and those around stagger; it comes back without the banner until the map is entered again. The picture is REQ-ART-073's banner. New flag only: bearTip.
 // Fire that touches the cloth, a bearer that is alight, or a third fire hit on it (bolts bend toward the body) sets the banner burning: it is gone five seconds later and the pack staggers as if it had fallen, but the
 // bearer lives on as an ordinary one (without the threefold pay). Two low drum beats are heard while a banner is near, also from off the screen. New flag: flagTip.
-const BRR = { who: { mines1: 'kobold', mines2: 'kobold', citadel1: 'knight', citadel2: 'knight' }, r: 300, dy: 150, spd: 1.35, see: 1.25, slow: 0.6, hp: 1.8, pay: 3, daze: 1.6, gap: 30, max: 2, need: 3, burn: 5, hits: 3, drum: 950, beat: 1.15 };
+// 「불똥」 + 「식은 북」 (IDEAS 89차-2·89차-5): while it burns, sparks drop from the cloth and set other monsters under it alight (never the hero, nobody twice at a time);
+// when the last banner near goes, the drum stumbles once and stops.
+const BRR = { who: { mines1: 'kobold', mines2: 'kobold', citadel1: 'knight', citadel2: 'knight' }, r: 300, dy: 150, spd: 1.35, see: 1.25, slow: 0.6, hp: 1.8, pay: 3, daze: 1.6, gap: 30, max: 2, need: 3, burn: 5, hits: 3, spark: 0.4, last: 7, drum: 950, beat: 1.15 };
 let brrMap = null, brrs = [], brrFall = [];
 const brrNear = (b, m) => Math.abs(b.x + b.w / 2 - m.x - m.w / 2) < BRR.r && Math.abs(b.y + b.h - m.y - m.h) < BRR.dy;
 function bearerMake(m) {
@@ -16,6 +18,17 @@ function bearerFill() { // the ones with the most company, well apart, not at th
   for (const a of L) { if (brrs.length >= BRR.max) break; if (!brrs.some(b => Math.abs(b.x - a.m.x) < BRR.gap * TS)) bearerMake(a.m); }
 }
 const clothBox = m => ({ x: m.x + m.w / 2 - m.face * 32 - 26, y: m.y + m.h - 144, w: 52, h: 84 }); // where the cloth hangs, behind the bearer
+let flagSparks = [];
+function sparkDrop(c, k) { flagSparks.push({ x: c.x + c.w / 2 + rnd(-22, 22), y: c.y + c.h * (1 - k), vx: rnd(-85, 85), vy: rnd(-60, 20), t: 0 }); }
+function sparkStep(dt) {
+  for (const s of flagSparks) {
+    s.t += dt; s.vy = Math.min(260, s.vy + 420 * dt); s.x += s.vx * dt; s.y += s.vy * dt; if (s.t > 2.5 || solidT(Math.floor(s.x / TS), Math.floor(s.y / TS))) { s.dead = 1; continue; }
+    const m = World.mons.find(m => m.alive && !m.boss && !m.burn && m !== s.from && !(m.inv > 0) && !(m.spawnT > 0) && (m.d.fire ?? 1) >= 0.5 && s.x > m.x - 5 && s.x < m.x + m.w + 5 && s.y > m.y && s.y < m.y + m.h); if (!m) continue;
+    s.dead = 1; m.burn = { t: 3, k: 0, dps: Math.max(1, Math.round(hstat('mag') * 0.3)) }; Snd.sfx('fire'); emit(s.x, s.y, 7, { cols: ['#ffe070', '#ffa630', '#ef6a3a'], smin: 30, smax: 110, size: 5, lmax: 0.4, layer: 1 }); // the same burning as the grass fire (11zk)
+  }
+  flagSparks = flagSparks.filter(s => !s.dead);
+}
+function coldDrum() { window.__cold = (window.__cold || 0) + 1; for (const [f, g, w] of [[96, 0.1, 0.1], [74, 0.07, 0.62], [58, 0.04, 1.3]]) Snd.tone(f, 0.22, 'triangle', g, w, null, f * 0.5); }
 function flagStep(m, dt) {
   const c = clothBox(m);
   if (!m.flagT) {
@@ -23,7 +36,8 @@ function flagStep(m, dt) {
     m.flagT = BRR.burn; Snd.sfx('fire'); if (!P.flags.flagTip) { P.flags.flagTip = 1; toast('깃발에 불이 붙었다! 다 타면 떼가 흩어진다', UI.accent); }
   }
   m.flagT -= dt; const k = 1 - m.flagT / BRR.burn; if (Math.random() < dt * 26) emit(c.x + c.w / 2, c.y + c.h * (1 - k), 1, { cols: ['#ffe070', '#ffa630', '#ef6a3a'], ang: -Math.PI / 2, spread: 0.4, smin: 30, smax: 90, size: 5, lmax: 0.5, rx: 18, layer: 1 });
-  if (m.flagT <= 0) bearerDown(m, 1);
+  m.sparkT = (m.sparkT || 0) + dt; if (m.sparkT > BRR.spark) { m.sparkT = 0; sparkDrop(c, k); flagSparks[flagSparks.length - 1].from = m; }
+  if (m.flagT <= 0) { for (let i = 0; i < BRR.last; i++) { sparkDrop(c, 0.7); flagSparks[flagSparks.length - 1].from = m; } bearerDown(m, 1); }
 }
 let flagCv = null; // the banner with its cloth eaten away from below, in eight steps
 function flagFrame(k) {
@@ -41,10 +55,11 @@ function bearerDown(m, burnt) {
   brrs = brrs.filter(b => b !== m); m.bearer = 0; m.flagT = 0; m.fireN = 0; m.d = m.bearD; m.max = m.d.hp; if (burnt) m.hp = Math.min(m.hp, m.max); let n = 0;
   for (const o of World.mons) if (o !== m && o.alive && !o.boss && brrNear(m, o)) { o.stun = Math.max(o.stun || 0, BRR.daze); o.rally = 0; n++; }
   if (!burnt) brrFall.push({ x: m.x + m.w / 2, y: m.y + m.h, dir: Math.sign(m.hitDir) || 1, t: 0 }); Snd.sfx('crit'); emit(m.x + m.w / 2, m.y - 20, 14, { cols: ['#c63a34', '#ef6a3a', '#6e4630'], smin: 60, smax: 220, grav: 500, size: 6, lmax: 0.8, layer: 1 });
+  if (World.hero && Math.abs(m.x - heroCX()) < BRR.drum && !brrs.some(b => b.alive && Math.abs(b.x - heroCX()) < BRR.drum && Math.abs(b.y - World.hero.y) < 420)) coldDrum();
   if (n) floatW(m.x + m.w / 2, m.y - 60, burnt ? '깃발이 다 탔다' : '깃발이 쓰러졌다', '#ffa630', 24, 1);
 }
 {
-  const ld = World.load; World.load = function () { brrMap = null; brrs = []; brrFall = []; const r = ld.apply(this, arguments); if (this.m && this.hero && BRR.who[this.id]) bearerFill(); return r; };
+  const ld = World.load; World.load = function () { brrMap = null; brrs = []; brrFall = []; flagSparks = []; const r = ld.apply(this, arguments); if (this.m && this.hero && BRR.who[this.id]) bearerFill(); return r; };
   const km = killMon; killMon = function (m) { const was = m && m.alive && m.bearer, r = km.apply(this, arguments); if (was && !m.alive) bearerDown(m); return r; };
   const dg = dmgMon; dmgMon = function (m, o) { if (m && m.bearer && m.alive && o && o.el === 'fire') m.fireN = (m.fireN || 0) + 1; return dg.apply(this, arguments); };
   const mu = monUpdate; monUpdate = function (m, dt) {
@@ -55,7 +70,7 @@ function bearerDown(m, burnt) {
   };
   const up = World.update; World.update = function (dt) {
     if (brrs.length) brrs = brrs.filter(b => this.mons.includes(b)); // one taken off the map without a fight leaves no banner behind
-    const r = up.call(this, dt); if (brrs.length && this.hero && !this.busy && brrMap === this.m) { drumStep(dt); for (const b of brrs.slice()) if (b.alive) flagStep(b, dt); } for (const f of brrFall) f.t += dt; if (brrFall.length) brrFall = brrFall.filter(f => f.t < 1.6);
+    const r = up.call(this, dt); if (brrs.length && this.hero && !this.busy && brrMap === this.m) { drumStep(dt); for (const b of brrs.slice()) if (b.alive) flagStep(b, dt); } if (flagSparks.length && !this.busy) sparkStep(dt); for (const f of brrFall) f.t += dt; if (brrFall.length) brrFall = brrFall.filter(f => f.t < 1.6);
     if (brrs.length && !P.flags.bearTip && !this.busy && this.hero && brrs.some(b => b.alive && Math.abs(b.x - heroCX()) < 420 && Math.abs(b.y - this.hero.y) < 160)) { P.flags.bearTip = 1; toast('깃발 둘레의 적은 더 빠르다. 깃발부터 쓰러뜨리자', UI.accent); }
     return r;
   };
@@ -66,6 +81,6 @@ function bearerDown(m, burnt) {
     if (m.rally && m.alive && !(m.spawnT > 0)) { const x = R2(m.x + m.w / 2 - cx), y = R2(m.y - cy) - 24 - (Math.floor(gameTime * 4) % 2) * 2; ctx.fillStyle = '#0d0a14'; ctx.fillRect(x - 8, y - 2, 16, 10); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(x - 2, y, 4, 2); ctx.fillRect(x - 4, y + 2, 8, 2); ctx.fillRect(x - 6, y + 4, 12, 2); } // a small red mark: hurried on
     return r;
   };
-  const dh = drawHits; drawHits = function (cx, cy, back) { if (back) for (const f of brrFall) if (f.t < 1.1 || Math.floor(f.t * 16) % 2) pic(f.x - cx, f.y - cy - 4, Math.min(1.5, Math.round(f.t / 0.45 * 6) / 6 * 1.5) * f.dir, f.dir > 0); return dh.apply(this, arguments); };
+  const dh = drawHits; drawHits = function (cx, cy, back) { if (back) for (const f of brrFall) if (f.t < 1.1 || Math.floor(f.t * 16) % 2) pic(f.x - cx, f.y - cy - 4, Math.min(1.5, Math.round(f.t / 0.45 * 6) / 6 * 1.5) * f.dir, f.dir > 0); const r = dh.apply(this, arguments); if (!back) for (const s of flagSparks) { const X = R2(s.x - cx), Y = R2(s.y - cy); ctx.fillStyle = '#ef6a3a'; ctx.fillRect(X - 2, Y - 10, 4, 6); ctx.fillStyle = '#ffa630'; ctx.fillRect(X - 4, Y - 4, 8, 8); ctx.fillStyle = '#ffe070'; ctx.fillRect(X - 2, Y - 2, 4, 4); } return r; };
 }
-window.tBear = () => brrs; window.clothBoxT = m => clothBox(m); window.bearerMakeT = m => { brrMap = World.m; return bearerMake(m); }; // tests only
+window.tBear = () => brrs; window.tSparks = () => flagSparks; window.clothBoxT = m => clothBox(m); window.bearerMakeT = m => { brrMap = World.m; return bearerMake(m); }; // tests only
