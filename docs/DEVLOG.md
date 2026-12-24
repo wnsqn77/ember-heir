@@ -1207,3 +1207,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zyp_tomyard.js`, `src/11zyo_packlead.js`, `src/11zyq_foreman.js`, `tools/scenario_skillcmp.js`. 새 저장 칸·플래그 없음.
 - 테스트: `scenario_skillcmp`·`tomyard`·`hunt` 통과. 나머지 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
 - 아이디어 100차는 대빵이 직접 씀.
+
+### 2026-12-24 23시 (이어서) — 「돌 되받아치기」(99차-1)
+- 적이 던진 돌이 몸 앞 가까이(약 세 칸) 왔을 때 기본 공격을 누르면 돌이 던진 적에게 되돌아가 둘레의 적까지 맞힌다. 불꽃탄이나 검이 날아가다 돌에 닿아도 된다. 되받은 돌은 리안을 다치게 하지 않는다.
+- 십장의 일제 던지기를 한 번에 되받아칠 수 있다. 다른 스킬로는 안 된다. 보스가 던지는 것은 빼 두었다.
+- 처음에는 불꽃탄이 돌에 닿아야만 되게 했는데, 맞는 순간이 너무 짧아 넉넉하게 바꿨다.
+- 기본 공격의 위력과 속도는 그대로다. `src/11zyr_stoneback.js`(새 파일), `tools/scenario_stoneback.js`. 새 플래그 stoneTip.
+- 테스트: 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
