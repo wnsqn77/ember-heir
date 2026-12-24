@@ -1107,3 +1107,10 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zyh_bearer.js`, `tools/scenario_flagburn.js`. 새 플래그: flagTip.
 - 테스트: `scenario_flagburn`·`scenario_bearer` 통과. 관련 57개 중 56개 통과. `scenario_crucible` 하나는 짐꾼이 무작위로 정예로 뽑히면 되살아나지 않는 원래 규칙(07d) 때문에 가끔 걸리던 것이라, 시험에서 보통 짐꾼으로 고정(고친 뒤 16번 모두 통과). 게임은 고치지 않음.
 - 아이디어 89차는 대빵이 직접 씀.
+
+### 2026-12-24 12시 — 「그림자 먼저」(88차-5), 「골렘의 어깨」(88차-2)
+- 큰 고드름과 샹들리에가 떨어질 때 떨어질 바닥에 납작한 네모 그림자가 먼저 생기고, 내려올수록 여섯 단계로 넓어진다. 어두운 바닥에서도 보이게 양 끝에 밝은 모서리 표시를 둔다. 떨어지는 빠르기와 위력은 그대로.
+- 리안이 소환한 화염 골렘의 내리찍기도 머리 위의 고드름·샹들리에를 떨어뜨리고 금 간 바닥을 꺼뜨린다. 스킬 설명에 한 문장 추가. 골렘의 위력은 그대로.
+- `src/11zyj_dropshadow.js`(새 파일), `src/11zyi_stomp.js`, `src/05_data.js`, `tools/scenario_dropshadow.js`. 새 플래그 없음.
+- 테스트: `scenario_dropshadow`·`scenario_stomp` 통과. 관련 시험은 올린 시점에 도는 중이며 결과는 뒤에 적는다.
+- 아이디어 90차는 대빵이 직접 씀.

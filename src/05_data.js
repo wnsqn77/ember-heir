@@ -84,7 +84,7 @@ const SKILLS = {
     pass: r => ({ sumDmg: 0.15 * r, sumDur: 0.15 * r }), desc: r => `소환수 피해 +${15 * r}%, 소환 시간 +${15 * r}%` },
   golem: { name: '화염 골렘', tree: 'B', x: 1, y: 1, max: 5, act: 1, icon: 'golem', col: '#c63a34', heat: 3, req: [['spirit', 1]],
     mp: r => 18 + r, cd: r => 14, pw: r => 1.6 + 0.25 * (r - 1),
-    desc: r => `화염 골렘을 소환한다 (${Math.round(12 * (1 + (passives().sumDur || 0)))}초). 골렘은 적에게 걸어가 땅을 내리찍는다 (위력 ${pct(SKILLS.golem.pw(r))}), 날아오는 탄을 대신 맞아 준다`,
+    desc: r => `화염 골렘을 소환한다 (${Math.round(12 * (1 + (passives().sumDur || 0)))}초). 골렘은 적에게 걸어가 땅을 내리찍는다 (위력 ${pct(SKILLS.golem.pw(r))}), 날아오는 탄을 대신 맞아 준다. 내리찍기에 머리 위의 고드름과 샹들리에도 떨어진다`,
     cast: r => A.golem(r) },
   feather: { name: '불사조 깃털', tree: 'B', x: 3, y: 1, max: 1, icon: 'wing', col: '#ff8a3a', req: [['pact', 1]],
     pass: r => ({ revive: 0.4 }), desc: r => `쓰러지면 HP 40%로 부활 (재사용 대기 3분)` },
