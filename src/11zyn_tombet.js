@@ -9,15 +9,16 @@ const BETS = { // n by how far along; ok: can it be asked now
   fire: { n: [4, 6, 8], txt: b => `불 하나로 불길 ×${b.n} 잇기` },
   clean: { n: [12, 18, 25], txt: b => `다치지 않고 ${b.n}마리 잡기` },
   thing: { n: [6, 10, 15], txt: b => `맵에 있는 물건으로 ${b.n}마리 잡기` },
+  back: { n: [4, 6, 8], ok: () => nodeSeen('mines1') || nodeSeen('forest'), txt: b => `날아오는 돌이나 포자를 ${b.n}번 되받아치기` }, // 11zyr
   quick: { n: [4, 6, 8], txt: b => `${BET.sec}초 안에 ${b.n}마리 잡기` },
 };
-const BET_ORDER = ['one', 'clean', 'fire', 'one', 'quick', 'thing'];
+const BET_ORDER = ['one', 'clean', 'fire', 'one', 'quick', 'thing', 'back'];
 CH_SKIP.add('톰의 내기'); // too small for a chapter card (11y)
 let betShow = 0, betHp = null, betTimes = [];
 const betOpen = () => huntOpen(); // the same start as the hunting ground: first ember lit, two maps seen
 function betDraw(old) { // the next dare in turn
   const B = old || { won: 0, i: 0 }, i = B.i || 0; let k = BET_ORDER[i % BET_ORDER.length], id = null;
-  if (k === 'one') { const L = BETS.one.ids(); if (L.length) id = L[(i * 3 + 1) % L.length]; else k = 'clean'; }
+  if (k === 'one') { const L = BETS.one.ids(); if (L.length) id = L[(i * 3 + 1) % L.length]; else k = 'clean'; } if (BETS[k].ok && !BETS[k].ok()) k = 'clean';
   betTimes = []; return P.bet = { k, id, n: BETS[k].n[Math.min(2, Math.floor((B.won || 0) / 5))], got: 0, on: 0, won: B.won || 0, wait: 0, i: i + 1 };
 }
 function betNow() { if (!betOpen()) return null; const B = P.bet; if (B && B.wait > 0) return null; return B && BETS[B.k] && (B.k !== 'one' || BET_ONE[B.id]) ? B : betDraw(B); }
