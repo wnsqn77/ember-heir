@@ -20,11 +20,11 @@ const AudioF = {
     }
     return a;
   },
-  sfx(name, gain = 1) {
+  sfx(name, gain = 1, rate = 1) {
     const now = performance.now(); if (now - (this.last[name] || 0) < 45) return true; // the same sound twice in a frame: once
     const b = this.el(name); if (!b) return false;
     this.last[name] = now;
-    try { const a = b.cloneNode(); a.volume = Math.min(1, this.vol('sfx') * gain); a.play().catch(() => { }); } catch (e) { return false; }
+    try { const a = b.cloneNode(); a.volume = Math.min(1, this.vol('sfx') * gain); if (rate !== 1) { a.preservesPitch = false; a.playbackRate = rate; } a.play().catch(() => { }); } catch (e) { return false; }
     return true;
   },
   music(name) { // returns false when there is no file for this name (the procedural song then plays)
