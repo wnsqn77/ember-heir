@@ -4,7 +4,7 @@
 // (「불길 기록」, 93차-1: P.fireBest) and shown in Tom's book. 5, 10 and 15 for the first time pay a little. 「탈 것이 이어진 언덕」 (93차-4): grass, bale, grass on the plains' middle road.
 // More dry grass where bales, logs and banners are. Rian is never hurt by any of it. Sparks leave the game's own scorch mark (07r) for a moment.
 // Damage of each thing is unchanged; a log only sets alight what it hits. New flag only: chainTip.
-GRASS.plains.push([32, 39, 30], [119, 123, 29], [67, 72, 20], [75, 79, 20]); LOGS.plains.push([73, 20, 'hay']); GRASS.forest = [[71, 76, 14], [97, 104, 26]]; GRASS.mines1 = [[31, 38, 23], [74, 78, 23]]; GRASS.mines2 = [[51, 60, 25]];
+GRASS.plains.push([32, 39, 30], [119, 123, 29], [67, 72, 20], [75, 79, 20]); LOGS.plains.push([73, 20, 'hay']); GRASS.forest = [[71, 76, 14], [97, 104, 26]]; GRASS.mines1 = [[31, 38, 23], [74, 78, 23]]; GRASS.mines2 = [[53, 60, 25]];
 const FCH = { n: 0, t: -9, gap: 5, stay: 3, sparks: 6, pay: [[5, 100], [10, 300], [15, 600]] };
 function fireLink(x, y) { // one thing has lit another
   FCH.n = gameTime - FCH.t < FCH.gap && gameTime >= FCH.t ? FCH.n + 1 : 1; FCH.t = gameTime; FCH.best = Math.max(FCH.best || 0, FCH.n); if (FCH.n < 2) return; const n = FCH.n + 1;

@@ -5,7 +5,7 @@
 // New flags only: picTip, picSeen, picDone, picBest (tenths of a second), picPay (0..3).
 const PIC = { map: 'picnic', B: [], line: [34, 46, 18], v: 5.5, home: 9, w: 96, wall: [70, 71, 8, 17], need: 2, near: 110, block: [66, 68, 15], back: 2.5, hill: 87, n: 0, down: 0, t: 0, run: 0, foeT: 0, pay: [[60, 500], [42, 1000], [30, 2000]], cols: ['#9a90aa', '#6e6284', '#4e4264', '#6e4630'] };
 EQUIP.picnicmat = { slot: 'acc', name: '소풍 돗자리', hp: 60, price: 0, uniq: ['가만히 쉬면 HP가 천천히 찬다'] };
-const picOpen = () => !isKael() && !P.tale && outN() >= outIds.length, picHere = () => World.id === PIC.map && World.m && World.hero;
+const picOpen = () => !isKael() && !P.tale && (P.flags.picSeen || outN() >= outIds.length) /* once opened it stays open, whatever is added to the map */, picHere = () => World.id === PIC.map && World.m && World.hero;
 defProp('pic_mat', 76, 6, (R) => { R(4, 0, 68, 1, '#e6c48e'); R(2, 1, 72, 2, '#c63a34'); R(0, 3, 76, 2, '#8e2230'); for (let x = 6; x < 72; x += 12) { R(x, 0, 6, 1, '#c63a34'); R(x - 1, 1, 6, 2, '#e6c48e'); R(x - 3, 3, 7, 2, '#bf9058'); } R(0, 5, 76, 1, '#5a1424'); }, { scale: 2 });
 defProp('pic_basket', 22, 20, (R) => { R(5, 0, 12, 2, '#6e4630'); R(4, 1, 2, 8, '#6e4630'); R(16, 1, 2, 8, '#6e4630'); R(1, 8, 20, 11, '#94663e'); R(1, 8, 20, 2, '#e6c48e'); for (let y = 11; y < 18; y += 3) R(1, y, 20, 1, '#6e4630'); for (let x = 4; x < 20; x += 4) R(x, 10, 1, 9, '#6e4630'); R(3, 5, 6, 4, '#fffaf0'); R(9, 4, 6, 5, '#d4cede'); R(4, 7, 3, 2, '#1c3024'); R(11, 7, 3, 2, '#1c3024'); }, { scale: 2 });
 defProp('pic_logs', 40, 20, (R) => { R(2, 16, 36, 4, '#4e4264'); R(4, 15, 6, 3, '#6e6284'); R(16, 16, 7, 3, '#6e6284'); R(30, 15, 6, 3, '#6e6284'); R(5, 11, 30, 5, '#4a2e22'); R(5, 11, 30, 2, '#94663e'); R(9, 6, 22, 5, '#6e4630'); R(9, 6, 22, 2, '#bf9058'); R(18, 1, 4, 6, '#94663e'); }, { scale: 2 });
@@ -27,7 +27,7 @@ MAP_DIFF.picnic = MAP_DIFF.mines2; NODE_OF.picnic = 'village'; BIGP_OFF.push('pi
 GALE.maps.picnic = { y: 18, parts: [[0, 1]], flags: [[9, 18], [24, 18], [31, 18], [52, 18]], end: 50 };
 KTE.maps.picnic = [[33, 18]]; HOI.at.picnic = [{ l: 74, r: 82, y: 12.5, s: 4.5, b: 1, st: [['r', 3, 3, 79, 18]] }];
 async function picGo() {
-  if (!P.flags.picSeen) { await say('톰', '진짜 다 찾았네? 열네 군데를?'); await say('톰', '그럼 하나 더 있어. 지도에 없는 데. 내가 만들었거든.'); await say('리안', '…재밌겠다.'); await say('톰', '먼저 가서 도시락 펴 놓을게. 떨어지는 데는 진짜 떨어지니까 조심하고!'); }
+  if (!P.flags.picSeen) { await say('톰', '진짜 다 찾았네? 그 많은 데를?'); await say('톰', '그럼 하나 더 있어. 지도에 없는 데. 내가 만들었거든.'); await say('리안', '…재밌겠다.'); await say('톰', '먼저 가서 도시락 펴 놓을게. 떨어지는 데는 진짜 떨어지니까 조심하고!'); }
   return warpTo(PIC.map, 'D');
 }
 const picTime = () => (P.flags.picBest / 10).toFixed(1) + '초';
