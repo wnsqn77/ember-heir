@@ -13,7 +13,7 @@ MAPS.sackway = {
   }),
   mons: {}, props: [['glamp', 11, 15], ['glamp', 34, 15], ['glamp', 61, 15], ['glamp', 95, 15]],
   legend: { 'D': DOOR('forest', 'sackIn', { sp: 'D', prop: 'gale_gate' }), 'U': DOOR('forest', 'sackIn', { sp: 'U', prop: 'gale_gate' }), 'C': CHEST('sy1', 'gold', 400), 'E': CHEST('sy2', 'woodlace'),
-    '!': SIGN('「뛰어올라 자루를 맞히고, 맞는 순간 굴러라. 자루를 넘으면 다음 자루가 코앞이다. 밑에는 그물이 있으니 겁내지 마라. — 숲지기」'), '?': SIGN('「넘고 나면 바로 다음 자루를 쏴라. 서두르지 말고 자루가 눈앞에 왔을 때. 땅을 밟기 전에는 같은 자루를 두 번 못 넘는다. — 숲지기」') },
+    '!': SIGN('「뛰어올라 자루를 맞히고, 맞는 순간 굴러라. 자루를 넘으면 다음 자루가 코앞이다. 밑에는 그물이 있다. 열둘을 세기 전에 끝까지 가면 너도 숲지기다. — 숲지기」'), '?': SIGN('「넘고 나면 바로 다음 자루를 쏴라. 서두르지 말고 자루가 눈앞에 왔을 때. 땅을 밟기 전에는 같은 자루를 두 번 못 넘는다. — 숲지기」') },
   onEnter: async () => { if (!P.flags.syTip) { P.flags.syTip = 1; P.flags.vltTip = 9; toast('자루를 공중에서 맞히고 바로 구르자', UI.accent); } },
 };
 MAP_DIFF.sackway = MAP_DIFF.forest; NODE_OF.sackway = 'forest'; BIGP_OFF.push('sackway'); HORDE_OFF.push('sackway');
