@@ -14,9 +14,10 @@ from pal import PALETTE, hex_rgb
 RAW, CELL, FACE_X = 'assets/design/raw/gemini/REQ-ART-', 96, 49
 INK = np.array(hex_rgb('#1e1830')); PAL = np.array([hex_rgb(c) for c in PALETTE if c not in ('#1c3024', '#30502e', '#52783a', '#8cae52', '#3a2a5a', '#8a6aa0')], float); W3 = [.3, .59, .11]
 N = dict(idle=4, run=6, cast=4, jump=3, dash=2, hurt=2, ult=2, climb=4, down=3, breath=4, burst=4, slam=4, slash=4, summon=4, kcast=4)
-# strips drawn later take the place of the first ones (REQ-ART-100)
-LATER = {('rian', k): '100_rian_' + v for k, v in dict(climb='climb', breath='sk_breath', burst='sk_burst', slam='sk_slam', slash='sk_slash', summon='sk_summon').items()}
-LATER.update({('kael', k): '100_kael_' + v for k, v in dict(climb='climb', down='down', kcast='sk_cast', slam='sk_slam').items()})
+# strips drawn later take the place of the first ones (REQ-ART-100). _v3 = the ten in use. The files without a suffix are v5 (2026-12-25): a new Rian and Kael, 5.5 heads tall,
+# to be used only when idle, run and the rest have come in that shape too (REQ-ART-122), or he would change body in the middle of a skill.
+LATER = {('rian', k): '100_rian_' + v + '_v3' for k, v in dict(climb='climb', breath='sk_breath', burst='sk_burst', slam='sk_slam', slash='sk_slash', summon='sk_summon').items()}
+LATER.update({('kael', k): '100_kael_' + v + '_v3' for k, v in dict(climb='climb', down='down', kcast='sk_cast', slam='sk_slam').items()})
 SCALE = {'rian': dict(idle=.0915, run=.181, cast=.139, jump=.108, dash=.113, hurt=.094, ult=.103, climb=.082, down=.107, breath=.088, burst=.1, slam=.0872, slash=.1025, summon=.0755),
          'kael': dict(idle=.0915, run=.194, cast=.105, jump=.102, dash=.101, hurt=.0815, ult=.082, climb=.079, down=.105, kcast=.0825, slam=.099),
          'kaelkid': dict(idle=.083, run=.172, cast=.09, jump=.082, dash=.082, hurt=.072, climb=.079),
