@@ -10,6 +10,7 @@ module.exports = function install() {
     if (top !== d.WorldMode || !h) { for (const k in held) press(k, false); if (Math.floor(B.t * 10) % 2 === 0) tap('ok'); return; }
     if (W.busy > 0 && !W.fight) { for (const k in held) press(k, false); return; }
     if (d.P.hp <= 0) return;
+    if (B.off) { for (const k in held) press(k, false); return; } // another robot has the keys for a moment (scenario_mana.js)
     const hx = h.x + h.w / 2, hy = h.y + h.h / 2;
     // a target behind rock (a pack in the cave under the road) cannot be hit: do not stop for it
     const clear = m => { const mx = m.x + m.w / 2, my = m.y + m.h / 2, n = Math.ceil(Math.hypot(mx - hx, my - hy) / 16); for (let i = 1; i < n; i++) if (W.tileAt(Math.floor((hx + (mx - hx) * i / n) / 32), Math.floor((hy + (my - hy) * i / n) / 32)) === '#') return false; return true; };
