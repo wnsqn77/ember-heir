@@ -484,7 +484,7 @@ function drawPortrait(look, x, y, w, h) {
   else ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
   return true;
 }
-const WorldMode = { opaque: true, update(dt) { if (FX.stop > 0) { FX.stop -= dt; return; } World.update(dt); }, draw() { World.draw(); } };
+const WorldMode = { opaque: true, update(dt) { if (FX.stop > 0) { FX.stop -= dt; for (const k in Input.pressed) if (Input.pressed[k]) Input.q[k] = true; /* a key pressed while the blow holds the picture still is kept for the next moving frame */ return; } World.update(dt); }, draw() { World.draw(); } };
 function basicSkill() { return P && P.hero === 'kael' ? 'icebolt' : P && P.hero === 'kaelf' && !P.flags.k1fire ? 'snowtoss' : 'firebolt'; }
 
 // ---------- Script helpers ----------

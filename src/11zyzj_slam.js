@@ -2,7 +2,7 @@
 // Down + a fresh press of the attack key in the air: the hero hangs for a blink, drops straight down and strikes the ground. A branch of the basic attack: free, no skill point, same element, counts as a basic
 // hit (sparks 11zyzi, knots 11zyzg). The further the fall, counted from the top of the jump, the harder and the wider. From 4 tiles on the ground gives too: cracked floors, hanging stones and ice (11zyi).
 // Not over a pit, water or thorns, and not lower than 1.5 tiles: there the key is the usual attack. HOLDING attack while falling never starts it. Roll cancels it. No skill number changes.
-// New flag only: slamTip.
+// New flag only: plungeTip (slamTip belongs to 11zm_handfeel.js). Launching and carrying down: 11zyzo_carry.js.
 const SLM = { low: 1.5, hang: 0.11, pw: 1, per: 0.3, max: 4, r: 58, rPer: 8, rMax: 130, ground: 4, rec: 0.24, up: -230, plumb: 1.35, far: 40, n: 0 };
 EQUIP.ironplumb.uniq = EQUIP.ironplumb.uniq.concat(['내려찍기가 더 넓어진다']);
 function slamFloor(h) { // y of the ground straight below; null: nothing to strike
@@ -17,9 +17,9 @@ function slamCan(h) {
 }
 const slamN = h => Math.max(0, (h.y - h.slam.top) / TS), slamPw = n => Math.min(SLM.max, SLM.pw + SLM.per * n), slamR = n => Math.min(SLM.rMax, SLM.r + SLM.rPer * n) * (P.eq.acc === 'ironplumb' ? SLM.plumb : 1);
 function slamLand(h) {
-  const n = slamN(h), r = slamR(n), ice = isKael(), x = heroCX(), y = h.y + h.h, id = basicSkill(), big = n >= SLM.ground; h.slam = null; P.flags.slamTip = 1; h.vx = 0; h.castT = SLM.rec; h.castAt = -9; h.landT = 0.2; SLM.n++; SLM.last = { n, r, pw: slamPw(n) };
-  addHit({ x, y: y - 30, w: r * 2, h: 68, life: 0.1, pw: SKILLS[id].pw(skillRank(id) || 1) * slamPw(n), kind: isBlade() ? 'hyb' : undefined, el: ice ? 'ice' : 'fire', tree: SKILLS[id].tree, pierce: 99, heat: 2, kb: 140, basicHit: 1, slam: 1, draw: 'none', light: 90,
-    onHit: (o, m) => { if (m.alive && !m.boss && !m.fly && m.d.ai !== 'heavy') { m.vy = SLM.up; m.onGround = false; } } });
+  const n = slamN(h), r = slamR(n), ice = isKael(), x = heroCX(), y = h.y + h.h, id = basicSkill(), big = n >= SLM.ground, mul = carryMul(h); h.slam = null; P.flags.plungeTip = 1; h.vx = 0; h.castT = SLM.rec; h.castAt = -9; h.landT = 0.2; SLM.n++; SLM.last = { n, r, pw: slamPw(n), mul };
+  addHit({ x, y: y - 30, w: r * 2, h: 68, life: 0.1, pw: SKILLS[id].pw(skillRank(id) || 1) * slamPw(n) * mul, kind: isBlade() ? 'hyb' : undefined, el: ice ? 'ice' : 'fire', tree: SKILLS[id].tree, pierce: 99, heat: 2, kb: 140, basicHit: 1, slam: 1, draw: 'none', light: 90,
+    onHit: (o, m) => slamToss(m, n) });
   Snd.sfx(big ? 'quake' : 'land'); Snd.sfx(ice ? 'ishot' : 'fire'); shake(big ? 5 : 3); hitStop(0.05); fxMark('slam', x, y, 0.34, { r, ice, big });
   for (const d of [-1, 1]) emit(x + d * 10, y - 4, 8 + R2(n), { cols: ice ? ['#fffaf0', '#c4e8ff', '#82b6e2'] : ['#d4cede', '#9a90aa', '#ffa630'], ang: d < 0 ? Math.PI + 0.3 : -0.3, spread: 0.4, smin: 80, smax: 160 + r, grav: 300, size: 5, lmax: 0.45, layer: 1 });
   if (big) groundBlow(x, y);
@@ -27,7 +27,7 @@ function slamLand(h) {
 {
   const hu = heroUpdate; heroUpdate = function (h, dt, control) {
     if (h !== World.hero) return hu.apply(this, arguments);
-    if (h.onGround && !P.flags.slamTip && control && !P.young && h.y - (h.slTop ?? h.y) > 3.5 * TS && World.mons.some(m => m.alive && !m.fly && Math.abs(m.x - h.x) < 220 && Math.abs(m.y + m.h - h.y - h.h) < 60)) { P.flags.slamTip = 1; toast('공중에서 ↓ + 공격: 내려찍기. 높을수록 세다', UI.accent); } // once: after a good drop beside a foe
+    if (h.onGround && !P.flags.plungeTip && control && !P.young && h.y - (h.slTop ?? h.y) > 3.5 * TS && World.mons.some(m => m.alive && !m.fly && Math.abs(m.x - h.x) < 220 && Math.abs(m.y + m.h - h.y - h.h) < 60)) { P.flags.plungeTip = 1; toast('공중에서 ↓ + 공격: 내려찍기. 높을수록 세다', UI.accent); } // once: after a good drop beside a foe
     if (h.onGround || h.climb) h.slTop = h.y; else h.slTop = Math.min(h.slTop ?? h.y, h.y);
     if (control && pr('atk') && Input.held.down && slamCan(h)) { consume('atk'); h.atkLock = true; h.castBuf = null; h.slam = { t: 0, top: h.slTop, y: h.y }; h.jumpBuf = 0; h.vx *= 0.2; Snd.sfx('dash'); h.sqx = 0.86; h.sqy = 1.12; }
     const S = h.slam; if (!S) return hu.apply(this, arguments);
