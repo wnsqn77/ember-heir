@@ -28,6 +28,7 @@ MAP_DIFF.millinside = MAP_DIFF.plains; NODE_OF.millinside = 'plains'; BIGP_OFF.p
 MAPS.galebridge.legend['㉹'] = { e: { type: 'door', to: ['millinside', 'D'], sp: 'millIn', prop: 'mill_way', r: 40 } }; patchCell('galebridge', 48, 13, '㉹'); MAPS.galebridge.props = [['bp_windmill', 48, 13]]; // it stood there by itself before; now it is a place
 OUTING.mill = { name: '바람골 풍차 안', on: ['plains'], hint: '흔들다리 가운데의 풍차에 문이 있다. 바람이 불 때만 발판이 움직인다.', done: () => P.flags.chest_ml1, door: 'galebridge' }; outIds.splice(1, 0, 'mill');
 const millOn = () => World.id === MIL.map && World.hero && MIL.B.length > 0;
+const rideL = () => millOn() ? MIL.B : World.id === HOI.map && World.hero && HOI.B.length ? HOI.B : null; // whatever boards the hero can stand on here; the hoist's (11zyzg) go by the same rules
 function millPut(B) { // where a board is for its share of the way
   if (B.wh != null) { const [cx, cy, r, n] = MIL.wheel, a = MIL.a + B.wh / n * Math.PI * 2; B.x = cx * TS + 16 + Math.cos(a) * r * TS - B.w / 2; B.y = cy * TS + 16 + Math.sin(a) * r * TS; return; }
   const k = B.k < 1 ? B.k : 2 - B.k, [x0, y0, x1, y1] = B.L; B.x = (x0 + (x1 - x0) * k) * TS; B.y = (y0 + (y1 - y0) * k) * TS;
@@ -44,11 +45,11 @@ function millStep(h, dt) {
 {
   const ld = World.load; World.load = function () { MIL.B = []; const r = ld.apply(this, arguments); if (this.id === MIL.map && this.m) millReset(); return r; };
   const ps = physStep; physStep = function (b, dt) {
-    if (b !== World.hero || !millOn()) return ps.apply(this, arguments); const ob = b.y + b.h, r = ps.apply(this, arguments); MIL.on = null; if (b.onGround || b.climb || b.drop > 0 || b.vy < 0) return r;
-    for (const p of MIL.B) if (b.x + b.w - 2 > p.x && b.x + 2 < p.x + p.w && ob <= p.y + 8 && b.y + b.h >= p.y) { b.y = p.y - b.h; b.vy = 0; b.onGround = true; MIL.on = p; break; } return r;
+    const L = b === World.hero && rideL(); if (!L) return ps.apply(this, arguments); const ob = b.y + b.h, r = ps.apply(this, arguments); MIL.on = null; if (b.onGround || b.climb || b.drop > 0 || b.vy < 0) return r;
+    for (const p of L) if (b.x + b.w - 2 > p.x && b.x + 2 < p.x + p.w && ob <= p.y + 8 && b.y + b.h >= p.y) { b.y = p.y - b.h; b.vy = 0; b.onGround = true; MIL.on = p; break; } return r;
   };
   const hu = heroUpdate; heroUpdate = function (h, dt) {
-    if (h === World.hero && millOn() && !World.busy) { millStep(h, dt); if (MIL.on && Input.held.down && pr('jump')) { consume('jump'); h.drop = 0.25; MIL.on = null; } }
+    if (h === World.hero && !World.busy && rideL()) { if (millOn()) millStep(h, dt); else hoiStep(h, dt); if (MIL.on && Input.held.down && pr('jump')) { consume('jump'); h.drop = 0.25; MIL.on = null; } }
     const rl = h.roll, r = hu.apply(this, arguments); if (rl && !h.roll && P.eq.acc === 'cogbelt' && h === World.hero && h.rollCd > 0.3) h.rollCd = 0.3; return r;
   };
   const dh = drawHits; drawHits = function (cx, cy, back) { if (back && millOn()) millDraw(cx, cy); return dh.apply(this, arguments); };
