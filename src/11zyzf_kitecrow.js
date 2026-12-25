@@ -6,7 +6,7 @@
 const KTE = { t: 0, st: 0, n: 0, L: [2.4, 0.8, 2.4], up: 4.2, reach: 9, dive: 560, cord: 8.5, tell: 0.4, soft: 1.5, down: 2.2, cut: 3,
   maps: { plains: [[61, 11], [71, 12], [103, 12]], galebridge: [[66, 14], [102, 14]] } }; // tile x, row of the ground it stands on
 ENEMIES.kitecrow = { name: '연 날리는 허수아비', sp: { key: 'straw_post', fps: 1, scale: 2, box: [24, 38] }, art: 'slime', pal: 'slime', ai: 'kite', hp: 84, atk: 11, def: 2, spd: 0, exp: 12, gold: 9, fire: 1.2, aggro: 300, drop: [['potion', 0.1]] };
-const kiteWind = x => World.id === GALE.map ? { st: GALE.st, d: galeDir(x) } : { st: KTE.st, d: KTE.n % 2 ? 1 : -1 };
+const kiteWind = x => GALE.maps[World.id] ? { st: GALE.st, d: galeDir(x) } : { st: KTE.st, d: KTE.n % 2 ? 1 : -1 };
 function kiteSit(m) { Object.assign(m, { k: 'sit', kt: 0, cuts: 0, dove: 0, px: m.sx, py: m.sy, tilt: 0, fly: true, vx: 0, vy: 0 }); m.x = m.px - m.w / 2; m.y = m.py - m.h; }
 function kiteCut(m) { // the string goes
   if (m.k === 'fall' || m.k === 'lie' || m.k === 'sit') return; m.k = 'fall'; m.kt = 0; m.fv = 60; Snd.sfx('shatter'); emit(m.x + m.w / 2, m.y + m.h, 10, { cols: ['#e6c48e', '#c63a34', '#fffaf0'], smin: 40, smax: 160, size: 4, lmax: 0.5, layer: 1 }); floatW(m.x + m.w / 2, m.y + m.h + 34, '줄이 끊어졌다', '#ffe070', 20);
@@ -41,7 +41,7 @@ const kiteSoft = m => m.k === 'sit' || m.k === 'lie';
     if (!was) { if (m.alive) { m.elite = null; kiteSit(m); } return r; } m.spawnT = Math.max(0, sp - dt); if (!m.alive) return r; m.x = x; m.y = y; if (!m.k) kiteSit(m); kiteStep(m, dt); return r;
   };
   const hu = heroUpdate; heroUpdate = function (h, dt) { const r = hu.apply(this, arguments); if (h === World.hero && !World.busy && KTE.maps[World.id]) {
-    if (World.id !== GALE.map) { KTE.t += dt; if (KTE.t > KTE.L[KTE.st]) { KTE.t = 0; KTE.st = (KTE.st + 1) % 3; if (KTE.st === 0) KTE.n++; } }
+    if (!GALE.maps[World.id]) { KTE.t += dt; if (KTE.t > KTE.L[KTE.st]) { KTE.t = 0; KTE.st = (KTE.st + 1) % 3; if (KTE.st === 0) KTE.n++; } }
     if (!P.flags.kiteTip && World.mons.some(m => m.id === 'kitecrow' && m.alive && m.k !== 'sit' && Math.abs(m.x - h.x) < 420 && Math.abs(m.y - h.y) < 300)) { P.flags.kiteTip = 1; toast('바람이 멎으면 허수아비는 힘을 못 쓴다', UI.accent); } } return r; };
   const dg = dmgMon; dmgMon = function (m, o) {
     if (!m || m.id !== 'kitecrow' || !m.alive) return dg.apply(this, arguments); const soft = kiteSoft(m), d = soft ? dg.call(this, m, Object.assign({}, o, { pw: (o.pw || 0) * KTE.soft, fixed: o.fixed ? o.fixed * KTE.soft : o.fixed })) : dg.apply(this, arguments);

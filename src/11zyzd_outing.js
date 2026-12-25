@@ -24,6 +24,7 @@ let outWas = null, outT = 0;
 function outCheck() { // a place was finished: say so, and pay what is due
   const now = outIds.filter(outDone), fresh = outWas && outWas.p === P ? now.filter(k => !outWas.l.includes(k)) : []; outWas = { p: P, l: now };
   for (const k of fresh) { toast(`톰의 소풍 지도: ${OUTING[k].name} (${now.length}/${outIds.length})`, UI.accent); if (P.bookPin === 'o_' + k) P.bookPin = null; if (!P.flags.outTip) { P.flags.outTip = 1; toast('하르벤 게시판에서 볼 수 있다', UI.accent); } }
+  if (picOpen() && !P.flags.picTip) { P.flags.picTip = 1; toast('소풍 지도를 다 채웠다! 톰이 게시판에서 기다린다', UI.accent); }
   while ((P.flags.outPay || 0) < 3 && now.length >= OUT_PAY[P.flags.outPay || 0][0]) { const [n, g] = OUT_PAY[P.flags.outPay || 0]; P.flags.outPay = (P.flags.outPay || 0) + 1; P.gold += g; Snd.sfx('coin'); toast(`소풍 지도 ${n}곳 +${g}G`, UI.accent); if (n === 12) give('elixir', 2, true); }
 }
 function outingPage() {
@@ -38,7 +39,7 @@ function outingPage() {
         if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); done(); }
       },
       draw() {
-        const N = outN(), nx = OUT_PAY.find(p => N < p[0]); win(x, y, w, h); txt('톰의 소풍 지도', x + 28, y + 18, UI.accent, 24); txt(`${N}/${ids.length}${nx ? ` · ${nx[0]}곳이면 ${nx[1]}G` : ''}`, x + w - 28, y + 20, UI.text, 20, 'right');
+        const N = outN(), nx = OUT_PAY.find(p => N < p[0]); win(x, y, w, h); txt('톰의 소풍 지도', x + 28, y + 18, UI.accent, 24); txt(`${N}/${ids.length}${nx ? ` · ${nx[0]}곳이면 ${nx[1]}G` : picOpen() ? ' · 게시판에서 소풍에 간다' : ''}`, x + w - 28, y + 20, UI.text, 20, 'right');
         ids.forEach((k, i) => {
           const T = OUTING[k], cx = x + 20 + Math.floor(i / rows) * 444, cy = y + 60 + (i % rows) * 44, on = i === this.i, kn = outKnown(k), dn = outDone(k); selRow(cx, cy, 436, 38, on);
           ctx.fillStyle = UI.ink; ctx.fillRect(cx + 14, cy + 11, 16, 16); ctx.fillStyle = dn ? UI.accent : '#342a48'; ctx.fillRect(cx + 16, cy + 13, 12, 12); // found or not

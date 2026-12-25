@@ -22,8 +22,9 @@ MAPS.galebridge = {
 };
 MAP_DIFF.galebridge = MAP_DIFF.plains; NODE_OF.galebridge = 'plains';
 MAPS.plains.legend['㉶'] = { e: { type: 'door', to: ['galebridge', 'D'], sp: 'galeIn', prop: 'gale_gate', r: 40 } }; patchCell('plains', 111, 9, '㉶');
-const galeOn = () => World.id === GALE.map && World.hero && !World.arena;
-function galeDir(x) { let d = GALE.parts[0][1]; for (const [a, b] of GALE.parts) if (x >= a * TS) d = b; return d || (GALE.n % 2 ? 1 : -1); }
+GALE.maps = { galebridge: { y: GALE.y, parts: GALE.parts, flags: GALE.flags } }; // other maps may have this wind too (11zyzh): their stretches, their flags, and end: no push east of it
+const galeC = () => GALE.maps[World.id], galeOn = () => galeC() && World.hero && !World.arena;
+function galeDir(x) { const L = (galeC() || GALE.maps.galebridge).parts; let d = L[0][1]; for (const [a, b] of L) if (x >= a * TS) d = b; return d || (GALE.n % 2 ? 1 : -1); }
 function galeShift(h, dx) { // sideways without going into rock
   const nx = h.x + dx, tx = Math.floor((dx > 0 ? nx + h.w : nx) / TS); for (let ty = Math.floor((h.y + 2) / TS); ty <= Math.floor((h.y + h.h - 2) / TS); ty++) if (solidT(tx, ty)) return; h.x = clamp(nx, 0, World.w * TS - h.w);
 }
@@ -31,7 +32,7 @@ function galeStep(h, dt) {
   GALE.t += dt; const L = [GALE.calm, GALE.warn, GALE.blow]; if (GALE.t >= L[GALE.st]) { GALE.t = 0; GALE.st = (GALE.st + 1) % 3; if (GALE.st === 0) GALE.n++; if (GALE.st === 1) Snd.noise(0.8, 0.05, 420, 0, 3, 700); if (GALE.st === 2) Snd.noise(1.8, 0.14, 700, 0, 2, 1400); }
   const d = galeDir(heroCX()), f = Math.floor((h.y + h.h + 4) / TS), firm = x => { const c = World.tileAt(Math.floor(x / TS), f); return c === '#' || c === '='; };
   if (h.onGround && firm(heroCX() - 40) && firm(heroCX() + 40)) GALE.safe = [h.x, h.y]; if (GALE.safe) h.safe = GALE.safe.slice();
-  if (GALE.st !== 2) return;
+  if (GALE.st !== 2 || galeC().end && heroCX() > galeC().end * TS) return;
   if (Math.random() < dt * 60) emit(heroCX() - d * rnd(100, 620), h.y + rnd(-260, 200), 1, { cols: ['#fffaf0', '#d4cede', '#8cae52'], ang: d > 0 ? 0 : Math.PI, spread: 0.12, smin: 620, smax: 900, size: 4, lmin: 0.4, lmax: 0.8, layer: 1 });
   if (h.dead || h.roll || h.dash || h.climb || h.hurtT > 0.3) return; const walk = Input.held.left || Input.held.right; if (h.onGround && !walk) return;
   galeShift(h, d * (h.onGround ? GALE.walk : GALE.air) * Math.min(1, GALE.t * 5) * dt);
@@ -39,7 +40,7 @@ function galeStep(h, dt) {
 {
   const hu = heroUpdate; heroUpdate = function (h, dt) { const r = hu.apply(this, arguments); if (h === World.hero && galeOn() && !World.busy) { if (h.y < GALE.y1 - 120) { GALE.st = 0; GALE.t = 0; } galeStep(h, dt); GALE.y1 = h.y; } return r; }; // put back after a fall: a calm to begin with
   const hh = hurtHero; hurtHero = function () { const h = World.hero, k = h && h.kb, r = hh.apply(this, arguments); if (h && h.kb > (k || 0) && P.eq.acc === 'galecloak') h.vx *= 0.5; return r; };
-  const dh = drawHits; drawHits = function (cx, cy, back) { if (back && galeOn()) for (const [x, y] of GALE.flags) galeFlag(R2(x * TS - cx), R2(y * TS - cy), galeDir(x * TS)); return dh.apply(this, arguments); };
+  const dh = drawHits; drawHits = function (cx, cy, back) { if (back && galeOn()) for (const [x, y] of galeC().flags) galeFlag(R2(x * TS - cx), R2(y * TS - cy), galeDir(x * TS)); return dh.apply(this, arguments); };
 }
 function galeFlag(X, Y, d) {
   if (X < -80 || X > W + 80) return; const k = GALE.st === 0 ? 1.4 - Math.max(0, 1 - GALE.t * 3) * 1.3 : GALE.st === 1 ? 1.4 - Math.min(1, GALE.t / 0.35) * 0.9 : 0.1, wv = GALE.st === 2 ? 5 : GALE.st === 1 ? 3 : 1, sp = GALE.st === 2 ? 22 : 7;
@@ -48,7 +49,7 @@ function galeFlag(X, Y, d) {
 }
 function galePlank(tx, X, Y) {
   X = R2(X); Y = R2(Y); const R = (a, b, c, d, k) => { ctx.fillStyle = k; ctx.fillRect(X + a, Y + b, c, d); }, sw = GALE.st === 2 ? Math.round(Math.sin(gameTime * 9 + tx)) * 2 : 0;
-  const eL = World.tileAt(tx - 1, GALE.y) === '.', eR = World.tileAt(tx + 1, GALE.y) === '.';
+  const gy = (galeC() || GALE).y, eL = World.tileAt(tx - 1, gy) === '.', eR = World.tileAt(tx + 1, gy) === '.';
   R(0, 12, 32, 3, '#4a2e22'); for (let i = 0; i < 2; i++) { const a = i * 16; R(a + 1, 0, 14, 12, '#6e4630'); R(a + 1, 0, 14, 3, '#bf9058'); R(a + 1, 3, 14, 2, '#94663e'); R(a + 1, 10, 14, 2, '#4a2e22'); if ((tx + i) % 3 === 0) R(a + 5, 5, 6, 2, '#4a2e22'); }
   R(0, -34 + sw, 32, 3, '#bf9058'); R(0, -31 + sw, 32, 1, '#6e4630'); if (tx % 2 === 0 || eL || eR) { const a = eR ? 26 : 2; R(a, -38 + sw, 4, 38 - sw, '#6e4630'); R(a, -38 + sw, 2, 38 - sw, '#94663e'); }
   if (eL || eR) R(eL ? 2 : 26, 15, 4, 22, '#bf9058'); // a rope end where planks are gone

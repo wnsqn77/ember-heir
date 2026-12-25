@@ -1386,3 +1386,14 @@ Source fragments needed for the rewrite are in `wip/`.
 - 풍차의 「발판에 서는 법」을 `rideL()`로 묶어 같이 쓴다. 소풍 지도는 열네 곳이 됐다.
 - `src/11zyzg_hoist.js`(새), `src/11zyze_mill.js`, `tools/scenario_hoist.js`(새). 새 플래그 hoistTip, chest_ho1, chest_ho2. 그림 요청 REQ-ART-117.
 - 테스트: 광산·풍차·소풍 지도 37개와 장비·지도·점프·카엘 56개, 모두 93개 통과. 로봇은 바닥에서 꼭대기까지 약 20초(푸는 법을 아는 로봇). 처음 보는 사람이 얼마나 걸리는지와 소리는 [확인필요].
+
+### 2026-12-25 15시 회차 — 「톰의 소풍」 (115차-4)
+- 시작할 때 새 커밋, `- [ ]` 항목, 제미나이 새 그림 모두 없었다.
+- 소풍 지도 열네 곳을 다 찾으면 하르벤 게시판에 「톰의 소풍에 간다」가 생긴다. 톰이 만든 한 줄짜리 길이다.
+  - 바람 부는 널빤지 → 바람이 불 때만 가는 발판과 연 허수아비 → 되받아친 돌 두 개로만 무너지는 벽 → 두레박 → 언덕의 톰.
+- 첫걸음부터 시간을 잰다. 60초 500G, 42초 1000G, 30초 2000G를 한 번씩 준다. 갈 때마다 길이 처음대로 돌아온다. 빈 발판은 제 무게로 돌아온다.
+- 끝에서 톰과 짧은 이야기. 모닥불에 불을 붙여 주면 「소풍 돗자리」(HP +60, 2초 넘게 가만히 쉬면 HP가 1초에 1.2%씩 찬다).
+- 바람·두레박·연 허수아비가 제 맵에만 묶여 있던 것을 풀어 다른 맵에서도 쓸 수 있게 했다(`GALE.maps`, `HOI.at`, `KTE.maps`).
+- `src/11zyzh_picnic.js`(새), `src/11zyzb_galebridge.js`, `src/11zyze_mill.js`, `src/11zyzf_kitecrow.js`, `src/11zyzg_hoist.js`, `src/11zyzd_outing.js`, `src/11zya_sweep.js`, `tools/scenario_picnic.js`(새). 새 플래그 picTip, picSeen, picDone, picBest, picPay. 그림 요청 REQ-ART-118.
+- 테스트: `scenario_picnic` 통과(로봇 26.1초, 처음에는 빈 발판이 늦게 돌아와 45.8초여서 고쳤다). 관련 테스트 61개 모두 한 번에 통과. 로봇은 맞아도 버티게 HP를 올려 놓고 달렸다.
+- 사람 손으로 느끼는 난이도와 상금 시간, 소리는 확인하지 못했다 [확인필요].

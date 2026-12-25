@@ -22,10 +22,11 @@ MAPS.oldhoist = {
 MAP_DIFF.oldhoist = MAP_DIFF.mines1; NODE_OF.oldhoist = 'mines1'; BIGP_OFF.push('oldhoist'); HORDE_OFF.push('oldhoist');
 MAPS.mines1.legend['㉺'] = { e: { type: 'door', to: ['oldhoist', 'D'], sp: 'hoistIn', prop: 'hoist_gate', r: 40 } }; patchCell('mines1', 76, 42, '㉺');
 OUTING.hoist = { name: '옛 두레박 굴', on: ['mines1'], hint: '광산 상층의 가장 깊은 바닥에 나무 문이 있다. 무거운 쪽이 내려간다.', done: () => P.flags.chest_ho2, door: 'oldhoist' }; outIds.splice(6, 0, 'hoist');
-const hoiOn = () => World.id === HOI.map && World.hero && HOI.B.length > 0;
+HOI.at = { oldhoist: HOI.sets }; // other maps may hang their own (11zyzh)
+const hoiOn = () => HOI.at[World.id] && World.hero && HOI.B.length > 0;
 function hoiReset() {
   HOI.B = []; HOI.H = []; HOI.K = []; HOI.fall = []; MIL.on = null;
-  HOI.sets.forEach((S, i) => { const mk = (x, side) => ({ x: x * TS, y: 0, w: 96, side, set: i }), H = { S, l: mk(S.l, 'l'), r: mk(S.r, 'r'), k: S.b > 0 ? -1 : 0, ride: 9, st: S.st.map(([side, wt, hook, kx, ky, self]) => ({ side, wt, hook, self, on: self ? 1 : 0, y: 0, vy: 0, hp: 2, gone: 0, t: 0, i })) };
+  HOI.at[World.id].forEach((S, i) => { const mk = (x, side) => ({ x: x * TS, y: 0, w: 96, side, set: i }), H = { S, l: mk(S.l, 'l'), r: mk(S.r, 'r'), k: S.b > 0 ? -1 : 0, ride: 9, st: S.st.map(([side, wt, hook, kx, ky, self]) => ({ side, wt, hook, self, on: self ? 1 : 0, y: 0, vy: 0, hp: 2, gone: 0, t: 0, i })) };
     H.st.forEach((s, j) => { if (!s.self) HOI.K.push({ H, s, x: S.st[j][3] * TS + 16, y: S.st[j][4] * TS - 56, cd: 0, sw: 0 }); s.x = (s.side === 'l' ? S.l : S.r) * TS + 48 + (H.st.length > 1 ? (j ? 26 : -14) : 0); }); HOI.H.push(H); HOI.B.push(H.l, H.r); hoiPut(H); });
 }
 function hoiPut(H) { H.l.y = (H.S.y - H.S.s * H.k) * TS; H.r.y = (H.S.y + H.S.s * H.k) * TS; } // k: -1 the left side is down, 1 it is up
@@ -52,7 +53,7 @@ function hoiStep(h, dt) {
   }
 }
 {
-  const ld = World.load; World.load = function () { HOI.B = []; const r = ld.apply(this, arguments); if (this.id === HOI.map && this.m) hoiReset(); return r; };
+  const ld = World.load; World.load = function () { HOI.B = []; const r = ld.apply(this, arguments); if (HOI.at[this.id] && this.m) hoiReset(); return r; };
   // the iron plumb: a long drop ends in a thud
   const hu = heroUpdate; heroUpdate = function (h, dt) {
     const r = hu.apply(this, arguments); if (h !== World.hero) return r; if (h.onGround || h.climb || h.dead) { if (P.eq.acc === 'ironplumb' && h.onGround && !h.climb && h.y - (h.topY ?? h.y) > HOI.drop * TS && World.id === h.topM) { const x = heroCX(), y = h.y + h.h; Snd.sfx('quake'); shake(4); emit(x, y, 20, { cols: ['#9a90aa', '#bf9058', '#6e6284'], ang: -Math.PI / 2, spread: 1.5, smin: 60, smax: 240, size: 5, lmax: 0.5, layer: 1 });
