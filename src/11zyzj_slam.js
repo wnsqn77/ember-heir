@@ -17,7 +17,7 @@ function slamCan(h) {
 }
 const slamN = h => Math.max(0, (h.y - h.slam.top) / TS), slamPw = n => Math.min(SLM.max, SLM.pw + SLM.per * n), slamR = n => Math.min(SLM.rMax, SLM.r + SLM.rPer * n) * (P.eq.acc === 'ironplumb' ? SLM.plumb : 1);
 function slamLand(h) {
-  const n = slamN(h), r = slamR(n), ice = isKael(), x = heroCX(), y = h.y + h.h, id = basicSkill(), big = n >= SLM.ground, mul = carryMul(h); h.slam = null; P.flags.plungeTip = 1; h.vx = 0; h.castT = SLM.rec; h.castAt = -9; h.landT = 0.2; SLM.n++; SLM.last = { n, r, pw: slamPw(n), mul };
+  const n = slamN(h) + (P.eq.acc === 'thudstone' ? UBF.stone : 0), r = slamR(n), ice = isKael(), x = heroCX(), y = h.y + h.h, id = basicSkill(), big = n >= SLM.ground, mul = carryMul(h); h.slam = null; P.flags.plungeTip = 1; h.vx = 0; h.castT = SLM.rec; h.castAt = -9; h.landT = 0.2; SLM.n++; SLM.last = { n, r, pw: slamPw(n), mul };
   addHit({ x, y: y - 30, w: r * 2, h: 68, life: 0.1, pw: SKILLS[id].pw(skillRank(id) || 1) * slamPw(n) * mul, kind: isBlade() ? 'hyb' : undefined, el: ice ? 'ice' : 'fire', tree: SKILLS[id].tree, pierce: 99, heat: 2, kb: 140, basicHit: 1, slam: 1, draw: 'none', light: 90,
     onHit: (o, m) => slamToss(m, n) });
   Snd.sfx(big ? 'quake' : 'land'); Snd.sfx(ice ? 'ishot' : 'fire'); shake(big ? 5 : 3); hitStop(0.05); fxMark('slam', x, y, 0.34, { r, ice, big });
