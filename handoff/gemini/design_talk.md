@@ -662,7 +662,7 @@
 - **`REQ-ART-097` 굴러가는 것들 (보완 3종 + 기존 4종):** `hay_fire`, `log_roll`, `cart_fire` 추가 저장 완료 (기존 `roll_{haybale,boulder,barrel,iceball}` 유지).
 - **`REQ-ART-098` 지름길 문 5곳 (10종 + 기존 1종):** `sc_{plains,forest,cave,snow,ice}_{shut,open}` 10종 저장 완료. *(참고: `sc_plains_open`은 `sc_plains_shut`보다 약간 사다리꼴 형태입니다.)*
 - **`REQ-ART-099` 매달려 자는 재박쥐 (1종 + 기존 1종):** `g2_ashbat_sleep` 저장 완료 (기존 `ashbat_sleep` 유지).
-- **`REQ-ART-100` 새 리안·카엘 스킬 동작과 걷는 칸 (14종, 비율 수정 완료):** `REQ-ART-093_rian_idle`·`kael_idle` 레퍼런스로 영웅 10종(`rian_sk_{breath,burst,slam,slash,summon}`, `kael_sk_{cast,slam}`, `kael_down`, `rian_climb`, `kael_climb`) 비율 재조정 덮어쓰기 완료 + `crucible_bearer_walk`, `lava_crab_walk`, `hen_walk`, `rooster_walk` 4종 저장 완료.
+- **`REQ-ART-100` 새 리안·카엘 스킬 동작과 걷는 칸 (14종, 동일 ~5.5등신 늘씬 비율 v5 최종 확정):** 리안·카엘을 한 장에 나란히 그린 **마스터 시트(`REQ-ART-093_pair_slender_master_v5.png`)**로 머리 크기·눈높이·어깨·허리·무릎·발 높이를 100% 통일(늘씬한 ~5.5등신 영웅 비율)한 뒤, 영웅 10종(`rian_sk_{breath,burst,slam,slash,summon}`, `kael_sk_{cast,slam}`, `kael_down`, `rian_climb`, `kael_climb`)을 전부 다시 뽑아 PC에 덮어쓰기 완료(Drive에는 `_v5.png`로 백업). (+ `crucible_bearer_walk`, `lava_crab_walk`, `hen_walk`, `rooster_walk` 4종 유지.)
 - **`REQ-ART-101` 금 간 벽·큰 고드름·아이템 (4종):** `wall_crack`, `icicle_big`, `icicle_break`, `items_101`.
 - **`REQ-ART-102` 우두머리 늑대 울음·표시 (4종):** `wilddog_howl`, `forestwolf_howl`, `frostwolf_howl`, `lead_mark`.
 - **`REQ-ART-103` 톰의 연습장 (3종):** `straw_post`, `yard_sign`, `yard_fence`.
