@@ -13,14 +13,16 @@ const footDust = () => FOOT_DUST[World.m && World.m.theme] || ['#d4cede', '#9a90
 {
   const up = heroUpdate;
   heroUpdate = function (h, dt, control) {
-    const air0 = !h.onGround, vy0 = h.vy, turn0 = h.turnT || 0, f0 = h.onGround && Math.abs(h.vx) > 20 && !h.roll && !h.climb ? heroFrame(h) : -1;
+    const air0 = !h.onGround, vy0 = h.vy, turn0 = h.turnT || 0, f0 = h.footF == null ? -1 : h.footF; // the frame seen last time: the run picture now moves on while drawing (11zy6), not in here
+    h.footF = -1; h.footfall = 0;
     const r = up.apply(this, arguments);
     if (h.dead || h.climb) return r;
     const cols = footDust(), fx = heroCX(), fy = h.y + h.h - 2;
     // footfalls: run frames 4 and 7 are the wide-stride contacts (tools/pl_hero_anim.py run order)
     if (h.onGround && !h.roll && Math.abs(h.vx) > 20) {
       const f1 = heroFrame(h);
-      if (f1 !== f0 && (f1 === 4 || f1 === 7)) {
+      h.footF = f1; if (f1 !== f0 && (f1 === 4 || f1 === 7)) {
+        h.footfall = 1;
         emit(fx - h.face * 6, fy, 2, { cols, ang: h.face > 0 ? Math.PI : 0, spread: 0.5, smin: 20, smax: 60, grav: -20, drag: 0.9, size: 2, lmax: 0.25, layer: 1 });
         if (!World.sfxT) Snd.sfx('foot');
       }

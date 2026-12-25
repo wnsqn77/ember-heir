@@ -17,6 +17,7 @@ const TBK = { // kind: [name, map it is first met on, how]
   spear: ['얼음 창', 'citadel1', '성벽 위의 큰 활을 쏜다.'],
   chan: ['샹들리에', 'citadel2', '연회장 천장의 샹들리에를 맞혀 떨어뜨린다.'],
   trap: ['가시와 용암', null, '적을 가시나 용암으로 밀어 넣는다.'],
+  rat: ['구르는 돌등쥐', 'mines1', '몸을 말면 다른 적 뒤로 물러선다. 굴러 오며 들이받는다.'],
 };
 const TBK_PAY = [[10, 100], [30, 300], [60, 600]], TBK_ALL = 2000; // kills with one thing, gold
 let bookNow = null;
@@ -62,7 +63,7 @@ function tomBook() { // one page, two columns
 }
 function bookNail(x, y) { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 14, 14); ctx.fillStyle = '#ffa630'; ctx.fillRect(x + 2, y + 2, 10, 10); ctx.fillStyle = '#ffe070'; ctx.fillRect(x + 2, y + 2, 6, 4); }
 function bookMaps(k) { // where such a thing lies
-  const T = { grass: GRASS, floor: WEAKF, flag: BRR.who, icl: ICICLE, spear: BALS, chan: CHAN }[k];
+  const T = { grass: GRASS, floor: WEAKF, flag: BRR.who, icl: ICICLE, spear: BALS, chan: CHAN, rat: RAT.maps }[k];
   return Object.keys(MAP_NODE).filter(n => T ? T[n] : k === 'trap' ? MAPS[n].rows.some(r => /[\^~]/.test(r)) : (LOGS[n] || []).some(l => (l[2] || 'log') === k));
 }
 const bookPinAt = n => P.bookPin && P.bookPin.startsWith('o_') ? (OUTING[P.bookPin.slice(2)] && outMaps(P.bookPin.slice(2)).includes(n) ? OUTING[P.bookPin.slice(2)].name : null) /* a place of the outing map, 11zyzd */ : P.bookPin && TBK[P.bookPin] && bookMaps(P.bookPin).includes(n) ? TBK[P.bookPin][0] : null;
@@ -73,6 +74,7 @@ function bookSpots() { // [x, y above it] of the marked things ready to use on t
   if (k === 'floor' && wfMap === World.m) for (const f of wfs) if (!f.st) L.push([(f.x0 + f.x1 + 1) / 2 * TS, f.y0 * TS - 34]);
   if (k === 'flag') for (const b of brrs) if (b.alive) L.push([b.x + b.w / 2, b.y + b.h - 184]);
   if (k === 'icl' && iclMap === World.m) for (const c of icls) if (c.st === 'hang') L.push([c.x, c.y + ICL.h + 8]);
+  if (k === 'rat') for (const m of World.mons) if (m.id === 'stonerat' && m.alive) L.push([m.x + m.w / 2, m.y - 40]);
   if (k === 'chan' && chMap === World.m) for (const c of chans) if (c.st === 'hang') L.push([c.x, c.y + CH.h + 14]);
   if (k === 'spear' && igMap === World.m) for (const b of bals) if (b.st === 'ready') L.push([b.x, b.y - 90]);
   return L;
@@ -85,7 +87,7 @@ function bookSpots() { // [x, y above it] of the marked things ready to use on t
 }
 async function tomBookOpen() {
   if (!P.flags.tbookAll && Object.keys(TBK).every(k => ((P.tbook || {})[k] || 0) >= 10)) {
-    P.flags.tbookAll = 1; await say('톰', '열두 가지를 다 써먹었다고? 마법사가 아니라 사냥꾼을 했어도 됐겠는데. 이건 내가 주는 거야.'); P.gold += TBK_ALL; await give('elixir', 2);
+    P.flags.tbookAll = 1; await say('톰', '여기 적힌 걸 다 써먹었다고? 마법사가 아니라 사냥꾼을 했어도 됐겠는데. 이건 내가 주는 거야.'); P.gold += TBK_ALL; await give('elixir', 2);
   }
   await tomBook();
 }

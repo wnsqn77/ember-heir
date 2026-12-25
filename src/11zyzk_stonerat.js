@@ -2,21 +2,29 @@
 // A big rat of the mines with a rock grown over its back. While it is on its feet little gets through the rock. It curls up, shakes, and rolls at the hero. Two ways to turn it over: strike the ground beside it
 // (the down strike 11zyzj, the quake skill, a stone, a log or a hanging rock on its back), or let it roll into a wall. On its back it kicks the air for three seconds and is hurt twice as much.
 // It stops at edges. New flag only: ratTip. The picture is the unused sewer rat (g2_sw_rat) under the boulder of roll_boulder, put together here until REQ-ART-121 comes.
-const RAT = { shell: 0.3, soft: 2, coil: 0.65, roll: 1.5, v: 340, up: 3, rest: 1.1, cd: [1.6, 2.6], see: 300, near: 74, maps: { mines1: [[35, 23], [84, 23], [78, 33]], mines2: [[104, 16], [27, 25], [66, 25]] } }; // tile x, row of the ground
+const RAT = { shell: 0.3, soft: 2, coil: 0.65, roll: 1.5, v: 340, up: 3, rest: 1.1, cd: [1.6, 2.6], see: 300, bowl: { pw: 2, kb: 240, stun: 1.1 }, maps: { mines1: [[35, 23], [84, 23], [78, 33]], mines2: [[104, 16], [27, 25], [66, 25]] } }; // tile x, row of the ground
 ENEMIES.stonerat = { name: '돌등쥐', sp: { key: 'g2_sw_rat', fps: 8, scale: 2, box: [32, 24] }, art: 'slime', pal: 'slime', ai: 'rat', hp: 150, atk: 21, def: 6, spd: 46, exp: 26, gold: 20, fire: 1, aggro: 300, drop: [['ore', 0.3], ['potion', 0.1]] };
 HORDE_NO.stonerat = 1;
-const RAT_BY = { rock: 1, log: 1, hay: 1, cart: 1, floor: 1, icl: 1, snow: 1 }; // the things of Tom's book that are heavy enough
-const ratSet = (m, k) => { m.k = k; m.kt = 0; };
+const RAT_BY = { rock: 1, log: 1, hay: 1, cart: 1, floor: 1, icl: 1, snow: 1, rat: 1 }; // the things of Tom's book that are heavy enough
+const ratSet = (m, k) => { if (m.k === 'roll' && m.bowled && m.bowled.size > 1) floatW(m.x + m.w / 2, m.y - 54, `${m.bowled.size}마리 쾅!`, '#ffe070', 24); m.k = k; m.kt = 0; };
 function ratFlip(m, x) { // over it goes
   if (m.k === 'flip' || !m.alive) return; ratSet(m, 'flip'); m.vx = Math.sign(m.x + m.w / 2 - x || 1) * 40; m.vy = -270; m.onGround = false; Snd.sfx('shatter'); floatW(m.x + m.w / 2, m.y - 24, '뒤집혔다!', '#ffe070', 24); P.flags.ratTip = 2;
   emit(m.x + m.w / 2, m.y + m.h, 12, { cols: ['#9a90aa', '#6e6284', '#4e4264'], ang: -Math.PI / 2, spread: 1.2, smin: 60, smax: 200, grav: 600, size: 5, lmax: 0.5, layer: 1 });
+}
+function ratBowl(m) { // 「구르는 돌등쥐로 볼링」 (119차-1): whoever stands in its way is knocked over, once a roll; another stone rat is turned over
+  for (const o of World.mons) {
+    if (o === m || !o.alive || o.boss || o.spawnT > 0 || m.bowled.has(o) || o.x > m.x + m.w || o.x + o.w < m.x || o.y > m.y + m.h || o.y + o.h < m.y) continue; m.bowled.add(o); const big = o.elite || HORDE_NO[o.id] && o.id !== 'stonerat', x = o.x + o.w / 2, y = o.y;
+    dmgMon(o, { x: x - m.face * 40, y: m.y, w: 20, h: 20, pw: RAT.bowl.pw, kind: 'mag', kb: RAT.bowl.kb, prop: 'rat', life: 1, hitSet: new Map() });
+    if (o.alive && !big && o.id !== 'stonerat') { o.stun = Math.max(o.stun || 0, RAT.bowl.stun); if (!o.fly) { o.vy = -260; o.onGround = false; } }
+    Snd.sfx('hit'); emit(x, y + o.h / 2, 8, { cols: ['#fffaf0', '#e6c48e', '#94663e'], ang: m.face > 0 ? 0 : Math.PI, spread: 0.9, smin: 80, smax: 220, grav: 400, size: 4, lmax: 0.4, layer: 1 });
+  }
 }
 function ratStep(m, dt) { // before the common update: what it wants
   const h = World.hero, dx = heroCX() - m.x - m.w / 2, dy = h.y + h.h - m.y - m.h, sees = !h.dead && Math.abs(dy) < 70 && Math.abs(dx) < (m.angry > 0 ? 460 : RAT.see); m.kt += dt; m.cd = Math.max(0, (m.cd || 0) - dt);
   if (m.frzUntil > gameTime) { if (m.k !== 'flip') ratSet(m, 'walk'); m.vx = 0; return; }
   switch (m.k) {
-    case 'coil': m.vx = 0; if (m.kt > RAT.coil) { ratSet(m, 'roll'); Snd.sfx('dash'); } break;
-    case 'roll': m.vx = m.face * RAT.v; m.spin = (m.spin || 0) + dt; if (Math.random() < dt * 24) emit(m.x + m.w / 2 - m.face * 14, m.y + m.h, 1, { cols: ['#9a90aa', '#6e6284', '#ffa630'], ang: -Math.PI / 2, spread: 0.9, smin: 40, smax: 120, grav: 300, size: 4, lmax: 0.3, layer: 1 });
+    case 'coil': m.vx = 0; if (m.kt > RAT.coil) { ratSet(m, 'roll'); m.bowled = new Set(); Snd.sfx('dash'); } break;
+    case 'roll': m.vx = m.face * RAT.v; m.bowled = m.bowled || new Set(); ratBowl(m); m.spin = (m.spin || 0) + dt; if (Math.random() < dt * 24) emit(m.x + m.w / 2 - m.face * 14, m.y + m.h, 1, { cols: ['#9a90aa', '#6e6284', '#ffa630'], ang: -Math.PI / 2, spread: 0.9, smin: 40, smax: 120, grav: 300, size: 4, lmax: 0.3, layer: 1 });
       if (m.onGround && !groundAhead(m, m.face)) { m.vx = 0; ratSet(m, 'rest'); } else if (m.kt > RAT.roll) ratSet(m, 'rest'); break;
     case 'rest': m.vx = 0; if (m.kt > RAT.rest) { ratSet(m, 'walk'); m.cd = rnd(...RAT.cd); } break;
     case 'flip': m.stun = Math.max(m.stun, dt * 2); if (m.onGround) m.vx = approach(m.vx, 0, 300 * dt); if (m.kt > RAT.up && m.onGround) { ratSet(m, 'walk'); m.cd = 1; m.vy = -200; m.stun = 0; Snd.sfx('jump'); } break;
