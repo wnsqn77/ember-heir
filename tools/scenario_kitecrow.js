@@ -1,0 +1,22 @@
+// 「연 날리는 허수아비」: sits limp in the calm and is hurt more; the wind lifts it on its string; it marks and swoops once a gust; three hits, fire or frost cut the string; over a gap it is gone; comes back to its old post
+module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, c || x === undefined ? '' : JSON.stringify(x));
+  const until = async (f, a, n = 140) => { for (let i = 0; i < n; i++) { if (await D(f, a)) return true; await t.wait(40); } return false; };
+  await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
+  await D(() => { const d = __dbg; window.__noHorde = 1; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, galeTip: 1, chSeen: {} }); d.P.lv = 6; Object.assign(d.P.base, { hp: 900 }); d.P.hp = 900; });
+  const go = (id, i, dx) => D(([id, i, dx]) => { const W = __dbg.World; W.hero = null; W.load(id, 'L'); const all = tKite.all(); window.__k = all[i]; W.mons = [__k]; const h = W.hero; h.x = __k.x + dx * 32; h.y = __k.y + __k.h - h.h - 2; h.vy = 0; h.inv = 0; __dbg.P.hp = 900; return all.length; }, [id, i, dx]);
+  ok('three on the plains', await go('plains', 0, -5) === 3); await D(() => { tKite.S.t = 0; tKite.S.st = 0; }); await t.wait(700); await t.shot('sit');
+  const hit = pw => D(pw => { const a = __k.hp; __dbg.dmgMon(__k, { pw, el: 'none', x: __k.x - 40 }); return a - __k.hp; }, pw);
+  await D(() => { __k.hp = __k.max = 90000; __k.d = Object.assign({}, __k.d, { def: 0 }); }); const av = async () => { let s = 0; for (let i = 0; i < 12; i++) { s += await hit(0.5); } return s / 12; };
+  await D(() => { tKite.S.t = -9; }); const soft = await av(); ok('sits in the calm, does no harm', await D(() => __k.k === 'sit' && __dbg.P.hp >= 900));
+  await D(() => { tKite.S.st = 1; tKite.S.t = 0; }); await t.wait(300); await t.shot('shiver'); ok('lifted by the wind', await until(() => __k.k === 'up' || __k.k === 'aim')); const base = await D(() => __k.py - __k.y - __k.h); ok('swoops at the hero', await until(() => __k.k === 'aim')); await t.shot('aim'); ok('high on its string', await D(() => __k.py - __k.y - __k.h > 80), base); ok('dives', await until(() => __k.k === 'dive')); await t.shot('dive');
+  ok('the swoop lands on one who stands still', await until(() => __dbg.P.hp < 900), await D(() => __dbg.P.hp)); ok('only once a gust, back to the post when it dies down', await until(() => __k.k === 'sit' && Math.abs(__k.x + __k.w / 2 - __k.px) < 2)); ok('hurt once', await D(() => __dbg.P.hp > 860), await D(() => __dbg.P.hp));
+  // hits in the air
+  const fly = async () => { await D(() => { tKite.S.st = 2; tKite.S.t = -9; __dbg.World.hero.inv = 99; __k.burn = null; __k.frzUntil = 0; __k.stun = 0; }); return until(() => __k.py - __k.y - __k.h > 100); };
+  ok('up again', await fly()); const h1 = [await hit(0.5), await hit(0.5)]; ok('two hits: still up', await D(() => !['fall', 'lie'].includes(__k.k))); ok('softer when limp', soft > 1.25 * (h1[0] + h1[1]) / 2, [soft, h1]); await hit(0.5); ok('the third cuts the string', await D(() => __k.k === 'fall')); await t.wait(120); await t.shot('fall'); ok('lies open', await until(() => __k.k === 'lie')); await t.wait(250); await t.shot('lie'); ok('props itself up again', await until(() => __k.k !== 'lie'));
+  ok('up again', await fly()); await D(() => { __k.burn = { t: 3, k: 0, dps: 1 }; }); ok('fire cuts it', await until(() => ['fall', 'lie'].includes(__k.k), null, 20)); await until(() => __k.k === 'sit' || __k.k === 'up'); ok('up again', await fly()); await D(() => { __k.stun = 1; __k.frzUntil = 1e9; }); ok('frost cuts it', await until(() => ['fall', 'lie'].includes(__k.k), null, 20)); await D(() => { __k.frzUntil = 0; });
+  // killed: gone, and later back at its first post
+  await until(() => __k.k === 'sit' || __k.k === 'up'); await D(() => { __k.hp = 1; }); await hit(3); ok('dies', await D(() => !__k.alive));
+  // on the bridge, over a gap
+  ok('two on the bridge', await go('galebridge', 0, -5) === 2); await t.wait(300); await t.shot('bridge'); await D(() => { const S = tGale.S; S.st = 2; S.t = -9; __dbg.World.hero.inv = 99; }); ok('flies by the wind of the bridge', await until(() => __k.py - __k.y - __k.h > 100)); await t.shot('bridge2');
+  await D(() => { __k.x = 59 * 32; __k.k = 'back'; tKite.cut(__k); }); ok('over the gap it is gone', await until(() => !__k.alive)); ok('no error, hero stands', await D(() => !__dbg.World.hero.dead)); await t.wait(500);
+};
