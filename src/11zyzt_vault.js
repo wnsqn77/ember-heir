@@ -6,11 +6,12 @@ const VLT = { win: 0.45, dx: 210, dy: 130, past: 46, max: 330, clear: 10, rise: 
 function vltTo(h, m) { // the x of his middle beyond the foe; null: no way
   const c = heroCX(), mx = m.x + m.w / 2, d = Math.sign(mx - c) || h.face, to = mx + d * (m.w / 2 + VLT.past); if (Math.abs(to - c) > VLT.max || to < TS * 1.5 || to > World.w * TS - TS * 1.5) return null;
   if (World.arena && (to < World.arena[0] + 12 || to > World.arena[1] - 12)) return null;
-  const x0 = h.x; h.x = to - h.w / 2; const y = slamFloor(h), wall = bodyHits(h); h.x = x0; return y == null || wall ? null : to;
+  const x0 = h.x; h.x = to - h.w / 2; const y = slamFloor(h), wall = bodyHits(h); h.x = x0; return y == null && !World.m.vaultAir /* 11zyzv: sacks over nothing */ || wall ? null : to;
 }
 const bodyHits = h => { for (const y of [h.y + 4, h.y + h.h / 2, h.y + h.h - 4]) for (const x of [h.x + 1, h.x + h.w - 1]) if (solidT(Math.floor(x / TS), Math.floor(y / TS))) return true; return false; };
 function vltFoe(h) {
   const m = h.vltM; if (!m || !m.alive || m.hidden || gameTime - h.vltAt > VLT.win || h.onGround || h.climb || h.dash || h.roll || h.kb || h.dead || h.auto || h.slam || h.st.stun || P.young || (h.vlt || []).includes(m)) return null;
+  const d = Math.sign(m.x + m.w / 2 - heroCX()); if (d > 0 ? Input.held.left && !Input.held.right : Input.held.right && !Input.held.left) return null; // holding away from it: he wants to get away, the usual roll
   return Math.abs(m.x + m.w / 2 - heroCX()) <= VLT.dx + m.w / 2 && Math.abs(m.y + m.h / 2 - h.y - h.h / 2) <= VLT.dy + m.h / 2 ? m : null;
 }
 function vltGo(h, m, to) {
@@ -25,7 +26,7 @@ function vltGo(h, m, to) {
     if (control && pr('roll')) { const m = vltFoe(h), to = m && vltTo(h, m); if (to != null) { consume('roll'); vltGo(h, m, to); } }
     const R = h.roll, r = hu.apply(this, arguments);
     if (R && R.over && !h.roll && !h.dead) { // he is past it
-      const m = R.over; h.rollCd = 0.1; h.vltSafe = gameTime + 0.1; if (!h.onGround) h.vy = Math.min(h.vy, -150); if (m.alive) { if (!Input.held.left && !Input.held.right) h.face = Math.sign(m.x + m.w / 2 - heroCX()) || h.face; h.behind = { m, t: gameTime, d: Math.sign(heroCX() - m.x - m.w / 2) }; if (!m.boss && m.d.ai !== 'heavy') m.stun = Math.max(m.stun || 0, VLT.lose); }
+      const m = R.over; h.rollCd = 0.1; h.vltSafe = gameTime + 0.1; if (!h.onGround) h.vy = Math.min(h.vy, P.eq.acc === 'woodlace' ? -270 : -150); if (m.alive) { if (!Input.held.left && !Input.held.right && !m.sk /* a sack: on to the next */) h.face = Math.sign(m.x + m.w / 2 - heroCX()) || h.face; h.behind = { m, t: gameTime, d: Math.sign(heroCX() - m.x - m.w / 2) }; if (!m.boss && m.d.ai !== 'heavy') m.stun = Math.max(m.stun || 0, VLT.lose); }
     }
     if ((h.onGround || h.climb) && h.vlt) { bestNote('vault', h.vlt.length); h.vlt = null; }
     return r;
