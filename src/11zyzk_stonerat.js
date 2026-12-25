@@ -6,7 +6,7 @@ const RAT = { shell: 0.3, soft: 2, coil: 0.65, roll: 1.5, v: 340, up: 3, rest: 1
 ENEMIES.stonerat = { name: '돌등쥐', sp: { key: 'g2_sw_rat', fps: 8, scale: 2, box: [32, 24] }, art: 'slime', pal: 'slime', ai: 'rat', hp: 150, atk: 21, def: 6, spd: 46, exp: 26, gold: 20, fire: 1, aggro: 300, drop: [['ore', 0.3], ['potion', 0.1]] };
 HORDE_NO.stonerat = 1;
 const RAT_BY = { rock: 1, log: 1, hay: 1, cart: 1, floor: 1, icl: 1, snow: 1, rat: 1 }; // the things of Tom's book that are heavy enough
-const ratSet = (m, k) => { if (m.k === 'roll' && m.bowled && m.bowled.size > 1) floatW(m.x + m.w / 2, m.y - 54, `${m.bowled.size}마리 쾅!`, '#ffe070', 24); m.k = k; m.kt = 0; };
+const ratSet = (m, k) => { if (m.k === 'roll' && m.bowled && m.bowled.size > 1) floatW(m.x + m.w / 2, m.y - 54, `${m.bowled.size}마리 쾅!`, '#ffe070', 24); if (m.k === 'roll' && m.bowled) bestNote('rat', m.bowled.size); /* 11zyzq */ m.k = k; m.kt = 0; };
 function ratFlip(m, x) { // over it goes
   if (m.k === 'flip' || !m.alive) return; ratSet(m, 'flip'); m.vx = Math.sign(m.x + m.w / 2 - x || 1) * 40; m.vy = -270; m.onGround = false; Snd.sfx('shatter'); floatW(m.x + m.w / 2, m.y - 24, '뒤집혔다!', '#ffe070', 24); P.flags.ratTip = 2;
   emit(m.x + m.w / 2, m.y + m.h, 12, { cols: ['#9a90aa', '#6e6284', '#4e4264'], ang: -Math.PI / 2, spread: 1.2, smin: 60, smax: 200, grav: 600, size: 5, lmax: 0.5, layer: 1 });

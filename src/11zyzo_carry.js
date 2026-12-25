@@ -18,7 +18,7 @@ const carryN = h => h.slam && h.slam.with ? h.slam.with.filter(m => m.alive).len
       }
       for (const m of S.with) if (m.alive && !m.onGround) { const d = m.x + m.w / 2 - heroCX(); /* drawn in beside him */ m.vx = Math.abs(d) > CAR.near ? -Math.sign(d) * Math.min(420, (Math.abs(d) - CAR.near) * 12) : 0; m.vy = S.t < SLM.hang ? -GRAV * dt : JUG.slam; m.stun = Math.max(m.stun || 0, 0.6); }
     } else if (S0 && S0.with && S0.with.length && h.onGround) { // he has landed (slamLand has run)
-      CAR.n = S0.with.length; P.flags.carryTip = 2; floatW(heroCX(), h.y - 46, S0.with.length > 1 ? `함께 내리꽂기 ×${S0.with.length}` : '함께 내리꽂기', '#ffe070', 24); hitStop(0.05);
+      CAR.n = S0.with.length; bestNote('carry', CAR.n); /* 11zyzq */ P.flags.carryTip = 2; floatW(heroCX(), h.y - 46, S0.with.length > 1 ? `함께 내리꽂기 ×${S0.with.length}` : '함께 내리꽂기', '#ffe070', 24); hitStop(0.05);
     }
     if (!P.flags.carryTip && h.onGround && World.mons.some(m => m.alive && m.jug && m.jug.n > 0 && !m.jug.slam && Math.abs(m.x - h.x) < 260)) { P.flags.carryTip = 1; toast('뜬 적 곁에서 뛰어올라 내려찍으면 함께 떨어진다', UI.accent); }
     return r;

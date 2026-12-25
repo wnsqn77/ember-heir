@@ -38,7 +38,9 @@ function tomBook() { // one page, two columns
   return new Promise(done => {
     const ids = Object.keys(TBK), rows = Math.ceil(ids.length / 2), w = 880, h = rows * 44 + 164, x = (W - w) / 2, y = (H - h) / 2;
     Game.push({
-      i: 0, update() {
+      i: 0, page: 0, update() {
+        if (this.page) { bestKeys(this, done); return; } // the second leaf, 11zyzq
+        if (P.tbest && pr('right') && (this.i >= rows || this.i + rows >= ids.length)) { consume('right'); this.page = 1; this.j = 0; Snd.sfx('cur'); return; }
         const n = ids.length; let i = this.i;
         if (nav('up') && i % rows) i--; if (nav('down') && i % rows < rows - 1 && i + 1 < n) i++;
         if (nav('left') && i >= rows) i -= rows; if (nav('right') && i < rows) i = Math.min(n - 1, i + rows);
@@ -47,7 +49,7 @@ function tomBook() { // one page, two columns
         if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); done(); }
       },
       draw() {
-        const B = P.tbook || {}, sum = ids.reduce((s, k) => s + (B[k] || 0), 0); win(x, y, w, h);
+        const B = P.tbook || {}, sum = ids.reduce((s, k) => s + (B[k] || 0), 0); win(x, y, w, h); if (this.page) { bestDraw(this, x, y, w, h); return; } if (P.tbest) txt('→ 한 번에 몇이나', x + w / 2, y + 20, UI.dim, 20, 'center');
         txt('톰의 사냥 수첩', x + 28, y + 18, UI.accent, 24); txt(P.fireBest >= 3 ? `불길 기록 ×${P.fireBest} · 모두 ${sum}마리` : `모두 ${sum}마리`, x + w - 28, y + 20, UI.text, 20, 'right');
         ids.forEach((k, i) => {
           const cx = x + 20 + Math.floor(i / rows) * 424, cy = y + 60 + (i % rows) * 44, n = B[k] || 0, on = i === this.i, kn = bookKnown(k);
@@ -90,7 +92,7 @@ async function tomBookOpen() {
   if (!P.flags.tbookAll && Object.keys(TBK).every(k => ((P.tbook || {})[k] || 0) >= 10)) {
     P.flags.tbookAll = 1; await say('톰', '여기 적힌 걸 다 써먹었다고? 마법사가 아니라 사냥꾼을 했어도 됐겠는데. 이건 내가 주는 거야.'); P.gold += TBK_ALL; await give('elixir', 2);
   }
-  await tomBook();
+  await bestTalk(); await tomBook();
 }
 window.tSpots = () => bookSpots(); window.tPinMaps = k => bookMaps(k); window.tBook = k => k ? bookNote(k) : P.tbook; window.tomBookOpenT = () => tomBookOpen(); // tests only
 window.makeWorldMapT = () => makeWorldMap(); // tests only

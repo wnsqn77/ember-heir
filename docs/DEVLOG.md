@@ -1495,3 +1495,13 @@ Source fragments needed for the rewrite are in `wip/`.
 - `src/11zyzp_ratden.js`(새), `src/11zyzh_picnic.js`, `tools/scenario_ratden.js`(새), `tools/scenario_outing.js`, `tools/scenario_picnic.js`. 새 플래그: `denTip`, `denW`, `chest_dn1`, `chest_dn2`. 그림 요청 REQ-ART-125.
 - 테스트: `scenario_ratden`(로봇이 자기 키로 네 벽을 뚫음)을 열두 번 연달아 통과. 관련 127개 중 126개가 한 번에 통과. `firechain`은 새 문이 불타는 마른 풀 위에 선 것을 잡아내서, 풀을 두 칸 물리고(`src/11zyl_firechain.js`) 통과했다.
 - 사람에게 어려운 정도와 돌등딱지의 세기는 확인하지 못했다 [확인필요].
+
+### 2026-12-26 2시 회차 — 「한 번에 몇이나」(123차-1)
+- 새 지시, 테스트 항목, 제미나이 새 그림은 없었다.
+- **톰의 사냥 수첩 둘째 쪽:** 많이 잡은 수가 아니라 한 번에 맞힌 수를 적는다. 첫 쪽의 오른쪽 줄에서 →를 한 번 더 누르면 넘어간다.
+  - 한 번 내려찍어 맞힌 수(3·5·7), 함께 내리꽂은 수(2·3·4), 돌등쥐 한 번에 받힌 수(2·3·4), 굴리고 떨어뜨려 맞힌 수(3·5·8), 이어 번진 불길(5·10·15, 전부터 있던 기록).
+  - 표시마다 200·500·1000G를 한 번씩 준다(불길은 전부터 따로 준다). 열다섯을 다 채우면 톰이 3000G를 준다.
+  - 신기록이면 화면 옆에 알린다. 톰의 연습 마당에서는 세지 않는다.
+- `src/11zyzq_atonce.js`(새), `src/11zyk_tombook.js`, `src/11zya_sweep.js`, `src/11zyzo_carry.js`, `src/11zyzk_stonerat.js`, `tools/scenario_atonce.js`(새). 새 세이브 값 `P.tbest`, 새 플래그 `tbestTip`, `tbestAll`. 새 그림은 필요 없다.
+- 테스트: `scenario_atonce`를 세 번 연달아 통과. 전체 197개(balance, mana 빼고) 중 196개가 한 번에 통과. `sweep`은 새 상금이 옛 시험의 돈 계산에 더해져 실패했고, 시험에서 그 상금을 빼고 두 번 통과했다.
+- 표시 숫자(특히 내려찍기 7)가 사람에게 알맞은지는 확인하지 못했다 [확인필요].
