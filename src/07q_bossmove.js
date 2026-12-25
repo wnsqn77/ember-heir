@@ -66,7 +66,7 @@ const BM = {
     if (!await bwA(m, 0.85)) return;
     m.shake = 0;
     m.gm = { vx: dir * BMOVE.chargeSp };
-    for (let i = 0; i < 60 && !m.gm.wall; i++) { if (Math.random() < 0.6) emit(m.x + m.w / 2 - dir * m.w / 2, m.y + m.h, 2, { cols: ['#9a90aa', '#d4cede'], ang: -Math.PI / 2 - dir * 0.6, spread: 0.4, smin: 60, smax: 140, grav: 400, layer: 1 }); if (!await bwA(m, 0.05)) break; }
+    for (let i = 0; i < 60 && m.gm && !m.gm.wall; i++) { if (Math.random() < 0.6) emit(m.x + m.w / 2 - dir * m.w / 2, m.y + m.h, 2, { cols: ['#9a90aa', '#d4cede'], ang: -Math.PI / 2 - dir * 0.6, spread: 0.4, smin: 60, smax: 140, grav: 400, layer: 1 }); if (!await bwA(m, 0.05)) break; }
     const hit = m.gm && m.gm.wall;
     m.gm = null; m.vx = 0;
     if (hit && m.alive) {
@@ -100,7 +100,7 @@ const BM = {
     for (let i = 0; i < 24; i++) {
       const d = heroCX() - (m.x + m.w / 2);
       if (Math.abs(d) < m.w * 0.5 + 60) break;
-      m.gm.vx = Math.sign(d) * BMOVE.stalkSp;
+      if (!m.gm) break; m.gm.vx = Math.sign(d) * BMOVE.stalkSp;
       if (!await bwA(m, 0.05)) { m.gm = null; return; }
     }
     m.gm = null; m.vx = 0;
