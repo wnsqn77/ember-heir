@@ -306,8 +306,9 @@ const World = {
         if (e.once) setF('trig_' + this.id + e.tx); e.running = 1; runScript(async () => { try { await e.fn(e); } finally { e.running = 0; } }); break;
       }
       if (!this.busy && !this.arena) {
-        if (hx < 4 && this.m.left) runScript(() => warpTo(this.m.left[0], this.m.left[1]));
-        else if (hx > this.w * TS - 4 && this.m.right) runScript(() => warpTo(this.m.right[0], this.m.right[1]));
+        const thrown = h.pushT > 0 && !h.roll && !h.dash; // T-20261225-1: a blow that throws him over the edge does not change the map; walking does
+        if (hx < 4 && this.m.left) { if (thrown && !Input.held.left) { h.x = 4 - h.w / 2; h.vx = Math.max(0, h.vx); } else runScript(() => warpTo(this.m.left[0], this.m.left[1])); }
+        else if (hx > this.w * TS - 4 && this.m.right) { if (thrown && !Input.held.right) { h.x = this.w * TS - 4 - h.w / 2; h.vx = Math.min(0, h.vx); } else runScript(() => warpTo(this.m.right[0], this.m.right[1])); }
       }
     }
     // camera
@@ -404,6 +405,7 @@ const World = {
       }
     }
     if (P.flags.igni) { const I = this.igni, s = igniSprite(Math.floor(gameTime * 6) % 4, P.flags.ember3 ? 3 : P.flags.ember2 ? 2 : 1); ctx.drawImage(s, R2(I.x - cx - 14), R2(I.y - cy - 16), 28, 32); }
+    exitPlatesFlush(); // the names of the ways out, in front of the hero (T-20261225-4)
     drawHits(cx, cy, false); fxDraw(cx, cy, false); drawWallAura(cx, cy, false); drawHaz(cx, cy);
     partsDraw(1, cx, cy);
     // weather

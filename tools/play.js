@@ -6,7 +6,9 @@ const fs = require('fs'), path = require('path');
   const out = process.argv[2] || 'shots'; fs.mkdirSync(out, { recursive: true });
   const scen = require(path.resolve(process.argv[3]));
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1300, height: 900 } });
-  const errs = [];
+  const errs = []; // a check that fails counts too: BAD lines, console.error in a scenario, and `bad [...]` lists that are not empty (T-20261225-2)
+  const log = console.log, cerr = console.error; console.error = (...a) => { errs.push('check: ' + a.join(' ')); cerr(...a); };
+  console.log = (...a) => { if (/^BAD\b/.test(String(a[0])) || (a[0] === 'bad' && String(a[1]) !== '[]')) errs.push('check: ' + a.join(' ')); log(...a); };
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html');
@@ -26,6 +28,6 @@ const fs = require('fs'), path = require('path');
     },
   };
   try { await scen(api); } catch (e) { errs.push('scenario: ' + e.message); }
-  console.log('--- errors (' + errs.length + ') ---'); for (const e of [...new Set(errs)].slice(0, 30)) console.log(e);
+  console.log = log; console.log('--- errors (' + errs.length + ') ---'); for (const e of [...new Set(errs)].slice(0, 30)) console.log(e);
   await b.close();
 })();

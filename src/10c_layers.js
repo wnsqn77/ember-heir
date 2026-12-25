@@ -144,6 +144,9 @@ function drawUnder(cx, cy) {
   const C = UNDER_COL[m.theme] || ['#1e1830', '#342a48'];
   const top = Math.max(0, (m.under - 2) * TS - cy);
   ctx.fillStyle = C[0]; ctx.fillRect(0, top, W, VIEW_H - top);
+  const lip = (m.under - 2) * TS - cy; if (lip > -4) for (let i = Math.floor(cx / 12) - 1; i <= (cx + W) / 12 + 1; i++) { // a broken edge of rock instead of a ruled line (T-20261225-5)
+    const n = Math.sin(i * 0.31) * 9 + Math.sin(i * 0.83 + 2) * 7 + ((i * 7919) >>> 0) % 5 * 2 + 18, h = Math.max(4, Math.round(n / 4) * 4), X = i * 12 - cx; ctx.fillStyle = C[1]; ctx.fillRect(X, lip - h, 12, 4); ctx.fillStyle = C[0]; ctx.fillRect(X, lip - h + 4, 12, h);
+  }
   const wa = wallArt(m.theme);
   if (wa) { const w = wa.width * 2, h = wa.height * 2, wy = m.under * TS; for (let y = top - (((cy + top - wy) % h) + h) % h; y < VIEW_H; y += h) for (let x = -(((cx % w) + w) % w); x < W; x += w) { const c = Math.max(0, top - y); ctx.drawImage(wa, 0, c / 2, wa.width, wa.height - c / 2, x, y + c, w, h - c); } return; }
   ctx.fillStyle = C[1]; // loose stone courses

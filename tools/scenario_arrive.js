@@ -1,0 +1,12 @@
+// 「들어선 자리」 (T-20261225-1): standing still where he came in he stays on that map; nothing hits him for a moment, unless he strikes; a blow cannot throw him out; walking out still works
+module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok   ' : 'BAD  ') + n, c || x === undefined ? '' : JSON.stringify(x));
+  const until = async (f, a, n = 120) => { for (let i = 0; i < n; i++) { if (await D(f, a)) return true; await t.wait(40); } return false; };
+  await D(() => localStorage.clear()); await t.key('ok'); await t.wait(400); await t.key('ok'); await t.wait(300); await t.skip(400);
+  await D(() => { const d = __dbg; Object.assign(d.P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, gateMine: 1, ember2: 1, gateSnow: 1, ember3: 1, gateCit: 1, sirinDone: 1, chSeen: {} }); d.P.lv = 20; d.P.base.hp = 90000; d.P.hp = 90000; });
+  for (const [id, s] of [['snow2', 'L'], ['mines1', 'R'], ['mines2', 'L'], ['plains', 'R'], ['snow1', 'R'], ['snow1', 'L'], ['forest', 'L'], ['forest', 'R'], ['mines1', 'L'], ['citadel1', 'L']]) {
+    const r = await D(([id, s]) => new Promise(done => { const W = __dbg.World; W.hero = null; W.load(id, s); const P = __dbg.P, hp = P.hp = 90000, t0 = performance.now(); let early = null; const go = () => { const t = performance.now() - t0; if (t < 1100 && P.hp < hp) early = t; if (t > 4500 || W.id !== id) return done({ at: W.id, x: Math.round(W.hero.x / 32), early }); requestAnimationFrame(go); }; go(); }), [id, s]); ok(`${id} ${s}: stays, not hit at once`, r.at === id && r.early === null, r); await t.wait(200); await t.skip(60); }
+  const go = (id, s) => D(([id, s]) => { const W = __dbg.World; W.hero = null; W.load(id, s); W.mons.length = 0; W.hero.inv = 0; }, [id, s]);
+  await go('snow2', 'L'); await t.wait(1700); await D(() => { const h = __dbg.World.hero; h.x = 6; tHurt(5, 'phys', { x: 200, y: h.y, w: 20, h: 20 }); }); await t.wait(1200); const e = await D(() => [__dbg.World.id, __dbg.World.hero.x, __dbg.P.hp]); ok('a blow at the very edge: thrown to it, not over it', e[0] === 'snow2' && e[1] > -20 && e[2] < 90000, e);
+  await D(() => __dbg.pressKey('left')); ok('walking out still works', await until(() => __dbg.World.id === 'snow1')); await D(() => __dbg.releaseKey('left')); await t.wait(1500);
+  await go('mines1', 'L'); await t.wait(150); await t.key('atk', 80); await D(() => { __dbg.P.hp = 90000; tHurt(5, 'phys', { x: 0, y: 0, w: 20, h: 20 }); }); ok('he struck first: no more shelter', await D(() => __dbg.P.hp < 90000));
+};

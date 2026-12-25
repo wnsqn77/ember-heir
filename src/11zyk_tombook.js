@@ -61,6 +61,7 @@ function tomBook() { // one page, two columns
     });
   });
 }
+const nailY = (x, y) => { const h = World.hero; return h && Math.abs(x - heroCX()) < 34 && y > h.y - 24 && y < h.y + h.h ? h.y - 40 : y; }; // never on the hero (T-20261225-4)
 function bookNail(x, y) { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 14, 14); ctx.fillStyle = '#ffa630'; ctx.fillRect(x + 2, y + 2, 10, 10); ctx.fillStyle = '#ffe070'; ctx.fillRect(x + 2, y + 2, 6, 4); }
 function bookMaps(k) { // where such a thing lies
   const T = { grass: GRASS, floor: WEAKF, flag: BRR.who, icl: ICICLE, spear: BALS, chan: CHAN, rat: RAT.maps }[k];
@@ -81,7 +82,7 @@ function bookSpots() { // [x, y above it] of the marked things ready to use on t
 }
 {
   const dh = drawHits; drawHits = function (cx, cy, back) {
-    const r = dh.apply(this, arguments); if (!back && P.bookPin && !World.busy) for (const [x, y] of bookSpots()) bookNail(R2(x - cx) - 7, R2(y - cy) + (Math.floor(gameTime * 3) % 2) * 4); return r;
+    const r = dh.apply(this, arguments); if (!back && P.bookPin && !World.busy) for (const [x, y] of bookSpots()) bookNail(R2(x - cx) - 7, R2(nailY(x, y) - cy) + (Math.floor(gameTime * 3) % 2) * 4); return r;
   };
   const ld = World.load; World.load = function (id) { const r = ld.apply(this, arguments); if (this.id === id && P.bookPin && P.bookPin !== 'trap' && bookPinAt(id)) toast(`수첩에 표시한 것이 있는 곳: ${bookPinAt(id)}`, UI.accent); return r; };
 }

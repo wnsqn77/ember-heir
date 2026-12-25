@@ -58,6 +58,6 @@ function outSpots() { // the nail over the way in
 }
 {
   const up = World.update; World.update = function (dt) { const r = up.apply(this, arguments); if (this.hero && !this.busy && !isKael() && (outT -= dt) <= 0) { outT = 0.5; outCheck(); } return r; };
-  const dh = drawHits; drawHits = function (cx, cy, back) { const r = dh.apply(this, arguments); if (!back && P.bookPin && !World.busy && P.bookPin.startsWith('o_')) for (const [x, y] of outSpots()) bookNail(R2(x - cx) - 7, R2(y - cy) + (Math.floor(gameTime * 3) % 2) * 4); return r; };
+  const dh = drawHits; drawHits = function (cx, cy, back) { const r = dh.apply(this, arguments); if (!back && P.bookPin && !World.busy && P.bookPin.startsWith('o_')) for (const [x, y] of outSpots()) bookNail(R2(x - cx) - 7, R2(nailY(x, y) - cy) + (Math.floor(gameTime * 3) % 2) * 4); return r; };
 }
 window.tOut = { ids: outIds, S: OUTING, n: outN, done: outDone, maps: outMaps, spots: () => outSpots(), page: () => outingPage(), pin: n => bookPinAt(n) }; // tests only

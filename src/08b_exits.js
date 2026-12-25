@@ -20,11 +20,15 @@ function drawExitArrow(x, y, dir) { // dir: 'up' | 'left' | 'right'; two-step bo
   }
 }
 // the plate keeps its size however close the camera is, and slides to stay on the screen; x, y = map point minus the camera corner
-function exitPlate(t, x, y) {
+let exitPlates = [];
+function exitPlate(t, x, y) { exitPlates.push([t, x, y]); }
+function exitPlatesFlush() { const L = exitPlates; exitPlates = []; for (const a of L) exitPlateDraw(...a); }
+function exitPlateDraw(t, x, y) {
   const sx = x + World.cam.x, [px] = camScr(sx, 0), half = txtW(t, 20) / 2 + 20, dx = clamp(px, half, W - half) - px;
   unzoom(x, y + 28, () => exitPlate0(t, dx, -28));
 }
 function drawExits(cx, cy) {
+  exitPlates = [];
   const h = World.hero, hx = h.x + h.w / 2, m = World.m;
   // doors / portals
   for (const e of World.ents) {

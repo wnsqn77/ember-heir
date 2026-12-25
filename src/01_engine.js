@@ -166,7 +166,8 @@ function floatsDraw(world, ox = 0, oy = 0) {
   for (const f of floats) {
     if (!!f.w !== !!world) continue;
     const bounce = f.t < 0.25 ? -Math.sin(f.t / 0.25 * Math.PI) * 14 : 0;
-    const y = f.y - f.t * 26 + bounce - oy, x = f.x - ox;
+    let y = f.y - f.t * 26 + bounce - oy; const x = f.x - ox;
+    if (f.w && /[가-힣]/.test(f.text)) { const sy = camScr(f.x, y + World.cam.y)[1]; if (sy < 156) y += (156 - sy) / CAMZ.z; } // words stay below the bars, the task line and the clock (T-20261225-3)
     ctx.globalAlpha = f.t > 0.8 ? (1.1 - f.t) / 0.3 : 1;
     if (f.big) { setFont(f.size, true); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; const xx = R2(x - ctx.measureText(f.text).width / 2), yy = R2(y); ctx.fillStyle = UI.ink; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) ctx.fillText(f.text, xx + dx, yy + dy); ctx.fillStyle = f.t < 0.05 || (f.pop && gameTime - f.pop < 0.05) ? '#fffaf0' : f.col; ctx.fillText(f.text, xx, yy); }
     else txt(f.text, x, y, f.col, f.size, 'center', true, true);
