@@ -65,7 +65,7 @@ function bookMaps(k) { // where such a thing lies
   const T = { grass: GRASS, floor: WEAKF, flag: BRR.who, icl: ICICLE, spear: BALS, chan: CHAN }[k];
   return Object.keys(MAP_NODE).filter(n => T ? T[n] : k === 'trap' ? MAPS[n].rows.some(r => /[\^~]/.test(r)) : (LOGS[n] || []).some(l => (l[2] || 'log') === k));
 }
-const bookPinAt = n => P.bookPin && TBK[P.bookPin] && bookMaps(P.bookPin).includes(n) ? TBK[P.bookPin][0] : null;
+const bookPinAt = n => P.bookPin && P.bookPin.startsWith('o_') ? (OUTING[P.bookPin.slice(2)] && outMaps(P.bookPin.slice(2)).includes(n) ? OUTING[P.bookPin.slice(2)].name : null) /* a place of the outing map, 11zyzd */ : P.bookPin && TBK[P.bookPin] && bookMaps(P.bookPin).includes(n) ? TBK[P.bookPin][0] : null;
 function bookSpots() { // [x, y above it] of the marked things ready to use on this map
   const k = P.bookPin, L = []; if (!k || !World.m) return L;
   if (logMap === World.m) for (const l of logs) if (l.st === 'rest' && l.K.prop === k) L.push([l.x, l.y - l.K.h - 30]);
