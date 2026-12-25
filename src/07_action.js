@@ -94,10 +94,10 @@ function heroUpdate(h, dt, control) {
   if (control && pr('roll') && !h.roll && !h.climb && !h.kb && !h.auto && h.rollCd <= 0 && !(h.airRolled && !h.onGround)) startRoll(h, ax);
   if (h.roll) {
     const R = h.roll; R.t += dt; R.gt = (R.gt || 0) - dt; if (R.gt <= 0) { R.gt = 0.05; heroGhost(R.perfect ? '#ffe070' : dashCols()[1], 0.18); if (Math.random() < 0.6) emit(heroCX() - R.dir * 10, h.y + h.h * (0.3 + Math.random() * 0.6), 1, { cols: dashCols(), ang: R.dir > 0 ? Math.PI : 0, spread: 0.4, smin: 20, smax: 80, grav: -60, size: 4, lmax: 0.35, layer: 1 }); }
-    h.vx = R.dir * ROLL.sp * (1 - 0.55 * R.t / ROLL.dur);
+    h.vx = R.dir * (R.sp || ROLL.sp) * (1 - 0.55 * R.t / (R.dur || ROLL.dur)); // R.sp, R.dur: a vault (11zyzt)
     h.vy = Math.min(MAXFALL, h.vy + GRAV * dt * (h.onGround ? 1 : 0.6));
     physStep(h, dt);
-    if (R.t >= ROLL.dur || h.hitWall) { h.roll = null; h.rollCd = ROLL.cd; h.vx *= 0.35; }
+    if (R.t >= (R.dur || ROLL.dur) || h.hitWall) { h.roll = null; h.rollCd = ROLL.cd; h.vx *= 0.35; }
     return;
   }
   // ladders
