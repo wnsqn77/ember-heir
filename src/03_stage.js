@@ -140,6 +140,7 @@ function drawBG(m, cx, cy) {
     if (comp) ctx.globalCompositeOperation = comp;
     for (; x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
     ctx.globalCompositeOperation = 'source-over';
+    if (key === S.layers[0][0] && yb - h > 0) topFade(layerTop(key, mode) || S.sky, yb - h, cx * f);
     if (S.canopy) cTop = Math.max(cTop, yb - h);
     if (key === S.layers[S.layers.length - 1][0] && cTop > 0) { // dark canopy over the cut top edge of every layer (the lit layers sat higher or lower than the far one)
       // solid canopy colour, then an ordered-dither fade into the layer (no smooth gradient)
@@ -158,7 +159,7 @@ function drawBG(m, cx, cy) {
       const total = list.reduce((a, p) => a + p[1] * 2, 0); const yb = bottomAt(f, 0);
       let x = -R2((cx * f) % total); if (x > 0) x -= total;
       for (; x < W; ) for (const [sx, sw] of list) { ctx.drawImage(im, sx, 0, sw, 192, x, yb - 384, sw * 2, 384); x += sw * 2; if (x >= W) break; }
-      if (yb - 384 > 0) { ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, yb - 384); }
+      if (yb - 384 > 0) { ctx.fillStyle = S.sky; ctx.fillRect(0, 0, W, yb - 384); topFade(S.sky, yb - 384, cx * f); }
     }
   }
   if (S.panels && S.mist) drawMist(S.mist, cx, S.panels[2], R2(VIEW_H + (horizon - cy - VIEW_H) - 8));
@@ -183,6 +184,10 @@ function mistCanvas(col, h) {
     if (BAYER4[(y & 3) * 4 + (x & 3)] / 16 < d) g.fillRect(x, y, 1, 1);
   }
   return mistCache[k] = c;
+}
+// the straight top edge of a backdrop in a tall room, broken up with the same dither (y0: that edge, col: the colour above it)
+function topFade(col, y0, sx) {
+  const im = mistCanvas(col, 40), w = im.width * 2; ctx.save(); ctx.translate(0, y0 + 80); ctx.scale(1, -1); for (let x = -R2(((sx % w) + w) % w); x < W; x += w) ctx.drawImage(im, x, 0, w, 80); ctx.restore();
 }
 function drawMist(M, cx, f, yb) {
   const [col, a, h] = M, im = mistCanvas(col, h), w = im.width * 2, hh = h * 2;
