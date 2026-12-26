@@ -595,8 +595,8 @@
  },
  "hero": {
   "file": "hero.png",
-  "fw": 96,
-  "fh": 96,
+  "fw": 144,
+  "fh": 144,
   "n": 63
  },
  "skicons": {
@@ -841,8 +841,8 @@
  },
  "hero_kael": {
   "file": "hero_kael.png",
-  "fw": 96,
-  "fh": 96,
+  "fw": 144,
+  "fh": 144,
   "n": 63
  },
  "fx_s_firebolt": {
@@ -2875,14 +2875,14 @@
  },
  "hero_kaelfire": {
   "file": "hero_kaelfire.png",
-  "fw": 96,
-  "fh": 96,
+  "fw": 144,
+  "fh": 144,
   "n": 63
  },
  "hero_kaelkid": {
   "file": "hero_kaelkid.png",
-  "fw": 96,
-  "fh": 96,
+  "fw": 144,
+  "fh": 144,
   "n": 63
  },
  "fk_elda_idle": {

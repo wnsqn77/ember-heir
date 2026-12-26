@@ -477,7 +477,7 @@ function headX(key) { // middle of the head: the opaque columns in the top fifth
 function drawPortrait(look, x, y, w, h) {
   const L = NPC_LOOK[look] || (HERO_LOOKS[look] ? { hero: look } : null); if (!L) return false;
   let src, sx, sy, sw, sh, flip = false;
-  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; if (src.height >= 96) { sx = 35; sy = 32; sw = 28; sh = 30; } else if (src.height >= 64) { sx = 18; sy = 2; sw = 28; sh = 30; } else { sx = 10; sy = 0; sw = 28; sh = 30; } }
+  if (L.hero) { src = heroSheet(L.hero); if (!src) return false; if (src.height >= 96) { const q = src.height / 96; sx = 35 * q | 0; sy = 32 * q; sw = 28 * q; sh = 30 * q; } else if (src.height >= 64) { sx = 18; sy = 2; sw = 28; sh = 30; } else { sx = 10; sy = 0; sw = 28; sh = 30; } }
   else { const key = npcAnimKey(look, false), man = ASSET_MAN[key]; if (!man) return false; src = recolor(key, L.mode); const bb = animBBox(key); const k = Math.max(2, Math.floor(w / (bb.h * 0.42))); sw = Math.floor(w / k); sh = Math.floor(h / k); sx = headX(key) - (sw >> 1); sy = bb.y - 2; /* T-20261222-2: head and shoulders fill the box, not the whole body */ flip = !!L.fl; }
   const k = Math.min(w / sw, h / sh) | 0 || 1, dw = sw * k, dh = sh * k, dx = x + (w - dw) / 2, dy = y + 4;
   if (flip) { ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(src, sx, sy, sw, sh, 0, 0, dw, dh); ctx.restore(); }

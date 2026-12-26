@@ -541,9 +541,9 @@ function heroCell() { return (IMG.hero && IMG.hero.height) || 48; }
 // 2026-12-23 user: "the character is too small". 1x art (hero, townsfolk, small monsters) is drawn 4/3 larger: with the
 // everyday 1.5 view one art dot is then exactly 2 screen dots, and the hero fills the 64 px body it is hit in.
 const BODY_K = 1.5;
-const HERO_FACE = { hero: [51,51,51,51,57,57,57,57,57,56,56,58,56,57,58,53,45,45,65,56,56,63,58,56,58,57,55,64,70,88,45,49,45,45,49,49,51,51,68,56,48,53,55,58,60,52,52,50,50,49,66,51,55,57,57,55,51,54,51,51,61,73,70], kael: [49,49,48,49,51,49,50,50,49,50,53,52,49,49,49,50,44,44,60,56,53,55,52,53,49,50,49,64,69,84,44,44,44,44,44,44,49,48,64,53,49,49,49,49,49,49,49,49,48,49,50,49,49,49,49,49,49,49,49,49,45,51,46], kid: [65,65,64,65,65,65,63,65,65,65,60,64,63,63,62,60,57,57,66,63,60,68,64,63,62,63,63,63,63,67,57,59,57,59,59,59,65,64,85,63,63,63,63,62,63,63,63,62,63,63,63,62,63,63,63,62,63,63,63,62,63,63,63] }; // face height in each 96 cell (x is always 49), printed by hero_093.py
+const HERO_FACE = { hero: [51,51,51,51,57,57,57,57,57,57,56,58,55,57,58,53,46,46,66,56,56,63,58,56,58,57,55,64,70,88,46,50,46,45,50,50,51,51,68,56,48,54,56,58,59,53,53,50,50,50,67,51,55,57,58,56,51,54,51,51,62,73,71], kael: [49,49,49,49,51,50,51,51,50,51,53,52,49,50,50,50,45,45,61,56,53,55,52,52,50,51,50,64,69,84,45,45,45,45,45,45,49,49,64,52,49,49,49,49,49,49,49,49,49,50,51,50,49,49,49,49,49,49,49,49,46,51,46], kid: [66,66,65,66,65,66,63,65,65,65,60,64,63,64,63,61,58,58,67,64,60,69,64,63,63,63,63,63,63,67,58,59,58,59,59,59,66,65,86,63,63,63,64,63,63,63,64,63,63,63,64,63,63,63,64,63,63,63,64,63,63,63,64] }; // face height in each 96 cell (x is always 49), printed by hero_093.py
 const heroFaceY = (look, fi) => (HERO_FACE[look === 'kaelkid' ? 'kid' : /^kael/.test(look) ? 'kael' : 'hero'] || [])[fi] || 58;
-const heroBox = src => src.height >= 64 ? src.height * BODY_K : src.height * 2;
+const heroBox = src => src.height >= 144 ? src.height : src.height >= 64 ? src.height * BODY_K : src.height * 2; // the heroes' cells of 144 (hero_093.py) are the old 96 cut finer: same size on the screen, more dots
 function heroFrame(h) {
   if (h.dead) { const t = h.deadT || 0; return t < 0.12 ? 15 : t < 0.3 ? 27 : t < 0.42 ? 28 : 29; }
   if (h.poseT > 0 && h.pose === 'ult') { if (!(h.poseM >= h.poseT)) h.poseM = h.poseT; return ((ASSET_MAN.hero && ASSET_MAN.hero.n) || 30) >= 40 && h.poseT > h.poseM * 0.72 ? 39 : 19; } h.poseM = 0; // he gathers it first, then lets go (REQ-ART-093)
@@ -594,7 +594,7 @@ function heroExpr() {
   return (gameTime % 3.2) < 0.12 ? 'blink' : 'normal';
 }
 const heroWhite = {};
-const sqCv = mk(136, 136), sqg = sqCv.getContext('2d');
+const sqCv = mk(200, 200), sqg = sqCv.getContext('2d');
 // a one-dot lit edge around the hero (Rian warm, Kael cold), so a dark coat never sinks into a dark cave or wood
 const heroRimC = {};
 function heroRim(look, sh) {
