@@ -4,7 +4,7 @@
 // Frames run as fast as the machine allows (game time, not clock time). It reports page errors, places where it got stuck, and how far each part came.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const out = process.argv[2] || 'whole', seed = +(process.argv[3] || 1), parts = process.argv[4] || '123', mins = +(process.argv[5] || 12); fs.mkdirSync(out, { recursive: true });
-const PART = { 1: { row: '새로운 모험', end: 'ending', clear: null, save: 'ember_heir_save_v1' }, 2: { row: '카엘 1편', end: 'k11done', clear: 'ember_heir_kael1_clear' }, 3: { row: '리안 2편', end: 'r10done', clear: 'ember_heir_rian2_clear' } };
+const PART = { 1: { row: '새로운 모험', end: 'ending', clear: null, save: 'ember_heir_save_v1' }, 2: { row: '카엘의 이야기', end: 'k11done', clear: 'ember_heir_kael1_clear' }, 3: { row: '리안 2편', end: 'r10done', clear: 'ember_heir_rian2_clear' } };
 
 const fast = () => { // frames back to back with an even clock; only one in eight is really painted
   let now = 1000, q = []; const ch = new MessageChannel(); ch.port1.onmessage = () => { const L = q; q = []; now += 1000 / 60; window.__fr = (window.__fr || 0) + 1; window.__nodraw = window.__fr % 8 !== 0; for (const f of L) f(now); if (window.__bot) Promise.resolve().then(() => 0).then(() => 0).then(() => 0).then(() => window.__bot()); }; // after the frame's own promises, like a real key press
@@ -54,7 +54,7 @@ const bot = ({ seed, end }) => {
   let good = true;
   for (const n of parts) {
     const S = PART[n]; if (fs.existsSync(path.join(__dirname, 'whole_extra.js'))) await p.evaluate(fs.readFileSync(path.join(__dirname, 'whole_extra.js'), 'utf8'));
-    await p.evaluate(() => { const T = __dbg.TitleMode; __dbg.Game.stack = [T]; T.enter(); T.ready = true; }); const has = await p.evaluate(r => { const T = __dbg.TitleMode; T.i = T.opts().indexOf(r); return T.i; }, process.env.CONT && n === parts[0] ? { 1: '이어하기', 2: '카엘 1편 이어하기', 3: '리안 2편 이어하기' }[n] : S.row); if (has < 0) { console.log(`BAD  part ${n}: the title has no row ${S.row}`); good = false; break; }
+    await p.evaluate(() => { const T = __dbg.TitleMode; __dbg.Game.stack = [T]; T.enter(); T.ready = true; }); const has = await p.evaluate(r => { const T = __dbg.TitleMode; T.i = T.opts().indexOf(r); return T.i; }, process.env.CONT && n === parts[0] ? { 1: '이어하기', 2: '카엘의 이야기 이어하기', 3: '리안 2편 이어하기' }[n] : S.row); if (has < 0) { console.log(`BAD  part ${n}: the title has no row ${S.row}`); good = false; break; }
     await p.evaluate(() => __dbg.pressKey('ok')); await p.waitForTimeout(200); await p.evaluate(() => __dbg.releaseKey('ok')); await p.evaluate(bot, { seed: seed * 10 + +n, end: S.end });
     const t0 = Date.now(); let st, last = '', lastT = Date.now(), noted = Date.now(), shots = 0;
     while (Date.now() - t0 < mins * 60000) { await p.waitForTimeout(1500); st = await p.evaluate(() => ({ end: B.end, reached: B.reached, map: __dbg.World.id, lv: __dbg.P.lv, fl: Object.keys(__dbg.P.flags).length, f: B.fights, t: B.talks, m: B.maps, fr: window.__fr, q: (() => { try { return __dbg.questList()[0][1]; } catch (e) { return String(e); } })(), log: B.log.splice(0) })); where = `part ${n} ${st.map}`; for (const l of st.log) if (/STUCK|reached/.test(l)) { console.log('   ' + l); if (/STUCK/.test(l) && shots++ < 6) await p.screenshot({ path: path.join(out, `p${n}_stuck${shots}.png`) }); }

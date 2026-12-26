@@ -167,7 +167,7 @@ async function kael1Intro() {
   Snd.music('title');
   await narrate(['아주 먼 옛날부터, 서리골에는 노래가 하나 있었다.', '「성화 구백팔십오 년, 눈과 불이 함께 내리는 밤」', '「서리골에서 한 아이가 난다. 그 아이가 끝나지 않는 겨울을 끝낸다」', '이것은 성화 구백팔십오 년, 겨울이 막 시작된 서리골의 이야기.', '아직 아무것도 불타지 않았고, 카엘은 불을 무서워하지 않았다.'], { col: '#ffe0b0' });
   World.hero = null; World.load('kv1', 'L'); P.map = 'kv1'; Game.stack = [WorldMode]; FX.fade = 1; await fadeTo(0, 1.4);
-  await runScript(async () => { heroFace(1); await say('어머니', '카엘! 일어났으면 이리 좀 와 보렴.'); P.flags.intro = 1; saveGame(); toast('카엘 1편 1장 「대장간 집 아이」', '#ffd08a'); });
+  await runScript(async () => { heroFace(1); await say('어머니', '카엘! 일어났으면 이리 좀 와 보렴.'); P.flags.intro = 1; saveGame(); toast('카엘의 이야기 1장 「대장간 집 아이」', '#ffd08a'); });
 }
 async function k1Wake() { // fallen: home while there is a home, later the start of the place he was in
   const s = stats(), night = !/^(kv1|k1hill)$/.test(P.map) && !!MAPS[P.map], to = night ? P.map : 'kv1'; P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load(to, 'L'); P.map = to; await fadeTo(0, 3);
@@ -305,6 +305,6 @@ async function k1End() {
   await narrate(['「눈이 오면 불을 지펴라, 아가야. 밤은 길고 바람은 차단다.」', '「불이 너무 뜨거우면 얼음이 그 손을 잡아 주리라.」', '그 뒤에 한 줄이 더 있었다. 카엘은 늘 그 줄을 듣기 전에 잠들었다.'], { col: '#ffe0b0' });
   await narrate(['같은 시각, 뒷산 꼭대기.', '흰 옷을 입은 사람 둘이, 켜진 산등불 셋을 내려다보고 있었다.', '「기름이 얼어 붙은 등에 불이 붙었습니다. 서리골에, 불을 쥔 아이가 있습니다.」', '「…올해가 며칠 남았지.」', '「스무 날입니다.」', '「남쪽에 전해라. 구백팔십오 년이 가기 전에, 서리골을 찾겠다고.」'], { col: '#d4cede' });
   f.k1done = 1; P.sp += 1; World.hero = null; World.load('kv1', 'L'); P.map = 'kv1'; const s = stats(); P.hp = s.hp; P.mp = s.mp; saveGame(); await fadeTo(0, 1.2);
-  await say('', '카엘 1편 1장 「대장간 집 아이」 끝. 2장 「눈과 불이 내린 밤」으로 이어진다.'); toast('1장 끝 — 스킬 포인트 +1', '#ffd08a');
+  await say('', '카엘의 이야기 1장 「대장간 집 아이」 끝. 2장 「눈과 불이 내린 밤」으로 이어진다.'); toast('1장 끝 — 스킬 포인트 +1', '#ffd08a');
 }
 window.__k1 = { start: () => { P = newKael1(); }, go: n => { ({ intro: kael1Intro, first: k1First, boss: k1Boss, end: k1End })[n](); } }; // test hook

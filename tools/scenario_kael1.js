@@ -30,6 +30,6 @@ module.exports = async (t) => { await t.wait(600);
   ok('the wolf mother: a boss with more than two moves', pat.hp > 400 && pat.seen.length >= 3, pat); await t.shot('boss2'); await win(); await t.skip(600); s = await F(); ok('spared, back in the village at dusk', s.map === 'kv1' && /k1alpha/.test(s.fl), s); await t.shot('dusk');
   await talk('k1mom'); await t.skip(600); s = await F(); ok('chapter closed', /k1done/.test(s.fl) && s.map === 'kv1', s.fl); await t.shot('end');
   await t.key('menu'); await t.wait(300); await t.shot('menu'); await t.key('cancel'); await t.wait(300);
-  await D(() => { const G = __dbg.Game; G.stack = [__dbg.TitleMode]; __dbg.TitleMode.ready = 1; }); await t.wait(500); const o = await D(() => __dbg.TitleMode.opts()); ok('title: part 1 can be continued', o.includes('카엘 1편') && o.includes('카엘 1편 이어하기') && o.includes('카엘의 이야기'), o); await t.shot('title');
+  await D(() => { const G = __dbg.Game; G.stack = [__dbg.TitleMode]; __dbg.TitleMode.ready = 1; }); await t.wait(500); const o = await D(() => __dbg.TitleMode.opts()); ok('title: part 1 can be continued', o.includes('카엘의 이야기') && o.includes('카엘의 이야기 이어하기') && o.includes('카엘의 이야기'), o); await t.shot('title');
   await D(() => { __dbg.TitleMode.i = 2; }); await t.key('ok'); await t.wait(1800); await t.skip(200); s = await F(); ok('continuing brings the boy back', s.map === 'kv1' && s.hero === 'kaelf' && s.tale === 1 && /k1done/.test(s.fl) && await D(() => __dbg.P.young === 1), s);
 };

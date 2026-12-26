@@ -6,7 +6,7 @@ module.exports = async (t) => {
   const cont = async (who, ms) => { // rewrite the save time, go back to the title, choose 이어하기
     await D(([who, ms]) => { const k = Object.keys(localStorage).find(k => { try { const d = JSON.parse(localStorage[k]); return d && d.flags && (d.hero === 'kael') === (who === 'kael'); } catch (e) { return false; } }); const d = JSON.parse(localStorage[k]); d.lastSave = Date.now() - ms; localStorage[k] = JSON.stringify(d); __dbg.Game.stack = []; __dbg.Game.push(__dbg.TitleMode); }, [who, ms]);
     await t.wait(300); await t.key('ok'); await t.wait(300);
-    await D(w => { __dbg.TitleMode.i = __dbg.TitleMode.opts().indexOf(w === 'kael' ? '카엘 이어하기' : '이어하기'); }, who);
+    await D(w => { __dbg.TitleMode.i = __dbg.TitleMode.opts().indexOf(w === 'kael' ? '서리골의 봄 이어하기' : '이어하기'); }, who);
     await t.key('ok'); await t.wait(1800);
   };
   await t.wait(500); await D(() => localStorage.clear());

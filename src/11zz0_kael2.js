@@ -221,7 +221,7 @@ async function k2Den() {
   await say('카엘', '많이 컸네. …어? 왜 그래?'); await say('', '어미 늑대가 벌떡 일어나 산 아래를 본다. 털이 곤두선다.');
   flash('#ff7a1a', 0.5); Snd.sfx('bigboom'); shake(6); await say('', '산 아래가 붉다. 해는 벌써 졌는데, 마을 쪽 하늘만 붉다.');
   await say('카엘', '…눈이 빨개. 아니야. 눈이랑, 불이… 같이 내려.'); await say('카엘', '어머니!');
-  f.k2night = 1; await fadeTo(1, 0.6); World.hero = null; World.load('kv2', 'L'); P.map = 'kv2'; World.hero.face = -1; const s = stats(); P.hp = s.hp; P.mp = s.mp; saveGame(); await fadeTo(0, 0.8); toast('카엘 1편 2장 「눈과 불이 내린 밤」', '#ffd08a');
+  f.k2night = 1; await fadeTo(1, 0.6); World.hero = null; World.load('kv2', 'L'); P.map = 'kv2'; World.hero.face = -1; const s = stats(); P.hp = s.hp; P.mp = s.mp; saveGame(); await fadeTo(0, 0.8); toast('카엘의 이야기 2장 「눈과 불이 내린 밤」', '#ffd08a');
   await say('카엘', '집은 서쪽 끝이야. …불이 길을 막았어. 화덕 불처럼, 나를 따라와 줄까?');
 }
 async function k2Midwife() {
@@ -300,6 +300,6 @@ async function k2End() {
   await fadeTo(1, 1.2);
   await narrate(['같은 밤, 남쪽으로 난 눈길.', '산파가 물 묻은 담요를 들춰 보았다. 갓 태어난 아기는 울지 않고, 눈송이를 보며 웃고 있었다.', '「너는 태어난 날이 하필 이런 밤이구나. 아무한테도 말하지 말자. 아무한테도.」'], { col: '#ffe0b0' });
   await narrate(['그리고 북쪽 산마루.', '흰 가면을 쓴 사람이 잿더미를 내려다보고 있었다.', '「눈과 불이 함께 내린 밤. 재 속에서 아이 하나가 살아 나왔다.」', '「화로지기가 데려갔습니다. 쫓을까요.」', '「두어라. 불은 화로지기가 잘 키운다. …다 자라면, 그때 데리러 가지.」'], { col: '#d4cede' });
-  f.k2done = 1; P.sp += 1; saveGame(); await fadeTo(0, 1); World.ents = World.ents.filter(o => o !== e); await say('', '카엘 1편 2장 「눈과 불이 내린 밤」 끝. 3장 「하르벤의 견습」으로 이어진다.'); toast('2장 끝 — 스킬 포인트 +1', '#ffd08a');
+  f.k2done = 1; P.sp += 1; saveGame(); await fadeTo(0, 1); World.ents = World.ents.filter(o => o !== e); await say('', '카엘의 이야기 2장 「눈과 불이 내린 밤」 끝. 3장 「하르벤의 견습」으로 이어진다.'); toast('2장 끝 — 스킬 포인트 +1', '#ffd08a');
 }
 Object.assign(window.__k1, { ember: o => new Promise(done => Game.push(makeEmber(Object.assign({}, o, { done })))), lit: K2LIT, two: n => ({ mom: k2Mom, hunt: k2Hunt, end: k2End, nights: k2Nights })[n]() });

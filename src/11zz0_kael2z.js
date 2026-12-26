@@ -14,7 +14,7 @@ function kLevel(lv) { while (P.lv < lv) gainExp(expNext(P.lv) - P.exp); } // the
 function kWear(id) { const sl = EQUIP[id].slot, old = P.eq[sl]; if (old === id) return; if (old) addItem(old); P.eq[sl] = id; clampHP(); }
 async function kStart(c) {
   if (kOn(c.n)) return; if (FX.fade < 1) await fadeTo(1, 0.8); kLevel(c.lv); await c.intro(); P.flags['k' + c.n + 'on'] = 1; kPut(c.map, c.face || 1); saveGame(); await fadeTo(0, 1.2);
-  toast(`카엘 1편 ${c.n}장 「${c.title}」`, '#ffd08a'); if (c.begin) await c.begin();
+  toast(`카엘의 이야기 ${c.n}장 「${c.title}」`, '#ffd08a'); if (c.begin) await c.begin();
 }
 async function kFinish(n) { P.flags['k' + n + 'done'] = 1; P.sp += 1; kFull(); saveGame(); Snd.sfx('learn'); toast(`${n}장 끝 — 스킬 포인트 +1`, '#ffd08a'); }
 {
@@ -27,7 +27,7 @@ async function kFinish(n) { P.flags['k' + n + 'done'] = 1; P.sp += 1; kFull(); s
   const ql = questList;
   questList = function () {
     const ho = P.hero; if (isTale1()) P.hero = 'kaelf'; let q; try { q = ql(); } finally { P.hero = ho; } const f = P.flags; if (!isTale1() || !f.k2done) return q; const c = kCur();
-    q[0][1] = !c ? '카엘 1편을 모두 마쳤다. 제목 화면에서 「리안 2편」을 기다리자.' : kOn(c.n) ? c.line() : '…';
+    q[0][1] = !c ? '카엘의 이야기를 모두 마쳤다. 제목 화면에서 「리안 2편」을 기다리자.' : kOn(c.n) ? c.line() : '…';
     for (const o of KCH) if (kOn(o.n)) q.push([o.title, kDone(o.n) ? '완료' : `${o.n}장. ${o.sub}`, kDone(o.n)]); return q;
   };
 }

@@ -86,7 +86,7 @@ async function kaelPrologue() {
   await give('hipotion', 3);
   P.flags.k_intro = 1;
   Snd.sfx('learn'); flash('#c4e8ff', 0.5);
-  toast('카엘의 이야기 — 서리골의 봄', '#9ad8ff');
+  toast('서리골의 봄', '#9ad8ff');
   await say('', '[C] 스킬 트리에서 얼음술을 배울 수 있다. 얼음은 불의 마물에게 특히 아프고, 적을 얼려 붙인다.');
   await say('', '냉기는 싸울수록 차오른다. 가득 차면 궁극기 「절대영도」의 연료가 된다.');
   await say('', '얼어붙은 적을 얼음으로 치면 파편이 번지고, 불로 치면 증기가 터진다. 「동결 공명」.');
@@ -235,7 +235,7 @@ async function kaelEnding() {
       '그해 봄, 서리골에는 15년 만에 눈이 녹았다.',
       '사람들이 하나둘 돌아왔고, 마을 한가운데 화로 옆에는 얼음으로 깎은 작은 탑이 세워졌다.',
       '불은 데우고, 얼음은 지킨다.',
-      '— 카엘의 이야기 · 서리골의 봄 · 끝 —',
+      '— 서리골의 봄 · 끝 —',
     ], { col: '#c4e8ff' });
     await narrate([`플레이 시간 ${fmtTime(P.time)} · Lv ${P.lv} ${CLASSES[P.cls].name}\n\n끝까지 함께해 주셔서 고맙습니다!`]);
     saveGame();

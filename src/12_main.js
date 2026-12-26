@@ -4,7 +4,7 @@ const TitleMode = {
   enter() { this.t = 0; this.i = loadSave('rian') ? 1 : 0; this.ready = false; parts = []; },
   opts() {
     const o = ['새로운 모험']; if (loadSave('rian')) o.push('이어하기');
-    if (rianCleared()) { o.push('카엘 1편'); if (loadSave('kael1')) o.push('카엘 1편 이어하기'); o.push('카엘의 이야기'); if (loadSave('kael')) o.push('카엘 이어하기'); } // second story, after the first ending
+    if (rianCleared()) { o.push('카엘의 이야기'); if (loadSave('kael1')) o.push('카엘의 이야기 이어하기'); o.push('서리골의 봄'); if (loadSave('kael')) o.push('서리골의 봄 이어하기'); } // second story, after the first ending
     if (kael1Cleared()) { o.push(RIAN2); if (loadSave('rian2')) o.push('리안 2편 이어하기'); } // opened by the last scene of Kael's part 1
     o.push(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`); return o;
   },
@@ -21,10 +21,10 @@ const TitleMode = {
       if (c.startsWith('소리')) { Snd.toggle(); Snd.sfx('ok'); return; }
       Snd.sfx('ok');
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
-      if (c === '카엘 1편') { P = newKael1(); Game.pop(this); kael1Intro(); }
+      if (c === '카엘의 이야기') { P = newKael1(); Game.pop(this); kael1Intro(); }
       if (c === RIAN2) { Game.pop(this); rian2Teaser(); }
-      if (c === '카엘의 이야기') { P = newKael(); Game.pop(this); kaelIntroScene(); }
-      const cont = c === '이어하기' ? 'rian' : c === '카엘 이어하기' ? 'kael' : c === '카엘 1편 이어하기' ? 'kael1' : c === '리안 2편 이어하기' ? 'rian2' : null;
+      if (c === '서리골의 봄') { P = newKael(); Game.pop(this); kaelIntroScene(); }
+      const cont = c === '이어하기' ? 'rian' : c === '서리골의 봄 이어하기' ? 'kael' : c === '카엘의 이야기 이어하기' ? 'kael1' : c === '리안 2편 이어하기' ? 'rian2' : null;
       if (cont) { applySave(loadSave(cont)); const last = P.lastSave; Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); recapMaybe(last); })(); }
     }
   },
