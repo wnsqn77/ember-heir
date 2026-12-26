@@ -112,7 +112,7 @@ function makeWorldMap() {
       win(16, OY + CH + 8, W - 32, H - (OY + CH + 8) - 16);
       if (!sel) return;
       const f = facts[sel], lv = MAP_LV[sel], bx = 32; let y = OY + CH + 20;
-      txt(nodeName(sel), bx, y, UI.accent, 24); { const HN = huntNow(), a = []; if (HN && HN.id === sel) a.push(`오늘의 사냥터 (남은 수 ${HN.left})`); if (P.sweep && P.sweep[sel] > 1) a.push(`한꺼번에: ${ONEGO[sel][0]} ×${P.sweep[sel]}`); if (bookPinAt(sel)) a.push(`수첩: ${bookPinAt(sel)}`); if (a.length) txt(a.join(' · '), W / 2 - (a.length > 1 ? 160 : 0), y + 2, HN && HN.id === sel ? UI.accent : UI.text, 20); } txt(lv ? `권장 Lv ${lv[0]}–${lv[1]}` : MAPS[sel === 'village' ? 'village' : sel].safe ? '안전 지대' : '', W - 32, y + 2, UI.text, 20, 'right'); y += 34;
+      txt(nodeName(sel), bx, y, UI.accent, 24); { const HN = huntNow(), a = []; if (HN && HN.id === sel) a.push(`오늘의 사냥터 (남은 수 ${HN.left})`); if (P.sweep && P.sweep[sel] > 1) a.push(`한꺼번에: ${ONEGO[sel][0]} ×${P.sweep[sel]}`); if (fstAt(sel)) a.push('떨어진 별'); /* 11zyzz7 */ if (bookPinAt(sel)) a.push(`수첩: ${bookPinAt(sel)}`); if (a.length) txt(a.join(' · '), W / 2 - (a.length > 1 ? 160 : 0), y + 2, HN && HN.id === sel ? UI.accent : UI.text, 20); } txt(lv ? `권장 Lv ${lv[0]}–${lv[1]}` : MAPS[sel === 'village' ? 'village' : sel].safe ? '안전 지대' : '', W - 32, y + 2, UI.text, 20, 'right'); y += 34;
       const monTxt = f.mons.length ? f.mons.map(id => (P.kills && P.kills[id]) ? ENEMIES[id].name : '???').join(' · ') : '없음';
       txt('몬스터', bx, y, UI.dim, 20); txt(monTxt, bx + 80, y, UI.text, 20); y += 26;
       const boss = (BOSS_AT()[sel] || []).filter(b => ENEMIES[b]);

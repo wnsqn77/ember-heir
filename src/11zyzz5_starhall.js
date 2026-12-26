@@ -75,7 +75,7 @@ function sthDisc(cx, cy) {
 function sthSky(cx, cy) { // over the roof: the real night, far away
   const yb = Math.min(H, STH.top * TS - cy); if (yb <= 0) return; pxRect(0, 0, W, yb, '#121c38'); [[-96, 4], [-84, 6], [-72, 8], [-60, 12]].forEach(([q, k]) => pxRect(0, yb + q, W, k, '#1e3458')); pxRect(0, yb - 46, W, 46, '#1e3458');
   const ox = -cx * 0.15; for (let i = 0; i < 130; i++) { const x = (((i * 197 + ox) % W) + W) % W, y = yb - 60 - (i * 89) % 420; if (y > 0) { const b = (i + Math.floor(gameTime * 1.5)) % 9; pxRect(R2(x), R2(y), b === 0 ? 4 : 2, b === 0 ? 4 : 2, i % 5 ? '#4a7eb6' : '#c4e8ff'); } }
-  const dx = 17 * TS - cx * 0.9 - 40; sthPic(0, dx - 210, yb - 170, [0, 0, 0], 0.62, { lit: 1 }); sthPic(2, dx, yb - 186, [0, 0, 0], 0.72, { lit: 1 }); sthPic(1, dx + 220, yb - 166, [0, 0, 0], 0.62, { lit: 1 });
+  const dx = 17 * TS - cx * 0.9 - 110; sthPic(0, dx - 210, yb - 170, [0, 0, 0], 0.62, { lit: 1 }); sthPic(2, dx, yb - 186, [0, 0, 0], 0.72, { lit: 1 }); sthPic(1, dx + 220, yb - 166, [0, 0, 0], 0.62, { lit: 1 });
   for (let x = -((cx * 0.3) % 16) - 16, i = Math.floor(cx * 0.3 / 16); x < W; x += 16, i++) { const q = R2((Math.sin(i * 0.31) + Math.sin(i * 0.13 + 2) * 1.4 + 2.6) * 9) * 2; pxRect(R2(x), yb - q, 16, q, '#1e1830'); }
 }
 {
