@@ -211,4 +211,4 @@ const rWon = async (id, x, a, b, music) => (await rBat(id, x, a, b, music)) === 
 function r2SkipTo(n) {
   P = newRian2(); for (const c of RCH) if (c.n < n) { P.flags['r' + c.n + 'on'] = P.flags['r' + c.n + 'done'] = 1; if (c.skip) c.skip(P.flags); } kLevel(Math.min(40, (RCH.find(c => c.n === n) || RCH[0]).lv)); FX.fade = 0; Game.stack = [WorldMode]; World.busy = 0; kPut(n > 1 ? RCH[n - 2].map : 'r1vale');
 }
-window.__r2 = { to: r2SkipTo, RD, R2G, swap: () => duoChange(), can: () => duoCan(), chapters: () => RCH.map(c => c.n), duo: () => P.duo, KB: KBOWL };
+window.__r2 = { to: r2SkipTo, RD, R2G, swap: () => duoChange(), can: () => duoCan(), chapters: () => RCH.map(c => c.n), duo: () => P.duo, KB: KBOWL, hit: (x, y, el) => addHit({ x, y, w: 60, h: 90, life: 0.1, pw: 0.1, el, pierce: 99, heat: 0 }) };
