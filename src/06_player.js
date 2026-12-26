@@ -129,10 +129,10 @@ function changeClass(id) {
 const SAVE_KEY = 'ember_heir_save_v2', KAEL_SAVE_KEY = 'ember_heir_kael_v1', CLEAR_KEY = 'ember_heir_clear';
 // two save slots: Rian's story and Kael's story (opens after the first ending)
 // 2026-12-23: Kael's part 1 (P.tale = 1, 11zz0_kael1.js) has a slot of its own
-const KAEL1_SAVE_KEY = 'ember_heir_kael1_v1';
-const saveKey = who => { const w = who || (P && (P.tale === 1 ? 'kael1' : P.hero)) || 'rian'; return w === 'kael1' ? KAEL1_SAVE_KEY : w === 'kael' ? KAEL_SAVE_KEY : SAVE_KEY; };
+const KAEL1_SAVE_KEY = 'ember_heir_kael1_v1', RIAN2_SAVE_KEY = 'ember_heir_rian2_v1'; // Rian's part 2 (P.tale = 2, 11zz0_rian2a.js)
+const saveKey = who => { const w = who || (P && (P.tale === 1 ? 'kael1' : P.tale === 2 ? 'rian2' : P.hero)) || 'rian'; return w === 'rian2' ? RIAN2_SAVE_KEY : w === 'kael1' ? KAEL1_SAVE_KEY : w === 'kael' ? KAEL_SAVE_KEY : SAVE_KEY; };
 function saveData() { return JSON.parse(JSON.stringify(P)); }
-function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(saveKey(), JSON.stringify(P)); if (P.hero !== 'kael' && P.flags.ending) localStorage.setItem(CLEAR_KEY, '1'); return true; } catch (e) { return false; } }
+function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(saveKey(), JSON.stringify(P)); if (P.hero !== 'kael' && !P.tale && P.flags.ending) localStorage.setItem(CLEAR_KEY, '1'); return true; } catch (e) { return false; } }
 function loadSave(who) { try { const s = localStorage.getItem(saveKey(who)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function rianCleared() { try { if (localStorage.getItem(CLEAR_KEY)) return true; const d = loadSave('rian'); return !!(d && d.flags && d.flags.ending); } catch (e) { return false; } }
 function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; migrateSkills(); awakenCheck(); clampHP(); }

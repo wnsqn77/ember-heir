@@ -11,7 +11,7 @@ function kFull() { const s = stats(); P.hp = s.hp; P.mp = s.mp; }
 function kPut(map, face = 1, sp = 'L') { World.hero = null; World.load(map, sp); P.map = map; World.hero.face = face; kFull(); }
 async function kGo(map, face = 1, sp = 'L') { await fadeTo(1, 0.6); kPut(map, face, sp); saveGame(); await fadeTo(0, 0.8); }
 function kLevel(lv) { while (P.lv < lv) gainExp(expNext(P.lv) - P.exp); } // the years between chapters
-function kWear(id) { const sl = EQUIP[id].slot, old = P.eq[sl]; if (old === id) return; if (old) P.inv[old] = (P.inv[old] || 0) + 1; P.eq[sl] = id; clampHP(); }
+function kWear(id) { const sl = EQUIP[id].slot, old = P.eq[sl]; if (old === id) return; if (old) addItem(old); P.eq[sl] = id; clampHP(); }
 async function kStart(c) {
   if (kOn(c.n)) return; if (FX.fade < 1) await fadeTo(1, 0.8); kLevel(c.lv); await c.intro(); P.flags['k' + c.n + 'on'] = 1; kPut(c.map, c.face || 1); saveGame(); await fadeTo(0, 1.2);
   toast(`카엘 1편 ${c.n}장 「${c.title}」`, '#ffd08a'); if (c.begin) await c.begin();
