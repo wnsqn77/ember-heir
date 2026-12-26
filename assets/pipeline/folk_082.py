@@ -11,11 +11,11 @@ FOLK = {'tom': ('082_01_tom', 46), 'bori': ('082_02_bori', 48), 'hans': ('082_03
         'dorin': ('083_01_dorin', 41), 'marg': ('083_02_marg', 47), 'pio': ('083_03_pio', 35), 'hermit': ('083_04_hermit', 43), 'bern': ('083_05_bern', 50)}
 calm = lambda c: c * .95
 def breathe(c, tall):  # everything above the waist sinks one dot
-    d = c.copy(); w = 96 - 3 - int(tall * .45); d[1:w] = c[:w - 1]; return np.hstack([c, d])
+    d = c.copy(); w = 144 - 3 - int(tall * P.HD * .45); d[1:w] = c[:w - 1]; return np.hstack([c, d])
 if __name__ == '__main__':
     for k, (raw, tall) in FOLK.items():
-        q = H.cut(raw, 5); s = tall / q[0].shape[0]; P.save('fk_%s_idle' % k, breathe(P.body(q[0], s, 96, 96, calm), tall), 96, 96, 2); P.strip('fk_%s_walk' % k, [(i, tall / float(np.median([j.shape[0] for j in q[1:]]))) for i in q[1:]], tone=calm)
-    q = H.cut('058_cultist_uncloaked_bread', 2)[0]; c = breathe(P.body(q, 46 / q.shape[0], 96, 96, calm), 46)
-    for k in ('idle', 'walk'): P.save('fk_uncloaked_' + k, c, 96, 96, 2)
+        q = H.cut(raw, 5); s = tall / q[0].shape[0]; P.save('fk_%s_idle' % k, breathe(P.body(q[0], s * P.HD, 144, 144, calm), tall), 144, 144, 2); P.man['fk_%s_idle' % k]['hd'] = 1; P.hd('fk_%s_walk' % k, [(i, tall / float(np.median([j.shape[0] for j in q[1:]]))) for i in q[1:]], tone=calm)
+    q = H.cut('058_cultist_uncloaked_bread', 2)[0]; c = breathe(P.body(q, 46 * P.HD / q.shape[0], 144, 144, calm), 46)
+    for k in ('idle', 'walk'): P.save('fk_uncloaked_' + k, c, 144, 144, 2); P.man['fk_uncloaked_' + k]['hd'] = 1
     M = 'assets/game/manifest.json'; m = json.load(open(M, encoding='utf8')); m.update(P.man)
     if P.OUT == 'assets/game': json.dump(m, open(M, 'w', encoding='utf8', newline='\n'), indent=1)

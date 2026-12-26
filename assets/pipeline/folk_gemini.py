@@ -1,6 +1,7 @@
 """REQ-ART-033..043 (Gemini) -> townsfolk strips, props, icons, Greta's portrait. Cuts, scales and colour-fits only.
 usage (repo root): python3 assets/pipeline/folk_gemini.py [outdir]
-Folk: 96 cells, drawn at 1.5 like the heroes, so their height here is the height in the game (heroes are 48 dots)."""
+Folk: cells of 144 drawn at 1x like the heroes (2026-12-26), so their height here x 1.5 is the height in the game.
+Later scripts changed some of the other pictures: run it into another folder and take only fk_*."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -27,6 +28,7 @@ def line(c, col=INK):
     m = c[..., 3] > 0; c[nd.binary_dilation(m) & ~m] = [*col, 255]; return c
 
 def strip(name, ims, s, cell=CELL, air=False, breathe=False):
+    fk = name.startswith('fk_'); s, cell = (s * 1.5, cell * 3 // 2) if fk else (s, cell)
     cells = []
     for im in ims:
         q = fit(im, s); h, w = q.shape[:2]; m = q[..., 3] > 0; cx = int(np.median(np.where(m[int(h * .3):int(h * .7) + 1])[1])) if not air else w // 2
@@ -36,7 +38,7 @@ def strip(name, ims, s, cell=CELL, air=False, breathe=False):
         cells.append(line(c))
         if breathe:  # everything above the waist sinks one dot
             d = c.copy(); w_ = cell - 3 - int(h * .45); d[1:w_] = c[:w_ - 1]; cells.append(d)
-    sh = np.hstack(cells); save(name, sh, cell, cell, len(cells))
+    sh = np.hstack(cells); save(name, sh, cell, cell, len(cells)); man[name].update({'hd': 1} if fk else {})
 
 man = {}
 def save(name, a, fw, fh, n):

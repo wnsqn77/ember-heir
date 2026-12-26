@@ -2701,105 +2701,122 @@
  },
  "fk_barka_idle": {
   "file": "fk_barka_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_barka_walk": {
   "file": "fk_barka_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_moa_idle": {
   "file": "fk_moa_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_moa_walk": {
   "file": "fk_moa_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_greta_idle": {
   "file": "fk_greta_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_greta_walk": {
   "file": "fk_greta_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_irma_idle": {
   "file": "fk_irma_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_irma_walk": {
   "file": "fk_irma_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_yuna_idle": {
   "file": "fk_yuna_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_yuna_walk": {
   "file": "fk_yuna_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_heila_idle": {
   "file": "fk_heila_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_heila_walk": {
   "file": "fk_heila_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_rune_idle": {
   "file": "fk_rune_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_rune_walk": {
   "file": "fk_rune_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_runekid_idle": {
   "file": "fk_runekid_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_runekid_walk": {
   "file": "fk_runekid_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_yuna_crouch": {
   "file": "fk_yuna_crouch.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "g2_ashbat": {
   "file": "g2_ashbat.png",
@@ -2887,27 +2904,31 @@
  },
  "fk_elda_idle": {
   "file": "fk_elda_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_elda_walk": {
   "file": "fk_elda_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_elda_cast": {
   "file": "fk_elda_cast.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_elda_hurt": {
   "file": "fk_elda_hurt.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "face_rian": {
   "file": "face_rian.png",
@@ -2971,27 +2992,31 @@
  },
  "fk_whitemask_idle": {
   "file": "fk_whitemask_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_whitemask_walk": {
   "file": "fk_whitemask_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_sirinyoung_idle": {
   "file": "fk_sirinyoung_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_sirinyoung_walk": {
   "file": "fk_sirinyoung_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "g2_captain": {
   "file": "g2_captain.png",
@@ -3019,15 +3044,17 @@
  },
  "fk_puppy_idle": {
   "file": "fk_puppy_idle.png",
-  "fw": 48,
-  "fh": 32,
-  "n": 2
+  "fw": 72,
+  "fh": 48,
+  "n": 2,
+  "hd": 1
  },
  "fk_puppy_walk": {
   "file": "fk_puppy_walk.png",
-  "fw": 48,
-  "fh": 32,
-  "n": 4
+  "fw": 72,
+  "fh": 48,
+  "n": 4,
+  "hd": 1
  },
  "wolf_den": {
   "file": "wolf_den.png",
@@ -3079,219 +3106,255 @@
  },
  "fk_tom_idle": {
   "file": "fk_tom_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_tom_walk": {
   "file": "fk_tom_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_bori_idle": {
   "file": "fk_bori_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_bori_walk": {
   "file": "fk_bori_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_hans_idle": {
   "file": "fk_hans_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_hans_walk": {
   "file": "fk_hans_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_mina_idle": {
   "file": "fk_mina_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_mina_walk": {
   "file": "fk_mina_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_felix_idle": {
   "file": "fk_felix_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_felix_walk": {
   "file": "fk_felix_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_aunt_idle": {
   "file": "fk_aunt_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_aunt_walk": {
   "file": "fk_aunt_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_farmer_idle": {
   "file": "fk_farmer_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_farmer_walk": {
   "file": "fk_farmer_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_woodcutter_idle": {
   "file": "fk_woodcutter_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_woodcutter_walk": {
   "file": "fk_woodcutter_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_bold_idle": {
   "file": "fk_bold_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_bold_walk": {
   "file": "fk_bold_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_benny_idle": {
   "file": "fk_benny_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_benny_walk": {
   "file": "fk_benny_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_otto_idle": {
   "file": "fk_otto_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_otto_walk": {
   "file": "fk_otto_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_orin_idle": {
   "file": "fk_orin_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_orin_walk": {
   "file": "fk_orin_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_dorin_idle": {
   "file": "fk_dorin_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_dorin_walk": {
   "file": "fk_dorin_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_marg_idle": {
   "file": "fk_marg_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_marg_walk": {
   "file": "fk_marg_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_pio_idle": {
   "file": "fk_pio_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_pio_walk": {
   "file": "fk_pio_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_hermit_idle": {
   "file": "fk_hermit_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_hermit_walk": {
   "file": "fk_hermit_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_bern_idle": {
   "file": "fk_bern_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_bern_walk": {
   "file": "fk_bern_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 4
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
  },
  "fk_uncloaked_idle": {
   "file": "fk_uncloaked_idle.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "fk_uncloaked_walk": {
   "file": "fk_uncloaked_walk.png",
-  "fw": 96,
-  "fh": 96,
-  "n": 2
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
  },
  "ter_town": {
   "file": "ter_town.png",

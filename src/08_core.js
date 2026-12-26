@@ -124,13 +124,13 @@ function drawNPC(e, cx, cy) {
   if (L.hero) { drawHeroSprite({ x: e.x - 11, y: e.y - 64, w: 22, h: 64, face: e.face, onGround: true, vx: e.vx || 0, anim: e.t || 0 }, cx, cy, L.hero); return; }
   if (folkDraw(e, cx, cy, L)) return; // 11zy6_fitin.js: townsfolk at the heroes' size
   const key = npcAnimKey(e.look, Math.abs(e.vx || 0) > 5), man = ASSET_MAN[key]; if (!man) return;
-  const pl = /^pl_/.test(key), fi = L.still && key === L.still ? 0 : Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = L.ds || (pl ? BODY_K : 2), k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
+  const pl = /^pl_/.test(key), fi = L.still && key === L.still ? 0 : Math.floor((e.t || 0) * (pl && !(Math.abs(e.vx || 0) > 5) ? 2.5 : 7)), s = man.hd ? 1 : L.ds || (pl ? BODY_K : 2), k2 = L.scale && L.scale !== 2 ? scaledKey(key, L.scale / 2) : key;
   // feet on the ground: the art leaves empty rows under the feet (2 px on the 64 cells), the hero sheet is drawn down by the same
   const bb = animBBox(key), foot = Math.max(0, man.fh - (bb.y + bb.h));
   if (!e.noShadow) { const sw = Math.max(8, Math.round(bb.w * s * 0.6)); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(R2(e.x - cx - sw / 2), R2(e.y - cy - 2), sw, 3); } // 46차-5: a short shadow under the feet, like the monsters'
   drawAnim(k2, fi, e.x - cx, e.y - cy, { scale: s, flip: L.fl ? e.face > 0 : e.face < 0, mode: L.mode, oy: foot });
 }
-function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 90; const key = npcAnimKey(e.look, false), bb = animBBox(key); if (L.ds) return bb.h * L.ds; return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 / BODY_K : 1); }
+function npcHeight(e) { const L = NPC_LOOK[e.look]; if (!L) return 44; if (L.hero) return 90; const key = npcAnimKey(e.look, false), bb = animBBox(key); if (L.ds) return bb.h * (ASSET_MAN[key] && ASSET_MAN[key].hd ? 1 : L.ds); return bb.h * (L.scale || 2) / (/^pl_/.test(key) ? 2 / BODY_K : 1); }
 
 const AMBIENT = {
   forest: { n: 14, fall: 1, w: 4, a: 0.9, cols: ['#52783a', '#94663e', '#bf9058', '#8cae52'] },

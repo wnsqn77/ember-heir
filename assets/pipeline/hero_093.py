@@ -12,7 +12,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from pal import PALETTE, hex_rgb
 RAW, CELL, FACE_X = 'assets/design/raw/gemini/REQ-ART-', 96, 49
-RES = {'rian': 1.5, 'kael': 1.5, 'kaelkid': 1.5}  # dots per old dot: the heroes are cut finer than the townsfolk (2026-12-26 user: they looked low quality). Cells of 144, drawn at 1x, so the size on the screen is the same.
+RES = {'rian': 1.5, 'kael': 1.5, 'kaelkid': 1.5, 'elda': 1.5}  # dots per old dot: the heroes are cut finer than the townsfolk (2026-12-26 user: they looked low quality). Cells of 144, drawn at 1x, so the size on the screen is the same.
 INK = np.array(hex_rgb('#1e1830')); PAL = np.array([hex_rgb(c) for c in PALETTE if c not in ('#1c3024', '#30502e', '#52783a', '#8cae52', '#3a2a5a', '#8a6aa0')], float); W3 = [.3, .59, .11]
 N = dict(idle=4, run=6, cast=4, jump=3, dash=2, hurt=2, ult=2, climb=4, down=3, breath=4, burst=4, slam=4, slash=4, summon=4, kcast=4, plunge=3)
 # Rian and Kael are v5 since 2026-12-26: 25 strips of one drawing, 5.5 heads tall (REQ-ART-122 and the ten without a suffix of REQ-ART-100). The child and Elda keep theirs (091, 093).
@@ -143,7 +143,7 @@ def cell_of(src, who, k, tone, turn=0, after=None, j=0):
     if turn: q = np.rot90(q, 1).copy(); fy = 6 * R
     if k in ('dash', 'down') or turn: fx = q.shape[1] / 2 + (4 * R if not turn else 0)  # balanced on the body, not on the head
     h, w = q.shape[:2]; c = np.zeros((CELL_, CELL_, 4), 'uint8'); ox = round(FACE_X * R - fx); oy = CELL_ - int(3 * R) - h
-    if who == 'elda': ox = max(1, min(ox, CELL - 1 - w))  # the whole cape stays in the cell
+    if who == 'elda': ox = max(1, min(ox, CELL_ - 1 - w))  # the whole cape stays in the cell
     for y, x in zip(*np.where(q[..., 3] > 0)):
         if 0 <= x + ox < CELL_ and 0 <= y + oy < CELL_: c[y + oy, x + ox] = q[y, x]
     lab, n = nd.label(c[..., 3] > 0, np.ones((3, 3)))
@@ -185,7 +185,7 @@ if __name__ == '__main__':
     kd = {('down', 0): ('hurt', 1, 0), ('down', 1): ('hurt', 1, 0), ('down', 2): ('hurt', 0, 1), ('ult', 0): ('cast', 1, 0), ('ult', 1): ('cast', 2, 0), **{(k, i): ('cast', i, 0) for k in SK for i in range(4)}, **{('plunge', i): ('cast', i, 0) for i in range(3)}}
     if len(sys.argv) > 2: save(out, 'hero', sheet('rian', '093', rian, {}), 144, 144, len(ORDER)); sys.exit()  # a second word: Rian alone, to look at
     for name, a in (('hero', sheet('rian', '093', rian, {})), ('hero_kael', sheet('kael', '093', kael, kf)), ('hero_kaelfire', sheet('kael', '093', lambda c: c, kf, brown_coat)), ('hero_kaelkid', sheet('kaelkid', '091', kid, kd))): save(out, name, a, 144, 144, len(ORDER))
-    for k, n in (('idle', 4), ('walk', 4), ('cast', 4), ('hurt', 2)): save(out, 'fk_elda_' + k, np.hstack([cell_of(q, 'elda', k, elda, 0, None, i)[0] for i, q in enumerate( cut('093_elda_' + k, n))]), CELL, CELL, n)
+    for k, n in (('idle', 4), ('walk', 4), ('cast', 4), ('hurt', 2)): save(out, 'fk_elda_' + k, np.hstack([cell_of(q, 'elda', k, elda, 0, None, i)[0] for i, q in enumerate(cut('093_elda_' + k, n))]), 144, 144, n); man['fk_elda_' + k]['hd'] = 1
     for k, (raw, (x, y, s)) in POR.items():
         a = np.array(Image.open(RAW + raw + '.png').convert('RGB')); r, g, b = [a[..., i].astype(int) for i in range(3)]; a[(r > 120) & (b > 120) & (g < 125) & (abs(r - b) < 80)] = hex_rgb('#1e3458'); im = Image.fromarray(a)
         save(out, 'por_' + k, im.crop((18, 0, 877, 970)).resize((108, 122), Image.BOX), 108, 122, 1); save(out, 'face_' + k, im.crop((x, y, x + s, y + s)).resize((52, 52), Image.BOX), 52, 52, 1)
