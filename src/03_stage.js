@@ -109,7 +109,7 @@ function pineRow(g, w, base, col, snow, n, size, seed) {
 }
 // Asset parallax layers. f = scroll factor; each layer's bottom is pinned to the map's horizon line, moved by f.
 const BG_SPEC = {
-  town: { mist: ['#6e6284', 0.55, 40], sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
+  town: { land: 1, mist: ['#6e6284', 0.55, 40], sky: '#3a2a4a', k: 2, layers: [['town_bg', 0.04, -60], ['town_mid', 0.16, -130]] },
   plains: { land: 1, mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
   dusk: { land: 1, mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
   forest: { mist: ['#6e4630', 0.45, 40], sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
