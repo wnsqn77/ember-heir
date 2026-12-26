@@ -203,7 +203,7 @@ const PATH_LV = 10, DEEP_LV = 17; // 2026-12-18 user: 기본스킬을 다 찍고
 const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales'], ['shatter', 'permafrost']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
-const exclOf = id => { if (P && P.hero !== 'kael') return null; for (const [a, b] of SKILL_EXCL) { if (a === id) return b; if (b === id) return a; } return null; };
+const exclOf = () => null; // 2026-12-27: Kael's last pair (산산조각 / 영구동토) is open too, as Rian's are
 
 
 // ---- Items ----

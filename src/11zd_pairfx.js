@@ -34,7 +34,7 @@
   World.update = function (dt) {
     const r = up.apply(this, arguments);
     t += dt; if (t < 1) return r; t = 0;
-    if (this.busy || this.fight || !attrsOn() || !P.flags.stolen || Game.top() !== WorldMode) return r;
+    if (this.busy || this.fight || isKael() || !P.flags.stolen || Game.top() !== WorldMode) return r;
     const seen = P.flags.pairSeen || 0, at = attrs(), i = PAIRS.findIndex((p, k) => !(seen >> k & 1) && pairLit(p, at));
     if (i < 0) return r;
     P.flags.pairSeen = seen | 1 << i; Snd.sfx('learn');

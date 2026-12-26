@@ -88,7 +88,7 @@ function k1SkipTo(n) {
   kLevel(6); P.skills.firebolt = P.skills.firebolt || 1; for (const c of KCH) if (c.n < n) { f['k' + c.n + 'on'] = f['k' + c.n + 'done'] = 1; kLevel(c.lv + 1); if (c.skip) c.skip(); P.sp += 1; }
   FX.fade = 0; Game.stack = [WorldMode]; World.busy = 0; kPut('kv3');
 }
-function k1Build() { let more = true; while (more && P.sp > 0) { more = false; for (const id in SKILLS) if (P.sp > 0 && canLearn(id) === true || P.sp > 0 && canLearn(id) && canLearn(id).ok) { const sp = P.sp; learnSkill(id); if (P.sp < sp) more = true; } } }
+function k1Build() { if (isKael()) return kaelFill(); let more = true; while (more && P.sp > 0) { more = false; for (const id in SKILLS) if (P.sp > 0 && canLearn(id) === true || P.sp > 0 && canLearn(id) && canLearn(id).ok) { const sp = P.sp; learnSkill(id); if (P.sp < sp) more = true; } } }
 Object.assign(window.__k1, { to: k1SkipTo, build: k1Build, ch: n => runScript(() => kStart(KCH.find(c => c.n === n))), chapters: () => KCH.map(c => c.n), bowl: kbHit, orbs: KORB, level: kLevel, wear: kWear });
 // some people leave nothing behind when they are beaten
 { const quiet = () => World.fight && World.fight.boss && World.fight.boss.d.noLoot, di = dropItem, dg = dropGold; dropItem = function () { if (!quiet()) return di.apply(this, arguments); }; dropGold = function () { if (!quiet()) return dg.apply(this, arguments); }; }

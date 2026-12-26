@@ -12,8 +12,8 @@ const PAIRS = [
   { a: 'spi', b: 'end', name: '지켜 주는 돌', desc: '나를 때린 적에게 화염 골렘이 먼저 간다' },
 ];
 const pairLit = (p, at) => at[p.a] >= PAIR_NEED && at[p.b] >= PAIR_NEED;
-function pairOn(a, b) { if (!attrsOn()) return false; const at = attrs(); return at[a] >= PAIR_NEED && at[b] >= PAIR_NEED; }
-function pairsLit() { if (!attrsOn()) return []; const at = attrs(); return PAIRS.filter(p => pairLit(p, at)); }
+function pairOn(a, b) { if (!attrsOn() || isKael()) return false; const at = attrs(); return at[a] >= PAIR_NEED && at[b] >= PAIR_NEED; }
+function pairsLit() { if (!attrsOn() || isKael()) return []; const at = attrs(); return PAIRS.filter(p => pairLit(p, at)); }
 const pairNear = (m, x, y, r) => m && m.alive && !m.hidden && !(m.spawnT > 0) && World.mons.includes(m) && Math.hypot(m.x + m.w / 2 - x, m.y + m.h / 2 - y) < r;
 // is the hero standing on a lava pool he threw?
 function onOwnLava() {

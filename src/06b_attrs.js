@@ -5,7 +5,7 @@
 // Sources: 5 each to start, +1 per skill rank learned in that tree, plus what the weapon carries (EQUIP[id].str/int/spi/end).
 // Effects per point above 5: the tree's skills hit 1% harder, and a plain stat grows
 //   힘 atk +1 · 지능 mag +1 · 정신 mp +1, res +0.5 · 인내 hp +4, def +0.5
-// Kael's story keeps its own single tree and its class/awakening (part 2 is on hold), so attributes are off there.
+// Kael keeps his class and awakening; his four branches feed the same four attributes (KATTR in 07hb_kaeltrees).
 const ATTR_ORDER = ['str', 'int', 'spi', 'end'];
 const ATTR = {
   str: { name: '힘', tree: 'C', title: '마검사', col: '#c63a34', what: '공격 +1' },
@@ -16,7 +16,7 @@ const ATTR = {
 const TREE_ATTR = { A: 'int', B: 'spi', C: 'str', D: 'end' };
 const ATTR_BASE = 5, ATTR_DMG = 0.01;
 let CUR_TREE = null; // the tree of the skill being cast right now (hits made while it is set are tagged with it)
-function attrsOn() { return !!P && P.hero !== 'kael'; }
+function attrsOn() { return !!P; } // 2026-12-27: Kael has four branches of his own (07hb_kaeltrees)
 function attrs() {
   const o = { str: ATTR_BASE, int: ATTR_BASE, spi: ATTR_BASE, end: ATTR_BASE };
   if (!attrsOn()) return o;
@@ -33,7 +33,7 @@ function attrStats() {
 function treeMul(tree) { const k = attrsOn() && TREE_ATTR[tree]; return k ? 1 + Math.max(0, attrs()[k] - ATTR_BASE) * ATTR_DMG : 1; }
 // what the status screen and the ending call the hero now: the leaning of the attributes
 function heroTitle() {
-  if (!attrsOn()) return CLASSES[P.cls].name;
+  if (isKael()) return CLASSES[P.cls].name;
   const a = attrs(), k = ATTR_ORDER.reduce((b, x) => a[x] > a[b] ? x : b, 'int'), rest = Math.max(...ATTR_ORDER.filter(x => x !== k).map(x => a[x]));
   return a[k] >= 15 && a[k] - rest >= 4 ? `${ATTR[k].title} 성향의 화염술사` : '화염술사';
 }
@@ -48,7 +48,7 @@ function weaponAttrs() {
   }).forEach(([id, a]) => { if (EQUIP[id]) Object.assign(EQUIP[id], a); });
   // any other weapon (side quests, drops) gets attributes from its look and rarity so none is left without
   for (const id in EQUIP) {
-    const e = EQUIP[id]; if (e.slot !== 'wpn' || ATTR_ORDER.some(k => e[k]) || id.startsWith('kael')) continue;
+    const e = EQUIP[id]; if (e.slot !== 'wpn' || ATTR_ORDER.some(k => e[k])) continue;
     const n = [2, 4, 6, 9][e.rar || 0] || 2, lk = e.look || '';
     if (/sword|great/.test(lk)) { e.str = Math.ceil(n * 0.7); e.end = n - e.str; }
     else if (/dagger/.test(lk)) { e.str = Math.ceil(n / 2); e.spi = n - e.str; }
@@ -58,7 +58,7 @@ function weaponAttrs() {
 STAT_KO.str = '힘'; STAT_KO.int = '지능'; STAT_KO.spi = '정신'; STAT_KO.end = '인내';
 // the four skill points the old class change gave (2 on choosing a path at Lv 10, 2 on awakening at Lv 17) now come at those levels
 function freeSP() {
-  if (!attrsOn()) return 0; const f = P.flags; let n = 0;
+  if (isKael()) return 0; const f = P.flags; let n = 0;
   if (P.lv >= PATH_LV && !f.spFree10) { f.spFree10 = 1; if (!P.path) n += 2; }
   if (P.lv >= DEEP_LV && !f.spFree17) { f.spFree17 = 1; if (!(P.path && CLASSES[P.cls].tier >= 2)) n += 2; }
   P.sp += n; return n;

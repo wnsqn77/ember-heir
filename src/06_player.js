@@ -68,18 +68,17 @@ function weaponSkill() { const e = EQUIP[P.eq.wpn]; return (e && e.ws) || null; 
 // why a skill can never be learned in this run (null = still open)
 function sealedWhy(id) {
   const s = SKILLS[id];
-  if (P.hero === 'kael' && P.locked && P.locked[id]) return `봉인됨 — ${SKILLS[exclOf(id)] ? SKILLS[exclOf(id)].name : '다른 기술'}을(를) 택했다`;
-  if (P.hero === 'kael' ? s.tree !== 'K' : s.tree === 'K') return P.hero === 'kael' ? '리안의 불꽃 기술이다' : '카엘의 얼음 기술이다';
-  if (s.tree !== 'base' && P.path && P.path !== s.tree && P.hero === 'kael') return `봉인됨 — ${TREE_TITLE[P.path]}을 택했다`; // 2026-12-22: no path seal on Rian's trees
+  if ((P.hero === 'kael') !== isIceTree(s.tree)) return P.hero === 'kael' ? '리안의 불꽃 기술이다' : '카엘의 얼음 기술이다';
+  // every branch is open to both heroes (Rian 2026-12-22, Kael 2026-12-27)
   return null;
 }
 // level gates (2026-12-18 user: "레벨을 좀 더 높아야지 스킬트리를 늘릴 수 있게"): each row opens at a level, each rank costs more levels
-const ROW_LV = { base: [1, 2, 4, 6, 8], path: [10, 13, 17, 21], K: [8, 11, 16, 21] };
+const ROW_LV = { base: [1, 2, 4, 6, 8], path: [10, 13, 17, 21], K: [1, 5, 10], ice: [8, 11, 16, 21] };
 // path opens only once every base skill is learned (absorb/surge count as one; firebolt not counted)
 const BASE_NEED = 13;
 function baseDone() { let n = 0; const seen = {}; for (const id in SKILLS) { const s = SKILLS[id]; if (s.tree !== 'base' || id === 'firebolt' || seen[id]) continue; const x = exclOf(id); if (x) seen[x] = 1; if (skillRank(id) > 0 || (x && skillRank(x) > 0)) n++; } return n; }
 function pathReady() { return P.lv >= PATH_LV && baseDone() >= BASE_NEED; }
-function rowLv(s) { return s.lv ?? (ROW_LV[s.tree === 'base' ? 'base' : s.tree === 'K' ? 'K' : 'path'][s.y] || 1); }
+function rowLv(s) { return s.lv ?? (ROW_LV[s.tree === 'base' ? 'base' : s.tree === 'K' ? 'K' : isIceTree(s.tree) ? 'ice' : 'path'][s.y] || 1); }
 function needLv(id, rank) { const s = SKILLS[id], st = s.max >= 5 ? 2 : s.max >= 3 ? 3 : s.max >= 2 ? 4 : 0; return rowLv(s) + st * Math.max(0, rank - 1); }
 const SP_MILE = [5, 10, 15, 20, 25, 30, 35, 40];
 function payMilestones() { let n = 0; const top = P.flags.spMile || 0; for (const m of SP_MILE) if (m > top && m <= P.lv) { n += 2; P.flags.spMile = m; } P.sp += n; return n; }
@@ -88,7 +87,7 @@ function canLearn(id) {
   if (r >= s.max) return { ok: false, why: '최대 레벨' };
   const sw = sealedWhy(id); if (sw) return { ok: false, why: sw, sealed: true };
   const nl = needLv(id, r + 1); if (P.lv < nl) return { ok: false, why: `Lv ${nl} 필요` };
-  for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
+  if (!r) for (const [rid, rr] of (s.req || [])) if (skillRank(rid) < rr) return { ok: false, why: `${SKILLS[rid].name} Lv${rr} 필요` };
   if (P.sp < 1) return { ok: false, why: '스킬 포인트 부족' };
   return { ok: true };
 }

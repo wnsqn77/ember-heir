@@ -93,16 +93,16 @@ function makeStatus() {
       if (attrsOn()) { // 능력치 (06b_attrs): one per skill tree
         const a = attrs();
         txt('능력치', 640, 182, UI.accent, 20);
-        ATTR_ORDER.forEach((k, i) => { const y = 208 + i * 22; txt(ATTR[k].name, 640, y, ATTR[k].col, 20); txt(String(a[k]), 720, y, UI.text, 20, 'right'); txt(`${BRANCH_NAME[ATTR[k].tree]} +${Math.round((treeMul(ATTR[k].tree) - 1) * 100)}%`, W - 32, y, UI.dim, 20, 'right'); });
+        ATTR_ORDER.forEach((k, i) => { const y = 208 + i * 22; txt(ATTR[k].name, 640, y, ATTR[k].col, 20); txt(String(a[k]), 720, y, UI.text, 20, 'right'); txt(`${BRANCH_NAME[attrTree(k)]} +${Math.round((treeMul(attrTree(k)) - 1) * 100)}%`, W - 32, y, UI.dim, 20, 'right'); });
         txt('스킬을 찍은 갈래와 무기가 능력치를 올린다.', 32, 420, UI.dim, 20);
-        drawPairs(640, 308);
+        if (!isKael()) drawPairs(640, 308);
       } else wrap(c.desc, W - 64, 20).slice(0, 1).forEach((l, i) => txt(l, 32, 420 + i * 24, UI.dim, 20));
     }
   };
 }
 // ---------- Skill tree ----------
 function makeSkillTree() {
-  const tabs = () => isKael() ? ['K'] : ['base', ...TREE_ORDER];
+  const tabs = () => isKael() ? ['K', ...KTREES] : ['base', ...TREE_ORDER];
   const nodes = t => Object.keys(SKILLS).filter(id => SKILLS[id].tree === t);
   let gapY = 56; const NX = c => 60 + c * 120, NY = r => 76 + r * gapY; // 40px nodes on a 4px grid; rank/pips sit to the right so links stay clean
   // orthogonal 2px-grid link segments with ink casing so connectors never cross node labels
@@ -175,9 +175,9 @@ function makeSkillTree() {
       ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (H - ((gameTime * (10 + i % 5 * 6) + i * 53) % H)); ctx.fillStyle = i % 3 ? '#5a1424' : '#8e2230'; ctx.fillRect(R2(x), R2(y), 2, 2); }
       // tabs
-      const tName = t => t === 'base' ? '기초' : BRANCH_NAME[t];
+      const tName = t => t === 'base' || t === 'K' ? '기초' : BRANCH_NAME[t];
       tb.forEach((t, i) => {
-        const x = 16 + i * 106, on = i === this.tab, closed = isKael() && t !== 'base' && P.path && P.path !== t;
+        const x = 16 + i * 106, on = i === this.tab, closed = false;
         win(x, 8, 100, 40, { border: on ? 'sel' : 'dim' });
         txt(tName(t), x + 50, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
         if (closed) pxLine(x + 12, 28, x + 88, 28, '#8e2230', 2); // struck through: sealed path
@@ -188,7 +188,7 @@ function makeSkillTree() {
       const ns = nodes(t);
       gapY = ns.some(id => SKILLS[id].y >= 4) ? 44 : 56; // the base tree has 5 rows: tighten so row 4 clears the detail panel
       // deep tier band: rows 2-3, labelled in the left gutter
-      if (t !== 'base') {
+      if (t !== 'base' && t !== 'K') {
         const open = P.lv >= DEEP_LV, y = NY(2) - 8, h = NY(3) + 48 - y;
         ctx.fillStyle = UI.panel; ctx.fillRect(16, y, W - 32, h);
         ctx.fillStyle = open ? '#bf9058' : '#342a48'; ctx.fillRect(16, y, W - 32, 2);
@@ -203,7 +203,7 @@ function makeSkillTree() {
         txt('기본 화염술 · 줄마다 열리는 레벨', 20, 52, UI.dim, 20);
       } else {
         const closed = false;
-        if (t === 'K') txt(`${TREE_TITLE.K} — 얼리고, 깨뜨린다`, 20, 52, UI.dim, 20); else
+        if (t === 'K') txt('기본 얼음술 · 줄마다 열리는 레벨', 20, 52, UI.dim, 20); else
         { const ak = TREE_ATTR[t], a = attrs(); txt(`${ATTR[ak].name} ${a[ak]} — 이 갈래 기술 위력 +${Math.round((treeMul(t) - 1) * 100)}% · 찍을 때마다 ${ATTR[ak].name} +1`, 20, 52, ATTR[ak].col, 20); }
       }
       txt(tb.length > 1 ? 'C 탭 · X 닫기' : 'X 닫기', W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint

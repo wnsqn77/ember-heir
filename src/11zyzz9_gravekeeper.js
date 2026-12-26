@@ -4,7 +4,7 @@
 // Awake it slams (two waves along the ground to leap) and throws ash, then goes under again. Below half its life two bunches come up at once; only one of them is alive, the one the ash falls from.
 // Won once, for good. New flags only: gkTip, gkSeen, gkWon.
 const GKP = { map: 'ashpath', at: [56, 21], arena: [43, 66], need: 3, tell: 0.8, up: 2.0, grip: 4, hard: 0.35, daze: 2.4, decoy: null };
-ENEMIES.gravekeeper = { name: '무덤지기 구울', sp: { key: 'pl_m_ghoul', atk: 'pl_m_ghoul_atk', fps: 5, scale: 3 }, art: 'slime', pal: 'slime_l', boss: 'gravekeeper', scale: 3, hp: 1750, atk: 26, def: 10, exp: 520, gold: 420, fire: 1 }; HORDE_NO.gravekeeper = 1;
+ENEMIES.gravekeeper = { name: '무덤지기 구울', sp: { key: 'pl_m_ghoul', atk: 'pl_m_ghoul_atk', fps: 5, scale: 3 }, art: 'slime', pal: 'slime_l', boss: 'gravekeeper', scale: 3, hp: 1250, atk: 26, def: 10, exp: 520, gold: 420, fire: 1 }; HORDE_NO.gravekeeper = 1;
 BOSS_EPI.gravekeeper = '재 속에서 기다리는 자';
 EQUIP.gravebone = { slot: 'acc', name: '무덤지기의 손마디', atk: 3, def: 4, hp: 20, price: 0, uniq: ['재 속의 손에 발목을 잡히지 않는다'] };
 const gkOpen = () => (P.flags.ahN || 0) >= GKP.need && !P.flags.gkWon && !P.tale && !P.young && !P.raid && !escortOn();

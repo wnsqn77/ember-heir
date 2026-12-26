@@ -18,7 +18,7 @@ function floorBetween(e, h) {
 const SPEAKER_LOOK = { '리안': 'rian', '엘다': 'elda', '카엘': 'kael', '미나': 'mina', '톰': 'tom', '보리': 'inn', '한스': 'shop', '그레타 할머니': 'granny', '교단원': 'cultist', '볼드': 'miner', '이르마': 'irma', '모아': 'moa', '바르카': 'barka', '유나': 'yuna', '오토': 'merchant', '시린': 'priest', '피난민': 'refugee' };
 function makeDialog(name, text, o = {}) {
   return {
-    name, o, pages: [], pi: 0, t: 0, done: null,
+    name, o, pages: [], pi: 0, t: 0, done: null, speech: (name ? name + ': ' : '') + String(text).slice(0, 24),
     enter() {
       const look = o.look || (name === P.name ? heroLook() : SPEAKER_LOOK[name]);
       this.look = look; this.igni = name === '이그니';
@@ -59,9 +59,12 @@ function makeDialog(name, text, o = {}) {
 }
 function say(name, text, o) { return new Promise(r => { const d = makeDialog(name, text, o); d.done = r; Game.push(d); }); }
 async function sayAll(arr) { for (const [n, t, o] of arr) await say(n, t, o); }
+// A talk or a choice that opens while the screen is fully black cannot be seen (chapter 9 had one, 2026-12-27). The tests fail on this warning.
+const DARK = { t: 0, on: null };
+function darkTalk() { const T = Game.top(); if (!T || !T.speech || T.overFade || FX.fade < 1 || FX.fadeTarget < 1) { DARK.on = null; DARK.t = 0; return; } if (DARK.on !== T) { DARK.on = T; DARK.t = 0; } if (++DARK.t === 4) console.warn('talk over black: ' + T.speech); }
 function choose(opts, o = {}) {
   return new Promise(r => {
-    const m = {
+    const m = { speech: 'choice ' + opts[0],
       i: 0, update() {
         if (nav('up')) { this.i = (this.i + opts.length - 1) % opts.length; Snd.sfx('cur'); }
         if (nav('down')) { this.i = (this.i + 1) % opts.length; Snd.sfx('cur'); }

@@ -97,6 +97,7 @@ function loop(t) {
   }
   if (FX.flash > 0) { ctx.globalAlpha = Math.min(1, FX.flash); ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   if (FX.fade > 0 && !(Game.top() && Game.top().overFade)) ditherFade(FX.fade, FX.fadeCol);
+  darkTalk();
   inputEnd();
   requestAnimationFrame(loop);
 }
