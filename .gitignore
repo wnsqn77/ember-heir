@@ -12,3 +12,6 @@ __pycache__/
 screenshots/
 dist/
 Microsoft/
+
+# 받은 그림을 끌어다 놓는 곳 (tools/art_upload.js)
+그림넣는곳/
