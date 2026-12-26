@@ -134,7 +134,7 @@ function makeTalent() {
           if (sel) nine('sel', x - 8, y - 2, 288, 42);
           txt(sk.basic && M.basicName ? M.basicName : M.name, x + 4, y + 8, sel ? UI.accent : UI.text, 20);
           for (let p = 0; p < SPEC_MAX; p++) { pxRect(x + 70 + p * 20, y + 12, 14, 14, UI.ink); pxRect(x + 72 + p * 20, y + 14, 10, 10, p < r ? UI.accent : '#342a48'); }
-          if (sel) txt(M.d(Math.max(1, r + (r < SPEC_MAX ? 1 : 0)), sk.basic), x + 140, y + 8, UI.dim, 20);
+          if (sel) txt(`${r >= SPEC_MAX ? '지금' : '다음 단계'} ▸ ${M.d(Math.min(SPEC_MAX, r + 1), sk.basic)}`, 36, H - 46, UI.dim, 20); // on its own line: it ran into the next column
         });
       });
     },

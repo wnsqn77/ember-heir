@@ -88,6 +88,7 @@ function recolor(key, mode) {
     for (let i = 0; i < p.length; i += 4) {
       if (!p[i + 3]) continue; const r = p[i], gg = p[i + 1], b = p[i + 2];
       const l = (r * 0.3 + gg * 0.59 + b * 0.11) / 255;
+      if (key === 'cem_bush_large' && (gg > r * 1.08 || b > r && l < 0.12)) { const q = l < 0.09 ? [52, 42, 72] : l < 0.17 ? [110, 98, 132] : l < 0.27 ? [154, 144, 170] : l < 0.36 ? [212, 206, 222] : [255, 250, 240]; [p[i], p[i + 1], p[i + 2]] = q; continue; } // a bush under snow keeps its blades
       if (gg > r * 1.08 && gg > b) { const v = 170 + l * 85; p[i] = v * 0.92; p[i + 1] = v * 0.97; p[i + 2] = Math.min(255, v + 12); } // foliage → snow
       else { p[i] = r * 0.55 + 30 * l; p[i + 1] = gg * 0.6 + 40 * l; p[i + 2] = Math.min(255, b * 0.9 + 70 * l + 10); } // earth → cold stone
     }

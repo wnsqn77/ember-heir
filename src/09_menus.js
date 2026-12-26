@@ -177,10 +177,10 @@ function makeSkillTree() {
       // tabs
       const tName = t => t === 'base' || t === 'K' ? '기초' : BRANCH_NAME[t];
       tb.forEach((t, i) => {
-        const x = 16 + i * 106, on = i === this.tab, closed = false;
-        win(x, 8, 100, 40, { border: on ? 'sel' : 'dim' });
-        txt(tName(t), x + 50, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
-        if (closed) pxLine(x + 12, 28, x + 88, 28, '#8e2230', 2); // struck through: sealed path
+        const x = 16 + i * 126, on = i === this.tab, closed = false;
+        win(x, 8, 120, 40, { border: on ? 'sel' : 'dim' });
+        txt(tName(t), x + 60, 18, closed ? '#4e4264' : on ? UI.accent : t === P.path ? UI.text : UI.dim, 20, 'center');
+        if (closed) pxLine(x + 12, 28, x + 108, 28, '#8e2230', 2); // struck through: sealed path
       });
       txt(`SP ${P.sp}`, W - 18, 16, P.sp ? UI.accent : UI.dim, 24, 'right');
       const t = tb[this.tab];

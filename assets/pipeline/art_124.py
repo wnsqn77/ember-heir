@@ -77,6 +77,15 @@ def free():
     a = cells('FREE_20261226_heal_spark_fx', 5); save('heal_spark', np.hstack([reduce(c, 56, round(56 * c.shape[0] / c.shape[1]), .2) for c in a]), 56)
 
 
+@job
+def column():  # the old church pillar carried a piece of dark ceiling between its arches: a box in every open place
+    a = np.asarray(Image.open(GAME + 'church_column.png').convert('RGBA')).copy(); key = a[0, 0].copy()
+    if key[3]:
+        same = (np.abs(a[..., :3].astype(int) - key[:3]).max(2) <= 2) & (a[..., 3] > 0); same[58:] = False; p = np.pad(same, 4, mode='edge')
+        core = nd.binary_opening(p, np.ones((4, 4)))[4:-4, 4:-4]; a[core & same] = 0  # only the wide patches: the joints between the stones are of the same colour
+    save('church_column', a)
+
+
 if __name__ == '__main__':
     for n, f in JOBS.items():
         if only in n: f()
