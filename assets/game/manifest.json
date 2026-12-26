@@ -4963,5 +4963,11 @@
   "fw": 56,
   "fh": 120,
   "n": 5
+ },
+ "room_wall": {
+  "file": "room_wall.png",
+  "fw": 77,
+  "fh": 64,
+  "n": 1
  }
 }

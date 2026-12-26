@@ -86,6 +86,12 @@ def column():  # the old church pillar carried a piece of dark ceiling between i
     save('church_column', a)
 
 
+@job
+def roomwall():  # the inside of a house: the timber storey of town_house_b with its window filled with the plaster beside it
+    a = np.asarray(Image.open(GAME + 'town_house_b.png').convert('RGBA'))[94:158, 50:127].copy(); a[14:42, 31:52] = a[11, 45]
+    save('room_wall', a)
+
+
 if __name__ == '__main__':
     for n, f in JOBS.items():
         if only in n: f()

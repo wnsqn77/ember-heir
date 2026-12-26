@@ -33,3 +33,14 @@ if (ASSET_MAN.g2_emberslime) {
   const ld = World.load; World.load = function () { const r = ld.apply(this, arguments), L = EMS[this.id]; if (!L || !this.m || this.arena || this.fight || P.young || P.tale) return r; for (const [x, y] of L) if ('#='.includes(this.tileAt(x, y)) && this.tileAt(x, y - 1) === '.') { packRoom(); const m = spawnMon('emberslime', x * TS + 16, y * TS); m.packed = 1; } return r; };
 }
 window.tArt124 = { ems: EMS, heal: () => World.hero }; // tests only
+// the big blue doorway ('gate') was made of plain boxes: until its own picture comes (REQ-ART-160, no. 3) it is the drawn arch, ice in the cold lands and stone elsewhere
+if (ASSET_MAN.ex_arch_ice && ASSET_MAN.ex_arch_stone) PROP.gate = { outline: false, w: 38, h: 48, get img() { const th = World.m && World.m.theme; return ['ice', 'snow', 'throne', 'lair'].includes(th) ? 'ex_arch_ice' : th === 'forest' || th === 'ashwood' ? 'ex_arch_wood' : 'ex_arch_stone'; } };
+for (const [p, k] of [['barrel', 'town_barrel'], ['crate', 'town_crate']]) if (ASSET_MAN[k]) defImgProp(p, k); // the last box-drawn ones that already had a picture
+// inside a house: the timber wall of the inn (town_house_b, window filled in) in place of a flat purple one, and darkness outside the room
+{ const gt = groundTile; groundTile = function (th, mask, v, depth = 1) {
+    if (th !== 'room' || mask & 1) return gt.apply(this, arguments);
+    const k = 'grm' + (mask & 6); if (tileCache[k]) return tileCache[k]; const c = mk(16, 16 + TOV), g = c.getContext('2d');
+    g.fillStyle = '#0d0a14'; g.fillRect(0, TOV, 16, 16); for (const [bit, x] of [[2, 0], [4, 12]]) if (mask & bit) { g.fillStyle = '#4a2e22'; g.fillRect(x, TOV, 4, 16); g.fillStyle = '#2a1a18'; g.fillRect(bit === 2 ? 3 : 12, TOV, 1, 16); }
+    return tileCache[k] = c; };
+  const bg = drawBG; drawBG = function (m, cx, cy) { bg.apply(this, arguments); const im = m.bg === 'room' && recolor('room_wall', 'dark'); if (!im) return;
+    const w = im.width * 2, h = im.height * 2, y0 = (World.h - 1) * TS - cy; for (let y = R2(y0) - h; y > -h; y -= h) for (let x = -R2(cx % w) - w; x < W; x += w) ctx.drawImage(im, x, y, w, h); }; }
