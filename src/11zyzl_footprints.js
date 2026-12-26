@@ -1,15 +1,15 @@
 // ===================== 「발자국」 (2026-12-25, IDEAS 119차-5) =====================
-// On snow every step of the run leaves a pressed print for a few seconds. Out of cold water the shoes are wet: dark prints anywhere, smaller and smaller. A fire skill dries them with a puff of steam;
+// On snow (and on the ash of the scorched path) every step of the run leaves a pressed print for a few seconds. Out of cold water the shoes are wet: dark prints anywhere, smaller and smaller. A fire skill dries them with a puff of steam;
 // Kael's ice freezes them white. Look only: nothing is slowed, hurt or saved.
-const FPR = { snow: 5, wet: 3.2, wetT: 5, max: 48, list: [], map: null, sole: 6 };
+const FPR = { soft: { snow: 'snow', ashwood: 'ash' }, snow: 5, wet: 3.2, wetT: 5, max: 48, list: [], map: null, sole: 6 };
 {
   const up = heroUpdate; heroUpdate = function (h) {
     if (FPR.map !== World.m) { FPR.map = World.m; FPR.list.length = 0; h.wetT = 0; }
     const r = up.apply(this, arguments), dt = arguments[1]; if (h.dead || h.climb) return r;
     if (hazardUnder(h) === '~' && THEMES[World.m.theme].liquid !== 'lava') { h.wetT = FPR.wetT; h.iceT = 0; } else h.wetT = Math.max(0, (h.wetT || 0) - dt);
     if (!h.footfall || !h.onGround) return r; // told by 07v_footfeel
-    const x = heroCX() - h.face * 4, y = h.y + h.h, tx = Math.floor(x / TS), ty = Math.floor((y + 4) / TS), snow = World.m.theme === 'snow' && solidT(tx, ty); if (!snow && !(h.wetT > 0) || !solidT(tx, ty) && !platT(tx, ty)) return r;
-    FPR.list.push({ x, y: ty * TS, k: h.wetT > 0 ? 'wet' : 'snow', t: 0, s: h.wetT > 0 ? 0.5 + h.wetT / FPR.wetT / 2 : 1, d: h.face }); if (FPR.list.length > FPR.max) FPR.list.shift(); return r;
+    const x = heroCX() - h.face * 4, y = h.y + h.h, tx = Math.floor(x / TS), ty = Math.floor((y + 4) / TS), snow = FPR.soft[World.m.theme] && solidT(tx, ty); if (!snow && !(h.wetT > 0) || !solidT(tx, ty) && !platT(tx, ty)) return r;
+    FPR.list.push({ x, y: ty * TS, k: h.wetT > 0 ? 'wet' : FPR.soft[World.m.theme], t: 0, s: h.wetT > 0 ? 0.5 + h.wetT / FPR.wetT / 2 : 1, d: h.face }); if (FPR.list.length > FPR.max) FPR.list.shift(); return r;
   };
   const sp = skillPrep; skillPrep = function (id) {
     const r = sp.apply(this, arguments), h = World.hero, sk = SKILLS[id]; if (!h || !sk || sk.basic || !(h.wetT > 0)) return r; const ice = isKael() && !P.young; h.wetT = 0;
@@ -22,7 +22,8 @@ const FPR = { snow: 5, wet: 3.2, wetT: 5, max: 48, list: [], map: null, sole: 6 
       const dt = clamp(gameTime - last, 0, 0.1); for (const p of FPR.list) p.t += dt; FPR.list = FPR.list.filter(p => p.t < (p.k === 'wet' ? FPR.wet : FPR.snow));
       for (const p of FPR.list) {
         const T = p.k === 'wet' ? FPR.wet : FPR.snow, X = R2(p.x - cx), Y = R2(p.y - cy) + 2, w = R2(FPR.sole * 2 * p.s); if (X < -20 || X > W + 20) continue; ctx.globalAlpha = qa(Math.min(1, (T - p.t) / (T * 0.4)) * 0.9);
-        if (p.k === 'snow') { pxRect(X - w / 2, Y, w, 4, '#7ba0c8'); pxRect(X - w / 2, Y + 4, w, 2, '#c4e0f4'); } // a dent: shade above, light on the lower lip
+        if (p.k === 'snow') { pxRect(X - w / 2, Y + 2, w, 4, '#4a7eb6'); pxRect(X - w / 2, Y + 6, w, 2, '#82b6e2'); } // a dent: shade above, light on the lower lip
+        else if (p.k === 'ash') { pxRect(X - w / 2, Y + 2, w, 4, '#1e1830'); pxRect(X - w / 2, Y + 6, w, 2, '#9a90aa'); }
         else if (p.k === 'wet') { pxRect(X - w / 2, Y, w, 4, '#3a5a8a'); pxRect(X - w / 2 + 2, Y, 4, 2, '#a8cce8'); } else { pxRect(X - w / 2, Y - 2, w, 4, '#c4e8ff'); pxRect(X - w / 2 + (Math.floor(gameTime * 4) % 3) * 4, Y - 2, 2, 2, '#fffaf0'); }
       }
       ctx.globalAlpha = 1;
