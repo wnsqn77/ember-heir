@@ -163,7 +163,7 @@ function drawBG(m, cx, cy) {
       ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
     }
     const li = S.layers.findIndex(l => l[0] === key);
-    if (S.land && li === S.layers.length - 1 && yb < VIEW_H) { ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, yb, W, VIEW_H - yb); } // under the near hills: the dark their picture ends in
+    if (!S.canopy && li === S.layers.length - 1 && yb < VIEW_H) { ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, yb, W, VIEW_H - yb); } // under the near hills: the dark their picture ends in
     if (S.mist && li === Math.max(0, S.layers.length - 2)) drawMist(S.mist, cx, f, S.layers.length === 1 ? R2(VIEW_H + (horizon - cy - VIEW_H) * 1 - 8) : yb);
   }
   if (cold && (th === 'town' || th === 'plains' || th === 'dusk')) { ctx.fillStyle = 'rgba(120,150,200,0.35)'; ctx.fillRect(0, 0, W, VIEW_H); }

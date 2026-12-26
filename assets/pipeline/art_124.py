@@ -92,6 +92,13 @@ def roomwall():  # the inside of a house: the timber storey of town_house_b with
     save('room_wall', a)
 
 
+@job
+def onemoon():  # the bridge backdrop repeats across the screen: every second piece goes without the moon, its sky taken from the right half
+    a = np.asarray(Image.open(GAME + 'gbridge_back.png').convert('RGBA')).copy()
+    if a.shape[1] == 272:
+        b = a.copy(); b[:70, :112] = a[:70, 112:224][:, ::-1]; save('gbridge_back', np.concatenate([a, b], 1))
+
+
 if __name__ == '__main__':
     for n, f in JOBS.items():
         if only in n: f()
