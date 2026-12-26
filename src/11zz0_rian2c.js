@@ -80,8 +80,8 @@ rChapter({ n: 5, title: '왕궁 화로지기회', sub: '돌고 도는 봉투.', 
 // ---- 6 ----
 const r6Got = () => [1, 2, 3].filter(i => P.flags['r6m' + i]).length;
 const r6Mural = (i, lines) => rRead('r6m' + i, 'ti_mural', lines, { toast: () => `첫 화로의 벽화 ${r6Got()}/3`, e: { r: 60 } });
-rFoe('r6stone', 'k11guard', { name: '돌이 된 문지기', hp: 1800, atk: 64, def: 34, exp: 190 });
-rMap('r6deep', { name: '왕도 지하 · 첫 화로로 가는 길', theme: 'cave', bg: 'temple', music: 'temple', lv: [37, 38], dark: () => 0.42, darkCol: '12,8,14',
+rFoe('r6stone', 'k11knight', { name: '돌이 된 문지기', sp: rSpr('tombwarden', 1, [40, 70], { mode: 'pale', fps: 5 }), hp: 1800, atk: 64, def: 34, exp: 190 });
+rMap('r6deep', { name: '왕도 지하 · 첫 화로로 가는 길', theme: 'cave', bg: 'temple', music: 'temple', lv: [37, 38], dark: () => 0.2, darkCol: '12,8,14',
   rows: level(150, 34, A => { A.fill(0, 0, 149, 2, '#'); A.fill(0, 0, 0, 33, '#'); A.fill(149, 0, 149, 33, '#'); A.ground(0, 22, 9); A.ground(23, 40, 13); A.ground(41, 52, 21); A.ladder(41, 13, 20); A.ground(53, 74, 21); A.ground(75, 84, 27); A.ladder(75, 21, 26); A.ladder(84, 21, 26); A.ground(85, 104, 21); A.ground(105, 122, 25); A.ground(123, 148, 25); A.fill(41, 3, 149, 9, '#'); A.fill(60, 10, 61, 16, '#'); A.fill(118, 10, 119, 20, '#'); A.plat(90, 94, 17); A.plat(98, 102, 17); A.plat(46, 50, 17); A.fill(23, 3, 40, 5, '#');
     A.on(3, 'L'); A.on(6, 'c'); A.on(15, '1'); A.on(27, 's'); A.on(33, 'g'); A.on(37, 'b'); A.on(45, 'c'); A.put(48, 16, 'N'); A.on(56, 's'); A.on(67, '2'); A.on(71, 'g'); A.on(88, 'c'); A.on(96, 's'); A.on(108, 's'); A.on(114, '3'); A.on(121, 'c'); A.on(126, 'T'); }),
   mons: { g: 'r3red', b: 'r3blue', s: 'r6stone' }, props: [['ti_pillar', 10, 8], ['ti_pillar', 20, 8], ['ti_pillar', 30, 12], ['ti_pillar', 64, 20], ['ti_pillar', 72, 20], ['ti_pillar', 111, 24], ['ti_pillar', 124, 24], ['ti_pillar', 146, 24]],

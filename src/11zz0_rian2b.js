@@ -5,7 +5,7 @@ const RNAMES = { 1: ['하겐', '서리골 탑의 문지기'], 2: ['오르웬', '
 const rNames = () => Object.keys(RNAMES).filter(n => P.flags['rn' + n]).length;
 const rName = n => OBJ('rune_obelisk', async () => {
   if (P.flags['rn' + n]) return say('', `「${RNAMES[n][0]}. ${RNAMES[n][1]}.」 손으로 쓸어 낸 자리가 깨끗하다.`); await say('', '글자를 긁어낸 비석이다. 손바닥의 불을 가까이 대자, 긁힌 자국 밑에서 옛 글자가 비친다.'); await say('', `「${RNAMES[n][0]}. ${RNAMES[n][1]}.」`);
-  P.flags['rn' + n] = 1; Snd.sfx('learn'); toast(`지워진 이름을 찾았다 — ${RNAMES[n][0]} (${rNames()}/9)`, '#ffd08a'); if (rNames() === 1) await say(P.name, P.hero === 'kael' ? '…누가 일부러 긁었다. 천천히, 한 글자씩.' : '누가 지웠을까요. …제가 기억해 둘게요. 이름 하나쯤은.'); saveGame();
+  P.flags['rn' + n] = 1; Snd.sfx('learn'); toast(`지워진 이름을 찾았다 — ${RNAMES[n][0]} (${rNames()}/9)`, '#ffd08a'); if (rNames() === 1) await say(P.name, P.hero === 'kael' ? '…누가 일부러 긁었다. 천천히, 한 글자씩.' : '누가 지웠을까요. …제가 기억해 둘게요. 이름 하나쯤은.'); if (rNames() % 3 === 0) { P.sp += 1; P.duo.sp = (P.duo.sp || 0) + 1; toast('이름 셋을 되찾았다 — 둘 다 스킬 포인트 +1', '#ffd08a'); } saveGame();
 }, { r: 44, id: 'rn' + n, light: 60 });
 
 // ---- 1 ----
