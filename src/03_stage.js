@@ -110,19 +110,30 @@ function pineRow(g, w, base, col, snow, n, size, seed) {
 // Asset parallax layers. f = scroll factor; each layer's bottom is pinned to the map's horizon line, moved by f.
 const BG_SPEC = {
   town: { mist: ['#6e6284', 0.55, 40], sky: '#3a2a4a', layers: [['town_bg', 0.04, 140], ['town_mid', 0.22, 60]] },
-  plains: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
-  dusk: { mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
+  plains: { land: 1, mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
+  dusk: { land: 1, mist: ['#9a90aa', 0.45, 46], sky: '#e8b090', k: 2, layers: [['gplains_back', 0.05, 30], ['gplains_middle', 0.16, 20], ['gplains_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
   forest: { mist: ['#6e4630', 0.45, 40], sky: '#2a1c14', canopy: 1, layers: [['forest_back', 0.08, 60], ['forest_middle', 0.2, 40], ['forest_lights', 0.25, 40, 'lighter'], ['forest_front', 0.35, 20]] },
   graveyard: { mist: ['#4e4264', 0.5, 40], sky: '#2a0e2a', layers: [['cem_bg', 0, 160], ['cem_mountains', 0.1, 70], ['cem_graveyard', 0.25, 20]] },
   cave: { mist: ['#342a48', 0.6, 44], sky: '#1a1626', layers: [['gcave_back', 0.06, 100], ['gcave_middle', 0.18, 50], ['gcave_front', 0.32, 10]] }, // REQ-ART-019 (Gemini)
   lair: { mist: ['#5a1424', 0.55, 44], sky: '#1a0606', mode: 'ember', layers: [['cav_bg', 0.08, 120], ['cav_walls', 0.25, 40]] },
-  snow: { mist: ['#d4cede', 0.5, 46], sky: '#c8d8ec', k: 2, layers: [['gsnow_back', 0.05, 30], ['gsnow_middle', 0.16, 20], ['gsnow_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
+  snow: { land: 1, mist: ['#d4cede', 0.5, 46], sky: '#c8d8ec', k: 2, layers: [['gsnow_back', 0.05, 30], ['gsnow_middle', 0.16, 20], ['gsnow_front', 0.3, 0]] }, // REQ-ART-074 (Gemini)
   frostvale: { mist: ['#9a90aa', 0.45, 40], sky: '#0c1428', layers: [['gfrostvale_back', 0.05, 110], ['gfrostvale_middle', 0.18, 50], ['gfrostvale_front', 0.32, 10]] }, // REQ-ART-005
   citadel: { mist: ['#2e5284', 0.4, 36], sky: '#0c1428', layers: [['gcitadel_back', 0.05, 110], ['gcitadel_middle', 0.18, 50], ['gcitadel_front', 0.32, 10]] }, // REQ-ART-018 (Gemini)
   throne: { mist: ['#1e3458', 0.45, 36], sky: '#080c1e', layers: [['gthrone_back', 0.05, 100], ['gthrone_middle', 0.16, 40], ['gthrone_front', 0.32, 10]] }, // REQ-ART-020 (Gemini)
   temple: { mist: ['#4e4264', 0.45, 36], sky: '#1c1a2c', panels: ['church_bg', [[0, 160], [176, 128], [0, 160], [320, 128], [464, 80], [560, 64]], 0.5, 0] },
   room: { sky: '#241820', wall: ['tw_wall', 'dark'] },
 };
+// How far the land in front covers the bottom of the picture: the middle one of the columns in view, followed slowly so a jump never shakes the hills.
+const landSt = { id: null, up: 0, t: 0, cx: 0, cy: 0 };
+function landLift(cx, cy) {
+  const low = CAMZ.oy == null ? cy + VIEW_H : Math.min(cy + VIEW_H, (VIEW_H - CAMZ.oy) / CAMZ.z); // the world y of the lowest line really seen (the camera stands closer than 1:1)
+  const L = [], a = Math.max(0, Math.floor(cx / TS)), b = Math.min(World.w - 1, Math.floor((cx + W) / TS)), y1 = Math.floor((low - 1) / TS);
+  for (let x = a; x <= b; x++) { let y = y1; while (y >= 0 && World.tileAt(x, Math.min(y, World.h - 1)) === '#') y--; const c = low - (y + 1) * TS; if (c < VIEW_H * 0.42) L.push(c); } // a wall is not land
+  L.sort((p, q) => p - q);
+  const cov = L[L.length >> 1] || 0, sunk = Math.max(0, ((World.h - 2) * TS - cy - VIEW_H) * 0.16), want = clamp(cy + VIEW_H - low + cov - 130 + sunk, 0, 220), S = landSt, far = Math.abs(cx - S.cx) > 400 || Math.abs(cy - S.cy) > 400;
+  if (S.id !== World.id || far) S.up = want; else S.up += (want - S.up) * Math.min(1, Math.max(0, gameTime - S.t) * 1.2);
+  S.id = World.id; S.t = gameTime; S.cx = cx; S.cy = cy; return S.up;
+}
 const topCols = {};
 function layerTop(key, mode) { const k = key + mode; if (k in topCols) return topCols[k]; const im = recolor(key, mode); if (!im) return null; const c = mk(1, 1), g = c.getContext('2d'); g.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return topCols[k] = d[3] > 200 ? `rgb(${d[0]},${d[1]},${d[2]})` : null; }
 function drawBG(m, cx, cy) {
@@ -131,7 +142,8 @@ function drawBG(m, cx, cy) {
   const mode = S.mode || null;
   ctx.fillStyle = S.layers ? (layerTop(S.layers[0][0], mode) || S.sky) : S.sky; ctx.fillRect(0, 0, W, VIEW_H);
   const horizon = m.horizon != null ? m.horizon * TS : (World.h - 2) * TS; // world y the backgrounds stand on
-  const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift);
+  const up = S.land ? landLift(cx, cy) : 0; // hills and towers sank behind the ground: raise them to stand on it
+  const bottomAt = (f, lift) => R2(VIEW_H + (horizon - cy - VIEW_H) * Math.max(f, 0.08) - lift - up);
   let cTop = 0;
   if (S.layers) for (const [key, f, lift, comp] of S.layers) {
     const im = recolor(key, mode); if (!im) continue;
@@ -151,6 +163,7 @@ function drawBG(m, cx, cy) {
       ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb);
     }
     const li = S.layers.findIndex(l => l[0] === key);
+    if (S.land && li === S.layers.length - 1 && yb < VIEW_H) { ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, yb, W, VIEW_H - yb); } // under the near hills: the dark their picture ends in
     if (S.mist && li === Math.max(0, S.layers.length - 2)) drawMist(S.mist, cx, f, S.layers.length === 1 ? R2(VIEW_H + (horizon - cy - VIEW_H) * 1 - 8) : yb);
   }
   if (cold && (th === 'town' || th === 'plains' || th === 'dusk')) { ctx.fillStyle = 'rgba(120,150,200,0.35)'; ctx.fillRect(0, 0, W, VIEW_H); }
