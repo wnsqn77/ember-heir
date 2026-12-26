@@ -38,6 +38,7 @@ FTS_MAKE.hollow = (v, r) => { Snd.tone(150 * r, 0.3, 'triangle', 0.6 * v, 0, nul
   const qk = A.quake; A.quake = function () { const h = World.hero, r = qk.apply(this, arguments), u = h && ubAt(heroCX(), h.y + h.h, 70); if (u) ubOpen(u); return r; };
   const dh = drawHits; drawHits = function (cx, cy, back) { // three thin cracks; later the broken lid round the chest
     if (!back && ubMap === World.m) for (const u of ubNow) { const X = R2(u.x - cx), Y = R2(u.y - cy); if (X < -80 || X > W + 80 || Y < -20 || Y > VIEW_H + 20) continue;
+      if (IMG.hollow_floor) cellS('hollow_floor', u.open ? 1 : 0, X - 52, Y - 2, 2); if (u.open && IMG.hollow_floor) continue;
       if (!u.open) { for (const [dx, d] of [[-28, 1], [2, -1], [30, 1]]) [[0, 0, 4, 6], [d * 4, 6, 4, 6], [d * 2, 12, 2, 6], [d * 8, 10, 6, 2]].forEach(([a, b, w, k]) => { pxRect(X + dx + a, Y + b, w, k, '#0d0a14'); if (k > 4) pxRect(X + dx + a + w, Y + b, 2, k - 2, '#9a90aa'); }); continue; }
       for (const [dx, w] of [[-46, 14], [-30, 10], [20, 12], [34, 14]]) { pxRect(X + dx, Y, w, 4, '#0d0a14'); pxRect(X + dx + 2, Y - 4, w - 6, 4, '#6e6284'); pxRect(X + dx + 2, Y - 4, 4, 2, '#d4cede'); } }
     return dh.apply(this, arguments);

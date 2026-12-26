@@ -25,8 +25,9 @@ function thfDig(x, y, r) { // the ground is beaten at x, y
   const qk = A.quake; A.quake = function () { const h = World.hero, r = qk.apply(this, arguments); if (h) thfDig(heroCX(), h.y + h.h, 200); return r; };
   const dh = drawHits; drawHits = function (cx, cy, back) {
     if (!back && World.hero) for (const [wx, wy] of thfHoles()) { const X = R2(wx - cx), Y = R2(wy - cy); if (X < -60 || X > W + 60 || Y < -20 || Y > VIEW_H + 40) continue;
+      if (IMG.dig_hole) cellF('dig_hole', 2, X, Y + 2, 2); else {
       for (const [a, y, w] of [[-26, -6, 52], [-20, -12, 38], [-10, -16, 20]]) pxRect(X + a, Y + y, w, -y, '#2a1a18'); for (const [a, y, w, k] of [[-24, -4, 48, 4], [-18, -10, 34, 6], [-8, -14, 16, 4]]) pxRect(X + a, Y + y, w, k, '#6e4630');
-      pxRect(X - 18, Y - 10, 10, 2, '#94663e'); pxRect(X - 8, Y - 14, 8, 2, '#94663e'); pxRect(X + 6, Y - 6, 6, 2, '#4a2e22'); pxRect(X - 14, Y - 4, 6, 2, '#4a2e22'); pxRect(X + 2, Y - 12, 6, 6, '#ffa630'); pxRect(X + 2, Y - 12, 4, 4, '#ffe070');
+      pxRect(X - 18, Y - 10, 10, 2, '#94663e'); pxRect(X - 8, Y - 14, 8, 2, '#94663e'); pxRect(X + 6, Y - 6, 6, 2, '#4a2e22'); pxRect(X - 14, Y - 4, 6, 2, '#4a2e22'); } pxRect(X + 2, Y - 12, 6, 6, '#ffa630'); pxRect(X + 2, Y - 12, 4, 4, '#ffe070');
       if (Math.floor(gameTime * 3 + wx) % 3 === 0) { pxRect(X + 4, Y - 20, 2, 14, '#fffaf0'); pxRect(X - 2, Y - 14, 14, 2, '#fffaf0'); } }
     return dh.apply(this, arguments);
   };
@@ -39,6 +40,7 @@ function thkCrown(m) { // the thief that has just come out is the king instead
 }
 function thkSack(m, cx, cy, sink) { // a round sack of 4-pixel blocks, slacker as the gold runs out; coins look out of its mouth
   const T = m.thf, k = T.g / T.g0, R = 5 + R2(k * 4), f = m.face, bob = Math.abs(m.vx) > 8 && Math.floor(m.t * 9) % 2 ? -4 : 0, X = R2(m.x + m.w / 2 - cx - f * 16), Y = R2(m.y - cy + 16 + sink) + bob, H = R2(R * 1.7), row = (i, g) => { const u = (i + 0.5) / H * 2 - 1, w = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u), u > 0 ? 3 : 2))) * R; return Math.max(1, R2(w)) + g; };
+  if (IMG.king_sack) return cellF('king_sack', k > 0.75 ? 0 : k > 0.4 ? 1 : k > 0.1 ? 2 : 3, X, Y + 4, 1.5, f < 0);
   for (let i = -1; i <= H; i++) { const w = row(clamp(i, 0, H - 1), i < 0 || i === H ? 0 : 1) * 4; pxRect(X - w, Y - (H - i) * 4, w * 2, 4, '#2a1a18'); }
   for (let i = 0; i < H; i++) { const w = row(i, 0) * 4, y = Y - (H - i) * 4; pxRect(X - w, y, w * 2, 4, '#94663e'); pxRect(X + (f > 0 ? -w : w - 8), y, 8, 4, '#6e4630'); if (i > 0 && i < H * 0.6) pxRect(X + (f > 0 ? w - 12 : -w + 4), y, 8, 4, '#bf9058'); }
   const t = Y - H * 4; pxRect(X - 14, t - 12, 28, 12, '#2a1a18'); pxRect(X - 10, t - 12, 20, 8, '#94663e'); pxRect(X - 12, t - 4, 24, 4, '#c63a34'); pxRect(X + f * 10 - 2, t, 4, 8, '#8e2230');

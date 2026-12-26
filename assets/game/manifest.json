@@ -4813,5 +4813,155 @@
   "fw": 58,
   "fh": 58,
   "n": 5
+ },
+ "ui_items5": {
+  "file": "ui_items5.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 5
+ },
+ "den_hole": {
+  "file": "den_hole.png",
+  "fw": 44,
+  "fh": 40,
+  "n": 1
+ },
+ "den_wall": {
+  "file": "den_wall.png",
+  "fw": 32,
+  "fh": 64,
+  "n": 3
+ },
+ "hollow_floor": {
+  "file": "hollow_floor.png",
+  "fw": 52,
+  "fh": 12,
+  "n": 2
+ },
+ "drum_slab": {
+  "file": "drum_slab.png",
+  "fw": 48,
+  "fh": 12,
+  "n": 1
+ },
+ "drum_hole": {
+  "file": "drum_hole.png",
+  "fw": 56,
+  "fh": 15,
+  "n": 1
+ },
+ "hang_sack": {
+  "file": "hang_sack.png",
+  "fw": 30,
+  "fh": 30,
+  "n": 2
+ },
+ "forest_gate": {
+  "file": "forest_gate.png",
+  "fw": 40,
+  "fh": 48,
+  "n": 1
+ },
+ "rope_net": {
+  "file": "rope_net.png",
+  "fw": 32,
+  "fh": 11,
+  "n": 1
+ },
+ "coin_pouch": {
+  "file": "coin_pouch.png",
+  "fw": 24,
+  "fh": 22,
+  "n": 4
+ },
+ "dig_hole": {
+  "file": "dig_hole.png",
+  "fw": 28,
+  "fh": 12,
+  "n": 3
+ },
+ "king_sack": {
+  "file": "king_sack.png",
+  "fw": 52,
+  "fh": 54,
+  "n": 4
+ },
+ "star_scope": {
+  "file": "star_scope.png",
+  "fw": 36,
+  "fh": 36,
+  "n": 1
+ },
+ "star_disc": {
+  "file": "star_disc.png",
+  "fw": 104,
+  "fh": 104,
+  "n": 1
+ },
+ "star_slab": {
+  "file": "star_slab.png",
+  "fw": 62,
+  "fh": 62,
+  "n": 1
+ },
+ "plt_star": {
+  "file": "plt_star.png",
+  "fw": 96,
+  "fh": 24,
+  "n": 1
+ },
+ "ash_hand": {
+  "file": "ash_hand.png",
+  "fw": 30,
+  "fh": 30,
+  "n": 4
+ },
+ "ash_grip": {
+  "file": "ash_grip.png",
+  "fw": 20,
+  "fh": 16,
+  "n": 2
+ },
+ "ash_heap": {
+  "file": "ash_heap.png",
+  "fw": 32,
+  "fh": 14,
+  "n": 3
+ },
+ "fallen_star": {
+  "file": "fallen_star.png",
+  "fw": 26,
+  "fh": 26,
+  "n": 4
+ },
+ "star_dent": {
+  "file": "star_dent.png",
+  "fw": 32,
+  "fh": 9,
+  "n": 1
+ },
+ "star_dust": {
+  "file": "star_dust.png",
+  "fw": 14,
+  "fh": 8,
+  "n": 3
+ },
+ "ore_cart": {
+  "file": "ore_cart.png",
+  "fw": 44,
+  "fh": 40,
+  "n": 1
+ },
+ "g2_emberslime": {
+  "file": "g2_emberslime.png",
+  "fw": 34,
+  "fh": 30,
+  "n": 4
+ },
+ "heal_spark": {
+  "file": "heal_spark.png",
+  "fw": 56,
+  "fh": 120,
+  "n": 5
  }
 }

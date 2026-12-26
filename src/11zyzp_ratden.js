@@ -23,7 +23,7 @@ MAP_DIFF.ratden = MAP_DIFF.mines2; NODE_OF.ratden = 'mines2'; BIGP_OFF.push('rat
 MAPS.mines2.legend['㉻'] = { e: { type: 'door', to: ['ratden', 'D'], sp: 'denIn', prop: 'den_hole', r: 40 } }; patchCell('mines2', 51, 24, '㉻');
 OUTING.den = { name: '돌등쥐 굴', on: ['mines2'], hint: '심층 가운데 층의 서쪽에 큰 쥐구멍이 있다. 벽은 네가 아니라 쥐가 뚫는다.', done: () => P.flags.chest_dn2, door: 'ratden' }; outIds.splice(outIds.indexOf('hoist') + 1, 0, 'den');
 const denHere = () => World.id === DEN.map && World.m && World.hero, denUp = i => !((P.flags.denW || 0) >> i & 1);
-function denClear(i, dust) { const w = DEN.walls[i]; for (let y = w.y0; y <= w.y1; y++) for (let x = w.x0; x <= w.x1; x++) { World.grid[y][x] = '.'; if (dust) emit(x * TS + 16, y * TS + 16, 6, { cols: DEN.cols, ang: w.side > 0 ? 0 : Math.PI, spread: 1.4, smin: 40, smax: 260, grav: 700, size: 8, lmin: 0.4, lmax: 0.9, layer: 1 }); } }
+function denClear(i, dust) { const w = DEN.walls[i]; if (dust) w.fell = gameTime; for (let y = w.y0; y <= w.y1; y++) for (let x = w.x0; x <= w.x1; x++) { World.grid[y][x] = '.'; if (dust) emit(x * TS + 16, y * TS + 16, 6, { cols: DEN.cols, ang: w.side > 0 ? 0 : Math.PI, spread: 1.4, smin: 40, smax: 260, grav: 700, size: 8, lmin: 0.4, lmax: 0.9, layer: 1 }); } }
 function denRat(i, again) { packRoom(); const R = DEN.rats[i], m = spawnMon('stonerat', R.x * TS + 16, 14 * TS); m.elite = null; m.respawn = false; m.packed = 1; m.den = i; ratSet(m, 'walk'); m.cd = 0.8; if (again) { m.spawnT = 0.6; m.d = Object.assign({}, m.d, { exp: 0, gold: 0, drop: [] }); } }
 function denBump(m) { // a rat has rolled into something: one of the walls?
   const c = Math.floor((m.hitWall > 0 ? m.x + m.w + 4 : m.x - 4) / TS), y = Math.floor((m.y + m.h - 8) / TS), i = DEN.walls.findIndex((w, k) => denUp(k) && c >= w.x0 && c <= w.x1 && y >= w.y0 && y <= w.y1); if (i < 0) return; const w = DEN.walls[i], X = (w.side > 0 ? w.x0 : w.x1 + 1) * TS;
@@ -47,7 +47,7 @@ function denBump(m) { // a rat has rolled into something: one of the walls?
     return r;
   };
   const dh = drawHits; drawHits = function (cx, cy, back) {
-    if (back && denHere() && IMG.wall_crack) DEN.walls.forEach((w, i) => { if (!denUp(i)) return; const x = R2((w.side > 0 ? w.x0 : w.x1) * TS - cx), y = R2(w.y0 * TS - cy), hh = (w.y1 - w.y0 + 1) * TS; if (x < -80 || x > W + 80) return; ctx.save(); ctx.beginPath(); ctx.rect(x - 32, y, 96, hh); ctx.clip(); dvCell('wall_crack', w.need > 1 ? DEN.n[i] : 1, x, y + hh - 112, 32, 48); ctx.restore(); });
+    if (back && denHere() && IMG.den_wall) { denWalls(cx, cy); return dh.apply(this, arguments); } if (back && denHere() && IMG.wall_crack) DEN.walls.forEach((w, i) => { if (!denUp(i)) return; const x = R2((w.side > 0 ? w.x0 : w.x1) * TS - cx), y = R2(w.y0 * TS - cy), hh = (w.y1 - w.y0 + 1) * TS; if (x < -80 || x > W + 80) return; ctx.save(); ctx.beginPath(); ctx.rect(x - 32, y, 96, hh); ctx.clip(); dvCell('wall_crack', w.need > 1 ? DEN.n[i] : 1, x, y + hh - 112, 32, 48); ctx.restore(); });
     return dh.apply(this, arguments);
   };
 }

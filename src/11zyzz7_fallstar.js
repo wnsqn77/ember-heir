@@ -38,11 +38,13 @@ function fstStep(dt) {
   if ((FST.chT -= dt) <= 0 && d < FST.ring) { FST.chT = 0.5 + d / FST.ring * 1.4; Snd.tone(1318, 0.22, 'triangle', 0.02 + 0.03 * (1 - d / FST.ring)); if (d < 240 && !P.flags.fstTip) { P.flags.fstTip = 1; toast('떨어진 별이다. 세 번 쳐서 껍질을 깨자', UI.accent); } }
 }
 function fstDust(cx, cy) { // darts of star dust with a tail and a dark edge: to be seen by day and in caves
+  if (IMG.star_dust) { for (const m of FST.M) { ctx.save(); ctx.translate(R2(m.x - cx), R2(m.y - cy)); ctx.rotate(m.a); ctx.drawImage(IMG.star_dust, Math.min(2, Math.floor(m.t * 3)) * 14, 0, 14, 8, -20, -8, 28, 16); ctx.restore(); } return; }
   for (const m of FST.M) for (const p of [1, 0]) for (let i = 4; i >= 0; i--) { const q = [8, 6, 6, 4, 4][i], x = R2(m.x - Math.cos(m.a) * i * (3 + m.t * 7) - cx), y = R2(m.y - Math.sin(m.a) * i * (3 + m.t * 7) - cy); if (m.t > 0.75 && i % 2) continue; if (p) pxRect(x - q / 2 - 2, y - q / 2 - 2, q + 4, q + 4, '#1e1830'); else pxRect(x - q / 2, y - q / 2, q, q, i === 0 ? '#fffaf0' : i < 3 ? '#ffe070' : '#ffa630'); }
 }
 function fstDraw(cx, cy) {
   const s = FST.S; if (!s) return; const X = R2(s.x - cx), Y = R2(s.y - cy), k = Math.floor(gameTime * 4); if (X < -80 || X > W + 80) return;
   for (let i = 0; i < 14; i++) if ((i * 5 + k) % 4) pxRect(X - 1 + ((i * 7 + k) % 5 - 2) * 4, Y - 60 - i * 18, 2, 10, i % 3 ? '#82b6e2' : '#fffaf0'); // light going up from it: seen from below and from afar
+  if (IMG.fallen_star) { cellS('star_dent', 0, X - 32, Y - 8, 2); let c = animFrame('fallen_star', Math.min(2, s.n), null); if (s.hit > 0) c = whiteOf(c); ctx.drawImage(c, X - 26, Y - 56 + R2(s.z), 52, 52); return; }
   pxRect(X - 28, Y - 4, 56, 4, '#1e1830'); pxRect(X - 22, Y - 6, 14, 2, '#4e4264'); pxRect(X + 8, Y - 6, 14, 2, '#4e4264'); pxRect(X - 26, Y - 6, 4, 2, '#6e6284'); pxRect(X + 22, Y - 6, 4, 2, '#6e6284'); // the dent
   const y = Y - 26 + R2(s.z), hot = s.hit > 0; const rows = [[2, 2], [2, 4], [2, 6], [2, 18], [2, 16], [2, 12], [2, 10], [2, 10], [2, 12], [2, 14]]; let q = y - 20; // a five-pointed star in a crust
   for (const [h, w] of rows) { pxRect(X - w - 2, q, w * 2 + 4, h * 2, '#0d0a14'); q += h * 2; } q = y - 20; rows.forEach(([h, w], i) => { pxRect(X - w, q, w * 2, h * 2, hot ? '#fffaf0' : i < 4 ? '#ffe070' : '#ffa630'); if (!hot) pxRect(X - w, q, Math.max(2, (w >> 2) * 2), h * 2, '#fffaf0'); if (i > 6) pxRect(X - (i - 6) * 2, q, (i - 6) * 4, h * 2, '#0d0a14'); q += h * 2; });

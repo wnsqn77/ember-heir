@@ -47,7 +47,9 @@ function thfStep(m, dt) {
   const dm = drawMon; drawMon = function (m, cx, cy) {
     if (!m.thf) return dm.apply(this, arguments); const T = m.thf, sink = T.st === 'dig' && m.alive ? R2(clamp(T.t / THF.dig, 0, 1) * m.h) : 0; let r;
     if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(R2(m.x - cx) - 60, R2(m.y - cy) - 60, m.w + 120, m.h + 60); ctx.clip(); r = dm.call(this, m, cx, cy - sink); } else r = dm.apply(this, arguments);
+    if (sink && IMG.dig_hole) cellF('dig_hole', T.t < 0.12 ? 0 : 1, R2(m.x + m.w / 2 - cx), R2(m.y + m.h - cy), 2);
     if (T.king && m.alive) thkSack(m, cx, cy, sink); else if (T.n && m.alive) { // a little sack on its back, fuller with every coin
+      if (IMG.coin_pouch) { cellF('coin_pouch', clamp(T.n - 1, 0, 3), R2(m.x + m.w / 2 - cx - m.face * 8), R2(m.y - cy + 14 + sink) + (Math.abs(m.vx) > 8 && Math.floor(m.t * 12) % 2 ? -2 : 0), 1.5, m.face < 0); if (sink) ctx.restore(); return r; }
       const w = 14 + T.n * 4, hh = 12 + T.n * 4, X = R2(m.x + m.w / 2 - cx - m.face * 8), Y = R2(m.y - cy + 10 + sink) + (Math.abs(m.vx) > 8 && Math.floor(m.t * 12) % 2 ? -2 : 0), q = R2(hh / 4);
       const L = [[8, -hh - 6, 6], [w - 8, -hh, q], [w, -hh + q, hh - q * 2], [w - 4, -q, q]], D = '#2a1a18'; for (const [a, y, b] of L) pxRect(X - R2(a / 2) - 2, Y + y - 2, R2(a / 2) * 2 + 4, b + 4, D); for (const [a, y, b] of L) pxRect(X - R2(a / 2), Y + y, R2(a / 2) * 2, b, '#94663e');
       pxRect(X - R2(w / 2), Y - hh + q, 4, hh - q * 2, '#bf9058'); pxRect(X - R2(w / 2) + 4, Y - hh, 6, q, '#bf9058'); pxRect(X - 4, Y - hh - 2, 8, 2, '#c63a34'); pxRect(X - 2, Y - R2(hh / 2) - 2, 6, 6, '#ffe070'); pxRect(X - 2, Y - R2(hh / 2) + 2, 6, 2, '#ffa630'); if (Math.floor(gameTime * 4) % 2) pxRect(X, Y - R2(hh / 2) - 6, 2, 14, '#fffaf0');
