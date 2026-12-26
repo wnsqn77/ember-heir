@@ -48,6 +48,6 @@ function slamLand(h) {
       else { pxRect(X - 7, Y - hgt * 0.6, 14, hgt * 0.6, '#ef6a3a'); pxRect(X - 4 + d * 2, Y - hgt, 6, hgt, '#ef6a3a'); pxRect(X - 4, Y - hgt * 0.7, 8, hgt * 0.7, '#ffa630'); pxRect(X - 2, Y - hgt * 0.4, 4, hgt * 0.4, '#ffe070'); }
     }
   };
-  const fd = fxDraw; fxDraw = function (cx, cy, back) { const r = fd.apply(this, arguments); if (!back) for (const m of FXM) if (m.kind === 'slam') { const k = (gameTime - m.t0) / m.life; if (k >= 0 && k < 1) slDraw(m, m.x - cx, m.y - cy, k); } return r; };
+  const fd = fxDraw; fxDraw = function (cx, cy, back) { const r = fd.apply(this, arguments); if (back === !!IMG.slam_fire) for (const m of FXM) if (m.kind === 'slam') { const k = (gameTime - m.t0) / m.life; if (k >= 0 && k < 1) slDraw(m, m.x - cx, m.y - cy, k); } return r; };
 }
 window.tSlam = { S: SLM, can: () => slamCan(World.hero), floor: () => slamFloor(World.hero) }; // tests only
