@@ -5,7 +5,7 @@ One scale per strip, set from the height of the head, so the head is the same si
 Order (src/04_sprites.js heroFrame): 0-3 idle, 4-9 run, 10 rise, 11 fall, 12-14 cast, 15 hurt, 16-17 climb, 18 dash, 19 ult, 20 launch, 21 apex, 22 fall2, 23 land,
 24 turn, 25 windup, 26 hurt2, 27-29 death, 30-33 climb, 34-35 hang, 36-37 breath, 38 dash2 (Rian rolls, Kael slides), 39 ult first half,
 40-43 breath, 44-47 burst, 48-51 slam, 52-55 slash, 56-59 summon (REQ-ART-100: Kael has one calm cast and one slam for all five; the child uses his own cast)"""
-import json, os, sys
+import functools, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
@@ -14,10 +14,49 @@ from pal import PALETTE, hex_rgb
 RAW, CELL, FACE_X = 'assets/design/raw/gemini/REQ-ART-', 96, 49
 INK = np.array(hex_rgb('#1e1830')); PAL = np.array([hex_rgb(c) for c in PALETTE if c not in ('#1c3024', '#30502e', '#52783a', '#8cae52', '#3a2a5a', '#8a6aa0')], float); W3 = [.3, .59, .11]
 N = dict(idle=4, run=6, cast=4, jump=3, dash=2, hurt=2, ult=2, climb=4, down=3, breath=4, burst=4, slam=4, slash=4, summon=4, kcast=4)
-# strips drawn later take the place of the first ones (REQ-ART-100). _v3 = the ten in use. The files without a suffix are v5 (2026-12-25): a new Rian and Kael, 5.5 heads tall,
-# to be used only when idle, run and the rest have come in that shape too (REQ-ART-122), or he would change body in the middle of a skill.
-LATER = {('rian', k): '100_rian_' + v + '_v3' for k, v in dict(climb='climb', breath='sk_breath', burst='sk_burst', slam='sk_slam', slash='sk_slash', summon='sk_summon').items()}
-LATER.update({('kael', k): '100_kael_' + v + '_v3' for k, v in dict(climb='climb', down='down', kcast='sk_cast', slam='sk_slam').items()})
+# Rian and Kael are v5 since 2026-12-26: 25 strips of one drawing, 5.5 heads tall (REQ-ART-122 and the ten without a suffix of REQ-ART-100). The child and Elda keep theirs (091, 093).
+SK_FILE = dict(climb='climb', breath='sk_breath', burst='sk_burst', slam='sk_slam', slash='sk_slash', summon='sk_summon', kcast='sk_cast')
+LATER = {('rian', k): '100_rian_' + SK_FILE[k] if k in SK_FILE else '122_rian_%s_v5' % k for k in N if k != 'kcast'}
+LATER.update({('kael', k): '100_kael_' + SK_FILE.get(k, k) if k in ('climb', 'down', 'kcast', 'slam') else '122_kael_%s_v5' % k for k in ('idle', 'run', 'cast', 'jump', 'dash', 'hurt', 'ult', 'climb', 'down', 'kcast', 'slam')})
+# the size of the head in each strip against the idle one (138 dots from hair to chin), and where it is in each cut figure: middle x, chin y. Found by laying the idle head over every figure.
+V5_K = {'rian': dict(idle=1, run=.525, cast=.74, jump=.98, dash=.98, hurt=1.02, ult=.97, down=.74, climb=.85, breath=.82, burst=.85, slam=.77, slash=.7, summon=1),
+        'kael': dict(idle=1, run=.54, cast=.86, jump=.94, dash=1.01, hurt=1, ult=.96, down=.86, climb=.88, kcast=1, slam=.95)}
+V5_AT = {'rian': dict(idle=[(108, 138), (108, 138), (108, 139), (108, 137)], run=[(141, 73), (113, 73), (149, 79), (142, 75), (115, 73), (140, 80)], cast=[(169, 101), (97, 203), (146, 101), (169, 101)], jump=[(217, 139), (230, 138), (214, 138)],
+          dash=[(450, 138), None], hurt=[(104, 155), (189, 154)], ult=[(344, 242), (257, 138)], down=[(156, 170), (214, 104), (366, 116)], climb=[(137, 135), (137, 124), (135, 135), (135, 124)], breath=[(92, 113), (195, 114), (234, 115), (238, 115)], burst=[(168, 146), (189, 121), (173, 188), (95, 118)],
+          slam=[(120, 236), (173, 208), (213, 212), (150, 105)], slash=[(203, 97), (170, 97), (171, 98), (143, 97)], summon=[(151, 138), (189, 169), (158, 141), (152, 137)]),
+         'kael': dict(idle=[(124, 138), (124, 139), (132, 139), (125, 139)], run=[(115, 75), (98, 74), (119, 74), (115, 75), (99, 74), (121, 73)], cast=[(171, 118), (136, 249), (145, 120), (107, 119)], jump=[(237, 136), (222, 136), (201, 135)],
+          dash=[(384, 179), (456, 213)], hurt=[(116, 148), (133, 139)], ult=[(300, 222), (298, 136)], down=[(246, 212), (311, 108), (415, 112)], climb=[(124, 162), (131, 112), (145, 166), (108, 112)], kcast=[(159, 140), (124, 139), (202, 140), (124, 139)], slam=[(181, 216), (142, 131), (200, 132), (120, 130)])}
+V5_S, V5_HEAD = {'rian': 50 / 638, 'kael': 52 / 629}, {'rian': (1.3, 1.08), 'kael': (1.25, 1.2)}  # the whole figure in the cell; the head alone a little larger (across, up), or the face is lost at this size
+def head_up(q, cx, chin, z, V):
+    """the head alone, V times as large, about the chin"""
+    h, w = q.shape[:2]; hw, hh = int((70 if V[0] == 1.3 else 60) * z), int(146 * z); x0, x1, y0 = max(0, cx - hw), min(w, cx + hw), max(0, chin - hh); part = Image.fromarray(q[y0:chin, x0:x1], 'RGBA'); nw, nh = round(part.width * V[0]), round(part.height * V[1])
+    p = np.array(part.resize((nw, nh), Image.NEAREST)); pad = max(0, nh - chin) + 2; q = np.pad(q, ((pad, 0), (pad, pad), (0, 0))); X = x0 + pad - (nw - (x1 - x0)) // 2; t = q[chin + pad - nh:chin + pad, X:X + nw]; m = p[..., 3] > 0; t[m] = p[m]; return q, cx + pad, chin + pad
+def cell5(src, who, k, tone, turn, after, j):
+    z = V5_K[who][k]; at = V5_AT[who][k][j]; s = V5_S[who] / z; hb = f = None; src = src.copy()
+    if at:
+        src, cx, chin = head_up(src, *at, z, V5_HEAD[who]); ux, u = [z * v for v in V5_HEAD[who]]; f = (cx, chin - 36 * u); hb = [max(0, int(v)) for v in (cx - 70 * ux, chin - 140 * u, cx + 70 * ux, chin + 2)]
+    a = src[..., :3].astype(float); L = a @ np.array(W3); H_, W_ = L.shape
+    if who == 'rian':  # black hair in every strip (the skill strips came in brown)
+        Y, X = np.mgrid[0:H_, 0:W_]; box = (X >= hb[0]) & (X < hb[2]) & (Y >= hb[1]) & (Y < hb[3] - 4 * z) if at else (Y < H_ * .3) if k == 'climb' else np.zeros_like(L, bool)
+        hair = box & (src[..., 3] > 0) & (L < 72) & (a[..., 0] - a[..., 2] < 42); src[hair, :3] = np.where(L[hair][:, None] > 44, hex_rgb('#342a48'), hex_rgb('#1e1830'))
+    if who == 'kael' and at:  # his hair is drawn greyer than the coat: white, as the user wants it
+        t = src[hb[1]:hb[3], hb[0]:hb[2]]; v = t[..., :3].astype(float); m = (v @ np.array(W3) > 118) & (v[..., 0] - v[..., 2] < 42) & (v[..., 2] - v[..., 0] < 42); t[m, :3] = np.clip(v[m] * 1.17, 0, 250)
+    if after is not None: src = after(src, f, hb)
+    q = small(src, s, tone, 1, None)
+    if at and k != 'climb' and (k, j) not in (('down', 1), ('down', 2)):  # so small a face loses its eyes in the fringe: skin below it, and two eyes where they are in the drawing
+        yy = lambda v: int(round((chin - v * u) * s)); xx = lambda v: int(np.floor((cx + v * ux) * s)); ye = 50 if who == 'rian' else 52; r = q[max(0, yy(ye + (22 if who == 'rian' else 11))):yy(4), xx(-13):xx(36) + 1]; d = (r[..., 3] > 0) & (r[..., 0] < 215); r[d] = [*hex_rgb('#e6c48e'), 255]
+        for v in (-1, 31): q[yy(ye) - 1:yy(ye) + 1, xx(v)] = [*INK, 255]
+    if f is None: f = (np.average(np.arange(src.shape[1]), weights=(src[..., 3] > 0).sum(0)), src.shape[0] * .13)
+    fx, fy = f[0] * s, f[1] * s
+    if k in ('dash', 'down'): fx = q.shape[1] / 2 + 4
+    h, w = q.shape[:2]; c = np.zeros((CELL, CELL, 4), 'uint8'); ox = round(FACE_X - fx); oy = CELL - 3 - h
+    if k == 'down': ox = max(0, min(ox, CELL - w))
+    for y, x in zip(*np.where(q[..., 3] > 0)):
+        if 0 <= x + ox < CELL and 0 <= y + oy < CELL: c[y + oy, x + ox] = q[y, x]
+    lab, n = nd.label(c[..., 3] > 0, np.ones((3, 3)))
+    for t in range(1, n + 1):
+        if (lab == t).sum() < 4: c[lab == t] = 0
+    return outline(c), int(round(fy + oy))
 SCALE = {'rian': dict(idle=.0915, run=.181, cast=.139, jump=.108, dash=.113, hurt=.094, ult=.103, climb=.082, down=.107, breath=.088, burst=.1, slam=.0872, slash=.1025, summon=.0755),
          'kael': dict(idle=.0915, run=.194, cast=.105, jump=.102, dash=.101, hurt=.0815, ult=.082, climb=.079, down=.105, kcast=.0825, slam=.099),
          'kaelkid': dict(idle=.083, run=.172, cast=.09, jump=.082, dash=.082, hurt=.072, climb=.079),
@@ -44,6 +83,7 @@ def head_fit(q, who, k, j):
     ox = max(0, cx_ - w // 2); t = q[y1 - h:y1, ox:ox + w]; p = part[:t.shape[0], :t.shape[1]]; m = p[..., 3] > 0; t[m] = p[m]
     ys, xs = np.where(q[..., 3] > 0); return q[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
+@functools.lru_cache(None)
 def cut(name, n):
     """n figures, left to right (key colour, watermark star and specks dropped)"""
     a = np.array(Image.open(RAW + name + '.png').convert('RGBA')); r, g, b = [a[..., i].astype(int) for i in range(3)]
@@ -74,7 +114,7 @@ def rian(c): return c * .96
 def kid(c): return c * .95
 def elda(c): return np.where((c[..., 0:1] > c[..., 1:2] * 1.9) & (c[..., 0:1] < 235), c * .84, c)  # the reds a step calmer
 def kael(c):  # two strips are lilac, the rest icy blue: one white coat for all; full white is left to the eyes and the staff
-    L = (c @ np.array(W3))[..., None]; r, b = c[..., 0:1], c[..., 2:3]; pale = (L > 118) & (np.abs(r - b) < 42); skin = (r - b > 24) & (L > 150)
+    L = (c @ np.array(W3))[..., None]; r, b = c[..., 0:1], c[..., 2:3]; pale = (L > 118) & (np.abs(r - b) < 42); skin = (r - b > 46) & (L > 110)
     hi = np.percentile(L[pale], 80) if pale.any() else 212; Lp = np.clip(214 * (L / hi) ** 1.9, 96, 212)  # the shade between the locks and in the folds stays readable
     out = np.where(pale, Lp + np.array([2., -2, 10]), c); return np.where(skin, np.where(L > 188, np.array([230., 196, 142]), np.array([191., 144, 88])), out)
 
@@ -87,6 +127,7 @@ def head_x(q, who, chin=0, box=0):
     return xs.mean() - (0 if not chin else (ys.max() - ys.min()) * .08), ys.max() if chin else (ys.min() + ys.max()) / 2
 
 def cell_of(src, who, k, tone, turn=0, after=None, j=0):
+    if who in V5_K: return cell5(src, who, k, tone, turn, after, j)
     src = head_fit(src, who, k, j)
     s = SCALE[who][k]; hb = HEAD_BOX.get((k, j)) if who == 'kael' else None; f = (347, 250) if (who, k, j) == ('kael', 'ult', 1) else ((hb[0] * .34 + hb[2] * .66, hb[1] * .4 + hb[3] * .6) if hb else head_x(src, who)); a = src[..., :3].astype(float); L = a @ np.array(W3)
     if who == 'rian' and k != 'climb' and f:  # the same black hair in every strip
@@ -121,8 +162,9 @@ def brown_coat(q, f, hb=None):
     q = q.copy(); a = q[..., :3].astype(float); L = a @ np.array(W3); r, b = a[..., 0], a[..., 2]; on = q[..., 3] > 0; h, w = on.shape; Y, X = np.mgrid[0:h, 0:w]
     head = (Y < f[1] + h * .05) & (np.abs(X - f[0]) < h * .12) if f else np.zeros_like(on)
     if hb: head = (X >= hb[0]) & (X < hb[2]) & (Y >= hb[1]) & (Y < hb[3])
-    ice = on & ~head & (b - r > 42) & (L > 70); lab, n = nd.label(nd.binary_dilation(ice, iterations=3)); size = nd.sum(ice, lab, range(1, n + 1)); top = min((np.where(lab == i + 1)[0].mean(), i + 1) for i in range(n) if size[i] > size.max() * .2)[1] if n else 0  # the crystal is the highest of the blue parts, the lining lies lower
-    gem = ice & (lab == top); coat = on & ~head & ~gem & (L > 88) & ~((r - b > 24) & (L > 150))
+    ice = on & ~head & (b - r > 26) & (L > 44)
+    gem = ice & (L > 112) & (b - r > 56)  # v5: the lining is navy, the crystal pale
+    coat = on & ~head & ~gem & (L > 88) & ~((r - b > 46) & (L > 110))
     q[..., :3] = np.clip(kael(a), 0, 255); q[head & (b - r > 34) & (L > 100), :3] = hex_rgb('#d4cede')
     t = np.clip((L - 88) / 150, 0, 1)[..., None]; q[coat, :3] = (np.array([52., 32, 24]) * (1 - t) + np.array([134., 92, 54]) * t)[coat]; q[ice & ~gem, :3] = hex_rgb('#5a1424')
     t = np.clip((L - 70) / 160, 0, 1)[..., None]; q[gem, :3] = (np.array([239., 106, 58]) * (1 - t) + np.array([255., 224, 112]) * t)[gem]; return q
@@ -138,6 +180,7 @@ if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'assets/game'
     kf = {(k, i): ('slam' if k == 'slam' else 'kcast', i, 0) for k in SK for i in range(4)}
     kd = {('down', 0): ('hurt', 1, 0), ('down', 1): ('hurt', 1, 0), ('down', 2): ('hurt', 0, 1), ('ult', 0): ('cast', 1, 0), ('ult', 1): ('cast', 2, 0), **{(k, i): ('cast', i, 0) for k in SK for i in range(4)}}
+    if len(sys.argv) > 2: save(out, 'hero', sheet('rian', '093', rian, {}), CELL, CELL, len(ORDER)); sys.exit()  # a second word: Rian alone, to look at
     for name, a in (('hero', sheet('rian', '093', rian, {})), ('hero_kael', sheet('kael', '093', kael, kf)), ('hero_kaelfire', sheet('kael', '093', lambda c: c, kf, brown_coat)), ('hero_kaelkid', sheet('kaelkid', '091', kid, kd))): save(out, name, a, CELL, CELL, len(ORDER))
     for k, n in (('idle', 4), ('walk', 4), ('cast', 4), ('hurt', 2)): save(out, 'fk_elda_' + k, np.hstack([cell_of(q, 'elda', k, elda, 0, None, i)[0] for i, q in enumerate( cut('093_elda_' + k, n))]), CELL, CELL, n)
     for k, (raw, (x, y, s)) in POR.items():
