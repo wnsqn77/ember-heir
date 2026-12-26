@@ -44,7 +44,7 @@ window.tMirror = () => ({ addHit, mirUp, foe: MIRM });
   };
   const dm = drawMon; drawMon = function (m, cx, cy) {
     const r = dm.apply(this, arguments); if (!m.d.mirror || !m.alive || m.spawnT > 0 || m.mirOff > gameTime) return r; const im = IMG.pr_mirror; if (!im) return r;
-    const tn = m.turnT > 0 ? m.turnT / MIRM.turn : 0, low = m.stun > 0 ? 10 : m.st === 'wind' ? -6 : Math.abs(m.vx) > 5 ? Math.round(Math.sin(m.t * 8)) : 0, x = R2(m.x + m.w / 2 + m.face * (m.w / 2 + 8) * (1 - tn) - 15 - cx), y = R2(m.y + m.h - 56 + low - cy);
+    const tn = m.turnT > 0 ? m.turnT / MIRM.turn : 0, low = m.stun > 0 ? 4 : m.st === 'wind' ? -6 : Math.abs(m.vx) > 5 ? Math.round(Math.sin(m.t * 8)) : 0, x = R2(m.x + m.w / 2 + m.face * (m.w / 2 + 8) * (1 - tn) - 15 - cx), y = R2(m.y + m.h - 56 + low - cy);
     ctx.drawImage(im, 0, 0, 30, 52, x, y, 30, 52); if (m.glint > gameTime) { ctx.globalAlpha = 0.7; ctx.drawImage(whiteOf(im), 0, 0, 30, 52, x, y, 30, 52); ctx.globalAlpha = 1; } return r;
   };
 }
