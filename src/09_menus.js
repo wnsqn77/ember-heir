@@ -626,6 +626,7 @@ function openShop(stock, title = '상점') {
         win(16, 68, 312, 396);
         txt(this.mode === 1 ? '구입' : '판매', 32, 78, UI.dim, 20);
         if (!L.length) { txt('팔 수 있는 물건이 없다', 172, 220, UI.dim, 20, 'center'); return; }
+        this.j = clamp(this.j, 0, L.length - 1); // the last row was just sold out
         const rows = 9, top = Math.max(0, Math.min(this.j - 4, L.length - rows));
         L.slice(top, top + rows).forEach((id, k) => {
           const i = top + k, y = 108 + k * 28, isEq = !!EQUIP[id];
