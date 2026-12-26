@@ -17,6 +17,7 @@ const thfDust = (m, n) => emit(m.x + m.w / 2, m.y + m.h, n, { cols: ['#94663e', 
 function thfMove(m, d, v, dt) { // false: a wall or an edge ahead
   if (!thfFirm(Math.floor((d > 0 ? m.x + m.w + 4 : m.x - 4) / TS), m.thf.row)) return false; m.x += d * v * dt; m.vx = d * v; m.face = d; return true;
 }
+function thfBury(m) {} // what it took stays in the ground there: 11zyzz2_thiefking.js
 function thfSay(m) { if (!P.flags.thfTip) { P.flags.thfTip = 1; toast(`${m.id === 'coinrabbit' ? '눈토끼' : '들쥐'}가 금화를 물었다! 달아나기 전에 잡자`, UI.accent); } }
 function thfStep(m, dt) {
   const T = m.thf, h = World.hero, mx = m.x + m.w / 2, dh = heroCX() - mx, close = Math.abs(dh) < THF.brave && Math.abs(h.y + h.h - m.y - m.h) < 120; m.vx = 0; T.t += dt; if (m.stun > 0) return;
@@ -28,7 +29,7 @@ function thfStep(m, dt) {
   } else if (T.st === 'run') {
     T.dir = T.dir || -Math.sign(dh) || 1; if (Math.abs(m.x - T.x0) > THF.far || T.t > 7 || !thfMove(m, T.dir, THF.run, dt)) { T.st = 'dig'; T.t = 0; } else if (Math.random() < dt * 8) thfDust(m, 1);
   } else if (T.st === 'dig') {
-    if (Math.random() < dt * 30) thfDust(m, 2); if (T.t < THF.dig) return; if (T.g) { THF.lost += T.g; floatW(mx, m.y - 10, `-${T.g} G`, '#9a90aa', 20); Snd.sfx('bad'); } thfDust(m, 14); m.gone = 1; World.mons = World.mons.filter(o => o !== m);
+    if (Math.random() < dt * 30) thfDust(m, 2); if (T.t < THF.dig) return; if (T.g) { thfBury(m); THF.lost += T.g; floatW(mx, m.y - 10, `-${T.g} G`, '#9a90aa', 20); Snd.sfx('bad'); } thfDust(m, 14); m.gone = 1; World.mons = World.mons.filter(o => o !== m);
   }
 }
 {
@@ -37,15 +38,16 @@ function thfStep(m, dt) {
     const r = up.apply(this, arguments); if (!this.hero || this.busy) return r; THF.cd -= dt; if ((THF.t -= dt) > 0) return r; THF.t = 0.5;
     if (THF.cd <= 0 && !this.hero.dead && thfMap() && !this.mons.some(m => m.thf && m.alive) && thfComes()) THF.cd = THF.rest; return r;
   };
-  const mu = monUpdate; monUpdate = function (m, dt) { if (!m.thf) return mu.apply(this, arguments); const x = m.x, r = mu.apply(this, arguments); if (!m.alive) return r; m.x = x; m.angry = 0; if (!m.gone) thfStep(m, dt); return r; };
+  const mu = monUpdate; monUpdate = function (m, dt) { if (!m.thf) return mu.apply(this, arguments); const x = m.x; if (m.alive) { m.spawnT = 1; m.lgCD = 9; } /* an ordinary monster's touch hurts unless it is just being born; no lunge either */ const r = mu.apply(this, arguments); m.spawnT = 0; if (!m.alive) return r; m.x = x; m.angry = 0; if (!m.gone) thfStep(m, dt); return r; };
+  const hh = hurtHero; hurtHero = function (atk, kind, src) { if (src && src.thf) return; return hh.apply(this, arguments); }; // no lunge, no bump
   const km = killMon; killMon = function (m) {
-    const T = m && m.alive && m.thf, r = km.apply(this, arguments); if (!T || m.alive) return r; const g = T.g * 2 + 5 + P.lv * 2; P.flags.thfN = (P.flags.thfN || 0) + 1; dropGold(m.x + m.w / 2, m.y, g); Snd.sfx('coin');
+    const T = m && m.alive && m.thf, r = km.apply(this, arguments); if (!T || m.alive || T.king) return r; const g = T.g * 2 + 5 + P.lv * 2; P.flags.thfN = (P.flags.thfN || 0) + 1; dropGold(m.x + m.w / 2, m.y, g); Snd.sfx('coin');
     floatW(m.x + m.w / 2, m.y - 30, T.g ? '두 배로!' : '빈손이었다', '#ffe070', 24); emit(m.x + m.w / 2, m.y, 16, { cols: ['#ffe070', '#ffa630', '#fffaf0'], ang: -Math.PI / 2, spread: 1.1, smin: 80, smax: 240, grav: 600, size: 5, lmax: 0.7, layer: 1 }); return r;
   };
   const dm = drawMon; drawMon = function (m, cx, cy) {
     if (!m.thf) return dm.apply(this, arguments); const T = m.thf, sink = T.st === 'dig' && m.alive ? R2(clamp(T.t / THF.dig, 0, 1) * m.h) : 0; let r;
     if (sink) { ctx.save(); ctx.beginPath(); ctx.rect(R2(m.x - cx) - 60, R2(m.y - cy) - 60, m.w + 120, m.h + 60); ctx.clip(); r = dm.call(this, m, cx, cy - sink); } else r = dm.apply(this, arguments);
-    if (T.n && m.alive) { // a little sack on its back, fuller with every coin
+    if (T.king && m.alive) thkSack(m, cx, cy, sink); else if (T.n && m.alive) { // a little sack on its back, fuller with every coin
       const w = 14 + T.n * 4, hh = 12 + T.n * 4, X = R2(m.x + m.w / 2 - cx - m.face * 8), Y = R2(m.y - cy + 10 + sink) + (Math.abs(m.vx) > 8 && Math.floor(m.t * 12) % 2 ? -2 : 0), q = R2(hh / 4);
       const L = [[8, -hh - 6, 6], [w - 8, -hh, q], [w, -hh + q, hh - q * 2], [w - 4, -q, q]], D = '#2a1a18'; for (const [a, y, b] of L) pxRect(X - R2(a / 2) - 2, Y + y - 2, R2(a / 2) * 2 + 4, b + 4, D); for (const [a, y, b] of L) pxRect(X - R2(a / 2), Y + y, R2(a / 2) * 2, b, '#94663e');
       pxRect(X - R2(w / 2), Y - hh + q, 4, hh - q * 2, '#bf9058'); pxRect(X - R2(w / 2) + 4, Y - hh, 6, q, '#bf9058'); pxRect(X - 4, Y - hh - 2, 8, 2, '#c63a34'); pxRect(X - 2, Y - R2(hh / 2) - 2, 6, 6, '#ffe070'); pxRect(X - 2, Y - R2(hh / 2) + 2, 6, 2, '#ffa630'); if (Math.floor(gameTime * 4) % 2) pxRect(X, Y - R2(hh / 2) - 6, 2, 14, '#fffaf0');
