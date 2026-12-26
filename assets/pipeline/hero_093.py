@@ -13,24 +13,25 @@ from scipy import ndimage as nd
 from pal import PALETTE, hex_rgb
 RAW, CELL, FACE_X = 'assets/design/raw/gemini/REQ-ART-', 96, 49
 INK = np.array(hex_rgb('#1e1830')); PAL = np.array([hex_rgb(c) for c in PALETTE if c not in ('#1c3024', '#30502e', '#52783a', '#8cae52', '#3a2a5a', '#8a6aa0')], float); W3 = [.3, .59, .11]
-N = dict(idle=4, run=6, cast=4, jump=3, dash=2, hurt=2, ult=2, climb=4, down=3, breath=4, burst=4, slam=4, slash=4, summon=4, kcast=4)
+N = dict(idle=4, run=6, cast=4, jump=3, dash=2, hurt=2, ult=2, climb=4, down=3, breath=4, burst=4, slam=4, slash=4, summon=4, kcast=4, plunge=3)
 # Rian and Kael are v5 since 2026-12-26: 25 strips of one drawing, 5.5 heads tall (REQ-ART-122 and the ten without a suffix of REQ-ART-100). The child and Elda keep theirs (091, 093).
 SK_FILE = dict(climb='climb', breath='sk_breath', burst='sk_burst', slam='sk_slam', slash='sk_slash', summon='sk_summon', kcast='sk_cast')
-LATER = {('rian', k): '100_rian_' + SK_FILE[k] if k in SK_FILE else '122_rian_%s_v5' % k for k in N if k != 'kcast'}
+LATER = {('rian', k): '100_rian_' + SK_FILE[k] if k in SK_FILE else '122_rian_%s_v5' % k for k in N if k not in ('kcast', 'plunge')}
+LATER.update({(w, 'plunge'): '120_%s_slam' % w for w in ('rian', 'kael')})
 LATER.update({('kael', k): '100_kael_' + SK_FILE.get(k, k) if k in ('climb', 'down', 'kcast', 'slam') else '122_kael_%s_v5' % k for k in ('idle', 'run', 'cast', 'jump', 'dash', 'hurt', 'ult', 'climb', 'down', 'kcast', 'slam')})
 # the size of the head in each strip against the idle one (138 dots from hair to chin), and where it is in each cut figure: middle x, chin y. Found by laying the idle head over every figure.
-V5_K = {'rian': dict(idle=1, run=.525, cast=.74, jump=.98, dash=.98, hurt=1.02, ult=.97, down=.74, climb=.85, breath=.82, burst=.85, slam=.77, slash=.7, summon=1),
-        'kael': dict(idle=1, run=.54, cast=.86, jump=.94, dash=1.01, hurt=1, ult=.96, down=.86, climb=.88, kcast=1, slam=.95)}
+V5_K = {'rian': dict(idle=1, run=.525, cast=.74, jump=.98, dash=.98, hurt=1.02, ult=.97, down=.74, climb=.85, breath=.82, burst=.85, slam=.77, slash=.7, summon=1, plunge=.94),
+        'kael': dict(idle=1, run=.54, cast=.86, jump=.94, dash=1.01, hurt=1, ult=.96, down=.86, climb=.88, kcast=1, slam=.95, plunge=.67)}
 V5_AT = {'rian': dict(idle=[(108, 138), (108, 138), (108, 139), (108, 137)], run=[(141, 73), (113, 73), (149, 79), (142, 75), (115, 73), (140, 80)], cast=[(169, 101), (97, 203), (146, 101), (169, 101)], jump=[(217, 139), (230, 138), (214, 138)],
           dash=[(450, 138), None], hurt=[(104, 155), (189, 154)], ult=[(344, 242), (257, 138)], down=[(156, 170), (214, 104), (366, 116)], climb=[(137, 135), (137, 124), (135, 135), (135, 124)], breath=[(92, 113), (195, 114), (234, 115), (238, 115)], burst=[(168, 146), (189, 121), (173, 188), (95, 118)],
-          slam=[(120, 236), (173, 208), (213, 212), (150, 105)], slash=[(203, 97), (170, 97), (171, 98), (143, 97)], summon=[(151, 138), (189, 169), (158, 141), (152, 137)]),
+          slam=[(120, 236), (173, 208), (213, 212), (150, 105)], slash=[(203, 97), (170, 97), (171, 98), (143, 97)], summon=[(151, 138), (189, 169), (158, 141), (152, 137)], plunge=[(262, 132), (293, 292), (268, 133)]),
          'kael': dict(idle=[(124, 138), (124, 139), (132, 139), (125, 139)], run=[(115, 75), (98, 74), (119, 74), (115, 75), (99, 74), (121, 73)], cast=[(171, 118), (136, 249), (145, 120), (107, 119)], jump=[(237, 136), (222, 136), (201, 135)],
-          dash=[(384, 179), (456, 213)], hurt=[(116, 148), (133, 139)], ult=[(300, 222), (298, 136)], down=[(246, 212), (311, 108), (415, 112)], climb=[(124, 162), (131, 112), (145, 166), (108, 112)], kcast=[(159, 140), (124, 139), (202, 140), (124, 139)], slam=[(181, 216), (142, 131), (200, 132), (120, 130)])}
+          dash=[(384, 179), (456, 213)], hurt=[(116, 148), (133, 139)], ult=[(300, 222), (298, 136)], down=[(246, 212), (311, 108), (415, 112)], climb=[(124, 162), (131, 112), (145, 166), (108, 112)], kcast=[(159, 140), (124, 139), (202, 140), (124, 139)], slam=[(181, 216), (142, 131), (200, 132), (120, 130)], plunge=[(188, 183), (279, 138), (172, 98)])}
 V5_S, V5_HEAD = {'rian': 50 / 638, 'kael': 52 / 629}, {'rian': (1.3, 1.08), 'kael': (1.25, 1.2)}  # the whole figure in the cell; the head alone a little larger (across, up), or the face is lost at this size
 def head_up(q, cx, chin, z, V):
     """the head alone, V times as large, about the chin"""
     h, w = q.shape[:2]; hw, hh = int((70 if V[0] == 1.3 else 60) * z), int(146 * z); x0, x1, y0 = max(0, cx - hw), min(w, cx + hw), max(0, chin - hh); part = Image.fromarray(q[y0:chin, x0:x1], 'RGBA'); nw, nh = round(part.width * V[0]), round(part.height * V[1])
-    p = np.array(part.resize((nw, nh), Image.NEAREST)); pad = max(0, nh - chin) + 2; q = np.pad(q, ((pad, 0), (pad, pad), (0, 0))); X = x0 + pad - (nw - (x1 - x0)) // 2; t = q[chin + pad - nh:chin + pad, X:X + nw]; m = p[..., 3] > 0; t[m] = p[m]; return q, cx + pad, chin + pad
+    p = np.array(part.resize((nw, nh), Image.NEAREST)); pad = max(0, nh - chin, cx + nw // 2 - w) + 2; q = np.pad(q, ((pad, 0), (pad, pad), (0, 0))); X = x0 + pad - (nw - (x1 - x0)) // 2; t = q[chin + pad - nh:chin + pad, X:X + nw]; m = p[..., 3] > 0; t[m] = p[m]; return q, cx + pad, chin + pad
 def cell5(src, who, k, tone, turn, after, j):
     z = V5_K[who][k]; at = V5_AT[who][k][j]; s = V5_S[who] / z; hb = f = None; src = src.copy()
     if at:
@@ -63,7 +64,7 @@ SCALE = {'rian': dict(idle=.0915, run=.181, cast=.139, jump=.108, dash=.113, hur
          'elda': dict(idle=.0955, walk=.0975, cast=.137, hurt=.078)}
 ORDER = [('idle', 0), ('idle', 1), ('idle', 2), ('idle', 3)] + [('run', i) for i in range(6)] + [('jump', 0), ('jump', 2), ('cast', 1), ('cast', 2), ('cast', 3), ('hurt', 0), ('climb', 0), ('climb', 2), ('dash', 0), ('ult', 1),
     ('jump', 0), ('jump', 1), ('jump', 2), ('ult', 0), ('cast', 3), ('cast', 0), ('hurt', 1), ('down', 0), ('down', 1), ('down', 2)] + [('climb', i) for i in range(4)] + [('climb', 1), ('climb', 1), ('idle', 1), ('idle', 2), ('dash', 1), ('ult', 0)]
-SK = ['breath', 'burst', 'slam', 'slash', 'summon']; ORDER += [(k, i) for k in SK for i in range(4)]
+SK = ['breath', 'burst', 'slam', 'slash', 'summon']; ORDER += [(k, i) for k in SK for i in range(4)] + [('plunge', i) for i in range(3)]
 
 # The two were drawn in different proportions (Rian 3.5 heads tall, Kael 4.6), so side by side they looked like people from two games (2026-12-24 user).
 # The head alone is resized about the chin: both, and Elda, are now about 4 heads tall. HEAD_H = height of the head in the raw strip, HEAD_AT = where it is when no face shows.
@@ -179,7 +180,7 @@ POR = {'rian': ('093_por_rian_v2', (150, 45, 570)), 'kael': ('093_por_kael_v2', 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'assets/game'
     kf = {(k, i): ('slam' if k == 'slam' else 'kcast', i, 0) for k in SK for i in range(4)}
-    kd = {('down', 0): ('hurt', 1, 0), ('down', 1): ('hurt', 1, 0), ('down', 2): ('hurt', 0, 1), ('ult', 0): ('cast', 1, 0), ('ult', 1): ('cast', 2, 0), **{(k, i): ('cast', i, 0) for k in SK for i in range(4)}}
+    kd = {('down', 0): ('hurt', 1, 0), ('down', 1): ('hurt', 1, 0), ('down', 2): ('hurt', 0, 1), ('ult', 0): ('cast', 1, 0), ('ult', 1): ('cast', 2, 0), **{(k, i): ('cast', i, 0) for k in SK for i in range(4)}, **{('plunge', i): ('cast', i, 0) for i in range(3)}}
     if len(sys.argv) > 2: save(out, 'hero', sheet('rian', '093', rian, {}), CELL, CELL, len(ORDER)); sys.exit()  # a second word: Rian alone, to look at
     for name, a in (('hero', sheet('rian', '093', rian, {})), ('hero_kael', sheet('kael', '093', kael, kf)), ('hero_kaelfire', sheet('kael', '093', lambda c: c, kf, brown_coat)), ('hero_kaelkid', sheet('kaelkid', '091', kid, kd))): save(out, name, a, CELL, CELL, len(ORDER))
     for k, n in (('idle', 4), ('walk', 4), ('cast', 4), ('hurt', 2)): save(out, 'fk_elda_' + k, np.hstack([cell_of(q, 'elda', k, elda, 0, None, i)[0] for i, q in enumerate( cut('093_elda_' + k, n))]), CELL, CELL, n)

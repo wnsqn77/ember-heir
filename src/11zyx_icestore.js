@@ -51,8 +51,9 @@ function icsDraw(cx, cy) {
   const [x0, x1, y0, y1] = ICS.pit, X = R2(x0 * TS - cx), w = (x1 - x0 + 1) * TS, B = R2(y1 * TS - cy), n = icsN(), S = R2(icsTop() * TS - cy) + (ICS.sh > 0 ? (Math.floor(ICS.sh * 30) % 2) * 2 : 0); if (X < -w - 60 || X > W + 60) return;
   if (n) { // what the pit holds: water, with the jammed blocks in it
     const L = B - n * TS, kinds = icsDone() ? [isKael() ? 'i' : 'w'] : ICS.fill, q = kinds.filter(k => k === 'i').length; ctx.save(); ctx.beginPath(); ctx.rect(X, L, w, B - L); ctx.clip();
-    ctx.fillStyle = kinds.includes('w') ? '#2e5284' : '#1e3458'; ctx.fillRect(X, L, w, B - L); ctx.fillStyle = '#4a7eb6'; for (let i = 0; i < 7; i++) ctx.fillRect(X + ((i * 47 + Math.floor(gameTime * 6) * 4) % (w + 30)) - 30, L + 12 + (i * 26) % Math.max(10, B - L - 14), 22, 2);
-    const at = icsDone() ? (isKael() ? 3 : 0) : q; [[42, 0], [w - 42, 0], [w / 2, -34]].slice(0, at).forEach(([dx, dy], i) => dvCell('roll_ice4', i, X + dx - 46, B - 92 + dy + 4, 46, 46)); ctx.fillStyle = '#c4e8ff'; ctx.fillRect(X, L, w, 2); ctx.fillStyle = '#82b6e2'; ctx.fillRect(X, L + 2, w, 2); ctx.restore();
+    if (IMG.pit_water) { const f = Math.floor(gameTime * 4) % 3; for (let y = L; y < B; y += 96) ctx.drawImage(IMG.pit_water, f * 80, y === L ? 0 : 20, 80, y === L ? 48 : 28, X, y, w, y === L ? 96 : 56); } else {
+    ctx.fillStyle = kinds.includes('w') ? '#2e5284' : '#1e3458'; ctx.fillRect(X, L, w, B - L); ctx.fillStyle = '#4a7eb6'; for (let i = 0; i < 7; i++) ctx.fillRect(X + ((i * 47 + Math.floor(gameTime * 6) * 4) % (w + 30)) - 30, L + 12 + (i * 26) % Math.max(10, B - L - 14), 22, 2); }
+    const at = icsDone() ? (isKael() ? 3 : 0) : q; [[42, 0], [w - 42, 0], [w / 2, -34]].slice(0, at).forEach(([dx, dy], i) => dvCell('roll_ice4', i, X + dx - 46, B - 92 + dy + 4, 46, 46)); if (!IMG.pit_water) { ctx.fillStyle = '#c4e8ff'; ctx.fillRect(X, L, w, 2); ctx.fillStyle = '#82b6e2'; ctx.fillRect(X, L + 2, w, 2); } ctx.restore();
   }
   // the crate: three tiles of boards in an iron frame (a picture is asked for: REQ-ART-110)
   if (IMG.store_crate) dvCell('store_crate', 0, X, S, w / 2, 48); else {
@@ -62,7 +63,7 @@ function icsDraw(cx, cy) {
     for (const a of [2, w / 2 - 6, w - 14]) { R(a, 2, 12, H3 - 4, '#4e4264'); R(a, 2, 2, H3 - 4, '#9a90aa'); R(a + 10, 2, 2, H3 - 4, '#342a48'); for (const b of [12, 44, 76]) R(a + 4, b, 4, 4, '#d4cede'); }
   }
   for (const b of ICS.balls) { const k = b.s, c = ICS.r[k], i = ((Math.floor(b.ang / (Math.PI / 2)) % 4) + 4) % 4; dvCell('roll_ice' + k, i, R2(b.x - cx) - c, R2(b.y - cy) - c * 2 + 4 + (b.hurt > 0 ? -2 : 0), c, c); }
-  for (const r of ICS.runs) { const x = R2(r.x - cx), y = R2(r.y - cy); ctx.fillStyle = '#4a7eb6'; ctx.fillRect(x - 44, y - 4, 48, 4); ctx.fillStyle = '#c4e8ff'; ctx.fillRect(x - 30, y - 6, 30, 2); ctx.fillRect(x + 2, y - 6, 6, 4); }
+  for (const r of ICS.runs) { const x = R2(r.x - cx), y = R2(r.y - cy); if (IMG.melt_run) { cellS('melt_run', Math.floor(r.t * 12) % 4, x - 56, y - 10, 2); continue; } ctx.fillStyle = '#4a7eb6'; ctx.fillRect(x - 44, y - 4, 48, 4); ctx.fillStyle = '#c4e8ff'; ctx.fillRect(x - 30, y - 6, 30, 2); ctx.fillRect(x + 2, y - 6, 6, 4); }
 }
 {
   const ld = World.load; World.load = function () { ICS.fill = []; ICS.balls = []; ICS.runs = []; ICS.t = 1.5; ICS.sh = 0; const r = ld.apply(this, arguments); if (icsHere()) icsGrid(); return r; };

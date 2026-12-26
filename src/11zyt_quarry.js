@@ -40,7 +40,8 @@ function qryBreak() {
   const hz = hazUpdate; hazUpdate = function () { const L = qryShut() ? World.haz.filter(o => o.back && !o.dead) : null, r = hz.apply(this, arguments); if (L) for (const o of L) if (o.dead) qryStone(o); return r; };
   const sf = stoneFly; stoneFly = function () { if (P.eq.acc !== 'slingband') return sf.apply(this, arguments); const { pw, r } = STB; STB.pw = pw * 1.4; STB.r = r + 18; try { return sf.apply(this, arguments); } finally { STB.pw = pw; STB.r = r; } };
   const dh = drawHits; drawHits = function (cx, cy, back) {
-    if (back && qryShut() && IMG.wall_crack) { const [x0, , y0] = QRY.wall, X = R2(x0 * TS - cx), Y = R2(y0 * TS - cy); if (X > -80 && X < W + 80) dvCell('wall_crack', Math.min(2, QRY.n), X, Y + 16, 32, 48); } // each hit opens it wider (REQ-ART-101)
+    if (back && World.id === QRY.map && IMG.quarry_wall) { const [x0, , y0, y1] = QRY.wall, X = R2((x0 + 1) * TS - cx), Y = R2((y1 + 1) * TS - cy), sh = qryShut(); if (X > -100 && X < W + 100) { cellF('quarry_wall', sh ? Math.min(2, QRY.n) : 3, X, Y + (sh ? 0 : 2), 2); if (sh && QRY.n < 1) cellS('quarry_mark', 0, X - 24, Y - 100, 2); } } // 105: whole, cracked, holed, a heap of stones
+    else if (back && qryShut() && IMG.wall_crack) { const [x0, , y0] = QRY.wall, X = R2(x0 * TS - cx), Y = R2(y0 * TS - cy); if (X > -80 && X < W + 80) dvCell('wall_crack', Math.min(2, QRY.n), X, Y + 16, 32, 48); } // each hit opens it wider (REQ-ART-101)
     else if (back && qryShut() && IMG.floor_crack) { const [x0, , y0, y1] = QRY.wall, X = R2(x0 * TS - cx), Y = R2(y0 * TS - cy), H0 = (y1 - y0 + 1) * TS; if (X > -80 && X < W + 80) for (let i = 0; i <= QRY.n; i++) { ctx.save(); ctx.translate(X + 40 + i * 12, Y); ctx.rotate(Math.PI / 2); if (i % 2) { ctx.translate(H0, 0); ctx.scale(-1, 1); } ctx.drawImage(IMG.floor_crack, 8, 0, H0 / 2, 20, 0, 0, H0, 40); ctx.restore(); } }
     return dh.apply(this, arguments);
   };

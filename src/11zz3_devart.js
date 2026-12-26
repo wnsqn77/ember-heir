@@ -19,7 +19,7 @@ if (ASSET_MAN.roll_log) {
     if (back && logMap === World.m) for (const L of logs) {
       if (L.st !== 'gone' || L.t > 1.6 || L.n === undefined) continue; const X = R2(L.x - cx), Y = R2(L.y - cy);
       if (L.K.name === '눈덩이') { const i = Math.floor(L.t / 0.09); if (i < 3) dvCell('ball_burst', i, X - 64, Y - 96, 64, 48, 2, L.vx < 0); continue; }
-      if (!L.K.wreck || (L.t > 1.1 && Math.floor(L.t * 16) % 2)) continue; const [k, w, h] = L.K.wreck; dvCell(k, 0, X - w, Y - h * 2 + 4, w, h);
+      if (!L.K.wreck || (L.t > 1.1 && Math.floor(L.t * 16) % 2)) continue; const [k, w, h] = L.K.wreck; dvCell(k, L.K.wreckAt ? L.K.wreckAt(L.t) : 0, X - w, Y - h * 2 + 4, w, h);
     }
     return dh.apply(this, arguments);
   };

@@ -22,7 +22,8 @@ const FPR = { soft: { snow: 'snow', ashwood: 'ash' }, snow: 5, wet: 3.2, wetT: 5
       const dt = clamp(gameTime - last, 0, 0.1); for (const p of FPR.list) p.t += dt; FPR.list = FPR.list.filter(p => p.t < (p.k === 'wet' ? FPR.wet : FPR.snow));
       for (const p of FPR.list) {
         const T = p.k === 'wet' ? FPR.wet : FPR.snow, X = R2(p.x - cx), Y = R2(p.y - cy) + 2, w = R2(FPR.sole * 2 * p.s); if (X < -20 || X > W + 20) continue; ctx.globalAlpha = qa(Math.min(1, (T - p.t) / (T * 0.4)) * 0.9);
-        if (p.k === 'snow') { pxRect(X - w / 2, Y + 2, w, 4, '#4a7eb6'); pxRect(X - w / 2, Y + 6, w, 2, '#82b6e2'); } // a dent: shade above, light on the lower lip
+        if (p.k === 'snow' && IMG.print_small) cellS('print_small', p.x & 32 ? 1 : 0, X - 9, Y + 1, 2, p.d < 0);
+        else if (p.k === 'snow') { pxRect(X - w / 2, Y + 2, w, 4, '#4a7eb6'); pxRect(X - w / 2, Y + 6, w, 2, '#82b6e2'); } // a dent: shade above, light on the lower lip
         else if (p.k === 'ash') { pxRect(X - w / 2, Y + 2, w, 4, '#1e1830'); pxRect(X - w / 2, Y + 6, w, 2, '#9a90aa'); }
         else if (p.k === 'wet') { pxRect(X - w / 2, Y, w, 4, '#3a5a8a'); pxRect(X - w / 2 + 2, Y, 4, 2, '#a8cce8'); } else { pxRect(X - w / 2, Y - 2, w, 4, '#c4e8ff'); pxRect(X - w / 2 + (Math.floor(gameTime * 4) % 3) * 4, Y - 2, 2, 2, '#fffaf0'); }
       }

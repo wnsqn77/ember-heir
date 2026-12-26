@@ -33,7 +33,7 @@ function gargStone(m, seen) { gargSet(m, 'stone'); m.vx = 0; Snd.noise(0.12, 0.0
     if (!gargHard(m)) return dg.apply(this, arguments); const b = m.burn, q = Object.assign({}, o, { pw: (o.pw || 0) * GRG.hard, kb: 0 }); if (o.fixed) q.fixed = o.fixed * GRG.hard; const r = dg.call(this, m, q); m.burn = b; m.vx = 0;
     if (r > 0 && m.alive && !(gameTime - m.tink < 0.8 && gameTime >= m.tink)) { m.tink = gameTime; Snd.tone(1200, 0.06, 'square', 0.04); floatW(m.x + m.w / 2, m.y - 40, '돌처럼 단단하다', '#9a90aa', 20); if (!P.flags.gargTip && !World.busy) { P.flags.gargTip = 1; toast('등을 보이면 덤벼든다. 덤빈 뒤 굳기 전에 치자', UI.accent); } } return r;
   };
-  const dh = drawHits; drawHits = function (cx, cy, bk) { if (bk && GRG.fake[World.id] && IMG.g2_garg) for (const [x, y] of GRG.fake[World.id]) { const X = R2(x * TS + TS / 2 - cx), Y = R2(y * TS - cy); if (X > -80 && X < W + 80 && Y > -20 && Y < H + 140) dvCell('g2_garg', 0, X - 39 * BODY_K, Y + 2 * BODY_K - 72 * BODY_K, 78, 72, BODY_K, x % 2 === 0); } return dh.apply(this, arguments); };
+  const dh = drawHits; drawHits = function (cx, cy, bk) { if (bk && GRG.fake[World.id] && IMG.g2_garg) for (const [x, y] of GRG.fake[World.id]) { const X = R2(x * TS + TS / 2 - cx), Y = R2(y * TS - cy); if (X > -80 && X < W + 80 && Y > -20 && Y < H + 140) IMG.garg_stone ? cellF('garg_stone', 0, X, Y + 2 * BODY_K, BODY_K, x % 2 === 0) : dvCell('g2_garg', 0, X - 39 * BODY_K, Y + 2 * BODY_K - 72 * BODY_K, 78, 72, BODY_K, x % 2 === 0); } return dh.apply(this, arguments); };
 }
 // 「등 뒤의 눈」 (105차-5): as one sets out behind his back, two embers show for a moment at the edge of the screen, on its side and at its height
 const GEYE = { t: 0.9 }; let gEyes = null;

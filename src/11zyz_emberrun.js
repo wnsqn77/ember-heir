@@ -35,7 +35,7 @@ async function embTalk(i) {
 }
 function embOpen(now) { // the ladder's mouth
   for (let y = EMR.at[3][1]; y < EMR.room[2]; y++) { if (now) World.grid[y][EMR.hole] = 'H'; else patchCell(EMR.map, EMR.hole, y, P.flags.emberRun ? 'H' : '#'); }
-  if (now) { const X = EMR.hole * TS + 16, Y = EMR.at[3][1] * TS; Snd.sfx('shatter'); shake(5); emit(X, Y, 34, { cols: ICE, ang: -Math.PI / 2, spread: 1.4, smin: 60, smax: 300, grav: 600, size: 6, lmax: 0.9, layer: 1 }); }
+  if (now) { EMR.brk = gameTime; const X = EMR.hole * TS + 16, Y = EMR.at[3][1] * TS; Snd.sfx('shatter'); shake(5); emit(X, Y, 34, { cols: ICE, ang: -Math.PI / 2, spread: 1.4, smin: 60, smax: 300, grav: 600, size: 6, lmax: 0.9, layer: 1 }); }
 }
 function embStep(dt) {
   const h = World.hero; if (EMR.run) EMR.t += dt; if (!EMR.on) return; if (h.dead) { EMR.on = 0; return; }
@@ -51,11 +51,12 @@ function embStep(dt) {
   };
   const dh = drawHits; drawHits = function (cx, cy, back) {
     const r = dh.apply(this, arguments); if (!embHere()) return r;
-    if (back && !P.flags.emberRun) { // clear ice over the ladder's mouth
+    if (back && IMG.ice_hatch) { const b = gameTime - (EMR.brk ?? -9); if (!P.flags.emberRun || b < 0.4) cellF('ice_hatch', b < 0.4 ? 2 : EMR.lit[1] && EMR.lit[2] ? 1 : 0, EMR.hole * TS + 16 - cx, EMR.at[3][1] * TS - cy + 24, 2); } // 112
+    else if (back && !P.flags.emberRun) { // clear ice over the ladder's mouth
       const X = R2(EMR.hole * TS - cx) - 14, Y = R2(EMR.at[3][1] * TS - cy); if (X > -80 && X < W + 20) { const R = (a, b, c, d, k) => { ctx.fillStyle = k; ctx.fillRect(X + a, Y + b, c, d); }; R(0, -4, 60, 26, '#1e3458'); R(2, -2, 56, 22, '#4a7eb6'); R(2, -2, 56, 2, '#fffaf0'); R(4, 0, 52, 4, '#c4e8ff'); R(22, 6, 4, 14, '#6e4630'); R(36, 6, 4, 14, '#6e4630'); R(26, 12, 10, 2, '#94663e'); R(8, 8, 8, 2, '#82b6e2'); R(44, 12, 8, 2, '#82b6e2'); R(12, 14, 4, 2, '#c4e8ff'); }
     }
     if (!back && EMR.on) {
-      const h = World.hero, k = clamp(EMR.left / EMR.life, 0, 1), x = R2(heroCX() - cx), y = R2(h.y - cy) - 14; if (!(EMR.left < 3 && Math.floor(gameTime * 10) % 2)) drawFlame(x, y, 0.8 + k * 1.1, embCols());
+      const h = World.hero, k = clamp(EMR.left / EMR.life, 0, 1), x = R2(heroCX() - cx), y = R2(h.y - cy) - 14; if (IMG.carry_ember) cellS(isKael() ? 'carry_frostflower' : 'carry_ember', k > 0.66 ? 0 : k > 0.4 ? 1 : k > 0.2 ? 2 : 3, x - 24, y - 60 + (Math.floor(gameTime * 6) % 2) * 2, 2); else if (!(EMR.left < 3 && Math.floor(gameTime * 10) % 2)) drawFlame(x, y, 0.8 + k * 1.1, embCols());
       ctx.fillStyle = UI.ink; ctx.fillRect(x - 26, y + 2, 52, 8); ctx.fillStyle = '#342a48'; ctx.fillRect(x - 24, y + 4, 48, 4); ctx.fillStyle = EMR.left < 4 ? '#c63a34' : isKael() ? '#82b6e2' : UI.accent; ctx.fillRect(x - 24, y + 4, R2(48 * k), 4);
     }
     return r;

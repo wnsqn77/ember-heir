@@ -46,6 +46,7 @@ function nestSpore(o) { // a spore bag sent back has burst: over the mushrooms?
   const dh = drawHits; drawHits = function (cx, cy, back) {
     if (back && nestHere() && IMG.bp_mushroom_trio) for (let i = 0; i < 3; i++) { // squeezed flat while they are shrunk (one picture until REQ-ART-107)
       const X = R2((NEST.doors[i] + 1) * TS - cx), Y = R2((NEST.pass[3] + 1) * TS - cy) + 4; if (X < -80 || X > W + 80) continue; const k = NEST.k[i], l = NEST.left[i], w = R2(104 + 12 * k), hh = R2(128 - 96 * k), sh = l > 0 && l < NEST.warn ? (Math.floor(gameTime * 16) % 2 ? 2 : -2) : 0;
+      if (IMG.nest_mushroom) { cellF('nest_mushroom', k < 0.12 ? (sh ? 1 : 0) : k < 0.45 ? 1 : k < 0.85 ? 2 : 3, X + sh, Y, 2, i % 2 === 1); continue; }
       ctx.save(); if (i % 2) { ctx.translate(X * 2, 0); ctx.scale(-1, 1); } ctx.drawImage(IMG.bp_mushroom_trio, 0, 0, 52, 56, X - w / 2 + sh, Y - hh, w, hh); ctx.restore();
     }
     return dh.apply(this, arguments);

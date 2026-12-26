@@ -25,9 +25,11 @@ function trlStep(dt) {
 function trlDraw(cx, cy) {
   const T = trl, a = T.st === 'open' ? qa(1 - T.t / 1.5) : 1, Y = R2(T.y - cy); if (Y < -20 || Y > VIEW_H + 60) return; ctx.globalAlpha = a;
   for (const [px, k] of T.prints) { const X = R2(px - cx); if (X < -20 || X > W + 20) continue;
-    if (T.kind === 'gift') { pxRect(X - 4, Y + 2, 8, 4, '#4a7eb6'); pxRect(X - 4, Y + 6, 8, 2, '#c4e8ff'); if (k) pxRect(X + T.d * 8 - 2, Y + 2, 4, 2, '#82b6e2'); }
+    if (IMG.print_claw) cellS(T.kind === 'gift' ? 'print_small' : 'print_claw', k, X - (T.kind === 'gift' ? 9 : 13), Y + 1, 2, T.d < 0);
+    else if (T.kind === 'gift') { pxRect(X - 4, Y + 2, 8, 4, '#4a7eb6'); pxRect(X - 4, Y + 6, 8, 2, '#c4e8ff'); if (k) pxRect(X + T.d * 8 - 2, Y + 2, 4, 2, '#82b6e2'); }
     else { pxRect(X - 8, Y + 2, 16, 6, '#2e5284'); pxRect(X - 8, Y + 8, 16, 2, '#c4e8ff'); for (const q of [-6, 0, 6]) pxRect(X + T.d * 12 - 2 + (q ? 0 : T.d * 2), Y + 2 + (q + 6) / 3, 4, 2, '#1e3458'); } }
-  if (T.st === 'lie') { const X = R2(T.x - cx) + (T.shakeT > 0 ? (Math.floor(gameTime * 30) % 2 ? 2 : -2) : 0); // a stepped heap, light from the upper left
+  if (IMG.snow_heap) cellF('snow_heap', T.st === 'open' ? 3 : T.kind === 'gift' ? 0 : Math.floor(gameTime * 0.7) % 3 === 0 ? 2 : 1, T.x - cx + (T.shakeT > 0 ? (Math.floor(gameTime * 30) % 2 ? 2 : -2) : 0), Y + 4, 2);
+  else if (T.st === 'lie') { const X = R2(T.x - cx) + (T.shakeT > 0 ? (Math.floor(gameTime * 30) % 2 ? 2 : -2) : 0); // a stepped heap, light from the upper left
     [[60, 6], [52, 6], [44, 6], [32, 6], [20, 4]].reduce((y, [w, h], i) => { pxRect(X - w / 2 - 2, y - h, w + 4, h, '#2e5284'); pxRect(X - w / 2, y - h, w, h, '#c4e8ff'); pxRect(X - w / 2, y - h, w * 0.6, h, '#fffaf0'); pxRect(X + w / 2 - 8, y - 2, 8, 2, '#82b6e2'); return y - h; }, Y + 4); pxRect(X - 8, Y - 26, 18, 2, '#2e5284');
     if (T.kind === 'gift') { pxRect(X + 4, Y - 18, 8, 4, '#bf9058'); pxRect(X + 4, Y - 18, 8, 2, '#e6c48e'); } else if (Math.floor(gameTime * 0.7) % 3 === 0) { pxRect(X - 8, Y - 14, 4, 2, '#1e1830'); pxRect(X + 2, Y - 14, 4, 2, '#1e1830'); } } // a strap sticks out, or two eyes open now and then
   ctx.globalAlpha = 1;

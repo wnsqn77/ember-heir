@@ -41,6 +41,7 @@ function slamLand(h) {
   const hf = heroFrame; heroFrame = function (h) { if (h.slam && !h.dead && !(h.hurtT > 0)) return h.slam.t < SLM.hang ? 12 : 11; return hf.apply(this, arguments); };
   // the strike: tongues of fire (Kael: teeth of ice) that run outward along the ground
   const slDraw = function (f, x, y, k) {
+    const im = IMG[f.ice ? 'slam_ice' : 'slam_fire']; if (im) { const w = R2(f.r * 1.15) * 2, h = f.big ? 88 : 66; ctx.drawImage(im, Math.min(4, Math.floor(k * 5)) * 130, 0, 130, 44, R2(x) - w / 2, R2(y) - h + 2, w, h); return; } // 120
     const step = 16, N = Math.floor(f.r / step); for (let i = 0; i <= N; i++) for (const d of i ? [-1, 1] : [1]) {
       const t = k * (N + 5) - i; if (t < 0 || t > 5) continue; const hgt = R2((f.big ? 40 : 28) * (1 - i / (N + 2) * 0.6) * (t < 1 ? 0.6 : t < 3 ? 1 : 0.5) / 4) * 4, X = R2(x + d * i * step), Y = R2(y);
       if (f.ice) { pxRect(X - 6, Y - hgt + 4, 12, hgt - 4, '#0d0a14'); pxRect(X - 4, Y - hgt + 6, 8, hgt - 6, '#4a7eb6'); pxRect(X - 2, Y - hgt, 4, hgt, '#82b6e2'); pxRect(X - 2, Y - hgt + 4, 2, hgt - 8, '#fffaf0'); }

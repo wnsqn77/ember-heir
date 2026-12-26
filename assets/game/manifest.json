@@ -597,7 +597,7 @@
   "file": "hero.png",
   "fw": 96,
   "fh": 96,
-  "n": 60
+  "n": 63
  },
  "skicons": {
   "file": "skill_icons.png",
@@ -843,7 +843,7 @@
   "file": "hero_kael.png",
   "fw": 96,
   "fh": 96,
-  "n": 60
+  "n": 63
  },
  "fx_s_firebolt": {
   "file": "pl_fx_firebolt.png",
@@ -2877,13 +2877,13 @@
   "file": "hero_kaelfire.png",
   "fw": 96,
   "fh": 96,
-  "n": 60
+  "n": 63
  },
  "hero_kaelkid": {
   "file": "hero_kaelkid.png",
   "fw": 96,
   "fh": 96,
-  "n": 60
+  "n": 63
  },
  "fk_elda_idle": {
   "file": "fk_elda_idle.png",
@@ -3985,7 +3985,7 @@
  },
  "g2_crubear": {
   "file": "g2_crubear.png",
-  "fw": 60,
+  "fw": 64,
   "fh": 51,
   "n": 4
  },
@@ -3997,7 +3997,7 @@
  },
  "g2_cruempty": {
   "file": "g2_cruempty.png",
-  "fw": 60,
+  "fw": 64,
   "fh": 51,
   "n": 4
  },
@@ -4227,7 +4227,7 @@
   "file": "g2_wilddog_howl.png",
   "fw": 96,
   "fh": 64,
-  "n": 3
+  "n": 4
  },
  "g2_forestwolf_howl": {
   "file": "g2_forestwolf_howl.png",
@@ -4354,5 +4354,401 @@
   "fw": 46,
   "fh": 46,
   "n": 4
+ },
+ "ui_items4": {
+  "file": "ui_items4.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 4
+ },
+ "quarry_wall": {
+  "file": "quarry_wall.png",
+  "fw": 44,
+  "fh": 64,
+  "n": 4
+ },
+ "quarry_mark": {
+  "file": "quarry_mark.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 1
+ },
+ "frostarmor_ring": {
+  "file": "frostarmor_ring.png",
+  "fw": 44,
+  "fh": 54,
+  "n": 4
+ },
+ "nest_mushroom": {
+  "file": "nest_mushroom.png",
+  "fw": 60,
+  "fh": 64,
+  "n": 4
+ },
+ "garg_stone": {
+  "file": "garg_stone.png",
+  "fw": 84,
+  "fh": 72,
+  "n": 3
+ },
+ "garg_creep": {
+  "file": "garg_creep.png",
+  "fw": 84,
+  "fh": 72,
+  "n": 4
+ },
+ "garg_leap": {
+  "file": "garg_leap.png",
+  "fw": 92,
+  "fh": 92,
+  "n": 4
+ },
+ "boulder_break": {
+  "file": "boulder_break.png",
+  "fw": 48,
+  "fh": 42,
+  "n": 3
+ },
+ "boulder_chock": {
+  "file": "boulder_chock.png",
+  "fw": 60,
+  "fh": 42,
+  "n": 2
+ },
+ "store_crate": {
+  "file": "store_crate.png",
+  "fw": 80,
+  "fh": 48,
+  "n": 1
+ },
+ "pit_water": {
+  "file": "pit_water.png",
+  "fw": 80,
+  "fh": 48,
+  "n": 3
+ },
+ "melt_run": {
+  "file": "melt_run.png",
+  "fw": 32,
+  "fh": 6,
+  "n": 4
+ },
+ "icer_walk": {
+  "file": "icer_walk.png",
+  "fw": 64,
+  "fh": 56,
+  "n": 4
+ },
+ "icer_act": {
+  "file": "icer_act.png",
+  "fw": 64,
+  "fh": 60,
+  "n": 5
+ },
+ "ice_hatch": {
+  "file": "ice_hatch.png",
+  "fw": 40,
+  "fh": 20,
+  "n": 3
+ },
+ "carry_ember": {
+  "file": "carry_ember.png",
+  "fw": 24,
+  "fh": 30,
+  "n": 4
+ },
+ "carry_frostflower": {
+  "file": "carry_frostflower.png",
+  "fw": 24,
+  "fh": 30,
+  "n": 4
+ },
+ "brazier_frost": {
+  "file": "brazier_frost.png",
+  "fw": 28,
+  "fh": 46,
+  "n": 3
+ },
+ "gale_gate": {
+  "file": "gale_gate.png",
+  "fw": 48,
+  "fh": 48,
+  "n": 1
+ },
+ "rope_bridge": {
+  "file": "rope_bridge.png",
+  "fw": 32,
+  "fh": 40,
+  "n": 5
+ },
+ "wind_flag": {
+  "file": "wind_flag.png",
+  "fw": 44,
+  "fh": 56,
+  "n": 7
+ },
+ "bg_gorge": {
+  "file": "bg_gorge.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
+ },
+ "egg_sac": {
+  "file": "egg_sac.png",
+  "fw": 34,
+  "fh": 60,
+  "n": 6
+ },
+ "web_walk": {
+  "file": "web_walk.png",
+  "fw": 64,
+  "fh": 30,
+  "n": 4
+ },
+ "spiderling_walk": {
+  "file": "spiderling_walk.png",
+  "fw": 26,
+  "fh": 18,
+  "n": 4
+ },
+ "web_corner": {
+  "file": "web_corner.png",
+  "fw": 48,
+  "fh": 48,
+  "n": 1
+ },
+ "mill_wall": {
+  "file": "mill_wall.png",
+  "fw": 384,
+  "fh": 688,
+  "n": 1
+ },
+ "mill_door": {
+  "file": "mill_door.png",
+  "fw": 28,
+  "fh": 40,
+  "n": 1
+ },
+ "mill_gear0": {
+  "file": "mill_gear0.png",
+  "fw": 76,
+  "fh": 76,
+  "n": 8
+ },
+ "mill_gear1": {
+  "file": "mill_gear1.png",
+  "fw": 48,
+  "fh": 48,
+  "n": 8
+ },
+ "mill_gear2": {
+  "file": "mill_gear2.png",
+  "fw": 44,
+  "fh": 44,
+  "n": 8
+ },
+ "mill_board": {
+  "file": "mill_board.png",
+  "fw": 48,
+  "fh": 47,
+  "n": 2
+ },
+ "mill_wheel_board": {
+  "file": "mill_wheel_board.png",
+  "fw": 42,
+  "fh": 8,
+  "n": 1
+ },
+ "kitecrow": {
+  "file": "kitecrow.png",
+  "fw": 64,
+  "fh": 60,
+  "n": 8
+ },
+ "kite": {
+  "file": "kite.png",
+  "fw": 48,
+  "fh": 60,
+  "n": 3
+ },
+ "kite_post": {
+  "file": "kite_post.png",
+  "fw": 16,
+  "fh": 24,
+  "n": 1
+ },
+ "hoist_gate": {
+  "file": "hoist_gate.png",
+  "fw": 48,
+  "fh": 54,
+  "n": 1
+ },
+ "hoist_bucket": {
+  "file": "hoist_bucket.png",
+  "fw": 48,
+  "fh": 50,
+  "n": 1
+ },
+ "hoist_beam": {
+  "file": "hoist_beam.png",
+  "fw": 28,
+  "fh": 32,
+  "n": 3
+ },
+ "hoist_stone": {
+  "file": "hoist_stone.png",
+  "fw": 44,
+  "fh": 48,
+  "n": 4
+ },
+ "hoist_knot": {
+  "file": "hoist_knot.png",
+  "fw": 26,
+  "fh": 44,
+  "n": 3
+ },
+ "pic_mat": {
+  "file": "pic_mat.png",
+  "fw": 80,
+  "fh": 9,
+  "n": 1
+ },
+ "pic_basket": {
+  "file": "pic_basket.png",
+  "fw": 26,
+  "fh": 26,
+  "n": 1
+ },
+ "pic_logs": {
+  "file": "pic_logs.png",
+  "fw": 44,
+  "fh": 26,
+  "n": 1
+ },
+ "wind_board": {
+  "file": "wind_board.png",
+  "fw": 48,
+  "fh": 58,
+  "n": 2
+ },
+ "cinder": {
+  "file": "cinder.png",
+  "fw": 9,
+  "fh": 11,
+  "n": 2
+ },
+ "cinder_ice": {
+  "file": "cinder_ice.png",
+  "fw": 9,
+  "fh": 11,
+  "n": 2
+ },
+ "slam_fire": {
+  "file": "slam_fire.png",
+  "fw": 130,
+  "fh": 44,
+  "n": 5
+ },
+ "slam_ice": {
+  "file": "slam_ice.png",
+  "fw": 130,
+  "fh": 44,
+  "n": 5
+ },
+ "stonerat": {
+  "file": "stonerat.png",
+  "fw": 64,
+  "fh": 48,
+  "n": 4
+ },
+ "stonerat_ball": {
+  "file": "stonerat_ball.png",
+  "fw": 48,
+  "fh": 40,
+  "n": 5
+ },
+ "stonerat_flip": {
+  "file": "stonerat_flip.png",
+  "fw": 64,
+  "fh": 48,
+  "n": 4
+ },
+ "snow_heap": {
+  "file": "snow_heap.png",
+  "fw": 40,
+  "fh": 20,
+  "n": 4
+ },
+ "print_small": {
+  "file": "print_small.png",
+  "fw": 9,
+  "fh": 4,
+  "n": 2
+ },
+ "print_claw": {
+  "file": "print_claw.png",
+  "fw": 13,
+  "fh": 6,
+  "n": 2
+ },
+ "ash_crystal": {
+  "file": "ash_crystal.png",
+  "fw": 40,
+  "fh": 46,
+  "n": 1
+ },
+ "anvil_shrine": {
+  "file": "anvil_shrine.png",
+  "fw": 36,
+  "fh": 46,
+  "n": 1
+ },
+ "ember_bowl": {
+  "file": "ember_bowl.png",
+  "fw": 34,
+  "fh": 42,
+  "n": 1
+ },
+ "warn_bell": {
+  "file": "warn_bell.png",
+  "fw": 44,
+  "fh": 52,
+  "n": 1
+ },
+ "chest_obs": {
+  "file": "chest_obs.png",
+  "fw": 32,
+  "fh": 28,
+  "n": 1
+ },
+ "chest_obsO": {
+  "file": "chest_obsO.png",
+  "fw": 32,
+  "fh": 32,
+  "n": 1
+ },
+ "ember_post": {
+  "file": "ember_post.png",
+  "fw": 32,
+  "fh": 48,
+  "n": 1
+ },
+ "slash_arc": {
+  "file": "slash_arc.png",
+  "fw": 60,
+  "fh": 60,
+  "n": 1
+ },
+ "frost_moth": {
+  "file": "frost_moth.png",
+  "fw": 18,
+  "fh": 18,
+  "n": 4
+ },
+ "frost_shatter": {
+  "file": "frost_shatter.png",
+  "fw": 58,
+  "fh": 58,
+  "n": 5
  }
 }

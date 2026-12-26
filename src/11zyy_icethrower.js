@@ -24,10 +24,10 @@ function icerFill() {
       m.icT = 0; m.d = m.icD; Snd.sfx('shatter'); emit(m.x + m.w / 2, m.y - 10, 16, { cols: ICE, smin: 40, smax: 200, grav: 500, size: 5, lmax: 0.6, layer: 1 }); freezeMon(m, ICT.own); floatW(m.x + m.w / 2, m.y - 60, '제 얼음에 얼었다', '#c4e8ff', 20); return mu.apply(this, arguments);
     }
     m.shotT = 1; m.icT -= dt; const r = mu.apply(this, arguments); if (!m.alive) return r; m.vx = 0;
-    if (m.icT <= 0) { m.icT = 0; m.d = m.icD; m.shotT = ICT.shot.cd * rnd(0.85, 1.2); go = true; try { monShoot(m, ICT.shot); } finally { go = false; } } return r;
+    if (m.icT <= 0) { m.icT = 0; m.d = m.icD; m.shotT = ICT.shot.cd * rnd(0.85, 1.2); m.icAt = gameTime; go = true; try { monShoot(m, ICT.shot); } finally { go = false; } } return r;
   };
   const dm = drawMon; drawMon = function (m, cx, cy) {
-    const r = dm.apply(this, arguments); if (!m.icer || !m.alive) return r; const x = R2(m.x + m.w / 2 - cx), y = R2(m.y - cy);
+    const r = dm.apply(this, arguments); if (!m.icer || !m.alive || IMG.icer_act) return r; const x = R2(m.x + m.w / 2 - cx), y = R2(m.y - cy);
     if (m.icT > 0) { const k = 1 - m.icT / ICT.wind, up = R2(Math.min(1, k * 2.2) * 26), sh = k > 0.5 ? (Math.floor(gameTime * 30) % 2) * 2 : 0; dvCell('roll_ice0', 0, x - 20 + sh, y - 18 - up, 20, 20); }
     else if (m.shotT < 1.2 && !(m.stun > 0)) dvCell('roll_ice0', 0, x - 20 - m.face * 12, R2(m.y + m.h - cy) - 38, 20, 20); // the next one, at its side: this is how the thrower is told from the others
     return r;
