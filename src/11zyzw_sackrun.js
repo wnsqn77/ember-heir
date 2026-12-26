@@ -6,7 +6,7 @@ const SKR = { from: 14, to: 92, pay: [[25, 200], [17, 500], [12, 1000]], on: 0, 
 OUTING.sack.rec = () => P.flags.sackBest ? `${(P.flags.sackBest / 10).toFixed(1)}초` : '';
 const skrNext = () => SKR.pay.find(p => !P.flags.sackBest || P.flags.sackBest > p[0] * 10);
 function skrDone() {
-  SKR.on = 0; SKR.show = 4; const f = P.flags, s = Math.round(SKR.t * 10), was = f.sackBest || 0; SKR.last = s; SKR.isNew = !was || s < was ? 1 : 0; if (SKR.isNew) f.sackBest = s;
+  SKR.on = 0; SKR.show = 4; const f = P.flags, s = Math.round(SKR.t * 10), was = f.sackBest || 0; SKR.last = s; timeNote('sack', s); /* 11zyzy */ SKR.isNew = !was || s < was ? 1 : 0; if (SKR.isNew) f.sackBest = s;
   let g = 0, n = f.sackPay || 0; while (n < SKR.pay.length && s <= SKR.pay[n][0] * 10) { g += SKR.pay[n][1]; n++; } f.sackPay = n; if (g) { P.gold += g; Snd.sfx('coin'); } else Snd.tone(880, 0.12, 'triangle', 0.05);
   const nx = skrNext(); toast(`자루 길 ${(s / 10).toFixed(1)}초${SKR.isNew && was ? ', 새 기록' : ''}${g ? `, +${g}G` : ''}`, UI.accent); if (nx) toast(`다음 목표는 ${nx[0]}초`, UI.dim);
 }

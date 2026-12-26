@@ -26,5 +26,6 @@ module.exports = async (t) => {
   await go(13); await start(0); await D(() => { const h = __dbg.World.hero; CHK.hens[1].x = 40 * 32; CHK.hens[1].st = 'idle'; CHK.hens[1].t = 0; h.x = 41.3 * 32; }); await t.wait(1100); const x = await D(() => CHK.hens[1].x / 32); ok('flaps over', x > 44 && x < 50, x);
   await D(() => { CHK.t = 44.8; }); await t.wait(700); ok('time up is harmless', await D(() => !CHK.on && CHK.hens.length === 3 && __dbg.P.hp > 0));
   await D(() => { __dbg.P.flags.escortQ = 1; }); await go(13); ok('closed during the escort', await D(() => CHK.hens.length) === 0);
+  ok('the game of the day hears its time', await D(() => tToday.S.heard.hens > 0), await D(() => tToday.S.heard));
   console.log('bad', JSON.stringify(bad));
 };

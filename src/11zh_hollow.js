@@ -88,7 +88,7 @@ placeObj('forest', 77, 13, 'ⓗ', { type: 'door', to: ['hollowtree', 'D'], sp: '
     }
     const h = this.hero;
     if (HOL.run != null && !this.busy && h.onGround && h.y + h.h <= 4 * TS + 2 && heroCX() > 28 * TS) {
-      const s = Math.round((gameTime - HOL.run) * 10), f = P.flags, best = f.holBest; HOL.run = null; Snd.sfx('item');
+      const s = Math.round((gameTime - HOL.run) * 10), f = P.flags, best = f.holBest; HOL.run = null; timeNote('hollow', s); /* 11zyzy */ Snd.sfx('item');
       if (!f.holTop) { f.holTop = 1; gainExpW(120); }
       if (!best || s < best) { f.holBest = s; toast(best ? `고목 오르기 ${(s / 10).toFixed(1)}초 — 새 기록` : `고목 꼭대기 — ${(s / 10).toFixed(1)}초`, UI.accent); } else toast(`고목 오르기 ${(s / 10).toFixed(1)}초 (최고 ${(best / 10).toFixed(1)}초)`);
     }

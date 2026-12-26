@@ -41,7 +41,7 @@ async function picTalk() {
   await say('톰', `제일 빨랐던 게 ${picTime()}야.${(P.flags.picPay || 0) < 3 ? ` ${PIC.pay[P.flags.picPay || 0][0]}초 안에 오면 ${PIC.pay[P.flags.picPay || 0][1]}G 줄게.` : ' 더 빨리는 나도 못 만들겠다.'}`); await say('톰', '주먹밥 남았으니까 앉아 있다 가.');
 }
 function picEnd() { // on the hill
-  PIC.run = 2; const s = Math.max(1, Math.round(PIC.t * 10)), was = P.flags.picBest || 0; if (!was || s < was) P.flags.picBest = s; floatW(heroCX(), World.hero.y - 60, `도착! ${(s / 10).toFixed(1)}초`, '#ffe070', 24); Snd.tone(659, 0.12, 'square', 0.05); Snd.tone(988, 0.3, 'square', 0.05); if (was && s < was) toast(`소풍 새 기록: ${(s / 10).toFixed(1)}초`, UI.accent);
+  PIC.run = 2; const s = Math.max(1, Math.round(PIC.t * 10)), was = P.flags.picBest || 0; timeNote('picnic', s); /* 11zyzy */ if (!was || s < was) P.flags.picBest = s; floatW(heroCX(), World.hero.y - 60, `도착! ${(s / 10).toFixed(1)}초`, '#ffe070', 24); Snd.tone(659, 0.12, 'square', 0.05); Snd.tone(988, 0.3, 'square', 0.05); if (was && s < was) toast(`소풍 새 기록: ${(s / 10).toFixed(1)}초`, UI.accent);
   let got = 0; while ((P.flags.picPay || 0) < 3 && s <= PIC.pay[P.flags.picPay || 0][0] * 10) { got += PIC.pay[P.flags.picPay || 0][1]; P.flags.picPay = (P.flags.picPay || 0) + 1; } if (got) { P.gold += got; Snd.sfx('coin'); toast(`빠른 발 상금 +${got}G`, UI.accent); }
 }
 function picMan(again) { packRoom(); const m = spawnMon('kobold', (PIC.block[0] + 1.5) * TS, PIC.block[2] * TS); m.elite = null; m.respawn = false; m.packed = 1; m.pic = 1; m.shotT = 0.8; m.d = Object.assign({}, m.d, { spd: 0, aggro: 460, exp: 0, gold: 0, drop: [], shot: Object.assign({}, m.d.shot, { range: 460, cd: 2 }) }); if (again) m.spawnT = 0.6; }

@@ -37,6 +37,7 @@ async function chkTalk() {
 function chkEnd(win) {
   const f = P.flags, t = CHK.t, key = CHK.c ? 'chkBest2' : 'chkBest', was = f[key];
   if (!win) { Snd.sfx('bad'); toast('시간이 다 됐다. 닭들이 우리로 돌아갔다', UI.dim); chkIdle(); return; }
+  if (!CHK.c) timeNote('hens', Math.round(t * 10)); /* 11zyzy */
   const [, med, nm] = CHK.med.find(m => t <= m[0]), hens = CHK.hens; chkIdle(); CHK.hens = hens; Snd.sfx('item');
   toast(`${t.toFixed(1)}초, ${nm}메달${was && t < was ? ' (새 기록)' : ''}`, UI.accent);
   f[key] = Math.round(Math.min(was || 999, t) * 10) / 10;

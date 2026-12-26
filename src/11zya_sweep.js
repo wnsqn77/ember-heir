@@ -43,6 +43,7 @@ async function sweepBoard() {
     if (picOpen()) L.push(['톰의 소풍에 간다', picGo]); // 11zyzh
     if (betOpen()) L.push([P.bet && P.bet.on ? `톰의 내기 (${P.bet.got}/${P.bet.n})` : '톰의 내기', betBoard]); // 11zyn
     if (yardOpen()) L.push(['톰의 연습장에 간다', yardGo]); // 11zyp
+    if (todayNow()) L.push([`오늘의 시간 재기: ${TOD.games[P.today.id].name}${P.today.got ? ' (끝)' : ''}`, todayTalk]); // 11zyzy
     if (L.length < 2) return bb.apply(this, arguments);
     const c = await choose(L.map(a => a[0]).concat(['그만둔다']), { cancel: L.length }); if (L[c]) return L[c][1]();
   };

@@ -23,7 +23,7 @@ function embLight(i) {
   const n = EMR.lit[1] + EMR.lit[2] + EMR.lit[3]; if (n < 3) { floatW(X, Y - 96, `화로 ${n}/3`, '#ffe070', 24); return; }
   EMR.on = 0; const s = Math.round(EMR.t * 10) / 10; floatW(X, Y - 96, EMR.run ? `화로 3/3 · ${s.toFixed(1)}초` : '화로 3/3', '#ffe070', 24);
   if (!P.flags.emberRun) { P.flags.emberRun = 1; embOpen(1); toast('얼음이 녹았다! 아래로 내려가는 사다리다', UI.accent); }
-  if (!EMR.run) return; EMR.run = 0; const was = P.embBest || 0; if (!was || s < was) { P.embBest = s; if (was) toast(`불씨 나르기 새 기록: ${s.toFixed(1)}초`, UI.accent); }
+  if (!EMR.run) return; EMR.run = 0; timeNote('ember', Math.round(s * 10)); /* 11zyzy */ const was = P.embBest || 0; if (!was || s < was) { P.embBest = s; if (was) toast(`불씨 나르기 새 기록: ${s.toFixed(1)}초`, UI.accent); }
   let got = 0; while ((P.flags.embPay || 0) < 3 && s <= EMR.pay[P.flags.embPay || 0][0]) { got += EMR.pay[P.flags.embPay || 0][1]; P.flags.embPay = (P.flags.embPay || 0) + 1; } if (got) { P.gold += got; Snd.sfx('coin'); toast(`빠른 발 상금 +${got}G`, UI.accent); }
 }
 async function embTalk(i) {

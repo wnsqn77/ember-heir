@@ -37,5 +37,6 @@ module.exports = async (t) => {
   await walk(32.6, 0.25); await t.key('up'); await t.wait(1600); ok('top door out', await D(() => __dbg.World.id) === 'forest');
   await go('hollowtree', 'D'); await D(() => { const W = __dbg.World; W.mons = []; }); ok('resin out after reload', (await lit()) === '');
   await t.wait(200); await D(() => { __dbg.MAPS.hollowtree; }); await walk(11.5); await t.key('up'); await t.wait(8600); ok('burns out after 8 s', (await lit()) === ''); ok('hidden again', (await vis(19, 32)) === 0);
+  ok('the game of the day hears its time', await D(() => tToday.S.heard.hollow > 0), await D(() => tToday.S.heard));
   console.log('bad', JSON.stringify(bad));
 };
