@@ -4,7 +4,7 @@ module.exports = async t => {
   const K = require('./rian2_kit.js')(t), D = K.D; await t.wait(500);
   for (const [n, map, id, x, a, b, y] of L) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(id)) continue;
-    await D(() => localStorage.clear()); await D(([n, map]) => { __r2.to(n); const W = __dbg.World, f = __dbg.P.flags; f['r' + n + 'on'] = 1; delete f.duoOff; f.duoSwap = 1; W.hero = null; W.load(map, 'L'); __dbg.P.map = map; W.mons.length = 0; window.__k1.build = () => { }; }, [n, map]); await t.wait(500); await K.put((a + 8.5) * 32, y * 32);
+    await D(() => localStorage.clear()); await D(([n, map]) => { __r2.to(n); const W = __dbg.World, f = __dbg.P.flags; f['r' + n + 'on'] = 1; delete f.duoOff; f.duoSwap = 1; W.hero = null; W.load(map, 'L'); __dbg.P.map = map; W.mons.length = 0; W.ents = W.ents.filter(e => e.type !== 'trig'); window.__k1.build = () => { }; }, [n, map]); await t.wait(500); await K.put((a + 8.5) * 32, y * 32);
     await D(([id, x, a, b]) => { __dbg.runScript(() => __dbg.battle([id], { x: x * 32, arena: [a * 32, b * 32], music: 'boss' })); }, [id, x, a, b]); await t.wait(1500);
     await D(() => { window.__sw = setInterval(() => { const P = __dbg.P; if (P.duo && !__r2.RD.lock) { __dbg.pressKey('duo'); setTimeout(() => __dbg.releaseKey('duo'), 60); } }, 4000); }); console.log(id, JSON.stringify(await K.fair(+process.env.SECS || 55))); await D(() => clearInterval(window.__sw)); await K.kill(); await t.wait(300);
   }
