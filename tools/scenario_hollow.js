@@ -33,6 +33,7 @@ module.exports = async (t) => {
   ok('resin 4 by a shot', /resin4/.test(l), l); await t.shot('lit4');
   ok('climb 4', await climb([[25, 27, 7, 22.6], [28, 33, 4, 27.4]], 'part 4')); await t.wait(400); await t.shot('top');
   ok('record', (await D(() => __dbg.P.flags.holBest)) > 0 && await D(() => __dbg.P.flags.holTop) === 1, await D(() => __dbg.P.flags.holBest));
+  const sh = await D(() => { const R = tShades.rec('hollow'); return R && [R.t, R.s.length / 3, R.p]; }); ok('its shade is written down', !!sh && Math.abs(sh[0] - sh[1]) <= 3 && sh[2].length === 2, sh);
   await walk(30.5); await t.key('up'); await t.wait(500); await t.skip(60); ok('bead', await D(() => (__dbg.P.owned.resinbead || 0) === 1));
   await walk(32.6, 0.25); await t.key('up'); await t.wait(1600); ok('top door out', await D(() => __dbg.World.id) === 'forest');
   await go('hollowtree', 'D'); await D(() => { const W = __dbg.World; W.mons = []; }); ok('resin out after reload', (await lit()) === '');

@@ -9,8 +9,15 @@ function shdAt(t) { // where the shade is at that time; null: it has arrived
   return { x: lerp(s[a], s[b], q), y: lerp(s[a + 1], s[b + 1], q), frame: s[a + 2] >> 1, face: s[a + 2] & 1 ? -1 : 1 };
 }
 function shdSplit(i, t) {
-  SHD.split[i] = Math.round(t * 10); const R = P.sackRec; if (!R || !R.p || !R.p[i]) return; const d = SHD.split[i] - R.p[i], h = World.hero;
-  floatW(heroCX(), h.y - 40, d === 0 ? '나란히' : `${(Math.abs(d) / 10).toFixed(1)}초 ${d < 0 ? '앞섬' : '뒤짐'}`, d <= 0 ? '#ffe070' : '#82b6e2', 24);
+  SHD.split[i] = Math.round(t * 10); const R = P.sackRec; if (!R || !R.p || !R.p[i]) return; shdGap(SHD.split[i] - R.p[i]);
+}
+function shdGap(d) { // tenths before (-) or behind the shade; also 11zyzz8
+  floatW(heroCX(), World.hero.y - 40, d === 0 ? '나란히' : `${(Math.abs(d) / 10).toFixed(1)}초 ${d < 0 ? '앞섬' : '뒤짐'}`, d <= 0 ? '#ffe070' : '#82b6e2', 24);
+}
+const shdCache = {};
+function shdPaint(l, q, cx, cy) { // the look l at q; also 11zyzz8
+  const sh = q && heroSheet(l), col = isKael() ? '#ffa630' : '#82b6e2', h = World.hero; if (!sh) return; const key = l + col; if (!shdCache[key]) { shdCache[key] = silhouette(sh, col); shdCache[key].facesLeft = sh.facesLeft; }
+  ctx.globalAlpha = 0.5; drawHeroSpriteRaw(shdCache[key], q.frame, q.x + h.w / 2 - cx, q.y + h.h - cy, q.face); ctx.globalAlpha = 1;
 }
 {
   const hu = heroUpdate; heroUpdate = function (h) {
@@ -23,11 +30,8 @@ function shdSplit(i, t) {
     return r;
   };
   const sd = skrDone; skrDone = function () { const r = sd.apply(this, arguments), R = P.sackRec; if (SKR.last <= SHD.max * 10 && SHD.split.length === 2 && (!R || SKR.last < R.t)) P.sackRec = { l: heroLook(), t: SKR.last, p: SHD.split.slice(), s: SHD.buf.slice() }; return r; };
-  const cache = {}, dh = drawHits; drawHits = function (cx, cy, back) {
-    if (back && shdOn()) {
-      const q = shdAt(SKR.t), l = P.sackRec.l, sh = q && heroSheet(l), col = isKael() ? '#ffa630' : '#82b6e2', h = World.hero;
-      if (sh) { const key = l + col; if (!cache[key]) { cache[key] = silhouette(sh, col); cache[key].facesLeft = sh.facesLeft; } ctx.globalAlpha = 0.5; drawHeroSpriteRaw(cache[key], q.frame, q.x + h.w / 2 - cx, q.y + h.h - cy, q.face); ctx.globalAlpha = 1; }
-    }
+  const dh = drawHits; drawHits = function (cx, cy, back) {
+    if (back && shdOn()) shdPaint(P.sackRec.l, shdAt(SKR.t), cx, cy);
     return dh.apply(this, arguments);
   };
 }

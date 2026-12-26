@@ -24,5 +24,5 @@ module.exports = async (t) => { await t.wait(600); const D = (f, a) => t.ev(f, a
   // put back; a fall
   await D(() => { const W = __dbg.World; W.hero = null; W.load('picnic', 'D'); __dbg.P.hp = 2000; }); await t.wait(500); ok('everything put back', await D(() => tPic.S.down === 0 && tPic.S.run === 0 && __dbg.World.tileAt(70, 16) === '#' && tHoist.S.H[0].k === -1)); await D(() => { const h = __dbg.World.hero; h.x = 12 * 32; h.y = 20 * 32; }); ok('a fall costs a tenth and starts from firm ground', await until(() => __dbg.World.hero.y < 18 * 32 && __dbg.P.hp < 2000 && __dbg.World.hero.x < 11 * 32), await D(() => [__dbg.World.hero.x / 32, __dbg.P.hp]));
   await D(() => { const h = __dbg.World.hero; h.x = 3 * 32; h.y = 18 * 32 - h.h - 1; }); await t.wait(400); await t.key('up', 90); ok('home', await until(() => __dbg.World.id === 'village'));
-  ok('the game of the day hears its time', await D(() => tToday.S.heard.picnic > 0), await D(() => tToday.S.heard));
+  ok('the game of the day hears its time', await D(() => tToday.S.heard.picnic > 0), await D(() => tToday.S.heard)); const sh = await D(() => { const R = tShades.rec('picnic'); return R && [R.t, R.s.length / 3, R.p, __dbg.P.flags.picBest]; }); ok('and leaves a shade', !!sh && sh[0] === sh[3] && Math.abs(sh[0] - sh[1]) <= 3, sh);
 };
