@@ -1,0 +1,14 @@
+// bugs that tools/whole.js found (2026-12-26): a door used in the middle of a story fight, and the last thing of the sell list sold out
+module.exports = async t => {
+  const D = (f, a) => t.ev(f, a), ok = (n, c, x) => console.log((c ? 'ok  ' : 'BAD ') + n, c ? '' : JSON.stringify(x)); await t.wait(500);
+  await D(() => { localStorage.clear(); const T = __dbg.TitleMode; __dbg.Game.stack = [T]; T.enter(); T.ready = true; T.i = 0; }); await t.key('ok', 200); for (let i = 0; i < 60 && !(await D(() => !!__dbg.P)); i++) await t.wait(100);
+  await D(() => { const W = __dbg.World, P = __dbg.P; for (const k of ['intro', 'stolen', 'ember1', 'igni']) P.flags[k] = 1; P.lv = 20; __dbg.Game.stack = [__dbg.WorldMode]; W.busy = 0; W.hero = null; W.load('village', 'L'); __dbg.FX && (__dbg.FX.fade = __dbg.FX.fadeTarget = 0); }); await t.wait(700);
+  const S = () => D(() => { const W = __dbg.World; return [W.id, W.busy, !!W.fight, window.__r]; });
+  await D(() => { const W = __dbg.World, e = W.ents.find(e => e.type === 'door' && e.to && W.vis(e)); window.__e = e; W.hero.x = e.x - 11; W.hero.y = e.y - 64; W.hero.inv = 99; __dbg.runScript(async () => { window.__r = 'open'; window.__r = await __dbg.battle(['knight'], { x: e.x + 200, arena: [e.x - 320, e.x + 320] }); }); }); await t.wait(500);
+  let s = await S(); ok('the fight is on, at a door', s[2] && s[0] === 'village', s); await t.key('up', 80); await t.wait(1800); s = await S(); ok('the door stays shut while it lasts', s[0] === 'village' && s[2], s);
+  await D(() => __dbg.World.fight.mons.forEach(m => m.alive && __dbg.dmgMon(m, { fixed: 99999, el: 'phys' }))); await t.wait(1500); s = await S(); ok('won, and the scene goes on', s[3] === 'win' && !s[2] && !s[1], s);
+  await D(() => { const W = __dbg.World, e = window.__e; W.mons.length = 0; W.hero.x = e.x - 11; W.hero.y = e.y - 64; W.hero.vx = W.hero.vy = 0; }); await t.wait(300); await t.key('up', 80); await t.wait(1800); s = await S(); ok('and then the door opens', s[0] !== 'village', s);
+  // sell everything, always from the bottom row
+  await D(() => { const P = __dbg.P; P.inv = { potion: 1, ether: 1, hipotion: 1 }; P.owned = {}; window.__shop = 0; __dbg.runScript(async () => { await __dbg.openShop(['potion'], '상점'); window.__shop = 1; }); }); await t.wait(300);
+  await t.key('down', 60); await t.wait(120); await t.key('ok', 60); await t.wait(200); for (let i = 0; i < 3; i++) { await t.key('up', 60); await t.wait(150); await t.key('ok', 60); await t.wait(200); } const left = await D(() => Object.values(__dbg.P.inv).reduce((a, b) => a + b, 0)); ok('everything sold from the last row', left === 0, left); await t.shot('sold'); await t.key('cancel', 60); await t.wait(150); await t.key('cancel', 60); await t.wait(300); ok('out of the shop', await D(() => window.__shop === 1));
+};

@@ -23,7 +23,7 @@ const bot = ({ seed, end }) => {
       if (T === D.TitleMode) { if (B.reached) B.end = true; return; }
       if (cool > 0) { cool--; return; } if (W.hero && !W.hero.dead) { W.hero.inv = Math.max(W.hero.inv || 0, 1); const st = D.stats(); P.hp = st.hp; P.mp = st.mp; }
       if (T !== D.WorldMode) { // a page, a choice, a menu, a small game
-        if (window.__page && window.__page(T)) return; if (T !== top0) { top0 = T; same = 0; } same++; if (same % 2) return; const n = same / 2; if (n > 60 && n % 9 === 0) tap('cancel'); else if (R(5) === 0) tap(['down', 'up', 'right', 'left', 'jump'][R(5)]); else tap('ok');
+        if (window.__page && window.__page(T)) return; if (T !== top0) { top0 = T; same = 0; if (/opts\.forEach/.test(String(T.draw)) && R(10) < (W.id === 'trial' ? 7 : 4)) { tap('down'); return; } } same++; if (same % 2) return; const n = same / 2; if (n > 60 && n % 9 === 0) tap('cancel'); else if (R(5) === 0) tap(['down', 'up', 'right', 'left', 'jump'][R(5)]); else tap('ok');
         if (same === 6000) { B.stuck.push('page: ' + W.id + ' ' + String(T.draw).slice(0, 160)); say('STUCK page'); } if (same > 6000 && same % 1200 === 0) { D.Game.stack = [D.WorldMode]; } return;
       }
       top0 = null; if (!W.hero) return;
