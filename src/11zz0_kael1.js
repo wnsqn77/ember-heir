@@ -30,6 +30,7 @@ const KID_K = 0.8, KID_COL = { '#c4e8ff': '#ffe070', '#82b6e2': '#ffa630', '#4a7
 }
 
 // ---- before his first fire he can only throw snow ----
+SKICON_ALIAS.snowtoss = 'absolutezero'; // the ball of ice stands in until REQ-ART-169
 SKILLS.snowtoss = { name: '눈뭉치', tree: 'none', x: 0, y: 0, max: 1, act: 1, basic: 1, icon: 'ball', col: '#fffaf0', heat: 0, mp: () => 0, cd: () => 0.4, pw: () => 0.55, desc: () => '[기본 공격 · Z] 눈을 뭉쳐 던진다.',
   cast() {
     const h = World.hero; Snd.sfx('throw');
