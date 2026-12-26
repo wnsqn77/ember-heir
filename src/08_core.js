@@ -444,7 +444,7 @@ const World = {
       if (k >= 1) txt(b.text, W / 2, 26 - (b.t < 0.28 ? 2 : 0), UI.text, 24, 'center');
       ctx.globalAlpha = 1;
     }
-    this.toastY = Math.max(72, Math.min(120, (this.toastY || 72) + (this.shout ? 8 : -8))); // a boss warning keeps its place: the notices make room below it
+    { const to = chCard ? 248 : this.shout ? 120 : 72, y = this.toastY || 72; this.toastY = y < to ? Math.min(to, y + 16) : Math.max(to, y - 16); } // a boss warning or a chapter card keeps its place: the notices make room below it
     this.toasts.forEach((t, i) => { // notices slide in from the right edge (0.15 s, 8px steps) and leave the same way
       const tw = R4(txtW(t.text, 20) + 24), inK = Math.min(1, t.t / 0.15), outK = Math.min(1, Math.max(0, (2.6 - t.t) / 0.15));
       const off = Math.floor((1 - Math.min(inK, outK)) * (tw + 16) / 8) * 8, x = W - 12 - tw + off, y = this.toastY + i * 40;
