@@ -240,6 +240,7 @@ const World = {
     let best = null, bd = 1e9;
     for (const e of this.ents) {
       if (!this.vis(e) || !(e.talk || e.type === 'door' || e.type === 'chest' || e.type === 'save' || e.type === 'sign' || e.type === 'portal')) continue;
+      if (this.fight && ['door', 'portal', 'save', 'sign', 'npc'].includes(e.type)) continue; // in a story fight nobody leaves by a door or stops to chat: the scene would never end (2026-12-26, tools/whole.js)
       const d = Math.abs(e.x - cx), dy = Math.abs(e.y - (h.y + h.h));
       if (d < (e.r || (e.type === 'door' ? 56 : 36)) && dy < 70 && d < bd) { best = e; bd = d; }
     }
