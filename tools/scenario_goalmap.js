@@ -3,7 +3,7 @@ module.exports = async (t) => {
   const D = (f, a) => t.ev(f, a), ok = (n, v, x = '') => console.log((v ? 'ok   ' : 'BAD  ') + n, x);
   await t.wait(500); await D(() => localStorage.clear()); await t.key('ok'); await t.wait(300); await t.key('ok'); await t.wait(300); await t.skip(400);
   const base = { stolen: 1, intro: 1, proDone: 1, proPatrol: 1, proLamp: 1 };
-  const line = (fl, map) => D(([fl, map]) => { const d = __dbg, P = d.P; P.flags = Object.assign({}, fl); d.MAPS[map].onEnter = null; d.Game.stack = [d.WorldMode]; d.World.load(map); d.World.busy = 0; return [d.goalLine(), d.goalMaps(), d.questList()[0][1]]; }, [fl, map]);
+  const line = (fl, map) => D(([fl, map]) => { const d = __dbg, P = d.P; P.flags = Object.assign({}, fl); d.MAPS[map].onEnter = null; d.Game.stack = [d.WorldMode]; d.World.load(map); d.World.busy = 0; return [d.placeLine(), d.goalMaps(), d.questList()[0][1]]; }, [fl, map]);
   const C = [
     ['temple first', {}, 'village', 'temple', /문으로/], ['wind shrine from the village', base, 'village', 'windshrine|temple|village', null],
     ['mines', { ...base, ember1: 1, mainSeal: 1, gateMine: 1, tombDone: 1 }, 'plains', 'mines2', null],
@@ -17,6 +17,9 @@ module.exports = async (t) => {
   const none = await D(S => S.filter(([, x]) => !__dbg.GOAL_AT.some(([re]) => re.test(x))), S); ok(`${S.length} task sentences have a place`, S.length > 15 && !none.length, JSON.stringify(none).slice(0, 900));
   const h = await line({ ...base, ember1: 1, ember2: 1, ember3: 1, gateMine: 1, gateSnow: 1, archiveDone: 1, frostQ: 1, fvMelt1: 1 }, 'frost2'); ok('already there', /바로 여기/.test(h[0]), h[0]);
   await line(C[4][1], 'tomb'); await t.key('menu'); await t.wait(200); for (let i = 0; i < 7; i++) await t.key('down', 60); await t.key('ok'); await t.wait(300);
-  ok('the map shows the line', await D(() => !!(__dbg.top && __dbg.top.goalLine))); await t.shot('goalmap');
-  ok('no line in a tale', (await D(() => { const P = __dbg.P, o = P.tale; P.tale = 'k1'; let r; try { r = __dbg.goalLine(); } finally { P.tale = o; } return r; })) === '');
+  ok('the map shows the line', await D(() => !!(__dbg.top && __dbg.top.placeLine))); await t.shot('goalmap');
+  ok('no line in a tale', (await D(() => { const P = __dbg.P, o = P.tale; P.tale = 'k1'; let r; try { r = __dbg.placeLine(); } finally { P.tale = o; } return r; })) === '');
+  // the task line at the top left stays the task itself (2026-12-27: a second function with the same name had put the place there)
+  const hud = await D(async ([a, b]) => { const d = __dbg, P = d.P, out = []; for (const [tale, map, fl] of [['', 'village', b], ['k1', 'village', {}]]) { P.flags = Object.assign({}, fl); P.tale = tale; d.Game.stack = [d.WorldMode]; d.World.load(map); d.World.busy = 0; out.push([d.goalLine(), d.questList()[0][1]]); } P.tale = ''; return out; }, [0, C[2][1]]);
+  hud.forEach(([l, q], i) => ok('task line ' + (i ? 'in a tale' : 'in part 1'), l.length > 3 && q.startsWith(l) && !l.startsWith('갈 곳'), l));
 };

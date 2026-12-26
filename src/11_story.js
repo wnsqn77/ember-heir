@@ -154,7 +154,7 @@ async function golemScene() {
   await say('이그니', '…잠깐. 리안, 하르벤 쪽 하늘에 하얀 연기가 올라. 마을부터 가 보자!');
   const s = stats(); P.hp = s.hp; P.mp = s.mp;
   Snd.music('cave');
-  if (P.lv < DEEP_LV) await say('이그니', `그리고 리안, Lv ${DEEP_LV}가 되면 네 갈래마다 깊은 기술 줄이 열릴 거야!`);
+  if (P.lv < DEEP_LV) await say('이그니', `그리고 리안, Lv ${DEEP_LV}이 되면 네 갈래마다 깊은 기술 줄이 열릴 거야!`);
 }
 async function confessScene() {
   Snd.music('sad');

@@ -16,7 +16,7 @@ const embHere = () => World.id === EMR.map && World.m && !World.arena, embCols =
 function embOut(why) { if (!EMR.on) return; EMR.on = 0; Snd.sfx('melt'); emit(heroCX(), World.hero.y - 16, 16, { cols: ['#fffaf0', '#d4cede', '#9a90aa'], ang: -Math.PI / 2, spread: 0.8, smin: 30, smax: 130, size: 6, lmax: 0.8, layer: 1 }); floatW(heroCX(), World.hero.y - 44, why, '#c4e8ff', 20); }
 function embTake(i) {
   if (i === 0) { EMR.lit = [1, 0, 0, 0]; EMR.run = 1; EMR.t = 0; } EMR.on = 1; EMR.left = EMR.life; EMR.from = i; Snd.sfx(isKael() ? 'ice' : 'fire'); emit(heroCX(), World.hero.y - 10, 12, { cols: embCols(), ang: -Math.PI / 2, spread: 0.8, smin: 30, smax: 120, grav: -60, size: 5, lmax: 0.5, layer: 1 });
-  if (!P.flags.embTip) { P.flags.embTip = 1; toast(`${embName()}가 꺼지기 전에 다음 화로로 가자`, UI.accent); }
+  if (!P.flags.embTip) { P.flags.embTip = 1; toast(`${jo(embName(), '이', '가')} 꺼지기 전에 다음 화로로 가자`, UI.accent); }
 }
 function embLight(i) {
   EMR.lit[i] = 1; EMR.left = EMR.life; EMR.from = i; const [x, y] = EMR.at[i], X = x * TS + 16, Y = y * TS; Snd.sfx(isKael() ? 'ice' : 'fire'); Snd.tone([0, 523, 659, 784][i], 0.25, 'square', 0.05); emit(X, Y - 40, 26, { cols: embCols(), ang: -Math.PI / 2, spread: 1.1, smin: 50, smax: 220, grav: -40, size: 6, lmax: 0.8, layer: 1 });
@@ -28,7 +28,7 @@ function embLight(i) {
 }
 async function embTalk(i) {
   if (EMR.lit[i]) {
-    if (i === 0 && P.flags.emberRun) { const nx = EMR.pay[P.flags.embPay || 0]; await say('', `${P.embBest ? `가장 빨랐던 때는 ${P.embBest.toFixed(1)}초.` : '아직 기록이 없다.'}${nx ? ` ${nx[0]}초 안에 셋을 다 붙이면 ${nx[1]} G.` : ' 상금은 모두 받았다.'}`); const c = await choose([`${embName()}를 든다`, '그만둔다'], { cancel: 1 }); if (c !== 0) return; }
+    if (i === 0 && P.flags.emberRun) { const nx = EMR.pay[P.flags.embPay || 0]; await say('', `${P.embBest ? `가장 빨랐던 때는 ${P.embBest.toFixed(1)}초.` : '아직 기록이 없다.'}${nx ? ` ${nx[0]}초 안에 셋을 다 붙이면 ${nx[1]} G.` : ' 상금은 모두 받았다.'}`); const c = await choose([`${jo(embName(), '을', '를')} 든다`, '그만둔다'], { cancel: 1 }); if (c !== 0) return; }
     embTake(i); return;
   }
   if (EMR.on) { embLight(i); return; } await say('', '차갑게 식은 화로다. 서쪽 호숫가의 화로에서 불씨를 가져오면 붙일 수 있겠다.');

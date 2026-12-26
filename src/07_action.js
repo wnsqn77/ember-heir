@@ -204,7 +204,7 @@ function useItemNow(id) {
 function healHero(n, quiet) {
   const s = stats(); n = Math.round(n); if (n <= 0 || P.hp <= 0) return;
   const was = P.hp; P.hp = Math.min(s.hp, P.hp + n);
-  if (P.hp > was && (!quiet || P.hp - was >= 5)) floatW(heroCX(), World.hero.y - 10, '+' + (P.hp - was), '#7aff8a', quiet ? 14 : 18);
+  if (P.hp > was && (!quiet || P.hp - was >= 5)) floatW(heroCX(), World.hero.y - 10, '+' + Math.max(1, Math.round(P.hp - was)), '#7aff8a', quiet ? 14 : 18);
 }
 
 // ---------- Hero attacks ----------

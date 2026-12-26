@@ -202,7 +202,8 @@ const PATH_LV = 10, DEEP_LV = 17; // 2026-12-18 user: 기본스킬을 다 찍고
 // (user 2026-12-22 「스킬트리 아무거나 찍어도 괜찮게」, the leftover lock was removed 2026-12-23). P.locked in old saves is kept but not read for Rian.
 const SKILL_EXCL = [['absorb', 'surge'], ['meteor', 'overload'], ['legion', 'bond'], ['quake', 'obsidian'], ['dance', 'scales'], ['shatter', 'permafrost']];
 // Korean particle after a word: jo('작열','을','를') -> '작열을'
-const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
+// the last letter that is read aloud decides: closing brackets are skipped, digits are read in Korean (0 1 3 6 7 8 end in a consonant)
+const jo = (w, a, b) => { w = String(w); const l = w.replace(/[」』”’)\]]+$/, ''), c = l.charCodeAt(l.length - 1); return w + ((c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : /[013678]$/.test(l)) ? a : b); };
 const exclOf = () => null; // 2026-12-27: Kael's last pair (산산조각 / 영구동토) is open too, as Rian's are
 
 

@@ -189,7 +189,7 @@ const World = {
     rollElites(fresh, h);
     alliesFollow(); kaelAllyCheck(); eldaAllyCheck();
     if (P.flags.spMilePaid) { const n = P.flags.spMilePaid; delete P.flags.spMilePaid; setTimeoutW(1.6, () => toast(`레벨 보상 SP +${n}`, UI.accent)); }
-    if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}을 돌려받았다 (C → 스킬)`, UI.accent)); }
+    if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}점을 돌려받았다 (C → 스킬)`, UI.accent)); }
     this.pendingMons = null;
     this.mons = this.mons.filter(mm => mm.alive || mm.respawn);
     this.igni = { x: h.x - 30, y: h.y, t: 0 };
@@ -444,9 +444,10 @@ const World = {
       if (k >= 1) txt(b.text, W / 2, 26 - (b.t < 0.28 ? 2 : 0), UI.text, 24, 'center');
       ctx.globalAlpha = 1;
     }
+    this.toastY = Math.max(72, Math.min(120, (this.toastY || 72) + (this.shout ? 8 : -8))); // a boss warning keeps its place: the notices make room below it
     this.toasts.forEach((t, i) => { // notices slide in from the right edge (0.15 s, 8px steps) and leave the same way
       const tw = R4(txtW(t.text, 20) + 24), inK = Math.min(1, t.t / 0.15), outK = Math.min(1, Math.max(0, (2.6 - t.t) / 0.15));
-      const off = Math.floor((1 - Math.min(inK, outK)) * (tw + 16) / 8) * 8, x = W - 12 - tw + off, y = 72 + i * 40;
+      const off = Math.floor((1 - Math.min(inK, outK)) * (tw + 16) / 8) * 8, x = W - 12 - tw + off, y = this.toastY + i * 40;
       nine('panel', x, y, tw, 32); ctx.fillStyle = t.col; ctx.fillRect(x, y + 4, 4, 24); txt(t.text, x + 14, y + 6, t.col, 20);
     });
   }
@@ -525,7 +526,7 @@ function autoSave() { try { saveGame(); } catch (e) { } }
 async function give(id, n = 1, silent) {
   addItem(id, n); Snd.sfx('item');
   const e = EQUIP[id], tag = e && e.slot === 'wpn' ? `[${rarOf(id).name}] ` : '';
-  if (!silent) await say('', `${tag}${n > 1 ? itemName(id) + ' ×' + n + '을' : jo(itemName(id), '을', '를')} 손에 넣었다!${e && e.ws ? ` (무기 기술: ${SKILLS[e.ws].name} — E키)` : ''}`);
+  if (!silent) await say('', `${tag}${jo(itemName(id) + (n > 1 ? ' ×' + n : ''), '을', '를')} 손에 넣었다!${e && e.ws ? ` (무기 기술: ${SKILLS[e.ws].name} — E키)` : ''}`);
 }
 async function restSave(e) {
   const c = await choose(['쉬면서 기록한다', '그만둔다'], { cancel: 1 }); if (c) return;

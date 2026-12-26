@@ -30,7 +30,7 @@ function goalRoute(goals) { // the shortest way from here: [[map, how], ...]; []
   }
   return null;
 }
-function goalLine() {
+function placeLine() {
   const goals = goalMaps(); if (!goals.length) return '';
   const r = goalRoute(goals); if (!r) return '';
   if (!r.length) return `갈 곳: ${MAPS[World.id].name} (바로 여기)`;
@@ -40,7 +40,7 @@ function goalLine() {
 }
 {
   const mk = makeWorldMap; makeWorldMap = function () {
-    const o = mk.apply(this, arguments), line = goalLine(), d = o.draw; if (!line) return o;
-    o.goalLine = line; o.draw = function () { const r = d.apply(this, arguments); txt(line, 32, 80, UI.accent, 20); return r; }; return o;
+    const o = mk.apply(this, arguments), line = placeLine(), d = o.draw; if (!line) return o;
+    o.placeLine = line; o.draw = function () { const r = d.apply(this, arguments); txt(line, 32, 80, UI.accent, 20); return r; }; return o;
   };
 }

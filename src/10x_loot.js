@@ -203,7 +203,7 @@ function makeSocket() {
       g.sock[k] = gm; P.inv[gm]--; genMaterialize(id); clampHP();
       const rw = runewordOf(g); Snd.sfx(rw ? 'ult' : 'learn');
       if (rw) P.flags['rw' + RUNEWORDS.indexOf(rw)] = 1;
-      if (rw) { flash('#ffa630', 0.3); this.msg = `룬 문장 「${rw.name}」이 깨어났다!`; } else this.msg = `${ITEMS[gm].name}을 박았다`;
+      if (rw) { flash('#ffa630', 0.3); this.msg = `룬 문장 ${jo(`「${rw.name}」`, '이', '가')} 깨어났다!`; } else this.msg = `${ITEMS[gm].name}을 박았다`;
       this.msgT = 2;
     },
     draw() {
