@@ -52,20 +52,11 @@ def skicons():  # the same dark frame round 15x15 as the other skill icons, on a
 
 
 @job
-def rian2():
-    a = fit(box(clean('137_first_hearth')), 48, 44); save('first_hearth', np.hstack([swap(a, WARM), a]), 48)
-    one('cradle_empty', '137_cradle_empty', 36, 28); one('mural_three', '137_mural_three', 72, 40); one('ui_duo', '137_ui_duo', 16, 16, foot=False)
-    save('duo_lamps', np.hstack([fit(box(clean('137_lamp_' + n)), 20, 42, foot=False) for n in ('ice', 'fire', 'both')]), 20)
-
-
-@job
-def things():
-    one('pr_gate', '160_pr_gate', 56, 56); one('pr_tent', '160_tent', 72, 56); one('pr_minedoor', '160_minedoor', 64, 56)
+def places():  # 137 and 160: what fits a place of the game. Not used: 168 (a warm street lamp, an altar with a red cloth, stones without signs: not the ice hall), the wooden arch, the cell window, the niche, the second barrel, crate, den, drum and telescope (the ones in the game suit their maps)
+    a = fit(box(clean('137_first_hearth')), 48, 44); save('first_hearth', swap(a, WARM))
+    one('cradle_empty', '137_cradle_empty', 36, 28); one('mural_three', '137_mural_three', 72, 40); one('pr_tent', '160_tent', 72, 56); one('pr_minedoor', '160_minedoor', 64, 56)
     b = clean('160_banner'); ys, xs = np.where(b[..., 3] > 0); b = b[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; w = (b[..., 3] > 0).sum(1); y = max(i for i in range(len(w)) if w[i] > 60); b = b[:y + 1]  # the pole under the cloth is cut off: it hangs on a wall
     f = fit(b, 34, 48, foot=False); save('pr_banner', f); save('pr_banner_ice', swap(f, COLD))
-    one('pr_mirror', '160_mirwall', 40, 60); one('pr_cellwin', '160_hollowwin', 36, 44); one('pr_niche', '160_hollowback', 48, 50); one('pr_barrel2', '160_barrel', 24, 32); one('pr_crate2', '160_crate', 28, 30)
-    one('den_hole2', '160_denhole', 56, 32); one('star_scope2', '160_scope', 40, 48); one('drum_hole2', '160_drumhole', 48, 44); one('kb_stones', '168_kb_stones', 36, 44); one('kb_altar', '168_kb_altar', 52, 42); one('kb_lamp', '168_kb_lamp', 16, 68)
-    one('fire_tripod', 'FREE_20261227_ember_brazier_prop', 30, 42); one('scroll', 'FREE_20261227_archive_scroll_icon', 24, 24, foot=False)
 
 
 def raw(n): return np.asarray(Image.open(os.path.join(GAME, '../design/raw/gemini/REQ-ART-%s.png' % n)).convert('RGB')).astype(float)

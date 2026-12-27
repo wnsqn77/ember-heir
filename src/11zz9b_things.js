@@ -83,3 +83,12 @@ if (ASSET_MAN.cut_bridge && ASSET_MAN.cut_burn) queueMicrotask(() => {
     try { return dr.apply(this, arguments); } finally { IMG.title_bg = keep; emit = em; txt = tx; }
   };
 });
+
+// ---- 137, 160: things that stood there drawn with boxes, or borrowed from another place ----
+for (const [p, k] of [['tent', 'pr_tent'], ['mine', 'pr_minedoor'], ['banner', 'pr_banner'], ['banner_ice', 'pr_banner_ice'], ['cradle_empty', 'cradle_empty'], ['mural_three', 'mural_three'], ['first_hearth', 'first_hearth']]) if (ASSET_MAN[k]) defImgProp(p, k);
+{
+  const put = (map, ch, prop) => { const c = MAPS[map] && MAPS[map].legend[ch]; if (c && c.e && ASSET_MAN[prop]) c.e.prop = prop; };
+  put('r1vale', 'Q', 'cradle_empty'); put('r6deep', '1', 'mural_three'); put('r6deep', '3', 'mural_three'); // three people round the fire
+  if (ASSET_MAN.first_hearth && MAPS.r6deep) MAPS.r6deep.props.push(['first_hearth', 136, 24]);
+  if (ASSET_MAN.pr_banner_ice) { const dp = drawProp; drawProp = function (k) { if (k === 'banner' && World.m && (/citadel|snow/.test(World.m.theme) || /citadel|archive|white|snow/.test(World.m.bg || ''))) arguments[0] = 'banner_ice'; return dp.apply(this, arguments); }; }
+}

@@ -6833,5 +6833,47 @@
   "fw": 24,
   "fh": 24,
   "n": 1
+ },
+ "first_hearth": {
+  "file": "first_hearth.png",
+  "fw": 48,
+  "fh": 44,
+  "n": 1
+ },
+ "cradle_empty": {
+  "file": "cradle_empty.png",
+  "fw": 36,
+  "fh": 28,
+  "n": 1
+ },
+ "mural_three": {
+  "file": "mural_three.png",
+  "fw": 72,
+  "fh": 40,
+  "n": 1
+ },
+ "pr_tent": {
+  "file": "pr_tent.png",
+  "fw": 72,
+  "fh": 56,
+  "n": 1
+ },
+ "pr_minedoor": {
+  "file": "pr_minedoor.png",
+  "fw": 64,
+  "fh": 56,
+  "n": 1
+ },
+ "pr_banner": {
+  "file": "pr_banner.png",
+  "fw": 34,
+  "fh": 48,
+  "n": 1
+ },
+ "pr_banner_ice": {
+  "file": "pr_banner_ice.png",
+  "fw": 34,
+  "fh": 48,
+  "n": 1
  }
 }
