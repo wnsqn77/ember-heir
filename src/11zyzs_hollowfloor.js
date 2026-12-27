@@ -27,7 +27,7 @@ FTS_MAKE.hollow = (v, r) => { Snd.tone(150 * r, 0.3, 'triangle', 0.6 * v, 0, nul
     const r = hu.apply(this, arguments); if (h !== World.hero || ubMap !== World.m || World.busy || h.dead) return r;
     for (const u of ubNow) { if (u.open) continue; const d = Math.abs(heroCX() - u.x); if (d > UBF.see || Math.abs(h.y + h.h - u.y) > 200) continue;
       if ((ubT -= dt) <= 0) { ubT = rnd(0.1, 0.2); ubPuff(u, 1, u.x + pick([-28, 2, 30])); }
-      if (h.footfall && ubAt(heroCX(), h.y + h.h) === u) { ubPuff(u, 5, heroCX()); if (!P.flags.ubTip && !P.young) { P.flags.ubTip = 1; toast('발밑이 비었다: 높이 뛰어 ↓ + 공격', UI.accent); } } }
+      if (h.footfall && ubAt(heroCX(), h.y + h.h) === u) { ubPuff(u, 5, heroCX()); if (!P.flags.ubTip && !P.young) { P.flags.ubTip = 1; toast(`발밑이 비었다: 높이 뛰어 ${keyName('down')} + 공격`, UI.accent); } } }
     return r;
   };
   const sl = slamLand; slamLand = function (h) { // told before the strike: its own stone counts, and too low a blow only booms

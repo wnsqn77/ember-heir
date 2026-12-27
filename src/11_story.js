@@ -20,7 +20,7 @@ async function introScene() {
     await say('엘다', '사원에 가서 성화 앞에 서거라. 성화가 너를 인정하면, 네 안의 작은 불씨도 진짜 불꽃이 될 게다.');
     await say('엘다', '가는 길에 이것도 챙겨 가렴. 만일을 위해서다.');
     await give('potion', 2);
-    await say('', '【조작】 ←→ 이동 · X/Space 점프 · Z 공격 · ↑ 대화·문 · Shift 구르기(잠깐 무적) · A S D F 스킬 · E 무기 기술 · Q/W 물약 · C/Esc 메뉴');
+    await say('', `【조작】 ${keyPair('left', 'right')} 이동 · ${keyBoth('jump')} 점프 · ${keyName('atk')} 공격 · ${keyName('up')} 대화·문 · ${keyName('roll')} 구르기(잠깐 무적) · ${[1, 2, 3, 4].map(i => keyName('s' + i)).join(' ')} 스킬 · ${keyName('ws')} 무기 기술 · ${keyName('hp')}/${keyName('mpot')} 물약 · ${keyName('menu')}/Esc 메뉴`);
     P.flags.intro = 1;
   });
 }
@@ -59,7 +59,7 @@ async function templeScene() {
   await npcWalk(k, k.x - 400, 90); P.flags.kaelGone = 1; k.cond = () => false;
   a.face = 1;
   await say('교단원', '카엘님의 길을 막는 자는 얼려버리겠다!');
-  await say('', '【전투】 Z 키를 누르면 「불꽃탄」을 쏜다. 화염 스킬을 쓰거나 피해를 입으면 「열기」가 쌓인다.');
+  await say('', `【전투】 ${keyName('atk')} 키를 누르면 「불꽃탄」을 쏜다. 화염 스킬을 쓰거나 피해를 입으면 「열기」가 쌓인다.`);
   a.cond = () => false;
   const r = await battle(['cultist0'], { x: a.x, canLose: 1 });
   if (World.hero.dead) { World.hero.dead = false; World.hero.inv = 2; }
@@ -87,7 +87,7 @@ async function templeScene() {
   await say('엘다', '불꽃이 자라면 네 갈래 길이 보일 게다. 소환, 검, 큰 마법, 용암. 하나만 파도 좋고 섞어도 좋다. 손에 맞는 것부터 익히거라. 자, 가거라. 마을 동쪽 길로 나가면 엠버 평원이다.');
   P.flags.tScene = 0;
   await npcWalk(el, ev('eldaT') ? ev('eldaT').x : el.x + 300, 70); el.cond = () => false;
-  toast('메뉴(C) → 스킬 트리에서 스킬 포인트를 사용할 수 있다', '#ffb02e');
+  toast(`메뉴(${keyName('menu')}) → 스킬 트리에서 스킬 포인트를 사용할 수 있다`, '#ffb02e');
   Snd.music('sad');
 }
 async function treantScene() {

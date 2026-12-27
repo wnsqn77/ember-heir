@@ -14,7 +14,7 @@ function mirBreak(m) {
 function mirBack(m, o) { // the shot turns round
   const b = mirBox(m), x = b.x + 14, d = m.face, fire = o.el !== 'ice', sp = clamp(Math.abs(o.vx) * 0.6, ...MIRM.sp); o.dead = 1; Snd.sfx('ishot'); m.glint = gameTime + 0.18; fxMark('glint', x, o.y, 0.18, { cols: ['#fffaf0', '#c4e8ff', '#82b6e2'], r: 12 }); if (o.sum) return;
   haz({ x: x + d * 14 - 9, y: clamp(o.y, m.y + 12, m.y + m.h - 14) - 7, w: 18, h: 14, vx: d * sp, vy: 0, life: 2.2, atk: m.d.atk, pw: MIRM.pw, kind: 'mag', draw: fire ? 'fireball' : 'ice', solid: 1, one: 1, pad: 0.1, back: m });
-  m.backs = (m.backs || 0) + 1; if (m.backs >= 2 && !P.flags.mirTip) { P.flags.mirTip = 1; toast('날아간 것은 거울에 되돌아온다. 뒤로 돌거나, 내려찍어(공중 ↓ + 공격) 깨자', UI.accent); }
+  m.backs = (m.backs || 0) + 1; if (m.backs >= 2 && !P.flags.mirTip) { P.flags.mirTip = 1; toast(`날아간 것은 거울에 되돌아온다. 뒤로 돌거나, 내려찍어(공중 ${keyName('down')} + 공격) 깨자`, UI.accent); }
 }
 window.tMirror = () => ({ addHit, mirUp, foe: MIRM });
 {

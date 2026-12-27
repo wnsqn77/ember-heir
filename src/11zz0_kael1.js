@@ -31,7 +31,7 @@ const KID_K = 0.8, KID_COL = { '#c4e8ff': '#ffe070', '#82b6e2': '#ffa630', '#4a7
 
 // ---- before his first fire he can only throw snow ----
 SKICON_ALIAS.snowtoss = 'absolutezero'; // the ball of ice stands in until REQ-ART-169
-SKILLS.snowtoss = { name: '눈뭉치', tree: 'none', x: 0, y: 0, max: 1, act: 1, basic: 1, icon: 'ball', col: '#fffaf0', heat: 0, mp: () => 0, cd: () => 0.4, pw: () => 0.55, desc: () => '[기본 공격 · Z] 눈을 뭉쳐 던진다.',
+SKILLS.snowtoss = { name: '눈뭉치', tree: 'none', x: 0, y: 0, max: 1, act: 1, basic: 1, icon: 'ball', col: '#fffaf0', heat: 0, mp: () => 0, cd: () => 0.4, pw: () => 0.55, desc: () => `[기본 공격 · ${keyName('atk')}] 눈을 뭉쳐 던진다.`,
   cast() {
     const h = World.hero; Snd.sfx('throw');
     addHit({ x: heroCX() + h.face * 16, y: h.y + 26, w: 14, h: 14, vx: h.face * 430, vy: -90, grav: 620, life: 1.1, pw: 0.55, el: 'phys', pierce: 1, wall: 1, kb: 40, draw: 'snowtoss',
@@ -266,12 +266,12 @@ async function k1First() { // the first fire
   for (const m of L) { m.vx = Math.sign(m.x - h.x) * 260; m.vy = -200; }
   f.k1fire = 1; delete P.skills.snowtoss; P.skills.firebolt = Math.max(1, P.skills.firebolt || 0); P.sp += 2; h.cd = {}; const s = stats(); P.hp = s.hp; P.mp = s.mp;
   await say('카엘', '…불이다. 내 손에서 불이 났어.');
-  toast('카엘이 불을 피울 수 있게 되었다 — [Z] 불꽃탄', '#ffb060');
+  toast(`카엘이 불을 피울 수 있게 되었다 — [${keyName('atk')}] 불꽃탄`, '#ffb060');
   for (const m of L) { m.alive = false; m.respawn = false; }
   const r = await battle(['k1pup', 'k1wolf', 'k1pup'], { x: h.x + 260, music: 'battle' }); if (r !== 'win') return;
   await say('', '늑대들이 꼬리를 말고 산 위로 달아난다. 저 위에서 강아지 짖는 소리가 들린다.');
   await say('카엘', '흰둥이다! …이 등불들, 이제 켤 수 있을지도 몰라.');
-  await say('', '[C] 메뉴의 스킬 트리에서 불꽃 기술을 배울 수 있다. 꺼진 산등불에 불을 맞히면 옆의 얼음벽이 녹는다.'); saveGame();
+  await say('', `[${keyName('menu')}] 메뉴의 스킬 트리에서 불꽃 기술을 배울 수 있다. 꺼진 산등불에 불을 맞히면 옆의 얼음벽이 녹는다.`); saveGame();
 }
 async function k1Boss() {
   const f = P.flags, h = World.hero; if (f.k1alpha) return; heroFace(1); Snd.music('silence');

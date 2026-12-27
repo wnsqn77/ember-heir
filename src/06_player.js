@@ -151,5 +151,5 @@ function autoKey(id) {
   const s = SKILLS[id]; if (!s || !s.act || s.basic) return;
   P.keys = P.keys || [null, null, null, null];
   if (P.keys.includes(id)) return;
-  const i = P.keys.indexOf(null); if (i >= 0) { P.keys[i] = id; toast && World.toasts && toast(`${s.name} → [${'ASDF'[i]}] 키`, '#ffd08a'); }
+  const i = P.keys.indexOf(null); if (i >= 0) { P.keys[i] = id; toast && World.toasts && toast(`${s.name} → [${keyName('s' + (i + 1))}] 키`, '#ffd08a'); }
 }

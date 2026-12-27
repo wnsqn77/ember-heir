@@ -52,31 +52,38 @@ function silhouette(c, col) { const o = mk(c.width, c.height), g = o.getContext(
 function tint(c, col, a) { const o = mk(c.width, c.height), g = o.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return o; }
 
 // ---------- Input ----------
-const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1 };
+// KEYMAP / PADMAP are the default table only; what a key does now is asked of keyActs / padActs (09e_settings.js), which know the player's own choice.
+const Input = { held: {}, pressed: {}, q: {}, navs: {}, rep: {}, any: false, mx: -1, my: -1, dev: 'key', by: {}, keyCatch: null, padCatch: null }; // by: what each physical key is holding down
 const KEYMAP = { ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'],
   KeyZ: ['atk', 'ok'], KeyX: ['jump', 'cancel'], Space: ['jump', 'ok'], Enter: ['ok'], NumpadEnter: ['ok'], Escape: ['cancel', 'menu'], Backspace: ['cancel'],
   KeyC: ['menu'], KeyM: ['menu'], KeyA: ['s1'], KeyS: ['s2'], KeyD: ['s3'], KeyF: ['s4'], KeyE: ['ws'], KeyQ: ['hp'], KeyW: ['mpot'], ShiftLeft: ['roll'], ShiftRight: ['roll'], KeyV: ['roll'] };
 function pressKey(a) { for (const k of [].concat(a)) { if (!Input.held[k]) Input.q[k] = true; Input.held[k] = true; } Input.any = true; Snd.unlock(); }
 function releaseKey(a) { for (const k of [].concat(a)) Input.held[k] = false; }
-addEventListener('keydown', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); if (!e.repeat) pressKey(a); } });
-addEventListener('keyup', e => { const a = KEYMAP[e.code]; if (a) { e.preventDefault(); releaseKey(a); } });
-addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; });
+function inputDown(src, a) { Input.by[src] = a; pressKey(a); }
+function inputUp(src) { const a = Input.by[src]; if (!a) return; delete Input.by[src]; const rest = [].concat(...Object.values(Input.by)); releaseKey(a.filter(k => !rest.includes(k))); }
+addEventListener('keydown', e => {
+  if (Input.keyCatch) { e.preventDefault(); if (!e.repeat) Input.keyCatch(e.code); return; } // the settings screen is waiting for a new key
+  const a = keyActs(e.code); if (a) { e.preventDefault(); if (!e.repeat) { Input.dev = 'key'; inputDown(e.code, a); } }
+  else if (!e.repeat && !/^(F\d+|Control|Alt|Meta|Shift)/.test(e.code)) Input.any = true; // "아무 키나 누르세요" means any key
+});
+addEventListener('keyup', e => { if (Input.by[e.code]) { e.preventDefault(); inputUp(e.code); } });
+addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; Input.by = {}; });
 // Gamepad (standard mapping): polled once a frame, edges turned into the same actions as the keyboard
 const PADMAP = { 0: ['atk', 'ok'], 1: ['jump', 'cancel'], 2: ['s1'], 3: ['s2'], 4: ['s3'], 5: ['s4'], 6: ['ws'], 7: ['hp'], 8: ['mpot'], 9: ['menu'], 10: ['roll'], 11: ['roll'], 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'] };
 const padPrev = {};
 function padPoll() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;
   for (const g of gps) if (g && g.connected) { gp = g; break; }
-  if (!gp) return;
+  if (!gp) { for (const k in padPrev) if (padPrev[k]) { padPrev[k] = false; inputUp('pad' + k); } return; } // pulled out while a button was down
   const now = {};
-  for (const b in PADMAP) now['b' + b] = !!(gp.buttons[b] && gp.buttons[b].pressed);
+  for (let b = 0; b < 16; b++) now['b' + b] = !!(gp.buttons[b] && gp.buttons[b].pressed);
   const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
   now.axL = ax < -0.5; now.axR = ax > 0.5; now.axU = ay < -0.6; now.axD = ay > 0.6;
   const act = { axL: ['left'], axR: ['right'], axU: ['up'], axD: ['down'] };
   for (const k in now) {
-    const a = k[0] === 'b' ? PADMAP[k.slice(1)] : act[k];
-    if (now[k] && !padPrev[k]) pressKey(a); else if (!now[k] && padPrev[k]) releaseKey(a);
-    padPrev[k] = now[k];
+    const b = k[0] === 'b' ? +k.slice(1) : -1, down = now[k] && !padPrev[k], up = !now[k] && padPrev[k]; padPrev[k] = now[k];
+    if (down && b >= 0 && Input.padCatch) { Input.padCatch(b); continue; }
+    if (down) { Input.dev = 'pad'; const a = b >= 0 ? padActs(b) : act[k]; if (a) inputDown('pad' + k, a); } else if (up) inputUp('pad' + k);
   }
 }
 function inputUpdate(dt) {
@@ -131,7 +138,7 @@ function partsDraw(layer = 0, ox = 0, oy = 0) {
   }
 }
 const FX = { shake: 0, flash: 0, flashCol: '#fff', fade: 0, fadeTarget: 0, fadeSpeed: 3, fadeCol: '#000' };
-function shake(a) { FX.shake = Math.max(FX.shake, a); }
+function shake(a) { /* how much of it is seen: CFG.shake, where the view is drawn */ FX.shake = Math.max(FX.shake, a); }
 // hit-stop: freeze the world for a few frames on impact (rate-limited so rapid fire never stutters)
 function hitStop(t, force) { if (!force && FX.stopCd > 0) return; FX.stop = Math.max(FX.stop || 0, t); FX.stopCd = 0.14; }
 // camera kick: a short directional shove of the view toward the hit, springs back in ~0.1 s
@@ -165,6 +172,7 @@ function floatsUpdate(dt) { floats = floats.filter(f => (f.t += dt) < 1.1); }
 function floatsDraw(world, ox = 0, oy = 0) {
   for (const f of floats) {
     if (!!f.w !== !!world) continue;
+    if (!CFG.nums && /^[-+]?\d+$/.test(f.text)) continue; // 피해 숫자 off (settings)
     const bounce = f.t < 0.25 ? -Math.sin(f.t / 0.25 * Math.PI) * 14 : 0;
     let y = f.y - f.t * 26 + bounce - oy; const x = f.x - ox;
     if (f.w && /[가-힣]/.test(f.text)) { const sy = camScr(f.x, y + World.cam.y)[1]; if (sy < 156) y += (156 - sy) / CAMZ.z; } // words stay below the bars, the task line and the clock (T-20261225-3)
@@ -256,11 +264,12 @@ const MINI = {
   '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
   '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001111',
   'A': '010101111101101', 'B': '110101110101110', 'C': '011100100100011', 'D': '110101101101110', 'E': '111100110100111',
-  'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101', 'I': '111010010010111', 'L': '100100100100111',
+  'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101', 'I': '111010010010111', 'J': '001001001101010', 'K': '101101110101101', 'L': '100100100100111',
   'M': '101111111101101', 'N': '110101101101101', 'O': '010101101101010', 'P': '110101110100100', 'Q': '010101101110011',
   'R': '110101110101101', 'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010',
   'W': '101101111111101', 'X': '101101010101101', 'Y': '101101010010010', 'Z': '111001010100111',
-  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000', '>': '100010001010100', '%': '101001010100101',
+  '/': '001001010100100', '+': '000010111010000', '-': '000000111000000', 'x': '000101010101000', '.': '000000000000010', ':': '000010000010000', ' ': '000000000000000', '>': '100010001010100', '↑': '010111010010010', '↓': '010010010111010', '←': '001010111010001', '→': '100010111010100',
+  ',': '000000000010100', ';': '000010000010100', "'": '010010000000000', '[': '110100100100110', ']': '011001001001011', '=': '000111000111000', '`': '100010000000000', '\\': '100100010001001', '*': '000101010101000', '%': '101001010100101',
 };
 // s: string, x/y: top-left (snapped), col; k = scale per art pixel (2 = one font pixel per art pixel)
 function mini(s, x, y, col = UI.text, o = {}) {
@@ -296,21 +305,22 @@ function drawPixIcon(name, cols, x, y, k = 2) { const c = pixIcon(name, cols); c
 const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 function nfreq(n) { const m = n.match(/^([A-G][#b]?)(\d)$/); if (!m) return 0; const semi = NOTE[m[1]] + (parseInt(m[2]) + 1) * 12; return 440 * Math.pow(2, (semi - 69) / 12); }
 const Snd = {
-  ac: null, on: true, cur: null, song: null, chs: null, timer: null, vol: 0.5,
+  ac: null, on: true, cur: null, song: null, chs: null, timer: null, vol: 0.5, vAll: 1, vMus: 1, vSfx: 1, // the three of the settings screen (1 = as loud as it was made)
   unlock() {
     if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume().catch(() => { }); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       this.ac = new AC();
-      this.master = this.ac.createGain(); this.master.gain.value = this.on ? this.vol : 0; this.master.connect(this.ac.destination);
-      this.mg = this.ac.createGain(); this.mg.gain.value = 0.55; this.mg.connect(this.master);
-      this.sg = this.ac.createGain(); this.sg.gain.value = 0.8; this.sg.connect(this.master);
+      this.master = this.ac.createGain(); this.master.connect(this.ac.destination);
+      this.mg = this.ac.createGain(); this.mg.connect(this.master);
+      this.sg = this.ac.createGain(); this.sg.connect(this.master); this.applyVol();
       const len = this.ac.sampleRate; this.noiseBuf = this.ac.createBuffer(1, len, this.ac.sampleRate);
       const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       if (this.cur) { const c = this.cur; this.cur = null; this.music(c); }
     } catch (e) { this.ac = null; }
   },
-  toggle() { this.on = !this.on; if (this.master) this.master.gain.value = this.on ? this.vol : 0; },
+  applyVol() { if (!this.master) return; this.master.gain.value = this.on ? this.vol * this.vAll : 0; this.mg.gain.value = 0.55 * this.vMus; this.sg.gain.value = 0.8 * this.vSfx; },
+  toggle() { this.on = !this.on; this.applyVol(); },
   tone(f, dur, type = 'square', vol = 0.15, when = 0, dest, slide) {
     if (!this.ac || !f) return; const t = this.ac.currentTime + when;
     const o = this.ac.createOscillator(), g = this.ac.createGain();
@@ -318,12 +328,12 @@ const Snd = {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     o.connect(g); g.connect(dest || this.sg); o.start(t); o.stop(t + dur + 0.03);
   },
-  noise(dur, vol = 0.2, freq = 2000, when = 0, q = 0.7, endFreq) {
+  noise(dur, vol = 0.2, freq = 2000, when = 0, q = 0.7, endFreq, dest) {
     if (!this.ac) return; const t = this.ac.currentTime + when;
     const s = this.ac.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
     const f = this.ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.Q.value = q; if (endFreq) f.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
     const g = this.ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.sg); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+    s.connect(f); f.connect(g); g.connect(dest || this.sg); s.start(t, Math.random()); s.stop(t + dur + 0.05);
   },
   sfx(n) {
     if (!this.ac) return;
@@ -401,7 +411,7 @@ const Snd = {
     tick(); this.timer = setInterval(tick, 50);
   },
   voice(ch, f, dur, when) {
-    if (ch.type === 'noise') { this.noise(0.05, ch.v, f, when); return; }
+    if (ch.type === 'noise') { this.noise(0.05, ch.v * 0.8 / 0.55, f, when, 0.7, undefined, this.mg); return; } // a drum belongs to the music: it follows the music volume (same loudness as before at full)
     const t = this.ac.currentTime + Math.max(0, when);
     const o = this.ac.createOscillator(), g = this.ac.createGain();
     o.type = ch.type; o.frequency.setValueAtTime(f, t);

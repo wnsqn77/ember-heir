@@ -12,6 +12,7 @@ function exitPlate0(label, x, y) {
 function drawExitArrow(x, y, dir) { // dir: 'up' | 'left' | 'right'; two-step bob on the 2 px grid
   const b = Math.floor(gameTime * 4) % 2 ? 2 : 0, c = Math.floor(gameTime * 2) % 2 ? EXIT_ART.keyL : EXIT_ART.key;
   ctx.fillStyle = UI.ink;
+  if (dir === 'up' && keyName('up') !== '↑') { const s = keyName('up'), w = R4(txtW(s, 20) + 16), yy = R2(y - b); nine('panel', R2(x - w / 2), yy - 10, w, 28); txt(s, x, yy - 6, c, 20, 'center'); return; } // another key goes in: its name instead of the arrow
   if (dir === 'up') { const yy = R2(y - b); for (let i = 0; i < 5; i++) ctx.fillRect(R2(x - i * 2 - 2), yy + i * 2 - 2, i * 4 + 4, 4); ctx.fillStyle = c; for (let i = 0; i < 4; i++) ctx.fillRect(R2(x - i * 2), yy + i * 2, i * 4, 2); ctx.fillRect(R2(x - 2), yy + 8, 4, 6); }
   else { // a solid 14x24 pixel triangle, ink outline, pointing out of the map
     const sg = dir === 'left' ? -1 : 1, xx = R2(x + sg * b), yy = R2(y);

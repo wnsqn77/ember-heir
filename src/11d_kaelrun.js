@@ -87,7 +87,7 @@ async function kaelPrologue() {
   P.flags.k_intro = 1;
   Snd.sfx('learn'); flash('#c4e8ff', 0.5);
   toast('서리골의 봄', '#9ad8ff');
-  await say('', '[C] 스킬 트리에서 얼음술을 배울 수 있다. 얼음은 불의 마물에게 특히 아프고, 적을 얼려 붙인다.');
+  await say('', `[${keyName('menu')}] 스킬 트리에서 얼음술을 배울 수 있다. 얼음은 불의 마물에게 특히 아프고, 적을 얼려 붙인다.`);
   await say('', '냉기는 싸울수록 차오른다. 가득 차면 궁극기 「절대영도」의 연료가 된다.');
   await say('', '얼어붙은 적을 얼음으로 치면 파편이 번지고, 불로 치면 증기가 터진다. 「동결 공명」.');
   saveGame();

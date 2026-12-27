@@ -27,7 +27,7 @@ function slamLand(h) {
 {
   const hu = heroUpdate; heroUpdate = function (h, dt, control) {
     if (h !== World.hero) return hu.apply(this, arguments);
-    if (h.onGround && !P.flags.plungeTip && control && !P.young && h.y - (h.slTop ?? h.y) > 3.5 * TS && World.mons.some(m => m.alive && !m.fly && Math.abs(m.x - h.x) < 220 && Math.abs(m.y + m.h - h.y - h.h) < 60)) { P.flags.plungeTip = 1; toast('공중에서 ↓ + 공격: 내려찍기. 높을수록 세다', UI.accent); } // once: after a good drop beside a foe
+    if (h.onGround && !P.flags.plungeTip && control && !P.young && h.y - (h.slTop ?? h.y) > 3.5 * TS && World.mons.some(m => m.alive && !m.fly && Math.abs(m.x - h.x) < 220 && Math.abs(m.y + m.h - h.y - h.h) < 60)) { P.flags.plungeTip = 1; toast(`공중에서 ${keyName('down')} + 공격: 내려찍기. 높을수록 세다`, UI.accent); } // once: after a good drop beside a foe
     if (h.onGround || h.climb) h.slTop = h.y; else h.slTop = Math.min(h.slTop ?? h.y, h.y);
     if (control && pr('atk') && Input.held.down && slamCan(h)) { consume('atk'); h.atkLock = true; h.castBuf = null; h.slam = { t: 0, top: h.slTop, y: h.y }; h.jumpBuf = 0; h.vx *= 0.2; Snd.sfx('dash'); h.sqx = 0.86; h.sqy = 1.12; }
     const S = h.slam; if (!S) return hu.apply(this, arguments);

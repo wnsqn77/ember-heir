@@ -63,7 +63,7 @@ MAPS.hollowtree = {
     '1': resinObj(1), '2': resinObj(2), '3': resinObj(3), '4': resinObj(4),
     'C': CHEST('hol1', 'gold', 120), 'E': CHEST('hol2', 'resinbead'),
   },
-  onEnter: async () => { if (!P.flags.holSeen) { P.flags.holSeen = 1; toast('불꽃이나 ↑로 송진에 불을 붙이자', UI.accent); } },
+  onEnter: async () => { if (!P.flags.holSeen) { P.flags.holSeen = 1; toast(`불꽃이나 ${keyJ('up', '로')} 송진에 불을 붙이자`, UI.accent); } },
 };
 MAP_DIFF.hollowtree = MAP_DIFF.forest; NODE_OF.hollowtree = 'forest';
 placeObj('forest', 77, 13, 'ⓗ', { type: 'door', to: ['hollowtree', 'D'], sp: 'holIn', prop: 'hol_door', r: 40, cond: () => !isKael() });

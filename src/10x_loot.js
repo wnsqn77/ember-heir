@@ -188,7 +188,7 @@ function makeSocket() {
         if (nav('up') || nav('down') || !this.msgT) this.brk = null;
         this.top = clamp(this.top, this.i - 9, this.i);
         if (pr('s1')) { consume('s1'); const id = L[this.i]; if (Object.values(P.eq).includes(id)) { Snd.sfx('bad'); this.msg = '장착 중인 장비는 분해할 수 없다'; this.msgT = 1.5; return; }
-          const v = Math.round(EQUIP[id].price * 0.6); if (this.brk !== id) { this.brk = id; Snd.sfx('cur'); this.msg = `한 번 더 A: 분해 (+${v}G)`; this.msgT = 2.5; return; } this.brk = null; // A is a skill key: ask once (2026-12-27)
+          const v = Math.round(EQUIP[id].price * 0.6); if (this.brk !== id) { this.brk = id; Snd.sfx('cur'); this.msg = `한 번 더 ${keyName('s1')}: 분해 (+${v}G)`; this.msgT = 2.5; return; } this.brk = null; // A is a skill key: ask once (2026-12-27)
           P.owned[id]--; if (P.owned[id] <= 0) delete P.owned[id]; P.gold += v; Snd.sfx('coin'); this.msg = `분해했다 (+${v}G)`; this.msgT = 1.5; return; }
         if (pr('ok')) { consume('ok'); const g = P.gen[L[this.i]]; if (!g.sock.includes(null)) { Snd.sfx('bad'); this.msg = g.sock.length ? '빈 소켓이 없다' : '소켓이 없는 장비다'; this.msgT = 1.5; return; }
           if (!gems().length) { Snd.sfx('bad'); this.msg = '박을 보석이나 룬이 없다'; this.msgT = 1.5; return; } this.mode = 1; this.j = 0; Snd.sfx('ok'); }
@@ -212,7 +212,7 @@ function makeSocket() {
       const L = owned(); this.i = clamp(this.i, 0, Math.max(0, L.length - 1));
       ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
       win(16, 16, W - 32, 44); txt('세공', 32, 26, UI.accent, 24);
-      txt(this.mode ? 'Z 박기 · X 뒤로' : 'Z 보석 박기 · A 분해 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      txt(this.mode ? `${keyName('ok')} 박기 · ${keyName('cancel')} 뒤로` : `${keyName('ok')} 보석 박기 · ${keyName('s1')} 분해 · ${keyName('cancel')} 닫기`, W - 32, 28, UI.dim, 20, 'right');
       win(16, 68, 420, 300);
       if (!L.length) txt('무작위 옵션 장비가 아직 없다', 226, 200, UI.dim, 20, 'center');
       L.slice(this.top, this.top + 11).forEach((id, k) => {

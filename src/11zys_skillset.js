@@ -19,11 +19,11 @@ function setSwap(quiet) {
   const ak = autoKey; autoKey = function (id) {
     ak.apply(this, arguments); const s = SKILLS[id]; if (!s || !s.act || s.basic || P.keys.includes(id)) return; if (P.keysB && P.keysB.includes(id)) return;
     P.keysB = P.keysB || [null, null, null, null]; const i = P.keysB.indexOf(null); if (i < 0) return; P.keysB[i] = id;
-    if (World.toasts) { toast(`${s.name} → 다른 묶음 [${'ASDF'[i]}]`, '#ffd08a'); if (!P.flags.setTip) { P.flags.setTip = 1; toast('R 키를 누르면 스킬 네 칸이 다른 묶음으로 바뀐다', UI.accent); } }
+    if (World.toasts) { toast(`${s.name} → 다른 묶음 [${keyName('s' + (i + 1))}]`, '#ffd08a'); if (!P.flags.setTip) { P.flags.setTip = 1; toast(`${keyName('kset')} 키를 누르면 스킬 네 칸이 다른 묶음으로 바뀐다`, UI.accent); } }
   };
   const rs = resetSkills; resetSkills = function () { const r = rs.apply(this, arguments); delete P.keysB; P.setB = 0; return r; };
   // by the slots: the set in hand (two pips) and its key. The slots drop in for a moment when changed.
-  const tag = (x, y, lit) => { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 48, 18); mini('R', x + 4, y + 4, lit ? UI.accent : UI.text, { shadow: false }); for (let i = 0; i < 2; i++) { ctx.fillStyle = i === setNo() - 1 ? UI.accent : '#4e4264'; ctx.fillRect(x + 20 + i * 12, y + 5, 8, 8); } };
+  const tag = (x, y, lit) => { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 48, 18); mini(keyMini('kset'), x + (keyMini('kset').length > 1 ? 1 : 4), y + 4, lit ? UI.accent : UI.text, { shadow: false }); for (let i = 0; i < 2; i++) { ctx.fillStyle = i === setNo() - 1 ? UI.accent : '#4e4264'; ctx.fillRect(x + 20 + i * 12, y + 5, 8, 8); } };
   const sl = drawSkillSlot; drawSkillSlot = function (i, x, y, o = {}) { const t = gameTime - SKSET.t; if (i < 0 || o.id || t > 0.16 + i * 0.03) return sl.apply(this, arguments); return sl.call(this, i, x, y - (t < 0.06 + i * 0.03 ? 8 : 4), o); };
   const hud = drawHUD; drawHUD = function () { hud.apply(this, arguments); if (!P.keysB) return; const sz = SLOT_SZ, by = H - sz - 12, x = W - 12 - 2 * sz - 4 - 12 - (4 * sz + 12); tag(x, by - 24, gameTime - SKSET.t < 0.5); };
   const mk = makeSkillTree; makeSkillTree = function () {

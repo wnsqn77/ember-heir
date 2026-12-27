@@ -29,7 +29,7 @@ function makeDialog(name, text, o = {}) {
     update(dt) {
       const pg = this.pages[this.pi], total = pg.join('').length;
       const prev = Math.floor(this.t);
-      this.t += dt * (Input.held.ok ? 90 : 42);
+      this.t += dt * (Input.held.ok ? 90 : 42) * CFG.textK(); if (CFG.text === 3 && this.t < total) this.t = total; // 대사 빠르기 (settings)
       if (Math.floor(this.t) !== prev && Math.floor(this.t) % 3 === 0 && this.t < total) Snd.sfx('talk');
       if (pr('ok') || pr('cancel')) {
         consume('ok'); consume('cancel');
@@ -189,7 +189,7 @@ const World = {
     rollElites(fresh, h);
     alliesFollow(); kaelAllyCheck(); eldaAllyCheck();
     if (P.flags.spMilePaid) { const n = P.flags.spMilePaid; delete P.flags.spMilePaid; setTimeoutW(1.6, () => toast(`레벨 보상 SP +${n}`, UI.accent)); }
-    if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}점을 돌려받았다 (C → 스킬)`, UI.accent)); }
+    if (P.flags.spRefund) { const n = P.flags.spRefund; delete P.flags.spRefund; setTimeoutW(1.2, () => toast(`스킬 트리가 바뀌어 스킬 포인트 ${n}점을 돌려받았다 (${keyName('menu')} → 스킬)`, UI.accent)); }
     this.pendingMons = null;
     this.mons = this.mons.filter(mm => mm.alive || mm.respawn);
     this.igni = { x: h.x - 30, y: h.y, t: 0 };
@@ -335,7 +335,7 @@ const World = {
     this.amb = this.amb.filter(p => p.t < p.life && p.y < VIEW_H + 8 && p.y > -10);
   },
   draw() {
-    const cx = R2(this.cam.x + (FX.kx || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0)), cy = R2(this.cam.y + (FX.ky || 0) + (FX.shake ? rnd(-FX.shake, FX.shake) : 0));
+    const shk = FX.shake * CFG.shakeK(), cx = R2(this.cam.x + (FX.kx || 0) * CFG.shakeK() + (shk ? rnd(-shk, shk) : 0)), cy = R2(this.cam.y + (FX.ky || 0) * CFG.shakeK() + (shk ? rnd(-shk, shk) : 0));
     const m = this.m, th = m.theme;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VIEW_H); ctx.clip();
     if (typeof camZoomApply === 'function') { camZoomApply(this, cx, cy, Math.min(0.05, gameTime - (this.camT ?? gameTime))); this.camT = gameTime; }
@@ -386,7 +386,7 @@ const World = {
       else if (e.type === 'portal') { /* drawn by drawExits (flat arch, no glow) */ }
       else if (e.prop) drawProp(coldProp(e), e.x, e.y, cx, cy, { flip: e.flip });
       if (e.gate && !P.flags[e.gate]) for (let k = 0; k < 4; k++) for (let j = -1; j <= 0; j++) ctx.drawImage(iceBlockTile((k + j) & 1), Math.round(e.x - cx + j * TS), Math.round(e.y - cy - (k + 1) * TS), TS, TS);
-      if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); win(Math.round(X - 12), by - 4, 24, 22, { bg: 'rgba(30,14,10,0.9)' }); txt('↑', Math.round(X - 5), by - 1, '#ffe066', 16); }
+      if (e === near && !this.busy) { const hh = e.type === 'npc' ? npcHeight(e) : 50; const by = Math.round(Y - hh - 18 + Math.sin(gameTime * 5) * 2); const ku = keyName('up'), kw = ku === '↑' ? 24 : R4(txtW(ku, 16) + 16); win(Math.round(X - kw / 2), by - 4, kw, 22, { bg: 'rgba(30,14,10,0.9)' }); if (kw === 24) txt(ku, Math.round(X - 5), by - 1, '#ffe066', 16); else txt(ku, X, by - 3, '#ffe066', 16, 'center'); }
       if (e.type === 'door' && this.m.safe && MAPS[e.to[0]] && e !== near && Math.abs(e.x - heroCX()) >= 110 && Math.abs(e.x - heroCX()) < 360 && !this.busy) { unzoom(X, Y - 130, () => { const nm = MAPS[e.to[0]].name, tw = txtW(nm, 20); ctx.fillStyle = UI.ink; ctx.fillRect(-Math.round(tw / 2) - 6, -26, tw + 12, 26); txt(nm, -Math.round(tw / 2), -23, e.to[0] === 'temple' ? UI.accent : UI.text, 20); }); } // feedback #1: door names readable from afar
       if (lbl.has(e)) unzoom(X, Y + 2, () => { const tw = txtW(e.name, 14); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-Math.round(tw / 2) - 4, 0, tw + 8, 20); txt(e.name, -Math.round(tw / 2), 1, '#ffe0b0', 14); });
     }
