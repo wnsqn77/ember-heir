@@ -5260,7 +5260,7 @@
  },
  "bg_firstfire": {
   "file": "bg_firstfire.png",
-  "fw": 604,
+  "fw": 552,
   "fh": 360,
   "n": 1
  }

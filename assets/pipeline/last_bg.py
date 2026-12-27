@@ -43,22 +43,25 @@ for a in (
 for k in ('bg_harven_fore', 'bg_harvensnow_fore'): del JOBS[k]  # one thick post in front of the town: it hid the houses and the people
 
 
-def star(a):  # 48x48 mark at a fixed place
+FAR = ('starhall_fore', 'lair_front', 'archive_mid', 'mirrorhall_fore', 'chaintower_fore', 'roots_back')  # upright things: the best fitting part stands above or below the mark, not beside it
+
+
+def star(a, far=False):  # 48x48 mark at a fixed place
     y0, y1, x0, x1 = 608, 664, 1196, 1252; m = np.zeros(a.shape[:2], bool); yy, xx = np.mgrid[y0:y1, x0:x1]
     m[y0:y1, x0:x1] = (np.abs(xx - 1223.5) + np.abs(yy - 635.5)) < 36
     P = 10; Y, X = slice(y0 - P, y1 + P), slice(x0 - P, x1 + P); near = a[Y, X, :3].astype(int); ring = ~m[Y, X]; best = (1e18, 0, 0)
-    for dy in range(-90, 41, 2):
-        for dx in list(range(-420, -59, 2)) + list(range(60, 64, 2)):
+    for dy in range(-240 if far else -90, 41, 2):
+        for dx in range(-420, 41, 2) if far else [*range(-420, -59, 2), 60, 62]:
             ys, xs = y0 - P + dy, x0 - P + dx
             if ys < 0 or ys + near.shape[0] > a.shape[0] or xs + near.shape[1] > a.shape[1]: continue
-            if abs(dy) < 1 and abs(dx) < 1: continue
+            if far and (abs(dy) + abs(dx) < 76 or min(abs(dy), abs(dx)) > 90): continue
             e = ((a[ys:ys + near.shape[0]:2, xs:xs + near.shape[1]:2, :3].astype(int) - near[::2, ::2]) ** 2).sum(2)[ring[::2, ::2]].sum() * (1 + (abs(dx) + abs(dy)) / 4000)
             if e < best[0]: best = (e, dy, dx)
     _, dy, dx = best; ys, xs = np.where(m); a[ys, xs] = a[ys + dy, xs + dx]; return a
 
 
 def load(raw):
-    a = star(np.array(Image.open(RAW % raw).convert('RGBA'))); r, g, b = (a[..., i].astype(int) for i in range(3))
+    a = star(np.array(Image.open(RAW % raw).convert('RGBA')), raw.endswith(FAR)); r, g, b = (a[..., i].astype(int) for i in range(3))
     k = (r > 100) & (b > 100) & (g < np.minimum(r, b) - 60) & (abs(r - b) < 60); full = not k.any() or k.mean() < .01
     f = a.astype(float); al = np.where(k & (not full), 0., 1.)
     pre = np.dstack([f[..., :3] * al[..., None], al * 255]).round().astype('uint8')
