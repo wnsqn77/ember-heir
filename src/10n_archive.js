@@ -37,9 +37,9 @@ MAPS.archive = {
     A.fill(0, 0, 95, 1, '#');
     A.ground(0, 14, 17); A.put(2, 16, 'D'); A.on(5, '!'); A.on(9, 'c');
     A.ground(15, 30, 15); A.plat(17, 22, 11); A.put(20, 10, '1'); A.put(25, 8, 'p'); A.on(28, 'g');
-    A.ground(31, 44, 17); A.fill(33, 16, 41, 16, '^'); A.plat(32, 35, 13); A.plat(37, 41, 11); A.put(39, 6, 'p'); A.put(36, 12, 'C');
+    A.ground(31, 44, 17); A.fill(33, 16, 41, 16, '^'); A.plat(32, 35, 13); A.plat(37, 41, 11); A.put(39, 6, 'p'); A.put(34, 12, 'C');
     A.ground(45, 60, 15); A.plat(46, 58, 9); A.ladder(47, 10, 14); A.put(55, 8, '2'); A.on(51, 'g'); A.on(58, 'g'); A.put(52, 5, 'p');
-    A.ground(61, 70, 17); A.on(63, 'w'); A.on(67, '3'); A.put(65, 12, 'E');
+    A.ground(61, 70, 17); A.on(63, 'w'); A.on(67, '3'); A.plat(63, 67, 13); A.put(65, 12, 'E');
     A.fill(71, 2, 71, 16, '#'); A.on(70, 'X');
     A.ground(72, 95, 17); A.on(73, 'Y'); A.on(75, 'k'); A.on(79, 'Q'); A.on(92, 'B');
   }),

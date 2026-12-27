@@ -306,7 +306,7 @@ MAPS.forest = {
     A.on(10, 'W'); A.on(16, 'm'); A.on(26, 'x'); A.on(33, 's'); A.put(38, 7, 'C');
     A.on(43, 'w'); A.on(56, 'x'); A.on(63, 'm'); A.put(62, 5, 'm'); A.put(70, 5, 'D');
     A.on(76, 'w'); A.on(84, 'x'); A.on(92, 'c'); A.on(101, 'm'); A.on(107, 'w'); A.on(114, 'x');
-    A.on(104, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
+    A.on(106, 'n'); A.on(120, '!'); A.on(124, 'Q'); A.on(140, 'A'); A.on(130, 'B'); A.put(110, 9, 'E');
   }),
   mons: { m: 'moth', x: 'shroom', w: 'wolf', s: 'slime' },
   props: [['deadtree1', 6, 13], ['gbush', 14, 13], ['deadtree3', 34, 13], ['gbush2', 50, 13], ['deadtree2', 77, 13], ['gbush', 86, 13], ['deadtree1', 112, 12], ['gstatue', 136, 13], ['grave2', 132, 13], ['grave3', 145, 13]],

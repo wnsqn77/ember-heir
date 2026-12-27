@@ -57,7 +57,7 @@ MAPS.pilgrim = {
     A.fill(0, 0, 109, 0, '.');
     A.ground(0, 14, 20); A.put(2, 19, 'D'); A.on(7, '!'); A.on(12, 'w');
     A.ground(15, 20, 18); A.ground(21, 26, 16); A.ground(27, 32, 14); A.on(30, '1'); A.on(24, 'w');
-    A.ground(33, 46, 21); A.fill(33, 20, 46, 20, '^'); A.plat(35, 37, 13); A.plat(40, 42, 13); A.plat(44, 46, 12); A.put(41, 8, 'p');
+    A.ground(33, 46, 21); A.fill(33, 20, 46, 20, '^'); A.plat(35, 37, 13); A.plat(40, 42, 13); A.plat(44, 46, 12); A.plat(33, 34, 17); A.plat(45, 46, 17); A.put(41, 8, 'p'); // the two low ledges lead out of the spikes (nobody could climb out until 2026-12-27)
     A.ground(47, 60, 12); A.on(50, 'c'); A.on(57, '2'); A.on(54, 'r');
     A.ground(61, 78, 14); A.on(64, 'w'); A.on(70, '3'); A.on(75, 'r'); A.put(68, 9, 'p'); A.put(73, 7, 'p');
     A.ground(79, 84, 12); A.ground(85, 90, 10); A.on(88, '4'); A.on(82, 'w');

@@ -34,7 +34,7 @@ MAPS.ktrial = {
   rows: level(104, 34, A => {
     A.fill(0, 0, 103, 33, '#'); A.fill(2, 4, 61, 29, '.'); A.fill(62, 24, 66, 29, '.'); A.fill(67, 14, 101, 29, '.'); // the climbing hall, a passage, the guardian's room
     A.fill(18, 26, 24, 29, '#'); A.fill(36, 22, 42, 29, '#'); A.fill(2, 16, 8, 17, '#'); A.fill(54, 15, 61, 16, '#');
-    A.plat(10, 14, 26); A.plat(12, 16, 22); A.plat(27, 32, 26); A.plat(28, 33, 19); A.plat(20, 25, 19); A.plat(11, 15, 18); A.plat(45, 50, 25); A.plat(48, 52, 21); A.plat(44, 51, 17); A.plat(36, 41, 14); A.plat(27, 33, 11); A.plat(16, 21, 13); A.plat(76, 80, 25); A.plat(88, 92, 25);
+    A.plat(10, 14, 26); A.plat(12, 16, 22); A.plat(27, 32, 26); A.plat(28, 33, 19); A.plat(20, 25, 19); A.plat(11, 15, 18); A.plat(45, 50, 25); A.plat(54, 58, 26); /* the step out of the right-hand floor: 25 is one row too high to jump to, and the door is shut until the bowls burn (2026-12-27) */ A.plat(48, 52, 21); A.plat(44, 51, 17); A.plat(36, 41, 14); A.plat(27, 33, 11); A.plat(16, 21, 13); A.plat(76, 80, 25); A.plat(88, 92, 25);
     A.put(4, 29, 'L'); A.put(7, 29, 'c'); A.put(10, 29, '!'); A.put(30, 29, 'g'); A.put(48, 29, 'g'); A.put(39, 21, 'g'); A.put(30, 18, 'm'); A.put(49, 16, 'm'); A.put(28, 10, 'm'); A.put(4, 15, 'C'); A.put(58, 14, 'g'); A.put(81, 29, 'B'); A.put(98, 29, 'X');
   }),
   mons: { g: 'k3ash', m: 'k3wisp' }, props: [['column', 6, 29], ['column', 34, 29], ['column', 54, 29], ['column', 72, 29], ['column', 96, 29], ['banner', 84, 29]],
