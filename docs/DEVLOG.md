@@ -1838,3 +1838,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - 제목에 「만든 사람들」(`src/09f_credits.js`). 출처를 더하면 `CREDITS.md`와 이곳에 같이 적는다.
 - **버그 고침:** 설정 왼쪽 목록에서 →를 0.4초쯤 누르고 있으면 들어가자마자 첫 줄이 바뀌었음(키 묶음이 WASD로, 화면 크기, 패드 안내). 들어올 때 누른 →는 되풀이되지 않게 함.
 - 시험: `tools/scenario_last.js`.
+- 전체 시험 1바퀴 261개 실패 0. 흔들리던 시험 6개는 바쁜 PC에서 게임 시간이 느려지는 탓이라 `tools/play.js`의 기다리기를 고침(느린 PC 흉내는 `SLOW=3`). 자세한 것은 `handoff/test_report.md`.
