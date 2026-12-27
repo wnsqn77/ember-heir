@@ -8,7 +8,7 @@ if (ASSET_MAN.ui_items6 && ASSET_MAN.ui_goods && ASSET_MAN.ui_weapons) {
   const found = g => g.b === 'staff' ? (g.ilvl >= 28 ? [A, 1] : g.ilvl >= 14 ? [W2, 15] : [W2, 18]) : g.b === 'sword' ? (g.ilvl >= 20 ? [A, 6] : [W2, 0]) : g.b === 'great' ? [W2, 6] : g.b === 'dagger' ? [W2, 4] : null;
   const PIC = { trial5: [N, 21], trial10: [N, 15], minerlamp: [N, 11], artenoath: [N, 0], serinpin: [N, 26], bellacharm: [N, 3], councilseal: [N, 2], see_c: [N, 18], rootember: [N, 8], olenbadge: [N, 1], k4badge: [N, 28], serinfrost: [N, 9],
     beaconflint: [G, 12], waylight: [N, 11], breadcloth: [A, 26], resinbead: [N, 14], galecloak: [A, 10], silkcord: [N, 5], cogbelt: [N, 23], ironplumb: [N, 20], picnicmat: [G, 6], ratcord: [N, 19], hushwraps: [A, 14], gravebone: [N, 10], fourknot: [G, 7],
-    hipotion: [G, 0], megapotion: [G, 2], hiether: [G, 1], antidote: [G, 4], warp: [G, 14], frostshard: [A, 28], gem_fire: [N, 8], gem_ice: [N, 9], rune_hwa: [N, 29], rune_hoe: [N, 29], rune_myeong: [N, 29] };
+    hipotion: [G, 0], megapotion: [G, 2], hiether: [G, 1], antidote: [G, 4], warp: [G, 14], ore: [G, 5], pelt: [G, 6], frostshard: [A, 28], gem_fire: [N, 8], gem_ice: [N, 9], rune_hwa: [N, 29], rune_hoe: [N, 29], rune_myeong: [N, 29] };
   const put = ([k, i], x, y) => ctx.drawImage(IMG[k], i * 24, 0, 24, 24, Math.round(x), Math.round(y), 24, 24), made = {};
   const wi = wpnIcon; wpnIcon = function (id) {
     const g = P && P.gen && P.gen[id] || LOOT_PENDING[id], p = WPN[id] || (g && found(g)); if (!p || !IMG[p[0]]) return wi.apply(this, arguments); const k = p[0] + p[1]; if (made[k]) return made[k];

@@ -58,7 +58,7 @@ function itemPic(id, x, y, k = 1) { // 24 px cell, k times as big; everything th
   else drawItemGlyph(id, 6, 4);
   ctx.restore();
 }
-const ITEM_PIX = id => { const k = ITEMS[id] && ITEMS[id].kind; return id === 'antidote' ? ['drop', ['#8cae52']] : k === 'warp' ? ['star', ['#82b6e2']] : k === 'forget' ? ['potion', [UI.dim, '#6e4630', UI.ink, '#8a6aa0']] : null; };
+const ITEM_PIX = id => { const k = ITEMS[id] && ITEMS[id].kind; return ASSET_MAN.ui_goods && (id === 'antidote' || id === 'warp') ? null : id === 'antidote' ? ['drop', ['#8cae52']] : k === 'warp' ? ['star', ['#82b6e2']] : k === 'forget' ? ['potion', [UI.dim, '#6e4630', UI.ink, '#8a6aa0']] : null; };
 function picBox(id, x, y, k = 4) { const s = 24 * k + 16; nine('dim', x, y, s, s); itemPic(id, x + 8, y + 8, k); return s; }
 
 // ---- new things: marked until the cursor has been on them ----
