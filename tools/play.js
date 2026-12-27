@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1300, height: 900 } });
   const errs = []; // a check that fails counts too: BAD lines, console.error in a scenario, and `bad [...]` lists that are not empty (T-20261225-2)
   const log = console.log, cerr = console.error; console.error = (...a) => { errs.push('check: ' + a.join(' ')); cerr(...a); };
-  console.log = (...a) => { if (/^BAD\b/.test(String(a[0])) || (a[0] === 'bad' && String(a[1]) !== '[]')) errs.push('check: ' + a.join(' ')); log(...a); };
+  console.log = (...a) => { if (/^(check: )?BAD\b/.test(String(a[0])) || (a[0] === 'bad' && String(a[1]) !== '[]')) errs.push('check: ' + a.join(' ')); log(...a); };
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html');

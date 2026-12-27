@@ -21,7 +21,7 @@ const run = (j, r, again) => new Promise(res => {
   const p = spawn(process.execPath, j.a(d).map((x, i) => i ? String(x) : 'tools/' + x), { cwd: root, env: { ...process.env, PORT: port, ...j.env } });
   p.stdout.on('data', x => s += x); p.stderr.on('data', x => s += x);
   let late = 0; const T = setTimeout(() => { late = 1; if (process.platform === 'win32') spawn('taskkill', ['/T', '/F', '/PID', String(p.pid)]); else p.kill('SIGKILL'); }, (j.min || 15) * 60000);
-  p.on('close', code => { clearTimeout(T); fs.writeFileSync(path.join(d, 'log.txt'), s); const bad = late || code || !j.good.test(s) || /^BAD\b/m.test(s);
+  p.on('close', code => { clearTimeout(T); fs.writeFileSync(path.join(d, 'log.txt'), s); const bad = late || code || !j.good.test(s) || /^(check: )?BAD\b/m.test(s);
     res({ bad: !!bad, sec: Math.round((Date.now() - t0) / 1000), why: bad ? (late ? ['timeout'] : []).concat(s.split('\n').filter(l => /BAD|ERR |errors? ?\(?[1-9]|error:|stuck|scenario:|Error/i.test(l)).slice(0, 8)).map(l => l.slice(0, 300)) : undefined }); });
 });
 (async () => {

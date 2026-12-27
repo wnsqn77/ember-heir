@@ -60,7 +60,7 @@ function drawExits(cx, cy) {
   for (const [side, dir] of [['left', 'left'], ['right', 'right']]) {
     const to = m[side]; if (!to) continue;
     const ex = side === 'left' ? 0 : World.w * TS, X = ex - cx; if (X < -40 || X > W + 40) continue;
-    const ix = side === 'left' ? 4 : World.w * TS - 4, gy = floorY(ix, h.y) - cy;
+    const ix = side === 'left' ? 4 : World.w * TS - 4, gy = Math.max(floorY(ix, h.y) - cy, side === 'left' && typeof CAMZ === 'object' ? (146 - CAMZ.oy) / CAMZ.z - cy + 168 : -1e9); /* the plate stays below the corner window */
     const ax = side === 'left' ? X + 30 : X - 30;
     const nm = Math.abs(hx - ex) < 220 && !World.busy && exitDest(to); // with the name on show there is one arrow under it (the plate used to cover the lower of the two)
     if (nm) drawExitArrow(ax, gy - 126, dir); else for (let k = 0; k < 2; k++) drawExitArrow(ax, gy - 150 - k * 34, dir);

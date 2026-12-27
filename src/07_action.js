@@ -974,7 +974,7 @@ function drawHUD() {
   const f = P.hp / s.hp;
   if (HUD.hp < 0) HUD.hp = f;
   if (f < HUD.hp - 0.001) { HUD.ghost = Math.max(HUD.ghost, HUD.hp); HUD.shakeT = 0.25; HUD.flashT = 0.1; HUD.hurtT = 0.5; }
-  HUD.hp = f; HUD.ghost = Math.max(f, HUD.ghost - dt * 0.8); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt); HUD.hurtT = Math.max(0, HUD.hurtT - dt);
+  HUD.hp = f; HUD.ghost = Math.min(1, Math.max(f, HUD.ghost - dt * 0.8)); HUD.shakeT = Math.max(0, HUD.shakeT - dt); HUD.flashT = Math.max(0, HUD.flashT - dt); HUD.hurtT = Math.max(0, HUD.hurtT - dt);
   const sx = HUD.shakeT > 0 ? (Math.floor(gameTime * 40) % 2 ? 2 : -2) : 0;
   // 2026-12-23 user: clearer corner. 320x92 plate: 80px illustration (the dialog one, uncut at 1x) with a level badge, HP and MP with numbers, heat, EXP
   const X = 12 + sx, Y = 12, PW = 320, PH = 92, hot = HUD.hurtT > 0.35;

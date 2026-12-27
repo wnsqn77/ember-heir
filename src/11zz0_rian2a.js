@@ -19,7 +19,8 @@ function duoSwap(quiet) { const me = duoPack(), ot = P.duo; delete ot.down; duoU
 function duoChange() { // in the middle of things: the other steps forward with a ring of his own element
   const h = World.hero; duoSwap(); RD.cd = 1; RD.fast = gameTime; h.inv = Math.max(h.inv, 0.5); h.castBuf = null; Snd.sfx(isKael() ? 'ice' : 'fire'); const cx = heroCX(), cy = h.y + 34;
   emit(cx, cy, 30, { cols: duoCols(), smin: 80, smax: 260, size: 6, lmax: 0.5, layer: 1 }); fxMark('ring', cx, cy, 0.3, { cols: isKael() ? ['#fffaf0', '#c4e8ff', '#82b6e2'] : ['#fffaf0', '#ffe070', '#ef6a3a'], r0: 16, r1: 100, th: 6, ci: 1 });
-  addHit({ x: cx, y: cy, w: 190, h: 100, life: 0.1, pw: 1.1, el: isKael() ? 'ice' : 'fire', pierce: 99, heat: 3, kb: 120 }); floatW(cx, h.y - 16, P.name, isKael() ? '#9ad8ff' : '#ffa630', 20, 1);
+  addHit({ x: cx, y: cy, w: 190, h: 100, life: 0.1, pw: 1.1, el: isKael() ? 'ice' : 'fire', pierce: 99, heat: 3, kb: 120 });
+  { const i = floats.indexOf(RD.name); if (i >= 0) floats.splice(i, 1); } RD.name = floatW(cx, h.y - 16, P.name, isKael() ? '#9ad8ff' : '#ffa630', 20, 1);
 }
 KEYMAP.KeyG = ['duo']; PADMAP[11] = ['kset', 'duo'];
 { // walking with the other one
@@ -123,8 +124,11 @@ function r2Lamps(list, secs, done) { RD.lamps = { list: list.map(([x, y, el]) =>
     for (const L of A0.list) { emit(L.x + rnd(-6, 6), L.y - 44, 1, { cols: L.on ? (L.el === 'ice' ? ICE : FIRE) : ['#6e6284', '#9a90aa'], ang: -Math.PI / 2, spread: 0.4, smin: 20, smax: 60, size: L.on ? 6 : 3, lmax: 0.5, layer: 1 }); if (!L.on) for (const o of [...this.hits, ...RD.shots]) if (o.el === L.el && RD.near(o, L.x - 30, L.x + 30, L.y - 96, L.y + 6)) { L.on = 1; Snd.sfx(L.el === 'ice' ? 'ice' : 'fire'); flash(L.el === 'ice' ? '#9ad8ff' : '#ffa630', 0.3); break; } }
     if (A0.list.every(L => L.on)) { RD.lamps = null; Snd.sfx('learn'); A0.done(1); } else if (A0.t <= 0) { RD.lamps = null; A0.done(0); } return r;
   };
+  // the braziers of the game: cold ones show by the coals in the bowl which fire they wait for
+  let iceLit = null; const iceBowl = () => { if (iceLit) return iceLit; const im = IMG.prop_brazier_lit, c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), q = d.data; for (let i = 0; i < q.length; i += 4) if (q[i + 3] && q[i] - q[i + 2] > 60) { const l = q[i] + q[i + 1], t = l > 420 ? [255, 250, 240] : l > 330 ? [196, 232, 255] : l > 260 ? [130, 182, 226] : [74, 126, 182]; q[i] = t[0]; q[i + 1] = t[1]; q[i + 2] = t[2]; } g.putImageData(d, 0, 0); return iceLit = c; };
+  const bowl = (L, x, y) => { const im = !L.on ? IMG.prop_brazier_cold : L.el === 'ice' ? iceBowl() : IMG.prop_brazier_lit, w = im.width * 2, h = im.height * 2; ctx.drawImage(im, x - w / 2, y - h, w, h); if (!L.on) { const c = L.el === 'ice' ? ['#4a7eb6', '#c4e8ff'] : ['#c63a34', '#ffa630'], b = Math.floor(gameTime * 4) % 2; ctx.fillStyle = c[0]; ctx.fillRect(x - 8, y - 36, 16, 6); ctx.fillStyle = c[1]; ctx.fillRect(x - 6 + b * 6, y - 36, 4, 2); } };
   const fx = fxDraw;
-  fxDraw = function (cx, cy, back) { fx(cx, cy, back); if (!back || !RD.lamps) return; for (const L of RD.lamps.list) { const x = R2(L.x - cx), y = R2(L.y - cy), c = L.el === 'ice' ? ['#82b6e2', '#2e5284'] : ['#ffa630', '#8e2230']; ctx.fillStyle = UI.ink; ctx.fillRect(x - 6, y - 32, 12, 32); ctx.fillRect(x - 18, y - 44, 36, 14); ctx.fillStyle = c[L.on ? 0 : 1]; ctx.fillRect(x - 16, y - 42, 32, 10); ctx.fillStyle = c[1]; ctx.fillRect(x - 4, y - 32, 8, 32); } };
+  fxDraw = function (cx, cy, back) { fx(cx, cy, back); if (!back || !RD.lamps) return; for (const L of RD.lamps.list) { const x = R2(L.x - cx), y = R2(L.y - cy), c = L.el === 'ice' ? ['#82b6e2', '#2e5284'] : ['#ffa630', '#8e2230']; if (IMG.prop_brazier_cold && IMG.prop_brazier_lit) { bowl(L, x, y); continue; } ctx.fillStyle = UI.ink; ctx.fillRect(x - 6, y - 32, 12, 32); ctx.fillRect(x - 18, y - 44, 36, 14); ctx.fillStyle = c[L.on ? 0 : 1]; ctx.fillRect(x - 16, y - 42, 32, 10); ctx.fillStyle = c[1]; ctx.fillRect(x - 4, y - 32, 8, 32); } };
 }
 
 // ---- the plate of the other one, under the corner plate ----

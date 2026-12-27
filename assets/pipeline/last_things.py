@@ -73,6 +73,16 @@ def scenes():  # like title_bg: one dot of the picture = one dot of the game, it
         a = Image.fromarray(unmark(raw('163_' + n))).resize((640, 360), Image.BOX).quantize(256, Image.MEDIANCUT, kmeans=4, dither=Image.NONE)
         a.save(os.path.join(OUT, n + '.png'), optimize=True); man[n] = dict(file=n + '.png', fw=640, fh=360, n=1); print(n)
 
+def housewalls():  # T-20261227-5: the houses' shaded side was one flat colour. The stones of the third house's own front, two dark tones, lie on it now (only on the flat dots, below the eaves)
+    c = np.array(Image.open(GAME + 'town_house_c.png').convert('RGBA')); L = c[..., :3].astype(float) @ np.array([.3, .59, .11]); s = L[97:111, 48:62 + 44]; q = np.percentile(s, [34, 50])
+    for k, y0 in (('a', 60), ('b', 98), ('c', 98)):
+        p = GAME + 'town_house_%s.png' % k; a = np.array(Image.open(p).convert('RGBA')); flat = (a[..., :3] == (36, 27, 57)).all(2) & (a[..., 3] > 0); flat[:y0] = False; flat[:, 62:] = False
+        for y, x in zip(*np.where(flat)):
+            r = (y - y0) // 14; v = s[(y - y0) % 14, (x + r * 23) % s.shape[1]]
+            if v < q[0]: a[y, x, :3] = (30, 24, 48)
+            elif v >= q[1]: a[y, x, :3] = (52, 42, 72)
+        Image.fromarray(a).save(p)
+
 
 if __name__ == '__main__':
     for n, f in JOBS.items():
