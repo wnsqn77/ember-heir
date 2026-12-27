@@ -4969,5 +4969,311 @@
   "fw": 77,
   "fh": 64,
   "n": 1
+ },
+ "bg_temple_back": {
+  "file": "bg_temple_back.png",
+  "fw": 512,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_temple_mid": {
+  "file": "bg_temple_mid.png",
+  "fw": 428,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_temple_fore": {
+  "file": "bg_temple_fore.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_harven_back": {
+  "file": "bg_harven_back.png",
+  "fw": 532,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_harven_mid": {
+  "file": "bg_harven_mid.png",
+  "fw": 552,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_harven_fore": {
+  "file": "bg_harven_fore.png",
+  "fw": 600,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_lair_back": {
+  "file": "bg_lair_back.png",
+  "fw": 596,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_lair_mid": {
+  "file": "bg_lair_mid.png",
+  "fw": 586,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_lair_fore": {
+  "file": "bg_lair_fore.png",
+  "fw": 602,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_archive_back": {
+  "file": "bg_archive_back.png",
+  "fw": 468,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_archive_mid": {
+  "file": "bg_archive_mid.png",
+  "fw": 520,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_archive_fore": {
+  "file": "bg_archive_fore.png",
+  "fw": 598,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_chaintower_back": {
+  "file": "bg_chaintower_back.png",
+  "fw": 536,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_chaintower_mid": {
+  "file": "bg_chaintower_mid.png",
+  "fw": 428,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_chaintower_fore": {
+  "file": "bg_chaintower_fore.png",
+  "fw": 592,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_mirrorhall_back": {
+  "file": "bg_mirrorhall_back.png",
+  "fw": 544,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_mirrorhall_mid": {
+  "file": "bg_mirrorhall_mid.png",
+  "fw": 454,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_mirrorhall_fore": {
+  "file": "bg_mirrorhall_fore.png",
+  "fw": 596,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_roots_back": {
+  "file": "bg_roots_back.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_roots_mid": {
+  "file": "bg_roots_mid.png",
+  "fw": 598,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_roots_fore": {
+  "file": "bg_roots_fore.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_drumcave_back": {
+  "file": "bg_drumcave_back.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_drumcave_mid": {
+  "file": "bg_drumcave_mid.png",
+  "fw": 534,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_drumcave_fore": {
+  "file": "bg_drumcave_fore.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_forge_back": {
+  "file": "bg_forge_back.png",
+  "fw": 602,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_forge_mid": {
+  "file": "bg_forge_mid.png",
+  "fw": 452,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_forge_fore": {
+  "file": "bg_forge_fore.png",
+  "fw": 600,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_hotcave_back": {
+  "file": "bg_hotcave_back.png",
+  "fw": 596,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_hotcave_mid": {
+  "file": "bg_hotcave_mid.png",
+  "fw": 536,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_hotcave_fore": {
+  "file": "bg_hotcave_fore.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_tomb_back": {
+  "file": "bg_tomb_back.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_tomb_mid": {
+  "file": "bg_tomb_mid.png",
+  "fw": 476,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_tomb_fore": {
+  "file": "bg_tomb_fore.png",
+  "fw": 602,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_burning_back": {
+  "file": "bg_burning_back.png",
+  "fw": 484,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_burning_mid": {
+  "file": "bg_burning_mid.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_burning_fore": {
+  "file": "bg_burning_fore.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_whitepass_back": {
+  "file": "bg_whitepass_back.png",
+  "fw": 546,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_whitepass_mid": {
+  "file": "bg_whitepass_mid.png",
+  "fw": 602,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_whitepass_fore": {
+  "file": "bg_whitepass_fore.png",
+  "fw": 538,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_snowplain_back": {
+  "file": "bg_snowplain_back.png",
+  "fw": 602,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_snowplain_mid": {
+  "file": "bg_snowplain_mid.png",
+  "fw": 602,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_snowplain_fore": {
+  "file": "bg_snowplain_fore.png",
+  "fw": 594,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_harvensnow_back": {
+  "file": "bg_harvensnow_back.png",
+  "fw": 524,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_harvensnow_mid": {
+  "file": "bg_harvensnow_mid.png",
+  "fw": 436,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_harvensnow_fore": {
+  "file": "bg_harvensnow_fore.png",
+  "fw": 550,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_starhall_back": {
+  "file": "bg_starhall_back.png",
+  "fw": 572,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_starhall_mid": {
+  "file": "bg_starhall_mid.png",
+  "fw": 504,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_starhall_fore": {
+  "file": "bg_starhall_fore.png",
+  "fw": 598,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_capital": {
+  "file": "bg_capital.png",
+  "fw": 480,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_springvale": {
+  "file": "bg_springvale.png",
+  "fw": 496,
+  "fh": 360,
+  "n": 1
+ },
+ "bg_firstfire": {
+  "file": "bg_firstfire.png",
+  "fw": 604,
+  "fh": 360,
+  "n": 1
  }
 }
