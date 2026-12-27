@@ -66,7 +66,7 @@ const Amb = {
   want() { if (!Snd.ac || !World.m || !World.hero || !Game.stack.includes(WorldMode)) return ''; const n = AMB_MAP[P.map]; return n !== undefined ? n : AMB_OF[World.m.theme] || ''; },
   tick() {
     const w = this.want(); let to = 0;
-    if (w !== this.name) { if (this.a && this.v > 0.004) to = 0; else { if (this.a) try { this.a.pause(); } catch (e) { } this.a = null; this.name = w; this.v = 0; const b = w && AudioF.el('amb_' + w); if (b) { this.a = b.cloneNode(); this.a.loop = true; this.a.volume = 0; this.a.play().catch(() => { }); } } }
+    if (w !== this.name) { if (this.a && this.v > 0.004) to = 0; else { if (this.a) AudioF.drop(this.a); this.a = null; this.name = w; this.v = 0; const b = w && AudioF.el('amb_' + w); if (b) { this.a = b.cloneNode(); this.a.loop = true; this.a.volume = 0; this.a.play().catch(() => { }); } } }
     if (!this.a) return;
     if (w === this.name) to = AudioF.vol('amb') * AMB_GAIN[w] * AudioF.duck * (AudioF.mus || Snd.timer ? 1 : 1.8);
     this.v += Math.max(-0.02, Math.min(0.02, to - this.v)); this.a.volume = Math.max(0, Math.min(1, this.v));

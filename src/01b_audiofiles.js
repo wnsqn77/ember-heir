@@ -11,7 +11,7 @@ const SFX_FILE = { bigboom: 1, bolt: 1, boom: 1, buff: 1, crit: 1, dash: 1, fire
 const SFX_AS = { wind: 'wing', squish: 'melt', growl: 'roar', charge: 'dash', beat3: 'slash', cursor: 'cur' }; // names with no sound of their own yet (they were silent until 2026-12-27; asked for in REQ-MUS-019)
 const SONG_AS = { temple: 'cave', town: 'village' }; // themes with no song yet: these maps were silent until 2026-12-27 (own songs since then: 11zz9c)
 const AudioF = {
-  bad: {}, base: {}, last: {}, mus: null, musName: null, duck: 1, fades: [],
+  bad: {}, base: {}, free: {}, last: {}, mus: null, musName: null, duck: 1, fades: [],
   vol(kind) { return Snd.on ? Snd.vol * Snd.vAll * (kind === 'mus' ? 0.55 * Snd.vMus * (MUS_GAIN[this.musName] || 1) : 0.8 * (kind === 'amb' ? Snd.vAmb : Snd.vSfx)) : 0; },
   el(name) {
     if (this.bad[name]) return null;
@@ -26,7 +26,8 @@ const AudioF = {
     const now = performance.now(); if (now - (this.last[name] || 0) < 45) return true; // the same sound twice in a frame: once
     const b = this.el(name); if (!b) return false;
     this.last[name] = now;
-    try { const a = b.cloneNode(); a.volume = Math.min(1, this.vol('sfx') * gain); if (rate !== 1) { a.preservesPitch = false; a.playbackRate = rate; } a.play().catch(() => { }); } catch (e) { return false; }
+    // a player that has finished is used again: Chrome blocks new ones past about 1000, and a long session went quiet
+    try { const L = this.free[name] = this.free[name] || [], a = L.pop() || b.cloneNode(); a.onended = () => L.push(a); a.volume = Math.min(1, this.vol('sfx') * gain); a.preservesPitch = rate === 1; a.playbackRate = rate; a.play().catch(() => { }); } catch (e) { return false; }
     return true;
   },
   music(name) { // returns false when there is no file for this name (the procedural song then plays)
@@ -40,9 +41,10 @@ const AudioF = {
     this.fade(a, () => this.vol('mus') * this.duck, 0.8);
     return true;
   },
+  drop(a) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { } }, // done with a looping player: let go of its file too
   fadeOut() {
     const a = this.mus; this.mus = null; this.musName = null; if (!a) return;
-    this.fade(a, () => 0, 0.8, () => { try { a.pause(); } catch (e) { } });
+    this.fade(a, () => 0, 0.8, () => this.drop(a));
   },
   fade(a, to, sec, done) {
     const v0 = a.volume, t0 = performance.now();
