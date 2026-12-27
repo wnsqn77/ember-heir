@@ -6239,5 +6239,59 @@
   "fw": 552,
   "fh": 360,
   "n": 1
+ },
+ "ui_goods": {
+  "file": "ui_goods.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 15
+ },
+ "ui_weapons": {
+  "file": "ui_weapons.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 24
+ },
+ "ui_items6": {
+  "file": "ui_items6.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 30
+ },
+ "skicons_wpn": {
+  "file": "skicons_wpn.png",
+  "fw": 17,
+  "fh": 17,
+  "n": 11
+ },
+ "cut_bridge": {
+  "file": "cut_bridge.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
+ },
+ "cut_burn": {
+  "file": "cut_burn.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
+ },
+ "cut_heart": {
+  "file": "cut_heart.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
+ },
+ "cut_home": {
+  "file": "cut_home.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
+ },
+ "cut_mask": {
+  "file": "cut_mask.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
  }
 }

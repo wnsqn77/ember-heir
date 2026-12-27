@@ -632,7 +632,7 @@ function openShop(stock, title = '상점') {
         L.slice(top, top + rows).forEach((id, k) => {
           const i = top + k, y = 108 + k * 28, isEq = !!EQUIP[id];
           if (i === this.j) { ctx.fillStyle = '#342a48'; ctx.fillRect(24, y - 2, 296, 28); ctx.fillStyle = UI.accent; ctx.fillRect(24, y - 2, 4, 28); }
-          if (isEq) drawEqIcon(id, 34, y); else drawPixIcon('potion', [UI.dim, '#6e4630', UI.ink, ITEMS[id].kind === 'mp' ? '#4a7eb6' : ITEMS[id].kind === 'heal' ? '#c63a34' : '#bf9058'], 38, y + 4);
+          if (isEq) drawEqIcon(id, 34, y); else drawItemGlyph(id, 40, y + 4);
           let nm = itemName(id); while (txtW(nm, 20) > 170 && nm.length > 2) nm = nm.slice(0, -2) + '…';
           txt(nm, 66, y + 2, isEq ? rarOf(id).col : UI.text, 20);
           mini(`${this.mode === 1 ? this.price(id) : Math.floor(this.price(id) / 2)}G`, 312, y + 8, '#ffe070', { align: 'right' });
