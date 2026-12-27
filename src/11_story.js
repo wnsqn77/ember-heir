@@ -176,7 +176,7 @@ async function confessScene() {
   P.flags.confess = 1;
 }
 async function giantScene() {
-  if (P.flags.ember3) return;
+  if (P.flags.ember3) return giantAfter(); // lost to Kael right after the giant: he is still here (2026-12-27)
   const al = ev('altar3');
   await heroWalk(al.x - 380); heroFace(1);
   Snd.sfx('quake'); shake(8);
@@ -194,6 +194,10 @@ async function giantScene() {
   await say('이그니', '다 모였어…! 바람, 대지, 그리고 서리. 성화의 세 조각이 전부!');
   await say('이그니', '봐, 리안! 나 엄청 멋있어졌지? 꼬리 끝이 파래!');
   { const s = stats(); P.hp = s.hp; P.mp = s.mp; }
+  await giantAfter();
+}
+const rivalLeft = () => !!P.flags.ember3 && !P.flags.kaelRival && !P.flags.execQ && !P.flags.citSigil && !P.flags.gateCit && !P.flags.sirinDone && !P.flags.ending;
+async function giantAfter() {
   if (!P.flags.kaelRival) { await say('', '…갑자기 공기가 얼어붙는다. 제단 반대편에서 서리가 사람의 형체로 뭉친다.'); if (!await kaelRivalFight([89 * TS, 109 * TS], heroCX() + 240)) return; }
   { const s = stats(); P.hp = s.hp; P.mp = s.mp; }
   await say('', '…등 뒤에서 눈 밟는 소리가 들린다.');

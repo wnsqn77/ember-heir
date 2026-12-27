@@ -29,7 +29,7 @@ const TitleMode = {
       if (c === RIAN2) { Game.pop(this); rian2Teaser(); }
       if (c === '서리골의 봄') { P = newKael(); Game.pop(this); kaelIntroScene(); }
       const cont = c === '이어하기' ? 'rian' : c === '서리골의 봄 이어하기' ? 'kael' : c === '카엘의 이야기 이어하기' ? 'kael1' : c === '리안 2편 이어하기' ? 'rian2' : null;
-      if (cont) { applySave(loadSave(cont)); const last = P.lastSave; Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); recapMaybe(last); })(); }
+      if (cont) { applySave(loadSave(cont)); const last = P.lastSave; Game.pop(this); (async () => { FX.fade = 1; World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); Game.stack = [WorldMode]; await fadeTo(0, 2); await recapMaybe(last); await enterAgain(); })(); }
     }
   },
   draw() {

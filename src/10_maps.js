@@ -500,7 +500,7 @@ MAPS.snow2 = {
   legend: {
     'C': CHEST('s4', 'megapotion', 2),
     '!': SIGN('서리의 사당 — 세 번째 불씨가 잠든 곳.  그 너머, 얼음 성채'),
-    'Q': TRIG(() => giantScene(), { w: 1, cond: () => !P.flags.ember3 }),
+    'Q': TRIG(() => giantScene(), { w: 1, cond: () => !P.flags.ember3 || rivalLeft() }),
     'A': { e: { type: 'obj', id: 'altar3', prop: 'altar', fire: () => !P.flags.ember3, fireY: 40, fireS: 1.3, fireCols: () => ['#ffffff', '#cfeaff', '#7ab8f0', '#3a70c0', '#20408a'], talk: async () => say('', P.flags.ember3 ? '얼음 제단에 작은 물방울이 맺혀 있다.' : '푸른빛을 띤 불씨가 얼음 속에서도 꺼지지 않고 타오르고 있다.') } },
     'B': { e: { type: 'sp', id: 'arena' } },
     'L': NPC('eldaS', 'elda', '엘다', async () => { await say('엘다', '준비가 되었느냐? 성채 안에서는 돌아올 수 없을지도 모른다. 상처를 돌보고 가거라.'); const s = stats(); P.hp = s.hp; P.mp = s.mp; Snd.sfx('heal'); toast('HP·MP 회복'); }, { cond: () => P.flags.ember3 && !P.flags.kaelDone, face: 1 }),

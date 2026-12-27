@@ -513,12 +513,16 @@ function heroFace(d) { World.hero.face = d; }
 // legacy helpers kept for older scripts: path strings of l/r steps
 async function walk(e, path) { for (const c of path) { if (c === 'l') await npcWalk(e, '-1'); else if (c === 'r') await npcWalk(e, '+1'); else if (c === 'L') e.face = -1; else if (c === 'R') e.face = 1; else await wait(0.25); } }
 async function walkHero(path) { for (const c of path) { if (c === 'l') await heroWalk('-1'); else if (c === 'r') await heroWalk('+1'); else if (c === 'L') heroFace(-1); else if (c === 'R') heroFace(1); else await wait(0.25); } }
+const enterFn = () => isKael() ? World.m.kOnEnter : World.m.onEnter; // Kael's story has its own map events
+// back from a record: the scene that starts on walking in starts here too (2026-12-27: the record is made at the door, so in the throne room
+// "from the last record" left Kael standing there with nothing happening)
+async function enterAgain() { const oe = enterFn(); if (!oe || P.tale) return; while (Game.top() !== WorldMode) await frame(); await runScript(oe); } // after the 'last time' card is closed
 async function warpTo(map, sp) {
   Snd.sfx('door');
   await fadeTo(1, 5);
   World.load(map, sp);
   autoSave();
-  const oe = isKael() ? World.m.kOnEnter : World.m.onEnter; // Kael's story has its own map events
+  const oe = enterFn();
   if (oe) { await fadeTo(0, 5); await oe(); }
   else await fadeTo(0, 5);
 }
@@ -571,7 +575,7 @@ async function gameOver() {
   const pick = opts[c];
   if (pick === opts[0] && t1) await (P.tale === 2 ? r2Wake() : k1Wake());
   else if (pick.startsWith('하르벤')) { P.gold = Math.floor(P.gold / 2); const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('village', 'inn'); await fadeTo(0, 3); await say('보리', '정신이 드냐? 마을 앞에 쓰러져 있는 걸 사냥꾼이 업고 왔다. 무리하지 마라.'); }
-  else if (pick.startsWith('마지막')) { applySave(loadSave()); World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); await fadeTo(0, 3); }
+  else if (pick.startsWith('마지막')) { applySave(loadSave()); World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); await fadeTo(0, 3); await enterAgain(); }
   else { Game.stack = []; Game.push(TitleMode); FX.fade = 0; }
 }
 function flagOn(f) { return !!P.flags[f]; }
