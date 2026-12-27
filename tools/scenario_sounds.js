@@ -37,6 +37,7 @@ module.exports = async (t) => {
   // volume, mute, a missing file
   await D(() => { const W = __dbg.World; W.mons.length = 0; W.haz.length = 0; }); await t.wait(300);
   r = await one(() => { tSound.Snd.on = false; tSound.Snd.sfx('hit'); tSound.Snd.on = true; }, 0, 20); ok('muted', r[0].every(n => /~$/.test(n)), r);
+  await t.wait(80); // the same sound twice within 45 ms is played once
   r = await D(async () => { const S = tSound.Snd, v = []; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { v.push([this.src.split('/').pop(), this.volume]); return Promise.resolve(); }; const k = S.vol; for (const x of [0.2, 0.4]) { S.vol = x; S.sfx('hit'); await new Promise(r => setTimeout(r, 80)); } S.vol = k; HTMLMediaElement.prototype.play = p; return v; }); ok('the volume counts', r.filter(x => /sfx_hit/.test(x[0])).length === 2 && Math.abs(r[r.length - 1][1] / r[0][1] - 2) < 0.01, r);
   r = await one(() => { __audio.bad.sfx_hit = 1; tSound.Snd.sfx('hit'); delete __audio.bad.sfx_hit; }, 0, 20); ok('without the file the coded sound plays', !r[0].includes('sfx_hit') && r[1] === 2, r);
 };
