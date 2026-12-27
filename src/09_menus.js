@@ -144,7 +144,8 @@ function makeSkillTree() {
         else if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); this.confirm = null; Snd.sfx('cancel'); }
         return;
       }
-      if (pr('menu')) { consume('menu'); switchTab(); return; }
+      if (pr('menu') && !pr('cancel')) { // Esc is both: it closes (it used to turn the page for ever)
+        consume('menu'); switchTab(); return; }
       if (pr('cancel')) { consume('cancel'); Snd.sfx('cancel'); Game.pop(this); return; }
       const ns = nodes(tb[this.tab]);
       if (!ns.length) { if (nav('left') || nav('right') || pr('ok')) { consume('ok'); switchTab(); } return; }

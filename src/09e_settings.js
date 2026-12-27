@@ -7,7 +7,7 @@
 // lock a menu. The pad follows the player's choice in the field and the default table in menus.
 // Every text that names a key asks keyName(action) (keyJ adds the right particle, keyMini is the 1-2 letter form for the slots).
 const CFG_KEY = 'ember_heir_settings_v1';
-const CFG_DEF = { all: 10, mus: 10, sfx: 10, mute: 0, shake: 0, flash: 0, nums: 1, text: 1, away: 1, hint: 0 };
+const CFG_DEF = { all: 10, mus: 10, sfx: 10, mute: 0, shake: 0, flash: 0, nums: 1, text: 1, away: 1, hint: 2 }; // hint 2: pad names only while a pad is being used
 const CFG_MAX = { all: 10, mus: 10, sfx: 10, mute: 1, shake: 2, flash: 2, nums: 1, text: 3, away: 1, hint: 2 };
 const CFG = Object.assign({
   keys: null, pad: null, // null = the default table
@@ -157,7 +157,7 @@ const SET_ROWS = [
     { t: 'pick', k: 'mute', name: '소리 끄기', vals: ['끄지 않음', '모두 끔'], desc: '크기는 그대로 두고 모든 소리를 끈다.', get: () => CFG.mute, set: v => { CFG.mute = v; cfgSound(); cfgSave(); } },
     { t: 'reset', name: '처음 값으로', what: '소리', go: () => { for (const k of ['all', 'mus', 'sfx', 'mute']) CFG[k] = CFG_DEF[k]; cfgSound(); cfgSave(); } }],
   () => [{ t: 'preset', name: '키 묶음' }, ...Object.keys(keyDef()).map(a => ({ t: 'key', a, name: actLabel(a) })), { t: 'reset', name: '처음 값으로', what: '모든 키', go: () => keyUse(keyDef()) }],
-  () => [setRow('hint', '안내에 나오는 이름', ['키보드', '패드', '저절로'], '게임 안내에 나오는 키 이름. 저절로: 마지막에 누른 쪽을 따른다.'), ...PAD_BTN.map((_, c) => ({ t: 'pad', c, name: padLabel(c) })), { t: 'reset', name: '처음 값으로', what: '모든 단추', go: () => { CFG.pad = null; padT = null; cfgSave(); } }],
+  () => [setRow('hint', '안내에 나오는 이름', ['키보드', '패드', '쓰는 쪽'], '게임 안내에 나오는 키 이름. 쓰는 쪽: 마지막에 누른 것을 따른다.'), ...PAD_BTN.map((_, c) => ({ t: 'pad', c, name: padLabel(c) })), { t: 'reset', name: '처음 값으로', what: '모든 단추', go: () => { CFG.pad = null; padT = null; CFG.hint = CFG_DEF.hint; cfgSave(); } }],
   () => [{ t: 'pick', k: 'view', name: '화면 크기', vals: CAM_VIEWS.map(v => v[0]), desc: '가까이 볼수록 사람이 크고, 멀리 볼수록 길이 넓게 보인다.', get: () => camView.i, set: v => camViewNext(v - camView.i) },
     { t: 'pick', k: 'full', name: '전체 화면', vals: ['창', '전체 화면'], desc: 'F11 키로도 바꿀 수 있다.', get: () => fsOn() ? 1 : 0, set(v, m) { if (!fsCan()) { m.say('여기서는 전체 화면을 쓸 수 없다.', 1); return; } fsSet(!!v, () => m.say('브라우저가 전체 화면을 막았다. F11 키를 눌러 보자.', 1)); } },
     setRow('shake', '화면 흔들림', ['보통', '약하게', '끔'], '크게 때리거나 맞을 때 화면이 흔들리는 세기.'),
@@ -183,13 +183,14 @@ function makeSettings() {
     },
     stopWait() { this.wait = 0; Input.keyCatch = Input.padCatch = null; },
     change(r, d, wrap) {
-      if (r.t === 'preset') { const L = keyPresets(), n = keyPresetNo(), k = n < 0 ? 0 : (n + d + L.length) % L.length; keyUse(L[k][1]); this.say(`키 묶음: ${L[k][0]}`); Snd.sfx('ok'); this.popT = gameTime; return; }
+      if (r.t === 'preset') { const L = keyPresets(), n = keyPresetNo(), k = n < 0 ? d > 0 ? 0 : L.length - 1 : (n + d + L.length) % L.length;
+        if (n < 0 && this.sure !== d) { this.sure = d; Snd.sfx('cur'); this.say(`따로 맞춘 키가 지워진다. 한 번 더 누르면 「${L[k][0]}」로 바꾼다.`); return; } this.sure = 0; keyUse(L[k][1]); this.say(`키 묶음: ${L[k][0]}`); Snd.sfx('ok'); this.popT = gameTime; return; }
       const v = r.get(), n = r.t === 'vol' ? 11 : r.vals.length, w = wrap || r.t === 'pick' ? (v + d + n) % n : clamp(v + d, 0, n - 1); if (w === v && r.t === 'vol') { Snd.sfx('cur'); return; }
       this.msg = ''; r.set(w, this); this.popT = gameTime; if (r.t === 'vol') setTest(r.k); else if (!this.msg) Snd.sfx('cur');
       if (r.t === 'vol' && CFG.mute) this.say('「소리 끄기」가 켜져 있어 들리지 않는다.');
     },
     press(r) {
-      if (r.t !== 'reset') this.sure = 0;
+      if (r.t !== 'reset' && r.t !== 'preset') this.sure = 0;
       if (r.t === 'vol') { setTest(r.k); return; } if (r.t === 'pick' || r.t === 'preset') { this.change(r, 1); return; }
       if (r.t === 'key' || r.t === 'pad') { if (r.t === 'pad' && !padFind()) { this.say('패드가 보이지 않는다. 꽂거나 켠 뒤 패드의 아무 단추나 누르자.', 1); return; } Snd.sfx('ok'); this.listen(r); return; }
       if (!this.sure) { this.sure = 1; Snd.sfx('cur'); this.say(`한 번 더 누르면 ${josa(r.what, '를')} 처음 값으로 되돌린다.`); return; } this.sure = 0; r.go(); Snd.sfx('ok'); this.say(`${josa(r.what, '를')} 처음 값으로 되돌렸다.`);
