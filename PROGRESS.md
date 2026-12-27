@@ -12,8 +12,9 @@
   1. 제미나이 133~169번 그림: 넣음(`src/11zz9b_*.js`, 자르는 도구 `assets/pipeline/last_*.py`). 안 쓴 것과 까닭은 `requests.md` 맨 위 표, 다시 부탁할 것은 **REQ-ART-170 한 건**으로 모음(다음 번호 171).
   2. 메뉴: 세계 지도(M), 다녀 본 곳만 밝혀지는 안 지도(지도에서 Z), 가방(I), 장비·상점·일지·상태·스킬 화면(`src/09d_menu2.js`, 시험 `menu2`). 폭탄과 열기 결정을 가방에서 쓸 수 있음.
   3. 설정 화면(`src/09e_settings.js`, 시험 `settings`): 소리 크기 셋, 키 바꾸기(두 개씩, WASD 묶음), 패드 단추, 흔들림·번쩍임·대사 빠르기·피해 숫자·전체 화면. 기록과 따로 `ember_heir_settings_v1`에 저장. 글에 키 이름을 바로 쓰지 말고 `keyName()`을 쓴다.
-  4. 실행 파일: `bash tools/make_release.sh <폴더>` → 한 파일 HTML과 윈도우 zip. 확인은 `node tools/release_check.js <html>`. 윈도우 exe는 여기서 켜 볼 수 없다 [확인필요].
-  5. 회의 기록은 `docs/IDEAS.md` 맨 아래.
+  4. 효과음: 코드로 만든 삑 소리를 CC0 녹음 51개로 바꿈(`src/11zz9b_sound.js`, 만드는 도구 `assets/pipeline/sound_cc0.py`, 시험 `sounds`). 사람이 들어 본 적 없음 [확인필요].
+  5. 실행 파일: `bash tools/make_release.sh <폴더>` → 한 파일 HTML과 윈도우 zip. 확인은 `node tools/release_check.js <html>`. 윈도우 exe는 여기서 켜 볼 수 없다 [확인필요].
+  6. 회의 기록은 `docs/IDEAS.md` 맨 아래.
 - **2026-12-27 14시:** 무작위 키 시험 `tools/monkey.js`. 마지막 물건을 쓸 때의 오류 고침, 세공 분해는 두 번 눌러야 됨.
 - **2026-12-27 13시:** 받은 그림 검사 도구 `tools/check_gemini.py`. 요청서의 겹친 곡 이름(`mus_temple` → 둘째는 `mus_shrine`) 고침.
 - **2026-12-27 12시:** 기록에서 이어 할 때 왕좌의 방 같은 장면이 안 시작되던 것 고침. 리안 1편·서리골의 봄 보스에게 지는 시험은 `tools/lose1.js`.
