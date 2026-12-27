@@ -15,4 +15,10 @@ module.exports = async (t) => {
   await t.key('atk'); await t.wait(300);
   console.log('sfx', await D(() => { const A = window.__audio; return Object.keys(A.base).sort().join(',') + ' | bad ' + (Object.keys(A.bad).join(',') || 'none'); }));
   console.log('ready', await D(() => { const A = window.__audio; return Object.entries(A.base).map(([k, a]) => k + ':' + a.readyState).join(' '); }));
+  // every theme a map or a scene asks for has a song or a file (four maps were silent until 2026-12-27)
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'src'), names = new Set();
+  for (const f of fs.readdirSync(dir)) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/\bmusic(?:: |\()'(\w+)'/g)) names.add(m[1]);
+  const none = await D(L => L.concat(Object.values(__dbg.MAPS).map(M => typeof M.music === 'function' ? M.music() : M.music)).filter(n => n && !__dbg.hasSong(n)), [...names]);
+  console.log((names.size > 10 && !none.length ? 'ok   ' : 'BAD  ') + 'every theme has a song', names.size, [...new Set(none)].join(' '));
+  await D(() => __dbg.World.load('starhall')); await t.wait(1500); const sh = await st(); console.log((/mus=mus_cave/.test(sh) ? 'ok   ' : 'BAD  ') + 'the star hall has music', sh);
 };

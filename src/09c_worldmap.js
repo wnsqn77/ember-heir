@@ -32,7 +32,7 @@ function mapFacts(n) {
     const m = MAPS[id], used = new Set(m.rows.join(''));
     for (const ch of used) {
       const L = m.legend && m.legend[ch]; const e = L && (typeof L.e === 'function' ? null : L.e);
-      if (m.mons && m.mons[ch]) { let mid = m.mons[ch]; if (typeof mid === 'function') { try { mid = mid(); } catch (er) { mid = null; } } if (mid && ENEMIES[mid] && !ENEMIES[mid].boss) mons.add(mid); }
+      if (m.mons && m.mons[ch]) { let mid = m.mons[ch]; if (typeof mid === 'function') { try { mid = mid(); } catch (er) { mid = null; } } if (mid && ENEMIES[mid] && !ENEMIES[mid].boss && mid !== 'post') mons.add(mid); }
       if (!e) continue;
       if (e.type === 'chest') chests.push(e.id);
       if (e.type === 'save') save = true;
@@ -52,6 +52,11 @@ function mapIcon(key, i, cx, cy, back) { // (cx, cy) 가운데에 정수 좌표�
   const x = Math.round(cx - m.fw / 2), y = Math.round(cy - m.fh / 2);
   if (back) { ctx.fillStyle = '#342a48'; ctx.fillRect(x - 1, y - 1, m.fw + 2, m.fh + 2); }
   ctx.drawImage(im, i * m.fw, 0, m.fw, m.fh, x, y, m.fw, m.fh); return true;
+}
+// the foes of a place in one line that always fits: names of those beaten, then how many are still unknown. `only`: a safe town whose foes live in one place under it
+function monLine(ids, room, only) {
+  if (!ids.length) return '없음'; const got = ids.filter(id => P.kills && P.kills[id]).map(id => ENEMIES[id].name), un = ids.length - got.length, head = only ? `${only}에만 있다 — ` : '';
+  for (let n = got.length; n >= 0; n--) { const L = got.slice(0, n); if (n < got.length) L.push(`밖에 ${got.length - n}`); if (un) L.push(un > 1 ? `??? ×${un}` : '???'); const t = head + L.join(' · '); if (txtW(t, 20) <= room || !n) return t; }
 }
 function makeWorldMap() {
   const all = Object.keys(MAP_NODE);
@@ -113,7 +118,7 @@ function makeWorldMap() {
       if (!sel) return;
       const f = facts[sel], lv = MAP_LV[sel], bx = 32; let y = OY + CH + 20;
       txt(nodeName(sel), bx, y, UI.accent, 24); { const HN = huntNow(), a = []; if (HN && HN.id === sel) a.push(`오늘의 사냥터 (남은 수 ${HN.left})`); if (P.sweep && P.sweep[sel] > 1) a.push(`한꺼번에: ${ONEGO[sel][0]} ×${P.sweep[sel]}`); if (fstAt(sel)) a.push('떨어진 별'); /* 11zyzz7 */ if (bookPinAt(sel)) a.push(`수첩: ${bookPinAt(sel)}`); if (a.length) txt(a.join(' · '), W / 2 - (a.length > 1 ? 160 : 0), y + 2, HN && HN.id === sel ? UI.accent : UI.text, 20); } txt(lv ? `권장 Lv ${lv[0]}–${lv[1]}` : MAPS[sel === 'village' ? 'village' : sel].safe ? '안전 지대' : '', W - 32, y + 2, UI.text, 20, 'right'); y += 34;
-      const monTxt = f.mons.length ? f.mons.map(id => (P.kills && P.kills[id]) ? ENEMIES[id].name : '???').join(' · ') : '없음';
+      const monTxt = monLine(f.mons, W - 48 - (bx + 80), !lv && sel === 'village' ? MAPS.tomb.name : '');
       txt('몬스터', bx, y, UI.dim, 20); txt(monTxt, bx + 80, y, UI.text, 20); y += 26;
       const boss = (BOSS_AT()[sel] || []).filter(b => ENEMIES[b]);
       txt('상자', bx, y, UI.dim, 20); txt(f.chests.length ? `${f.opened} / ${f.chests.length}` : '없음', bx + 80, y, f.chests.length && f.opened === f.chests.length ? UI.dim : UI.text, 20);
