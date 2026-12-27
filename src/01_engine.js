@@ -64,6 +64,7 @@ function inputUp(src) { const a = Input.by[src]; if (!a) return; delete Input.by
 addEventListener('keydown', e => {
   if (Input.keyCatch) { e.preventDefault(); if (!e.repeat) Input.keyCatch(e.code); return; } // the settings screen is waiting for a new key
   const a = keyActs(e.code); if (a) { e.preventDefault(); if (!e.repeat) { Input.dev = 'key'; inputDown(e.code, a); } }
+  else if (!e.repeat && !/^(F\d+|Control|Alt|Meta|Shift)/.test(e.code)) Input.any = true; // "아무 키나 누르세요" means any key
 });
 addEventListener('keyup', e => { if (Input.by[e.code]) { e.preventDefault(); inputUp(e.code); } });
 addEventListener('blur', () => { for (const k in Input.held) Input.held[k] = false; Input.by = {}; });

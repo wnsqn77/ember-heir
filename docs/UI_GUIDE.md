@@ -18,6 +18,7 @@
 | `txt(s, x, y, col, size, align, shadow, bold)` | 01_engine | 글자(크기는 20/24/36/48로 맞춰짐) |
 | `txtW(s, size)`, `wrap(str, maxW, size)` | 01_engine | 글자 폭, 줄바꿈 |
 | `mini(s, x, y, col, {align})` | 01_engine | 3x5 도트 숫자·영문 |
+| `keyName(동작)`, `keyJ(동작, '를')`, `keyMini(동작)` | 09e_settings | 키 이름(바꾼 키를 따름), 조사 붙인 이름, 1~2글자 이름. 글에 `Z`·`A`·`↑`를 바로 쓰지 않는다(`scenario_settings.js`가 찾아낸다) |
 | `nine`, `win`, `bar` | 01_engine | 창 틀, 막대 |
 | `drawPixIcon(name, cols, x, y)` | 01_engine | 8x8 도트 아이콘 |
 | `drawSkillIcon(id, x, y, alpha)` | 04b_icons | 스킬 아이콘(34px) |

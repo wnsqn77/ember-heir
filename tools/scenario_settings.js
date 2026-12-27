@@ -6,6 +6,12 @@ module.exports = async (t) => {
   const S = () => D(() => { const s = __dbg.Game.top(); return { pg: s.pg, inside: s.inside, i: s.i, col: s.col, msg: s.msg, bad: s.msgBad, wait: s.wait }; }), names = a => D(a => __set.keyTab()[a].join(), a);
   const goKey = async (a, col = 0) => { const n = await D(a => Object.keys(__set.keyTab()).indexOf(a) + 1, a); await D(([n, col]) => { const s = __dbg.Game.top(); s.pg = 1; s.goIn(n); s.col = col; }, [n, col]); };
   const boot = async () => { await t.p.reload(); await t.p.waitForFunction(() => window.__dbg && __dbg.Game.stack.length > 0); await t.wait(500); };
+  { // no text in the source names a key by itself: keyName(action) does (a changed key would make it wrong)
+    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'src'), bad = [], may = { '01_engine.js': 1, '08_core.js': 1, '08b_exits.js': 1, '09d_menu2.js': 1, '09e_settings.js': 1 };
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && !may[f])) fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((l, n) => { if (/^\s*\/\//.test(l)) return; for (const m of l.matchAll(/'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g)) { const s = m[0].slice(1, -1).replace(/\$\{[^}]*\}/g, '#');
+      if (/[가-힣]/.test(s) && /(^|[\s([·/])(?:[ZXCASDRQEVM]|Shift)(?=$|[\s)\]·/:를을로나])/.test(s) && !/^X 베기/.test(s) || /[↑↓][를로]|↓ \+|앞에서 [↑↓]/.test(s) && !/적이 몰린 데로/.test(s)) bad.push(f + ':' + (n + 1) + ' ' + s.slice(0, 60)); } });
+    ok('no plain key names in the texts', !bad.length, bad);
+  }
   await t.wait(500); await D(() => localStorage.clear()); await boot();
 
   // ---- the defaults are the game as it was ----
