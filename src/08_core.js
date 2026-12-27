@@ -571,7 +571,7 @@ async function gameOver() {
   const pick = opts[c];
   if (pick === opts[0] && t1) await (P.tale === 2 ? r2Wake() : k1Wake());
   else if (pick.startsWith('하르벤')) { P.gold = Math.floor(P.gold / 2); const s = stats(); P.hp = s.hp; P.mp = s.mp; World.hero = null; World.load('village', 'inn'); await fadeTo(0, 3); await say('보리', '정신이 드냐? 마을 앞에 쓰러져 있는 걸 사냥꾼이 업고 왔다. 무리하지 마라.'); }
-  else if (pick.startsWith('마지막')) { applySave(loadSave()); World.hero = null; World.load(P.map, [P.x + 11, P.y + 64]); await fadeTo(0, 3); }
+  else if (pick.startsWith('마지막')) { applySave(loadSave()); World.hero = null; World.load(P.map, P.x != null ? [P.x + 11, P.y + 64] : 'start'); await fadeTo(0, 3); }
   else { Game.stack = []; Game.push(TitleMode); FX.fade = 0; }
 }
 function flagOn(f) { return !!P.flags[f]; }

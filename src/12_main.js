@@ -1,8 +1,9 @@
 // ===================== TITLE & MAIN =====================
 const TitleMode = {
   opaque: true, i: 0, ready: false, t: 0,
-  enter() { this.t = 0; this.i = loadSave('rian') ? 1 : 0; this.ready = false; parts = []; },
+  enter() { this.t = 0; this.i = loadSave('rian') ? 1 : 0; this.ready = false; this.sure = null; parts = []; },
   opts() {
+    if (this.sure) return ['그만둔다', '처음부터 새로']; // a record is there: a new start would write over it
     const o = ['새로운 모험']; if (loadSave('rian')) o.push('이어하기');
     if (rianCleared()) { o.push('카엘의 이야기'); if (loadSave('kael1')) o.push('카엘의 이야기 이어하기'); o.push('서리골의 봄'); if (loadSave('kael')) o.push('서리골의 봄 이어하기'); } // second story, after the first ending
     if (kael1Cleared()) { o.push(RIAN2); if (loadSave('rian2')) o.push('리안 2편 이어하기'); } // opened by the last scene of Kael's part 1
@@ -12,12 +13,15 @@ const TitleMode = {
     this.t += dt;
     if (!this.ready) { if (Input.any || pr('ok')) { consume('ok'); this.ready = true; Snd.unlock(); Snd.music('title'); Snd.sfx('ok'); } return; }
     const o = this.opts();
+    if (this.sure && pr('cancel')) { consume('cancel'); this.i = 0; const w = this.sure; this.sure = null; this.i = Math.max(0, this.opts().indexOf(w)); Snd.sfx('cancel'); return; }
     if (nav('up')) { this.i = (this.i + o.length - 1) % o.length; Snd.sfx('cur'); }
     if (nav('down')) { this.i = (this.i + 1) % o.length; Snd.sfx('cur'); }
     this.i = clamp(this.i, 0, o.length - 1);
     if (pr('ok')) {
       consume('ok');
-      const c = o[this.i];
+      let c = o[this.i]; const slot = { '새로운 모험': 'rian', '카엘의 이야기': 'kael1', [RIAN2]: 'rian2', '서리골의 봄': 'kael' };
+      if (this.sure) { const w = this.sure; this.sure = null; this.i = Math.max(0, this.opts().indexOf(w)); if (c === '그만둔다') { Snd.sfx('cancel'); return; } c = w; }
+      else if (slot[c] && loadSave(slot[c])) { this.sure = c; this.i = 0; Snd.sfx('ok'); return; }
       if (c.startsWith('소리')) { Snd.toggle(); Snd.sfx('ok'); return; }
       Snd.sfx('ok');
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
@@ -67,6 +71,7 @@ const TitleMode = {
     else {
       const o = this.opts();
       const many = o.length > 4, pitch = many ? 32 : 36, top = many ? 172 : 196; // 5 rows: tighter + higher so the window clears the brazier (bowl at y 362)
+      if (this.sure) { const s = `「${this.sure}」 지난 기록이 새 기록에 덮입니다`, tw = txtW(s, 20); const y = top + o.length * pitch + 28; win(cx - tw / 2 - 20, y, tw + 40, 36); txt(s, cx, y + 8, UI.text, 20, 'center'); }
       win(cx - 120, top, 240, o.length * pitch + 20);
       o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - 112, y - (many ? 0 : 2), 224, many ? 28 : 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
@@ -74,8 +79,17 @@ const TitleMode = {
   }
 };
 
+// 2026-12-27: another window in front = the game stands still and is silent (the PC build keeps drawing in the background, so foes went on hitting)
+let away = false;
+function goAway() {
+  if (away) return; away = true; if (Snd.ac && Snd.ac.state === 'running') Snd.ac.suspend().catch(() => { }); if (AudioF.mus) AudioF.mus.pause();
+  const tw = txtW('잠시 멈춤', 24); win(W / 2 - tw / 2 - 24, H / 2 - 24, tw + 48, 48); txt('잠시 멈춤', W / 2, H / 2 - 12, UI.accent, 24, 'center');
+}
+function comeBack() { if (!away) return; away = false; if (Snd.ac) Snd.ac.resume().catch(() => { }); if (AudioF.mus) AudioF.mus.play().catch(() => { }); }
+addEventListener('blur', goAway); for (const e of ['focus', 'keydown', 'pointerdown']) addEventListener(e, comeBack, true);
 let last = performance.now();
 function loop(t) {
+  if (away) { last = t; requestAnimationFrame(loop); return; }
   const rdt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
   // slow-motion beat (kills, boss deaths): the whole world, its particles and fx clocks run at FX.slowK
   const dt = FX.slowT > 0 ? rdt * FX.slowK : rdt; FX.slowT = Math.max(0, (FX.slowT || 0) - rdt);
@@ -151,4 +165,4 @@ if (hot && hot.snapshot) hot.snapshot(() => (P && Game.stack.some(m => m === Wor
 const fontReady = Promise.race([Promise.all([document.fonts.load('22px Galmuri11'), document.fonts.load('16px Galmuri9'), document.fonts.load('bold 52px Galmuri11')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
 const assetReady = loadAssets(p => { const l = document.getElementById('loadbar'); if (l) l.style.width = Math.round(p * 100) + '%'; });
 Promise.all([fontReady, assetReady]).then(() => { const l = document.getElementById('loading'); if (l) l.remove(); if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {}); });
-window.__dbg = { hasSong: n => !!(SONGS[n] || MUSIC_FILE[n] || SONG_AS[n]), goalLine: () => goalLine(), placeLine: () => placeLine(), goalMaps: () => goalMaps(), GOAL_AT, hold: (a, on) => (on ? (Input.held[a] = true) : (Input.held[a] = false)), say: (...a) => say(...a), get P() { return P; }, dmgMon: (m, o) => dmgMon(m, o), openQuests: () => Game.push(makeQuests()), openShop: (...a) => openShop(...a), openMenu: k => Game.push(k === 'tree' ? makeSkillTree() : makeStatus()), attrs: () => attrs(), treeMul: t => treeMul(t), canLearn: id => canLearn(id), learnSkill: id => learnSkill(id), heroTitle: () => heroTitle(), stats: () => stats(), get top() { return Game.stack ? Game.stack[Game.stack.length - 1] : null; }, loreN: () => loreN(), TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, canLearn: id => canLearn(id), expNext: l => expNext(l), baseDone: () => baseDone(), bountyBoard: () => bountyBoard(), questList: () => questList(), forgeScene: () => forgeScene(), restSave: e => restSave(e), startRaid: w => startRaid(w), pathNodes: () => pathNodes(), give, killMon: m => killMon(m), heroSheet: l => heroSheet(l), hurtHero: (...a) => hurtHero(...a), monTakeDmg: (...a) => monTakeDmg(...a), pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };
+window.__dbg = { saveGame: () => saveGame(), loadSave: w => loadSave(w), hasSong: n => !!(SONGS[n] || MUSIC_FILE[n] || SONG_AS[n]), goalLine: () => goalLine(), placeLine: () => placeLine(), goalMaps: () => goalMaps(), GOAL_AT, hold: (a, on) => (on ? (Input.held[a] = true) : (Input.held[a] = false)), say: (...a) => say(...a), get P() { return P; }, dmgMon: (m, o) => dmgMon(m, o), openQuests: () => Game.push(makeQuests()), openShop: (...a) => openShop(...a), openMenu: k => Game.push(k === 'tree' ? makeSkillTree() : makeStatus()), attrs: () => attrs(), treeMul: t => treeMul(t), canLearn: id => canLearn(id), learnSkill: id => learnSkill(id), heroTitle: () => heroTitle(), stats: () => stats(), get top() { return Game.stack ? Game.stack[Game.stack.length - 1] : null; }, loreN: () => loreN(), TitleMode, heatName, set P(v) { P = v; }, World, ui: { makeStatus, makeSkillTree, makeItems, makeEquip, makeQuests, makeSettings, openShop, gameOver, say, choose, narrate, toast }, heroDown: typeof heroDown !== 'undefined' ? heroDown : null, trialTalk: typeof trialTalk !== 'undefined' ? trialTalk : null, useFieldItem: typeof useFieldItem !== 'undefined' ? useFieldItem : null, Game, MAPS, SKILLS, EQUIP, ENEMIES, warpTo, battle, newPlayer, applySave, stats, changeClass, runScript, WorldMode, TitleMode, introScene, Input, brazierTalk, openMenu, spawnMon, fight, canLearn: id => canLearn(id), expNext: l => expNext(l), baseDone: () => baseDone(), bountyBoard: () => bountyBoard(), questList: () => questList(), forgeScene: () => forgeScene(), restSave: e => restSave(e), startRaid: w => startRaid(w), pathNodes: () => pathNodes(), give, killMon: m => killMon(m), heroSheet: l => heroSheet(l), hurtHero: (...a) => hurtHero(...a), monTakeDmg: (...a) => monTakeDmg(...a), pressKey, releaseKey, IMG, get parts() { return parts; }, get floats() { return floats; }, get FXM() { return FXM; }, FX };

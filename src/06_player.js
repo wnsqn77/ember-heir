@@ -131,10 +131,12 @@ const SAVE_KEY = 'ember_heir_save_v2', KAEL_SAVE_KEY = 'ember_heir_kael_v1', CLE
 const KAEL1_SAVE_KEY = 'ember_heir_kael1_v1', RIAN2_SAVE_KEY = 'ember_heir_rian2_v1'; // Rian's part 2 (P.tale = 2, 11zz0_rian2a.js)
 const saveKey = who => { const w = who || (P && (P.tale === 1 ? 'kael1' : P.tale === 2 ? 'rian2' : P.hero)) || 'rian'; return w === 'rian2' ? RIAN2_SAVE_KEY : w === 'kael1' ? KAEL1_SAVE_KEY : w === 'kael' ? KAEL_SAVE_KEY : SAVE_KEY; };
 function saveData() { return JSON.parse(JSON.stringify(P)); }
-function saveGame() { P.lastSave = Date.now(); try { localStorage.setItem(saveKey(), JSON.stringify(P)); if (P.hero !== 'kael' && !P.tale && P.flags.ending) localStorage.setItem(CLEAR_KEY, '1'); return true; } catch (e) { return false; } }
-function loadSave(who) { try { const s = localStorage.getItem(saveKey(who)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+// 2026-12-27: the record before this one is kept beside it (key + '_bak'); a record that can't be read falls back to it, and a failed write says so
+function saveGame() { P.lastSave = Date.now(); try { const k = saveKey(), old = localStorage.getItem(k); if (saveOk(old)) localStorage.setItem(k + '_bak', old); localStorage.setItem(k, JSON.stringify(P)); if (P.hero !== 'kael' && !P.tale && P.flags.ending) localStorage.setItem(CLEAR_KEY, '1'); return true; } catch (e) { if (World.hero) toast('기록하지 못했다. 저장 공간을 확인해 주세요.', '#ff9a7a'); return false; } }
+function saveOk(s) { try { const d = s && JSON.parse(s); return d && typeof d === 'object' && d.lv > 0 ? d : null; } catch (e) { return null; } }
+function loadSave(who) { try { const k = saveKey(who), s = localStorage.getItem(k); return s ? saveOk(s) || saveOk(localStorage.getItem(k + '_bak')) : null; } catch (e) { return null; } }
 function rianCleared() { try { if (localStorage.getItem(CLEAR_KEY)) return true; const d = loadSave('rian'); return !!(d && d.flags && d.flags.ending); } catch (e) { return false; } }
-function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; migrateSkills(); awakenCheck(); clampHP(); }
+function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; if (P.map && !MAPS[P.map]) { P.map = P.tale === 1 ? 'kv1' : P.tale === 2 ? 'r1vale' : 'village'; P.x = null; } migrateSkills(); awakenCheck(); clampHP(); }
 // skills that no longer exist (the old 불사조 사제 path became 소환사): refund their points, clear their hotkeys
 function migrateSkills() {
   let back = 0; for (const id in P.skills) if (!SKILLS[id]) { back += P.skills[id]; delete P.skills[id]; }
