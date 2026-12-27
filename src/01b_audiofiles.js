@@ -9,7 +9,7 @@ const MUSIC_FILE = { village: 'mus_town', field: 'mus_field', forest: 'mus_field
 const MUS_GAIN = { mus_stoneknee: 0.6, mus_stoneknee_warm: 0.55 }; // these two are about 5 dB louder than the others
 const SFX_FILE = { bigboom: 1, bolt: 1, boom: 1, buff: 1, crit: 1, dash: 1, fire: 1, heal: 1, ice: 1, ishot: 1, melt: 1, quake: 1, shatter: 1, slash: 1, ult: 1, wing: 1, land: 1, breath: 1 };
 const SFX_AS = { wind: 'wing', squish: 'melt', growl: 'roar', charge: 'dash', beat3: 'slash', cursor: 'cur' }; // names with no sound of their own yet (they were silent until 2026-12-27; asked for in REQ-MUS-019)
-const SONG_AS = { temple: 'cave', town: 'village' }; // themes with no song yet: these maps were silent until 2026-12-27 (own songs asked for in REQ-MUS-021)
+const SONG_AS = { temple: 'cave', town: 'village' }; // themes with no song yet: these maps were silent until 2026-12-27 (own songs since then: 11zz9c)
 const AudioF = {
   bad: {}, base: {}, last: {}, mus: null, musName: null, duck: 1, fades: [],
   vol(kind) { return Snd.on ? Snd.vol * Snd.vAll * (kind === 'mus' ? 0.55 * Snd.vMus * (MUS_GAIN[this.musName] || 1) : 0.8 * Snd.vSfx) : 0; },

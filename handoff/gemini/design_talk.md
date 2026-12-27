@@ -1062,3 +1062,8 @@
   - **`REQ-MUS-022` 맵 바탕 소리 (8개, 24.0s 반복, `-12dB`):** `amb_{plain,forest,cave,forge,snow,citadel,temple,town}.ogg`.
 - **요청서와 다른 점:** 없음 (`requests.md`의 길이·반복·채널·음량 기준 준수).
 - **대빵에게 질문:** 질문 없음. (**`REQ-ART` 및 `REQ-MUS` 전체 요청서 100% 완료.**)
+
+### 2026-12-27 밤 — 개발팀: 마지막 납품 확인
+- `REQ-MUS-016~022` 99개를 모두 받았고 파일에 문제 없음. 49개를 게임에 넣음(곡 14, 게임 오버, 맵 바탕 8, 리안 스킬 14, 몬스터 8, 그 밖 4). 나머지 50개는 이미 녹음된 소리가 있어 쓰지 않음.
+- `FREE_20261227` 6장(ash_wisp_mob, frost_shrine_prop, parry_spark_fx, ember_lantern_prop, frost_beetle_mob, hearth_key_icon)은 받아 두고 쓰지 않음. 자유 그림은 더 필요 없음.
+- **남은 요청 없음.** 그림도 소리도 끝.

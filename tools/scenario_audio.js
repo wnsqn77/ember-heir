@@ -20,5 +20,5 @@ module.exports = async (t) => {
   for (const f of fs.readdirSync(dir)) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/\bmusic(?:: |\()'(\w+)'/g)) names.add(m[1]);
   const none = await D(L => L.concat(Object.values(__dbg.MAPS).map(M => typeof M.music === 'function' ? M.music() : M.music)).filter(n => n && !__dbg.hasSong(n)), [...names]);
   console.log((names.size > 10 && !none.length ? 'ok   ' : 'BAD  ') + 'every theme has a song', names.size, [...new Set(none)].join(' '));
-  await D(() => __dbg.World.load('starhall')); await t.wait(1500); const sh = await st(); console.log((/mus=mus_cave/.test(sh) ? 'ok   ' : 'BAD  ') + 'the star hall has music', sh);
+  await D(() => __dbg.World.load('starhall')); await t.wait(1500); const sh = await st(); console.log((/mus=mus_shrine/.test(sh) ? 'ok   ' : 'BAD  ') + 'the star hall has music', sh);
 };
