@@ -29,7 +29,7 @@ if (ASSET_MAN.heal_spark) {
 const EMS = { mines1: [[22, 23], [57, 23], [66, 43]], mines2: [[25, 25], [92, 25], [115, 16]] };
 if (ASSET_MAN.g2_emberslime) {
   ENEMIES.emberslime = { name: '잿불 슬라임', art: 'slime', pal: 'slime_l', ai: 'hop', hp: 120, atk: 18, def: 6, spd: 70, exp: 15, gold: 9, fire: 0.3, burnTouch: 1, drop: [['ore', 0.08], ['potion', 0.04]],
-    sp: Object.assign(stillSp('g2_emberslime', 2, m => ['g2_emberslime', !m.alive ? 3 : !m.onGround ? (m.vy < 0 ? 2 : 1) : m.hurtT > 0 || m.t % 1.2 < 0.15 ? 3 : 0]), { box: newLookBox('slime') }) };
+    sp: Object.assign(stillSp('g2_emberslime', 2, m => ['g2_emberslime', !m.alive ? 3 : !m.onGround ? (m.vy < 0 ? 2 : 1) : m.hurtT > 0 || m.t % 1.2 < 0.15 ? 3 : 0]), { box: [57, 48] }) };
   const ld = World.load; World.load = function () { const r = ld.apply(this, arguments), L = EMS[this.id]; if (!L || !this.m || this.arena || this.fight || P.young || P.tale) return r; for (const [x, y] of L) if ('#='.includes(this.tileAt(x, y)) && this.tileAt(x, y - 1) === '.') { packRoom(); const m = spawnMon('emberslime', x * TS + 16, y * TS); m.packed = 1; } return r; };
 }
 window.tArt124 = { ems: EMS, heal: () => World.hero }; // tests only
