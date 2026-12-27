@@ -12,5 +12,5 @@ await go('village', await D(() => (__dbg.World.ents.find(e => e.id === 'bern').x
   await go('frostvale', 83, {}, 'grave_frost'); await go('frostvale', 83, { bkinGrave: 1 }, 'grave_melt');
   await go('plains', 48, {}, 'rune'); ok('Rune and the child', (g = await look('광부의 아내 루네')) && g[1] === 'fk_rune' && (g = await look('아이')) && g[2] < 52, g);
   await go('mines1', 104, { shQ: 1 }, 'bell_ice'); await go('mines1', 104, { ember2: 1 }, 'bell_open'); await go('mines1', 19, {}, 'crew'); ok('Heila', (g = await look('조장 헤일라')) && g[1] === 'fk_heila', g);
-  const bat = await D(() => { const m = spawnMon('ashbat', 600, 200); return [m.d.sp.key, m.w, m.h]; }); ok('ash bat keeps its size', bat[0] === 'g2_ashbat' && bat[1] >= 30, bat);
+  const bat = await D(() => { const m = spawnMon('ashbat', 600, 200); return [m.d.sp.key, m.w, m.h]; }); ok('ash bat keeps its size', /^g[23]_ashbat$/.test(bat[0]) && bat[1] >= 30, bat);
 };

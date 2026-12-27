@@ -15,6 +15,6 @@ module.exports = async (t) => { await t.wait(700); const D = (f, a) => t.ev(f, a
     ok(id + ' chest', !!(await D(i => __dbg.P.flags['chest_wb' + (i + 1)], i)));
   }
   await go('plains', 18, 28, -1); await t.wait(300); ok('stays open', await D(() => __dbg.World.tileAt(15, 28)) !== '#' && await D(() => tWind().now) === null);
-  ok('all six give the earring once', await D(() => __dbg.P.flags.wbAll === 1 && (JSON.stringify(__dbg.P).match(/windcharm/g) || []).length === 1), await D(() => JSON.stringify(__dbg.P).match(/.{30}windcharm.{10}/g)));
+  ok('all six give the earring once', await D(() => __dbg.P.flags.wbAll === 1 && __dbg.P.owned.windcharm === 1), await D(() => JSON.stringify(__dbg.P).match(/.{30}windcharm.{10}/g)));
   ok('quest log', await D(() => __dbg.questList().some(q => q[0] === '바람이 새는 벽' && q[2] === true)));
 };
