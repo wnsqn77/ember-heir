@@ -6875,5 +6875,135 @@
   "fw": 34,
   "fh": 48,
   "n": 1
+ },
+ "g3_captain": {
+  "file": "g3_captain.png",
+  "fw": 288,
+  "fh": 192,
+  "n": 4
+ },
+ "g3_captain_act": {
+  "file": "g3_captain_act.png",
+  "fw": 288,
+  "fh": 192,
+  "n": 4
+ },
+ "g3_wardenchief": {
+  "file": "g3_wardenchief.png",
+  "fw": 288,
+  "fh": 192,
+  "n": 4
+ },
+ "g3_wardenchief_act": {
+  "file": "g3_wardenchief_act.png",
+  "fw": 288,
+  "fh": 192,
+  "n": 4
+ },
+ "g3_vaylen": {
+  "file": "g3_vaylen.png",
+  "fw": 272,
+  "fh": 144,
+  "n": 4
+ },
+ "g3_vaylen_act": {
+  "file": "g3_vaylen_act.png",
+  "fw": 272,
+  "fh": 144,
+  "n": 4
+ },
+ "g3_hellcat": {
+  "file": "g3_hellcat.png",
+  "fw": 256,
+  "fh": 112,
+  "n": 4
+ },
+ "g3_hellcat_act": {
+  "file": "g3_hellcat_act.png",
+  "fw": 256,
+  "fh": 112,
+  "n": 4
+ },
+ "fk_hild_walk": {
+  "file": "fk_hild_walk.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
+ },
+ "fk_hild_idle": {
+  "file": "fk_hild_idle.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
+ },
+ "fk_reffather_walk": {
+  "file": "fk_reffather_walk.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
+ },
+ "fk_reffather_idle": {
+  "file": "fk_reffather_idle.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
+ },
+ "fk_refkid_walk": {
+  "file": "fk_refkid_walk.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
+ },
+ "fk_refkid_idle": {
+  "file": "fk_refkid_idle.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
+ },
+ "fk_defector_walk": {
+  "file": "fk_defector_walk.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
+ },
+ "fk_defector_idle": {
+  "file": "fk_defector_idle.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
+ },
+ "fk_fvhunter_walk": {
+  "file": "fk_fvhunter_walk.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 4,
+  "hd": 1
+ },
+ "fk_fvhunter_idle": {
+  "file": "fk_fvhunter_idle.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 2,
+  "hd": 1
+ },
+ "title_kael": {
+  "file": "title_kael.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
+ },
+ "title_rian2": {
+  "file": "title_rian2.png",
+  "fw": 640,
+  "fh": 360,
+  "n": 1
  }
 }

@@ -70,6 +70,7 @@ window.tCut = { run: f => runScript({ k2Den, k11End, r10End }[f]) }; // tests on
 // Kael on the way to the ice castle; Rian and Kael back to back before the night Rian was born in. The two pictures painted for this show strangers, so the scenes above stand behind the heroes' own figures.
 if (ASSET_MAN.cut_bridge && ASSET_MAN.cut_burn) queueMicrotask(() => {
   const SET = { kael: ['cut_bridge', [['hero_kael', 74, 338, 0]]], rian2: ['cut_burn', [['hero_kael', 462, 346, 1], ['hero', 496, 346, 0]]] }; // sheet, middle and feet on the 640x360 picture, turned left
+  if (ASSET_MAN.title_kael && ASSET_MAN.title_rian2) { SET.kael = ['title_kael', []]; SET.rian2 = ['title_rian2', []]; } // REQ-ART-170: the pictures painted for this, with the right people in them
   let last = 'rian', i0 = null, pic = null; const slot = { rian: 'rian', kael1: 'kael', kael: 'kael', rian2: 'rian2' };
   const read = () => { let t = -1; last = 'rian'; for (const k in slot) { const s = loadSave(k); if (s && (s.lastSave || 0) > t) { t = s.lastSave || 0; last = slot[k]; } } };
   const story = T => { if (T.ready && i0 == null) i0 = T.i; if (T.ready && !T.sure && T.i !== i0) i0 = -1; if (i0 === -1 && !T.sure) { const s = T.opts()[T.i] || ''; if (/^소리/.test(s)) return last; last = /카엘|서리골/.test(s) ? 'kael' : /리안 2편/.test(s) ? 'rian2' : 'rian'; } return last; };
