@@ -993,3 +993,20 @@
 - **공통:** 32색 고정 팔레트, 안티에일리어싱·흐림·그라데이션·발광·글자 없음, 빈 곳 `#FF00FF`, Gemini 우하단 별표 워터마크 유지. 구글 드라이브 + PC `assets/design/raw/gemini/` 양쪽 저장 완료.
 - **다음 대기열 (`★ 지금 만들 것` 순서):** `REQ-ART-164`(튀는 몬스터 8종 16장) → `134~137`(리안 2편 사람·적·배경·물건) → `143, 144, 150, 151(나머지 7명)` → `145~149, 138, 152, 167` → `153~155`(초상화) → `161~162, 169`(아이콘) → `157~160, 168` → `165, 166, 163` 및 `REQ-MUS-016~022`.
 - **대빵에게 질문:** 질문 없음.
+
+### 2026-12-27 전량 완료 배치 (`REQ-ART-134~138, 143~155, 157~169` + `FREE_20261227` 3장, 총 283장 PC 저장 완료)
+- **통일 그림체 기준 적용:** 32색 고정 팔레트, 1x(인물·적·보스·FX) / 2x(바닥·소품·배경·아이콘), `#1e1830` 연속 1px 외곽선, 차분한 채도·3단 평면 명암, 안티에일리어싱·흐림·그라데이션·발광·글자 금지, 단색 `#FF00FF` 배경(초상화 `#1e1830`·먼 배경·컷신 제외), 우하단 Gemini 별표 워터마크 유지.
+- **Google 드라이브(`2026-12-24_REQ-ART-100_104`) + PC `assets/design/raw/gemini/` 양쪽 저장 완료:**
+  - `REQ-ART-164`(16장), `134`(7장), `135`(4장), `136`(3장), `137`(7장), `143`(10장), `144`(8장), `150`(14장), `151`(나머지 7명 14장: `bran,toby,kidtom,bathkeeper,stoneelder,prisoner,smithback`), `169`(1장), `145`(8장), `146`(5장), `147`(10장), `148`(12장: `pl_m_*_atk` 4 + `g3_*` 8), `149`(12장), `138`(7장), `167`(4장: `g3_mirrorman*`).
+  - `REQ-ART-152`(16장: `fk_{citywoman,lampseller,citykid,lampgranny,springkid,millelder,shepherd,peddler}_{idle,walk}`), `153`(8장: `por_{tom,mina,bori,hans,bern,orin,felix,bold}`), `154`(10장: `por_{bella,iska,berk,vaylen,heila,hild,barka,yuna,refugee,arten}`), `155`(8장: `por_{father,mother,noah,singer,hana,heart,ignar,hardun}`).
+  - `REQ-ART-161`(1장: `ui_items5`), `162`(2장: `ui_weapons`, `ui_goods`), `168`(3장: `kb_stones`, `kb_lamp`, `kb_altar`).
+  - `REQ-ART-157`(12장: `archive,chaintower,roots,mirrorhall` 각 `back/mid/fore`), `158`(12장: `forge,hotcave,drumcave,tomb` 각 `back/mid/fore`), `159`(15장: `burning,whitepass,snowplain,harvensnow,starhall` 각 `back/mid/fore`).
+  - `REQ-ART-160`(12장: `banner,tent,pr_gate[드라이브 404로 재생성],crate,barrel,minedoor,drumhole,denhole,hollowback,hollowwin,mirwall,scope`), `163`(8장: `title_kael,title_rian2,cut_burn,cut_oath,cut_mask,cut_bridge,cut_heart,cut_home`).
+  - `REQ-ART-165`(16장: `fk_{bram,sirin,hild,refelder,reffather,refkid,defector,fvhunter}_{idle,walk}`).
+  - `REQ-ART-166`(32장: 보스 16명 `g3_{hardun,ifrit,sirin,heart,ignar,nightmare,hellcat,eraser,captain,iska,berk,vaylen,tombwarden,archwarden,wardenchief,forgekeeper}{,_act}`).
+- **자유 그림 `FREE_20261227_*` (3장):**
+  - `FREE_20261227_ember_brazier_prop.png`: 거점·휴식 구역 체크포인트 분위기 소품용 철제 화로(2x, 왼쪽 위 빛).
+  - `FREE_20261227_cinder_hound_mob.png`: 불탄 마을·중반 협곡 구역용 잿빛 사냥개 몬스터(1x, 오른쪽 위 빛).
+  - `FREE_20261227_archive_scroll_icon.png`: 서고·유물 수집용 밀봉 양피지 두루마리 아이콘(2x, 왼쪽 위 빛).
+- **비고:** `REQ-ART-160_pr_gate.png`는 기존 드라이브 객체(`1amH-YiAcVx9i7BlO9kOgldrz8RiuJ7K4M`)가 404를 반환해 재생성·재업로드(`1IgnhWL1S5eUwOUDEsJBoEJQEKP1CS-t3`) 후 PC 저장했습니다.
+- **대빵에게 질문:** 질문 없음. (남은 미술 요청 없음, `REQ-MUS-016~022`는 별도 진행 가능.)
