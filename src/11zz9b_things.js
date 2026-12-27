@@ -33,3 +33,53 @@ if (ASSET_MAN.skicons_wpn) {
   const IDS = ['w_lava', 'w_volcano', 'w_dragoncut', 'w_backdraft', 'w_wing', 'w_fangrush', 'w_ignar', 'w_claw', 'w_oath', 'w_rush', 'snowtoss'], made = {}, si = skillIcon;
   skillIcon = function (id) { const i = IDS.indexOf(id); if (i < 0 || !IMG.skicons_wpn) return si.apply(this, arguments); if (made[id]) return made[id]; const c = mk(17, 17); c.getContext('2d').drawImage(IMG.skicons_wpn, i * 17, 0, 17, 17, 0, 0, 17, 17); return made[id] = c; };
 }
+
+// ===================== PICTURES OF THE STORY (REQ-ART-163) =====================
+// A full picture for a moment: out of black, a line or two on a dark strip, on with the talk key (or cancel), back through black. Nothing is saved or counted here, so a loaded game just tells the scene again.
+function cutScene(key, lines, col = '#fffaf0') {
+  if (!ASSET_MAN[key]) return narrate(lines, { col });
+  const f0 = FX.fade; return new Promise(done => Game.push({
+    opaque: true, overFade: true, cut: key, i: 0, t: 0, out: -1,
+    update(dt) {
+      this.t += dt; if (this.out >= 0) { this.out += dt; if (this.out < 0.4) return; Game.pop(this); if (f0 > 0) return done(); FX.fade = 1; fadeTo(0, 2.5).then(done); return; }
+      if ((pr('ok') || pr('cancel')) && this.t > (this.i ? 0.3 : 0.7)) { consume('ok'); consume('cancel'); if (this.i < lines.length - 1) { this.i++; this.t = 0.6; } else this.out = 0; }
+    },
+    draw() {
+      const im = IMG[key]; ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, 0, W, H); if (im) ctx.drawImage(im, 0, -40, W, H); ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, H - 124, W, 124); ctx.fillStyle = '#342a48'; ctx.fillRect(0, H - 124, W, 2);
+      const L = wrap(lines[this.i], 1000, 24); if (this.t > 0.5 && this.out < 0) { L.forEach((s, k) => txt(s, W / 2, H - 70 - L.length * 18 + k * 36, col, 24, 'center')); if (this.t > 1) txt('▼', W / 2, H - 26 + Math.round(Math.sin(gameTime * 5) * 2), '#94663e', 16, 'center'); }
+      const f = this.out >= 0 ? this.out / 0.4 : this.i ? 0 : 1 - this.t / 0.6; if (f > 0) ditherFade(Math.min(1, f));
+    }
+  }));
+}
+{
+  // told over a picture instead of over black
+  const over = { '돌아오는 길은 닷새가 걸렸다. 하루는 걷지 못했다.': 'cut_bridge', '그해 겨울, 첫눈이 내렸다.': 'cut_home' };
+  const na = narrate; narrate = function (lines, o = {}) { const k = over[lines[0]]; return k && ASSET_MAN[k] ? cutScene(k, lines, o.col) : na.apply(this, arguments); };
+  // before or after one line of a talk
+  const at = [
+    { k: 'cut_burn', on: '…눈이 빨개. 아니야. 눈이랑, 불이… 같이 내려.', t: ['산 아래에서, 서리골이 타고 있었다.'], tale: 1 },
+    { k: 'cut_heart', on: '…불꽃이여… 그리고 배신한 그릇이여… 너희는… 언제나… 잠깐… 타오를 뿐….', t: ['심장에 금이 간다. 그 틈으로, 작은 불이 새어 나온다.'], pre: 1, tale: 1 },
+    { k: 'cut_mask', on: '가면이 마저 떨어진다.', t: ['깨진 가면이 눈 위에 놓였다.'], tale: 2 }];
+  const sa = say; say = function (name, text) {
+    const c = typeof text === 'string' && at.find(c => text.startsWith(c.on) && P && P.tale === c.tale && ASSET_MAN[c.k]); if (!c) return sa.apply(this, arguments);
+    return c.pre ? cutScene(c.k, c.t).then(() => sa.apply(this, arguments)) : sa.apply(this, arguments).then(r => cutScene(c.k, c.t).then(() => r));
+  };
+}
+window.tCut = { run: f => runScript({ k2Den, k11End, r10End }[f]) }; // tests only
+// ---- the title: the place and the people of the story that was played last, or that the hand is on ----
+// Kael on the way to the ice castle; Rian and Kael back to back before the night Rian was born in. The two pictures painted for this show strangers, so the scenes above stand behind the heroes' own figures.
+if (ASSET_MAN.cut_bridge && ASSET_MAN.cut_burn) queueMicrotask(() => {
+  const SET = { kael: ['cut_bridge', [['hero_kael', 74, 338, 0]]], rian2: ['cut_burn', [['hero_kael', 462, 346, 1], ['hero', 496, 346, 0]]] }; // sheet, middle and feet on the 640x360 picture, turned left
+  let last = 'rian', i0 = null, pic = null; const slot = { rian: 'rian', kael1: 'kael', kael: 'kael', rian2: 'rian2' };
+  const read = () => { let t = -1; last = 'rian'; for (const k in slot) { const s = loadSave(k); if (s && (s.lastSave || 0) > t) { t = s.lastSave || 0; last = slot[k]; } } };
+  const story = T => { if (T.ready && i0 == null) i0 = T.i; if (T.ready && !T.sure && T.i !== i0) i0 = -1; if (i0 === -1 && !T.sure) { const s = T.opts()[T.i] || ''; if (/^소리/.test(s)) return last; last = /카엘|서리골/.test(s) ? 'kael' : /리안 2편/.test(s) ? 'rian2' : 'rian'; } return last; };
+  const en = TitleMode.enter; TitleMode.enter = function () { const r = en.apply(this, arguments); i0 = null; read(); return r; }; read();
+  const dr = TitleMode.draw; TitleMode.draw = function () {
+    const S = SET[TitleMode.shown = story(this)]; if (!S || !IMG[S[0]] || S[1].some(q => !IMG[q[0]])) return dr.apply(this, arguments);
+    pic = pic || mk(640, 360); const g = pic.getContext('2d'), M = ASSET_MAN.hero, f = Math.floor(this.t * 3) % 4; g.imageSmoothingEnabled = false; g.drawImage(IMG[S[0]], 0, 0);
+    for (const [k, x, y, left] of S[1]) { g.fillStyle = '#0d0a14'; g.fillRect(x - 14, y - 1, 28, 2); g.save(); g.translate(x, 0); if (left) g.scale(-1, 1); g.drawImage(IMG[k], f * M.fw, 0, M.fw, M.fh, -72, y - 139, M.fw, M.fh); g.restore(); }
+    const keep = IMG.title_bg, em = emit, tx = txt; IMG.title_bg = pic; emit = function (x, y) { if (y !== 424) return em.apply(this, arguments); }; // the sparks of the other picture's staff
+    if (S[0] === 'cut_bridge') txt = function (s, x, y, c, z) { if (s === '꺼진 성화와 세 개의 불씨') { const w = R2(txtW(s, z) + 32); ctx.fillStyle = UI.ink; ctx.fillRect(R2(x - w / 2), R2(y) - 4, w, 28); } return tx.apply(this, arguments); }; // on its own plate: the mist behind it is pale
+    try { return dr.apply(this, arguments); } finally { IMG.title_bg = keep; emit = em; txt = tx; }
+  };
+});
