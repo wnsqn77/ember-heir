@@ -345,6 +345,7 @@ function makeItems() {
       ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
       win(16, 16, W - 32, 44); txt('아이템', 32, 26, UI.accent, 24); txt(`${P.gold} G`, W - 32, 28, '#ffe070', 20, 'right');
       win(16, 68, 312, 396);
+      this.i = clamp(this.i, 0, Math.max(0, L.length - 1)); // the last one of the last row was just used
       if (!L.length) { txt('가방이 비어 있다', 172, 220, UI.dim, 20, 'center'); win(336, 68, 288, 396); return; }
       const rows = 12, top = Math.max(0, Math.min(this.i - 6, L.length - rows));
       L.slice(top, top + rows).forEach((id, j) => {
