@@ -31,7 +31,7 @@ MAPS.cartrun = {
       if (await choose(['처음으로 돌아가 다시 탄다', '그만둔다'], { cancel: 1 }) === 0) { await fadeTo(1, 8); cartReset(); await fadeTo(0, 8); }
     } } },
   },
-  onEnter: async () => { if (!P.flags.cartSeen) { P.flags.cartSeen = 1; toast('광차 앞에서 ↑', UI.accent); } },
+  onEnter: async () => { if (!P.flags.cartSeen) { P.flags.cartSeen = 1; toast(`광차 앞에서 ${keyName('up')}`, UI.accent); } },
 };
 MAP_DIFF.cartrun = MAP_DIFF.mines2; NODE_OF.cartrun = 'mines2';
 placeObj('mines2', 58, 14, 'ⓡ', { type: 'door', to: ['cartrun', 'D'], sp: 'cartIn', prop: 'mine', r: 44, cond: () => !isKael() });

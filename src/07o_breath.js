@@ -45,7 +45,7 @@ function breathFx(h, k) {
       else if (!h.roll) { if (C.t === CHAIN.win) h.rollCd = 0; C.t -= dt; if (C.t <= 0) h.reapChain = null; }
     }
     if (!P.flags.breathTip && h.heat >= BREATH.cost && P.hp < stats().hp * 0.7 && !World.busy && typeof toast === 'function') {
-      P.flags.breathTip = 1; toast(isKael() ? '냉기 30: ↓를 누르고 있으면 「서리 숨」' : '열기 30: ↓를 누르고 있으면 「불씨 들이쉬기」', UI.accent);
+      P.flags.breathTip = 1; toast(isKael() ? `냉기 30: ${keyJ('down', '를')} 누르고 있으면 「서리 숨」` : `열기 30: ${keyJ('down', '를')} 누르고 있으면 「불씨 들이쉬기」`, UI.accent);
     }
     return r;
   };

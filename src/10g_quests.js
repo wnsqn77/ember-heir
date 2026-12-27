@@ -95,7 +95,7 @@ wrapTalk('shop', 'N', async () => {
 }
 wrapTalk('plains', 'N', async () => {
   const f = P.flags; if (isKael() || !f.stolen || f.hermitDone) return false;
-  if (!f.hermitQ) { await say('은둔자', '피하는 것도 불의 길이지. 적의 공격이 닿기 직전에 굴러서(Shift) 잔불을 다섯 번 일으켜 보게.'); f.hermitQ = 1; f.perfectN = 0; toast('퀘스트: 열기 수련'); return; }
+  if (!f.hermitQ) { await say('은둔자', `피하는 것도 불의 길이지. 적의 공격이 닿기 직전에 굴러서(${keyName('roll')}) 잔불을 다섯 번 일으켜 보게.`); f.hermitQ = 1; f.perfectN = 0; toast('퀘스트: 열기 수련'); return; }
   if ((f.perfectN || 0) < 5) return say('은둔자', `${f.perfectN || 0}/5. 맞기 직전, 그 찰나에 구르는 걸세.`);
   f.hermitDone = 1; await say('은둔자', '허허, 이제 불이 바람을 탈 줄 아는구먼. 이 끈을 매게.'); await give('hermitband'); gainExpW(200);
 });

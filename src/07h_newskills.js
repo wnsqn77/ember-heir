@@ -7,7 +7,7 @@ Object.assign(SKILLS, {
     cast: r => A.flarecut(r) },
   blink: { name: '잿불 걸음', tree: 'base', x: 0, y: 2, max: 3, act: 1, icon: 'ball', col: '#ffa630', heat: 0, req: [['mana', 1]],
     mp: r => 6, cd: r => 7 - r, pw: r => 1.2,
-    desc: r => `앞으로 4칸 순간이동 (↑를 누르면 위로 3칸). 벽 앞에서 멈추고 잠깐 무적${r >= 2 ? '. 떠난 자리의 잿불이 터진다 (위력 120%)' : ''}${r >= 3 ? '. 도착 후 다음 기본 공격 강화' : ''}`,
+    desc: r => `앞으로 4칸 순간이동 (${keyJ('up', '를')} 누르면 위로 3칸). 벽 앞에서 멈추고 잠깐 무적${r >= 2 ? '. 떠난 자리의 잿불이 터진다 (위력 120%)' : ''}${r >= 3 ? '. 도착 후 다음 기본 공격 강화' : ''}`,
     cast: r => A.blinkSkill(r) },
   heatwave: { name: '열파', tree: 'base', x: 4, y: 2, max: 3, act: 1, icon: 'sun', col: '#ff8a3a', heat: 3, req: [['focus', 1]],
     mp: r => 10 + r, cd: r => 9 - r, pw: r => 1.3 + 0.2 * (r - 1),
@@ -28,7 +28,7 @@ Object.assign(SKILLS, {
   // Kael (K tree free cells)
   frostblink: { name: '서리 걸음', tree: 'K', x: 0, y: 1, max: 3, act: 1, icon: 'shards', col: '#c4e8ff', heat: 0,
     mp: r => 6, cd: r => 7 - r, pw: r => 1.0,
-    desc: r => `앞으로 4칸 순간이동 (↑를 누르면 위로 3칸), 잠깐 무적${r >= 2 ? '. 떠난 자리가 얼어 터지며 주변을 1초 얼린다' : ''}`,
+    desc: r => `앞으로 4칸 순간이동 (${keyJ('up', '를')} 누르면 위로 3칸), 잠깐 무적${r >= 2 ? '. 떠난 자리가 얼어 터지며 주변을 1초 얼린다' : ''}`,
     cast: r => A.blinkSkill(r, 1) },
   snowleap: { name: '눈보라 도약', tree: 'K', x: 4, y: 1, max: 2, icon: 'frostmind', col: '#9ad8ff',
     pass: r => ({ dj: r }), desc: r => `공중에서 한 번 더 뛴다${r >= 2 ? ' (더 높이, 발밑에 얼음)' : ' (조금 낮게)'}` },

@@ -136,5 +136,5 @@ const WA = {
 function bossWeapon(m) {
   const w = BOSS_WEAPON[m.id]; if (!w || P.flags['bw_' + m.id]) return;
   P.flags['bw_' + m.id] = 1; addItem(w);
-  setTimeoutW(2.2, () => { Snd.sfx('learn'); toast(`[${rarOf(w).name}] ${EQUIP[w].name} 획득!  (C → 장비)`, rarOf(w).col); });
+  setTimeoutW(2.2, () => { Snd.sfx('learn'); toast(`[${rarOf(w).name}] ${EQUIP[w].name} 획득!  (${keyName('menu')} → 장비)`, rarOf(w).col); });
 }

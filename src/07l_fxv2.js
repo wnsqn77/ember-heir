@@ -85,7 +85,7 @@ if (typeof blinkMove === 'function') {
       fxv2Play('fx_levelup', heroCX(), World.hero.y + World.hero.h, { follow: 1 });
       // feedback #5: point at a new active skill the moment one opens up
       const fresh = Object.keys(SKILLS).filter(id => SKILLS[id].act && !SKILLS[id].wsk && !skillRank(id) && canLearn(id).ok);
-      if (fresh.length) setTimeoutW(1.0, () => toast(`새 기술을 배울 수 있다: ${fresh.slice(0, 2).map(id => SKILLS[id].name).join(', ')} (C → 스킬 트리)`, '#ffa630'));
+      if (fresh.length) setTimeoutW(1.0, () => toast(`새 기술을 배울 수 있다: ${fresh.slice(0, 2).map(id => SKILLS[id].name).join(', ')} (${keyName('menu')} → 스킬 트리)`, '#ffa630'));
       if (typeof autoSave === 'function') autoSave(); // feedback #9
     }
     return r;

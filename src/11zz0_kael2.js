@@ -25,7 +25,7 @@ async function k2Take(x, n) {
   const h = World.hero, f = P.flags; if (f['k2take' + n]) return; const wx = x * TS + 16, fy = k2FloorAt(x) * TS; heroFace(Math.sign(wx - heroCX()) || -1);
   Snd.sfx('fire'); for (let i = 0; i < 52; i++) { const t = (i % 26) / 26, sx = lerp(wx, heroCX() + h.face * 14, t), sy = lerp(fy - rnd(20, 170), h.y + 36, t); emit(sx, sy, 5, { cols: FIRE, smin: 10, smax: 60, size: 6, lmax: 0.4, layer: 1 }); h.castT = 0.2; await frame(); }
   f['k2take' + n] = 1; Snd.sfx('heal'); shake(3); const s = stats(); P.hp = Math.min(s.hp, P.hp + Math.round(s.hp * 0.35)); P.mp = s.mp;
-  if (n === 1) { await say('카엘', '…뜨겁지 않아. 내 손으로 들어와.'); toast('불길 앞에서 ↑ — 불을 거둔다 (HP·MP 회복)', '#ffb060'); }
+  if (n === 1) { await say('카엘', '…뜨겁지 않아. 내 손으로 들어와.'); toast(`불길 앞에서 ${keyName('up')} — 불을 거둔다 (HP·MP 회복)`, '#ffb060'); }
 }
 // a drawn flame: the top `h` dots of the fire pillar picture (30x96), at 2x, turned over now and then so it flickers
 function k2Flame(x, y, h, seed = 0) {
@@ -171,7 +171,7 @@ function makeEmber(o) {
       win(W / 2 - 250, 112, 500, 148);
       const row = (y, name, v, col, mark) => { txt(name, W / 2 - 226, y - 4, UI.text, 20); ctx.fillStyle = UI.ink; ctx.fillRect(W / 2 - 110, y, 330, 16); ctx.fillStyle = col; ctx.fillRect(W / 2 - 108, y + 2, R2(326 * v), 12); if (mark) { ctx.fillStyle = '#fffaf0'; ctx.fillRect(R2(W / 2 - 108 + 326 * mark), y - 4, 2, 24); } };
       row(132, '불', st.f, now && st.f > EMB.hide ? '#c63a34' : '#ffa630', EMB.hide); row(162, '온기', st.w, st.w < 0.3 ? '#4a7eb6' : '#ef6a3a'); row(192, '들킴', st.s, '#c4e8ff');
-      txt('Z 누르고 있기: 불 키우기   떼기: 줄이기', W / 2, 224, UI.dim, 20, 'center');
+      txt(`${keyName('ok')} 누르고 있기: 불 키우기   떼기: 줄이기`, W / 2, 224, UI.dim, 20, 'center');
       const msg = st.res ? { win: '버텼다', out: '불이 꺼졌다', cold: '손이 곱아 버렸다', found: '문이 열린다' }[st.res] : now ? '발소리! 불을 줄여라' : near ? '발소리가 다가온다…' : st.w < 0.35 ? '춥다. 불을 키우자' : ''; if (msg) txt(msg, W / 2, 272, now || st.res ? '#ffe070' : UI.text, 24, 'center');
       ctx.fillStyle = UI.ink; ctx.fillRect(W / 2 - 200, 96, 400, 8); ctx.fillStyle = '#82b6e2'; ctx.fillRect(W / 2 - 200, 96, R2(400 * Math.min(1, st.t / T)), 8); txt(o.title, W / 2, 62, UI.accent, 24, 'center');
     } };

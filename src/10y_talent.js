@@ -76,7 +76,7 @@ function makeTalent() {
       if (pr('s2')) { // reset this tab's points for gold (press twice)
         consume('s2'); if (this.tab === 2) { Snd.sfx('bad'); this.say('맹세는 언제든 켜고 끌 수 있다'); return; } const n = this.tab ? talSpent() : specSpent(), c = resetCost(n);
         if (!n) { Snd.sfx('bad'); this.say('되돌릴 포인트가 없다'); return; }
-        if (!this.confirm) { this.confirm = 1; Snd.sfx('cur'); this.say(`S를 한 번 더 누르면 ${c}G로 초기화한다`); return; }
+        if (!this.confirm) { this.confirm = 1; Snd.sfx('cur'); this.say(`${keyJ('s2', '를')} 한 번 더 누르면 ${c}G로 초기화한다`); return; }
         this.confirm = 0; if (P.gold < c) { Snd.sfx('bad'); this.say('골드가 모자란다'); return; }
         P.gold -= c; if (this.tab) P.tal = {}; else P.spec = {}; clampHP(); Snd.sfx('coin'); this.say('포인트를 되돌렸다'); return;
       }
@@ -114,7 +114,7 @@ function makeTalent() {
       ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
       win(16, 16, W - 32, 44); txt('특성', 32, 26, UI.accent, 24);
       ['스킬 특화', '화맥도', '맹세'].forEach((t, i) => { const x = 120 + i * 160; if (i === this.tab) nine('sel', x - 8, 20, 148, 36); txt(t, x + 66, 26, i === this.tab ? UI.accent : UI.dim, 20, 'center'); });
-      txt('A 탭 · S 초기화 · Z 찍기 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      txt(`${keyName('s1')} 탭 · ${keyName('s2')} 초기화 · ${keyName('ok')} 찍기 · ${keyName('cancel')} 닫기`, W - 32, 28, UI.dim, 20, 'right');
       if (this.tab === 0) this.drawSpec(); else if (this.tab === 1) this.drawGrid(); else oathDraw(this);
       if (this.msgT) { win(W / 2 - 300, H - 76, 600, 52); txt(this.msg, W / 2, H - 62, UI.accent, 20, 'center'); }
     },
@@ -165,7 +165,7 @@ function makeTalent() {
       txt(T.name, 800, 84, T.key ? UI.accent : UI.text, 36);
       txt(T.key ? '핵심 맥' : t === 'S' ? '시작 맥' : '맥', W - 32, 96, UI.dim, 20, 'right');
       wrap(talDesc(t), W - 832, 24).forEach((l, i) => txt(l, 800, 140 + i * 30, UI.text, 24));
-      txt(own ? '깨움' : talCanBuy(this.gx, this.gy) ? 'Z — 깨우기 (포인트 1)' : '이어진 맥을 먼저 깨워야 한다', 800, 220, own ? '#8cae52' : UI.dim, 20);
+      txt(own ? '깨움' : talCanBuy(this.gx, this.gy) ? `${keyName('ok')} — 깨우기 (포인트 1)` : '이어진 맥을 먼저 깨워야 한다', 800, 220, own ? '#8cae52' : UI.dim, 20);
       // totals
       const sum = {}; for (const k in P.tal) { const [x, y] = k.split(',').map(Number); const p = TAL_TYPES[TAL_GRID[y][x]].p; for (const q in p) sum[q] = (sum[q] || 0) + p[q]; }
       txt('합계', 800, 272, UI.accent, 24);
@@ -228,7 +228,7 @@ function oathDraw(m) {
     pxRect(40, y + 6, 44, 44, UI.ink); pxRect(42, y + 8, 40, 40, on ? '#c63a34' : open ? '#4e4264' : '#1e1830'); pxRect(46, y + 12, 32, 32, on ? '#ffa630' : open ? '#6e6284' : '#342a48');
     if (open) pxStar(62, y + 28, 10, on ? '#fffaf0' : '#9a90aa'); else txt('?', 62, y + 14, '#6e6284', 24, 'center');
     txt(open ? O.name : '???', 104, y + 2, on ? UI.accent : open ? UI.text : '#4e4264', 24);
-    txt(on ? '맹세 중' : open ? 'Z 맹세하기' : `잠김 — ${O.from}`, W - 40, y + 4, on ? UI.accent : UI.dim, 20, 'right');
+    txt(on ? '맹세 중' : open ? `${keyName('ok')} 맹세하기` : `잠김 — ${O.from}`, W - 40, y + 4, on ? UI.accent : UI.dim, 20, 'right');
     if (open) { txt(`+ ${O.gain}`, 104, y + 34, '#8cae52', 20); txt(`- ${O.cost}`, 104, y + 58, '#ef6a3a', 20); }
   });
 }

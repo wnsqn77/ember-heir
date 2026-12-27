@@ -12,7 +12,7 @@ const SFX_AS = { wind: 'wing', squish: 'melt', growl: 'roar', charge: 'dash', be
 const SONG_AS = { temple: 'cave', town: 'village' }; // themes with no song yet: these maps were silent until 2026-12-27 (own songs asked for in REQ-MUS-021)
 const AudioF = {
   bad: {}, base: {}, last: {}, mus: null, musName: null, duck: 1, fades: [],
-  vol(kind) { return Snd.on ? Snd.vol * (kind === 'mus' ? 0.55 * (MUS_GAIN[this.musName] || 1) : 0.8) : 0; },
+  vol(kind) { return Snd.on ? Snd.vol * Snd.vAll * (kind === 'mus' ? 0.55 * Snd.vMus * (MUS_GAIN[this.musName] || 1) : 0.8 * Snd.vSfx) : 0; },
   el(name) {
     if (this.bad[name]) return null;
     let a = this.base[name];

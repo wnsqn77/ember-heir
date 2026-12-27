@@ -29,7 +29,7 @@ function bestDraw(S, x, y, w, h) {
     T[2].forEach((p, q) => { const X = x + 430 + q * 96, got = v >= p[0]; ctx.fillStyle = UI.ink; ctx.fillRect(X, cy + 10, 84, 28); ctx.fillStyle = got ? UI.accent : '#342a48'; ctx.fillRect(X + 2, cy + 12, 80, 24); txt(String(p[0]), X + 42, cy + 13, got ? UI.ink : UI.dim, 20, 'center', !got); });
     txt(v ? String(v) : '-', x + w - 40, cy + 11, v ? UI.text : UI.dim, 24, 'right');
   });
-  const T = BST.kinds[bestIds[S.j]], v = bestOf(bestIds[S.j]), nx = T[2].find(p => v < p[0]), fy = y + h - 94; ctx.fillStyle = UI.frame; ctx.fillRect(x + 24, fy, w - 48, 2); txt(T[1], x + 28, fy + 14, UI.text, 20); txt(nx ? `다음 표시 ${nx[0]}${nx[1] ? ` (${nx[1]} G)` : ''}` : '세 표시를 다 채웠다.', x + 28, fy + 44, UI.dim, 20);
+  const T = BST.kinds[bestIds[S.j]], v = bestOf(bestIds[S.j]), nx = T[2].find(p => v < p[0]), fy = y + h - 94; ctx.fillStyle = UI.frame; ctx.fillRect(x + 24, fy, w - 48, 2); txt(T[1].replace('↓', keyName('down')), x + 28, fy + 14, UI.text, 20); txt(nx ? `다음 표시 ${nx[0]}${nx[1] ? ` (${nx[1]} G)` : ''}` : '세 표시를 다 채웠다.', x + 28, fy + 44, UI.dim, 20);
 }
 {
   const sn = sweepNote; sweepNote = function (n) { bestNote('thing', n); return sn.apply(this, arguments); };

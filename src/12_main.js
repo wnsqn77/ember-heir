@@ -7,7 +7,7 @@ const TitleMode = {
     const o = ['새로운 모험']; if (loadSave('rian')) o.push('이어하기');
     if (rianCleared()) { o.push('카엘의 이야기'); if (loadSave('kael1')) o.push('카엘의 이야기 이어하기'); o.push('서리골의 봄'); if (loadSave('kael')) o.push('서리골의 봄 이어하기'); } // second story, after the first ending
     if (kael1Cleared()) { o.push(RIAN2); if (loadSave('rian2')) o.push('리안 2편 이어하기'); } // opened by the last scene of Kael's part 1
-    o.push(`소리: ${Snd.on ? '켜짐' : '꺼짐'}`); return o;
+    o.push('설정'); return o;
   },
   update(dt) {
     this.t += dt;
@@ -22,8 +22,8 @@ const TitleMode = {
       let c = o[this.i]; const slot = { '새로운 모험': 'rian', '카엘의 이야기': 'kael1', [RIAN2]: 'rian2', '서리골의 봄': 'kael' };
       if (this.sure) { const w = this.sure; this.sure = null; this.i = Math.max(0, this.opts().indexOf(w)); if (c === '그만둔다') { Snd.sfx('cancel'); return; } c = w; }
       else if (slot[c] && loadSave(slot[c])) { this.sure = c; this.i = 0; Snd.sfx('ok'); return; }
-      if (c.startsWith('소리')) { Snd.toggle(); Snd.sfx('ok'); return; }
       Snd.sfx('ok');
+      if (c === '설정') { Game.push(makeSettings()); return; }
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
       if (c === '카엘의 이야기') { P = newKael1(); Game.pop(this); kael1Intro(); }
       if (c === RIAN2) { Game.pop(this); rian2Teaser(); }
@@ -75,14 +75,14 @@ const TitleMode = {
       win(cx - 120, top, 240, o.length * pitch + 20);
       o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - 112, y - (many ? 0 : 2), 224, many ? 28 : 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
-    { const s = 'Z 결정 · X 취소 · 방향키 이동'; ctx.fillStyle = UI.ink; ctx.fillRect(cx - 160, H - 34, 320, 28); txt(s, cx, H - 30, '#d4cede', 20, 'center'); } // on its own plate: the cliff behind it is pale
+    { const s = `${keyName('ok')} 결정 · ${keyName('cancel')} 취소 · 방향키 이동`; ctx.fillStyle = UI.ink; ctx.fillRect(cx - 160, H - 34, 320, 28); txt(s, cx, H - 30, '#d4cede', 20, 'center'); } // on its own plate: the cliff behind it is pale
   }
 };
 
 // 2026-12-27: another window in front = the game stands still and is silent (the PC build keeps drawing in the background, so foes went on hitting)
 let away = false;
 function goAway() {
-  if (away) return; away = true; if (Snd.ac && Snd.ac.state === 'running') Snd.ac.suspend().catch(() => { }); if (AudioF.mus) AudioF.mus.pause();
+  if (away || !CFG.away) return; away = true; if (Snd.ac && Snd.ac.state === 'running') Snd.ac.suspend().catch(() => { }); if (AudioF.mus) AudioF.mus.pause();
   const tw = txtW('잠시 멈춤', 24); win(W / 2 - tw / 2 - 24, H / 2 - 24, tw + 48, 48); txt('잠시 멈춤', W / 2, H / 2 - 12, UI.accent, 24, 'center');
 }
 function comeBack() { if (!away) return; away = false; if (Snd.ac) Snd.ac.resume().catch(() => { }); if (AudioF.mus) AudioF.mus.play().catch(() => { }); }
@@ -109,7 +109,7 @@ function loop(t) {
     try { m.draw(); } catch (e) { console.error(e); }
     if (k < 1) ctx.restore();
   }
-  if (FX.flash > 0) { ctx.globalAlpha = Math.min(1, FX.flash); ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  if (FX.flash > 0) { ctx.globalAlpha = Math.min(1, FX.flash) * CFG.flashK(); ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   if (FX.fade > 0 && !(Game.top() && Game.top().overFade)) ditherFade(FX.fade, FX.fadeCol);
   darkTalk();
   inputEnd();
@@ -147,7 +147,8 @@ function fitCanvas() {
   const availW = wrap.clientWidth - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight) - chrome;
   const padH = pad && getComputedStyle(pad).display !== 'none' ? pad.offsetHeight + 10 : 0;
   const availH = Math.max(240, window.innerHeight - 120 - padH);
-  const k = Math.floor(Math.min(availW * dpr / (W / 2), availH * dpr / (H / 2)));
+  let k = Math.floor(Math.min(availW * dpr / (W / 2), availH * dpr / (H / 2)));
+  if (document.documentElement.classList.contains('pc')) { const e = Math.min(window.innerWidth * dpr / (W / 2), window.innerHeight * dpr / (H / 2)); if (e >= 2 && e % 1 < 0.02) k = Math.floor(e); } // no title above the picture there: 1920x1080, 2560x1440 and 3840x2160 fill to the edge (2026-12-27: 1080p showed a 1280x720 picture inside black)
   if (k < 2) { cv.style.width = ''; cv.style.height = ''; scr.style.width = ''; scr.style.maxWidth = ''; return; } // too small for a crisp scale: fill the width
   const w = k * (W / 2) / dpr, h = k * (H / 2) / dpr;
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; scr.style.width = 'auto'; scr.style.maxWidth = 'none';

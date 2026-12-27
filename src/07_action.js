@@ -478,7 +478,7 @@ function gainExpW(n) {
     Snd.sfx('lvl'); const s = stats(); P.hp = s.hp; P.mp = s.mp;
     floatW(heroCX(), h.y - 50, 'LEVEL UP!', '#ffe066', 30, 1);
     for (let i = 0; i < 50; i++) emit(heroCX() + rnd(-20, 20), h.y + h.h, 1, { cols: [...HOLY, '#ffb02e'], ang: -Math.PI / 2, spread: 0.15, smin: 120, smax: 320, size: 6, lmax: 0.9, grav: 0, layer: 1 });
-    toast(`Lv ${u.lv} 달성!  스킬 포인트 +1  (C → 스킬 트리)`, '#ffe066');
+    toast(`Lv ${u.lv} 달성!  스킬 포인트 +1  (${keyName('menu')} → 스킬 트리)`, '#ffe066');
     if (u.lv >= PATH_LV && P.hero !== 'kael' && !P.flags.pathToast && (P.flags.pathToast = 1)) setTimeoutW(1.5, () => toast('네 갈래 기술이 열렸다 — 어느 것이든 섞어 익힐 수 있다', '#ffa630'));
   }
 }
@@ -1020,9 +1020,9 @@ function drawHUD() {
     if (inSlot(x)) hover = P.keys[i];
   }
   const ws = weaponSkill();
-  if (ws) { const x = x0 - grp - sz; drawSkillSlot(-1, x, by, { id: ws, key: 'E', wpn: 1 }); if (inSlot(x)) hover = ws; }
+  if (ws) { const x = x0 - grp - sz; drawSkillSlot(-1, x, by, { id: ws, key: keyMini('ws'), wpn: 1 }); if (inSlot(x)) hover = ws; }
   const hp = ['potion', 'hipotion', 'megapotion', 'elixir'].find(k => P.inv[k] > 0), mpi = ['ether', 'hiether', 'elixir'].find(k => P.inv[k] > 0);
-  [[hp, 'Q', '#c63a34', 'hp'], [mpi, 'W', '#4a7eb6', 'mp']].forEach(([id, k, col, kind], i) => drawPotionSlot(xQ + i * (sz + gap), by, id, k, col, kind));
+  [[hp, keyMini('hp'), '#c63a34', 'hp'], [mpi, keyMini('mpot'), '#4a7eb6', 'mp']].forEach(([id, k, col, kind], i) => drawPotionSlot(xQ + i * (sz + gap), by, id, k, col, kind));
   drawUltBanner();
   if (hover && !World.busy) drawSkillTip(hover, W - 12, by - 8);
 }
@@ -1065,7 +1065,7 @@ function slotFrame(x, y, sz, edge, bottom) {
   ctx.fillStyle = bottom || UI.ink; ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x + sz - 2, y, 2, sz);
   if (edge) { ctx.fillStyle = edge; ctx.fillRect(x, y + sz - 2, sz, 2); ctx.fillRect(x + sz - 2, y, 2, sz); }
 }
-function slotKey(x, y, key, col) { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, 10, 14); mini(key, x + 2, y + 2, col, { shadow: false }); }
+function slotKey(x, y, key, col) { ctx.fillStyle = UI.ink; ctx.fillRect(x, y, key.length * 8 + 2, 14); mini(key, x + 2, y + 2, col, { shadow: false }); }
 // 90% press squash (0.12 s) + left/right shake on a blocked press (0.18 s)
 function slotXform(x, y, sz, pressT, blockT, draw) {
   if (blockT < 0.18) x += [2, -2, 2, -2, 0][Math.floor(blockT / 0.04)] || 0;
@@ -1073,7 +1073,7 @@ function slotXform(x, y, sz, pressT, blockT, draw) {
   else draw(x, y);
 }
 function drawSkillSlot(i, x, y, o = {}) {
-  const sz = SLOT_SZ, id = o.id || P.keys[i], key = o.key || 'ASDF'[i];
+  const sz = SLOT_SZ, id = o.id || P.keys[i], key = o.key || keyMini('s' + (i + 1));
   const has = id && skillRank(id);
   const blockT = has ? Math.min(since(SLOT.deny[id]), since(SLOT.busy[id])) : 9, pressT = has ? since(SLOT.press[id]) : 9;
   slotXform(x, y, sz, pressT, blockT, (x, y) => {

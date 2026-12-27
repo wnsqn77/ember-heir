@@ -166,7 +166,7 @@ function makeSkillTree() {
       for (let i = 0; i < 4; i++) if (pr('s' + (i + 1))) {
         consume('s' + (i + 1)); const sk = SKILLS[this.sel];
         if (!sk.act || sk.basic || !skillRank(this.sel)) { Snd.sfx('bad'); this.err = '배운 액티브 스킬만 단축키에 넣을 수 있다'; this.errT = 1.5; }
-        else { P.keys = P.keys.map(k => k === this.sel ? null : k); P.keys[i] = this.sel; Snd.sfx('ok'); this.err = `${sk.name} → [${'ASDF'[i]}]`; this.errT = 1.5; }
+        else { P.keys = P.keys.map(k => k === this.sel ? null : k); P.keys[i] = this.sel; Snd.sfx('ok'); this.err = `${sk.name} → [${keyName('s' + (i + 1))}]`; this.errT = 1.5; }
       }
       if (this.errT) this.errT = Math.max(0, this.errT - dt);
     },
@@ -206,7 +206,7 @@ function makeSkillTree() {
         if (t === 'K') txt('기본 얼음술 · 줄마다 열리는 레벨', 20, 52, UI.dim, 20); else
         { const ak = TREE_ATTR[t], a = attrs(); txt(`${ATTR[ak].name} ${a[ak]} — 이 갈래 기술 위력 +${Math.round((treeMul(t) - 1) * 100)}% · 찍을 때마다 ${ATTR[ak].name} +1`, 20, 52, ATTR[ak].col, 20); }
       }
-      txt(tb.length > 1 ? 'C 탭 · X 닫기' : 'X 닫기', W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint
+      txt(tb.length > 1 ? `${keyName('menu')} 탭 · ${keyName('cancel')} 닫기` : `${keyName('cancel')} 닫기`, W - 20, 52, '#6e6284', 20, 'right'); // one tab (Kael): no tab hint
       // prerequisite links: crisp orthogonal pixel conduits
       for (const id of ns) for (const [rid] of (SKILLS[id].req || [])) {
         drawReqLink(SKILLS[id], SKILLS[rid], skillRank(rid) > 0);
@@ -257,9 +257,9 @@ function makeSkillTree() {
         const bx = x + 48;
         const ki = s.act && !s.basic ? P.keys.indexOf(id) : -1;
         if (ki >= 0) {
-          ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, y, 12, 14);
-          ctx.fillStyle = UI.accent; ctx.fillRect(bx - 2, y + 12, 12, 2);
-          mini('ASDF'[ki], bx, y + 2, UI.text, { shadow: false });
+          const km = keyMini('s' + (ki + 1)), kw = km.length * 8 + 4; ctx.fillStyle = UI.ink; ctx.fillRect(bx - 2, y, kw, 14);
+          ctx.fillStyle = UI.accent; ctx.fillRect(bx - 2, y + 12, kw, 2);
+          mini(km, bx, y + 2, UI.text, { shadow: false });
         }
         const rcol = r >= s.max ? '#ffe070' : r > 0 ? UI.accent : can ? '#8cae52' : '#6e6284';
         mini(`${r}/${s.max}`, bx, y + 16, rcol);
@@ -277,7 +277,7 @@ function makeSkillTree() {
       drawSkillIcon(this.sel, 30, y0 + 12);
       txt(s.name, 76, y0 + 8, sw ? UI.dim : UI.accent, 24);
       const c = canLearn(this.sel);
-      const actText = c.ok ? (sealsOnLearn(this.sel) ? 'Z 배우기 · 택1' : 'Z 배우기 (SP 1)') : c.why;
+      const actText = c.ok ? (sealsOnLearn(this.sel) ? `${keyName('ok')} 배우기 · 택1` : `${keyName('ok')} 배우기 (SP 1)`) : c.why;
       const actCol = c.ok ? UI.accent : sw ? '#ef6a3a' : UI.dim;
       txt(actText, W - 28, y0 + 12, actCol, 20, 'right');
       // structured metadata tokens
@@ -321,7 +321,7 @@ function makeSkillTree() {
           txt(`${cs.name}  Lv ${r0} → ${r0 + 1}`, 146, 160, UI.accent, 24);
           txt(`스킬 포인트 1을 쓴다. (남은 SP ${P.sp})`, W / 2, 214, UI.text, 20, 'center');
         }
-        txt('Z 배운다   ·   X 그만둔다', W / 2, 268, UI.dim, 20, 'center');
+        txt(`${keyName('ok')} 배운다   ·   ${keyName('cancel')} 그만둔다`, W / 2, 268, UI.dim, 20, 'center');
       }
     }
   };
@@ -358,7 +358,7 @@ function makeItems() {
       win(336, 68, 288, 396); txt(it.name, 352, 80, UI.accent, 24);
       txt(it.fd ? (it.bt ? '필드 · 전투' : '필드 전용') : it.bt ? '전투 전용' : '팔 수 있음', 352, 110, UI.dim, 20);
       wrap(it.desc, 256, 20).slice(0, 10).forEach((l, k) => txt(l, 352, 144 + k * 24, UI.text, 20));
-      if (it.fd) txt('Z 사용', 608, 436, UI.dim, 20, 'right');
+      if (it.fd) txt(`${keyName('ok')} 사용`, 608, 436, UI.dim, 20, 'right');
     }
   };
 }
@@ -405,7 +405,7 @@ function drawEqDetail(id, x, y, w, hh, cur) { // item card: name, rarity, spec (
   } else if (e.slot === 'wpn') { txt('고유 효과 없음', x + 14, yy + 2, '#4e4264', 20); yy += 28; }
   if (e.ws) {
     const sk = SKILLS[e.ws];
-    drawSkillIcon(e.ws, x + 12, yy - 4); txt(`E · ${sk.name}`, x + 54, yy + 2, UI.accent, 20);
+    drawSkillIcon(e.ws, x + 12, yy - 4); txt(`${keyName('ws')} · ${sk.name}`, x + 54, yy + 2, UI.accent, 20);
     mini(`MP${sk.mp(1)} ${sk.cd(1)}S`, x + w - 14, yy + 8, UI.dim, { align: 'right' });
     const room = Math.max(1, Math.floor((y + hh - 8 - (yy + 30)) / 22));
     wrap(sk.desc(1), w - 28, 20).slice(0, room).forEach((L, i) => txt(L, x + 14, yy + 30 + i * 22, UI.text, 20));
@@ -448,7 +448,7 @@ function makeEquip() {
       ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
       win(16, 16, W - 32, 44);
       txt('장비', 32, 26, UI.accent, 24);
-      txt(this.pick ? 'Z 장착 · X 뒤로' : 'Z 바꾸기 · X 닫기', W - 32, 28, UI.dim, 20, 'right');
+      txt(this.pick ? `${keyName('ok')} 장착 · ${keyName('cancel')} 뒤로` : `${keyName('ok')} 바꾸기 · ${keyName('cancel')} 닫기`, W - 32, 28, UI.dim, 20, 'right');
       // equipped slots (left)
       win(16, 68, 272, 136);
       slots.forEach(([k, n], i) => {
@@ -470,7 +470,7 @@ function makeEquip() {
           if (id && P.owned[id] > 1) mini(`x${P.owned[id]}`, 274, y + 6, UI.dim, { align: 'right' });
         });
         if (this.top > 0) pxRect(148, 214, 8, 2, UI.dim); if (this.top + 5 < L.length) pxRect(148, 344, 8, 2, UI.dim);
-      } else txt('Z — 가진 장비 보기', 152, 272, '#4e4264', 20, 'center');
+      } else txt(`${keyName('ok')} — 가진 장비 보기`, 152, 272, '#4e4264', 20, 'center');
       // stats with change preview (left bottom)
       const s = stats(); let s2 = null;
       if (L) { const id = L[this.j], old = P.eq[this.pick]; P.eq[this.pick] = id; s2 = stats(); P.eq[this.pick] = old; }
@@ -545,34 +545,6 @@ function makeQuests() {
       txt('불씨', 32, 420, UI.dim, 20);
       ['바람', '대지', '서리'].forEach((n, i) => { const has = P.flags['ember' + (i + 1)]; ctx.globalAlpha = has ? 1 : 0.25; ctx.drawImage(igniSprite(Math.floor(gameTime * 6) % 4, i + 1), 100 + i * 120, 412, 28, 32); ctx.globalAlpha = 1; txt(n, 134 + i * 120, 420, has ? UI.text : '#4e4264', 20); });
       }
-    }
-  };
-}
-function makeSettings() {
-  const KEYS = [['← →', '이동'], ['↑', '대화 · 문 · 조사'], ['↓ + 점프', '발판 내려가기'], ['Z', '공격 · 결정 (공중에서 ↓ + Z: 내려찍기)'], ['X · Space', '점프 · 취소'], ['A S D F', '스킬 (R 다른 묶음)'], ['E', '무기 기술'], ['Shift · V', '구르기 (공중에서 맞힌 직후: 뛰어넘기)'], ['Q · W', 'HP · MP 물약'], ['C · Esc', '메뉴']];
-  return {
-    i: 0,
-    update() {
-      if (pr('cancel') || pr('menu')) { consume('cancel'); consume('menu'); Snd.sfx('cancel'); Game.pop(this); return; }
-      if (nav('up') || nav('down')) { this.i = (this.i + (nav('up') ? 2 : 1)) % 3; Snd.sfx('cur'); }
-      if (this.i === 1 && (nav('left') || nav('right'))) { camViewNext(nav('left') ? -1 : 1); Snd.sfx('cur'); this.popT = gameTime; return; }
-      if (pr('ok')) { consume('ok'); if (this.i === 1) { camViewNext(); Snd.sfx('ok'); this.popT = gameTime; } else if (this.i === 0) { Snd.toggle(); Snd.sfx('ok'); this.popT = gameTime; } else { Game.pop(this); Snd.sfx('ok'); } }
-    },
-    draw() {
-      ctx.fillStyle = 'rgba(13,10,20,0.6)'; ctx.fillRect(0, 0, W, H);
-      win(16, 16, W - 32, 44); txt('설정', 32, 26, UI.accent, 24);
-      win(16, 68, 240, 136);
-      [[`소리`, Snd.on ? '켜짐' : '꺼짐'], ['화면 크기', CAM_VIEWS[camView.i][0]], ['돌아가기', '']].forEach(([k, v], i) => {
-        const y = 80 + i * 40; selRow(24, y - 4, 224, 36, i === this.i);
-        txt(k, 40, y + 4, i === this.i ? UI.accent : UI.text, 20);
-        if (v) { const pop = this.popT && gameTime - this.popT < 0.15; txt(v, 236, y + 4 - (pop ? 2 : 0), i || Snd.on ? '#8cae52' : UI.dim, 20, 'right'); }
-      });
-      win(16, 212, 240, 252);
-      txt('알아 두기', 32, 220, UI.dim, 20);
-      ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', '모닥불 · 화로 앞에서 ↑로 쉬고 기록한다.'].forEach((l, k, a) => { let y = 248 + (k ? wrap(a[0], 208, 20).length * 22 + 12 : 0); wrap(l, 208, 20).forEach((w, j) => txt(w, 32, y + j * 22, UI.text, 20)); });
-      win(264, 68, W - 280, 396);
-      txt('조작', 280, 80, UI.dim, 20);
-      KEYS.forEach(([k, v], i) => { const y = 112 + i * 34; nine('dim', 280, y - 6, 120, 30); txt(k, 340, y, UI.text, 20, 'center'); txt(v, 416, y, UI.text, 20); });
     }
   };
 }

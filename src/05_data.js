@@ -32,7 +32,7 @@ const SKILLS = {
   // ----- base -----
   firebolt: { name: '불꽃탄', tree: 'base', x: 2, y: 0, max: 5, act: 1, basic: 1, icon: 'bolt', col: '#ff8a2a', heat: 2,
     mp: r => 0, cd: r => 0.36, pw: r => 1 + 0.15 * (r - 1),
-    desc: r => `[기본 공격 · Z] 불꽃탄을 날린다 (위력 ${pct(SKILLS.firebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 검·대검·단검을 들면 근접 베기로 바뀐다.`,
+    desc: r => `[기본 공격 · ${keyName('atk')}] 불꽃탄을 날린다 (위력 ${pct(SKILLS.firebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 검·대검·단검을 들면 근접 베기로 바뀐다.`,
     cast: r => A.basic(r) },
   mana: { name: '마나 순환', tree: 'base', x: 0, y: 1, max: 3, icon: 'drop', col: '#6ab0ff',
     pass: r => ({ mpPct: 0.1 * r, mpRegen: r }), desc: r => `최대 MP +${10 * r}%, 2초마다 MP ${r} 추가 회복` },
@@ -145,7 +145,7 @@ const SKILLS = {
   // ----- K: Kael's frost (second story only) -----
   icebolt: { name: '얼음탄', tree: 'K', x: 2, y: 0, max: 5, act: 1, basic: 1, icon: 'icebolt', col: '#9ad8ff', heat: 2,
     mp: r => 0, cd: r => 0.38, pw: r => 1 + 0.15 * (r - 1),
-    desc: r => `[기본 공격 · Z] 얼음탄을 날린다 (위력 ${pct(SKILLS.icebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 불의 적에게 더 아프다.`,
+    desc: r => `[기본 공격 · ${keyName('atk')}] 얼음탄을 날린다 (위력 ${pct(SKILLS.icebolt.pw(r))})${r >= 3 ? `, 적 ${r >= 5 ? 3 : 2}명 관통` : ''}. 불의 적에게 더 아프다.`,
     cast: r => A.icebolt(r) },
   shards: { name: '얼음 파편', tree: 'K', x: 1, y: 0, max: 5, act: 1, icon: 'shards', col: '#c4e8ff', heat: 3,
     mp: r => 6 + r, cd: r => 1.4, pw: r => 0.9 + 0.15 * (r - 1),

@@ -11,7 +11,7 @@ const thfHoles = () => ((P.thfHoles || {})[World.id] || []);
 thfBury = function (m) {
   const A0 = P.thfHoles = P.thfHoles || {}, L = A0[World.id] = A0[World.id] || [], x = R2(m.x + m.w / 2), y = m.thf.row * TS, o = L.find(q => q[1] === y && Math.abs(q[0] - x) < 70);
   if (o) o[2] += m.thf.g; else { L.push([x, y, m.thf.g]); if (L.length > THK.keep) { const q = L.shift(); L[0][2] += q[2]; } }
-  if (!P.flags.thfHoleTip) { P.flags.thfHoleTip = 1; toast('들쥐가 파고든 흙더미: 그 위에서 높이 뛰어 ↓ + 공격', UI.accent); }
+  if (!P.flags.thfHoleTip) { P.flags.thfHoleTip = 1; toast(`들쥐가 파고든 흙더미: 그 위에서 높이 뛰어 ${keyName('down')} + 공격`, UI.accent); }
 };
 function thfDig(x, y, r) { // the ground is beaten at x, y
   const L = thfHoles(); for (const q of L.filter(q => Math.abs(q[1] - y) < 12 && Math.abs(q[0] - x) < THK.near + r * 0.3)) {

@@ -133,7 +133,7 @@ function r2Lamps(list, secs, done) { RD.lamps = { list: list.map(([x, y, el]) =>
   drawHUD = function () {
     hu.apply(this, arguments); if (!duoOn()) return; const o = P.duo, X = 12, Y = 142, k = o.hero === 'kael', im = IMG[k ? 'por_kael' : 'por_rian'], dn = o.down > 0 || o.hp <= 0; ctx.fillStyle = UI.ink; ctx.fillRect(X, Y, 200, 48); ctx.fillStyle = UI.frame; ctx.fillRect(X + 2, Y + 2, 196, 44); ctx.fillStyle = UI.panel; ctx.fillRect(X + 4, Y + 4, 192, 40);
     if (im && im.width) { if (dn) ctx.globalAlpha = 0.4; ctx.drawImage(im, 14, 5, 80, 80, X + 4, Y + 4, 40, 40); ctx.globalAlpha = 1; } gauge(X + 52, Y + 10, 108, 12, dn ? 0 : clamp(o.hp / o.mhp, 0, 1), '#c63a34', { bg: '#2a1a18', bottom: '#8e2230' }); gauge(X + 52, Y + 28, 108, 8, clamp(o.mp / o.mmp, 0, 1), '#4a7eb6', { bg: '#121c38', bottom: '#2e5284' });
-    if (dn) txt(String(Math.ceil(o.down || 0)), X + 178, Y + 14, UI.dim, 20, 'center'); else if (P.flags.duoSwap) { ctx.fillStyle = UI.ink; ctx.fillRect(X + 168, Y + 14, 20, 20); mini('G', X + 174, Y + 19, duoCan() && RD.cd <= 0 ? UI.accent : UI.dim, { shadow: false }); }
+    if (dn) txt(String(Math.ceil(o.down || 0)), X + 178, Y + 14, UI.dim, 20, 'center'); else if (P.flags.duoSwap) { ctx.fillStyle = UI.ink; ctx.fillRect(X + 168, Y + 14, 20, 20); mini(keyMini('duo'), X + (keyMini('duo').length > 1 ? 171 : 174), Y + 19, duoCan() && RD.cd <= 0 ? UI.accent : UI.dim, { shadow: false }); }
   };
 }
 if (typeof document !== 'undefined') { const b = document.querySelector('[data-k="duo"]'); if (b) setInterval(() => { b.style.display = isTale2() && P.flags.duoSwap ? '' : 'none'; }, 500); }
@@ -178,14 +178,14 @@ async function r2Wake() { const to = MAPS[P.map] ? P.map : 'r1vale'; kFull(); Wo
   const ql = questList;
   questList = function () {
     if (!isTale2()) return ql.apply(this, arguments); const c = rCur(), q = [['그 밤에 태어난 아이', !c ? '긴 겨울이 봄으로 이어졌다.' : rOn(c.n) ? c.line() : '…', !c]];
-    if (P.flags.duoSwap) q.push(['나란히 싸우기', 'G 키로 리안과 카엘을 바꾼다. 얼린 적에게 불을 이으면 크게 터진다. 한쪽이 쓰러지면 다른 쪽이 대신 선다.', false]); for (const o of RCH) if (rOn(o.n)) q.push([o.title, rDone(o.n) ? '완료' : `${o.n}장. ${o.sub}`, rDone(o.n)]); return q;
+    if (P.flags.duoSwap) q.push(['나란히 싸우기', `${keyName('duo')} 키로 리안과 카엘을 바꾼다. 얼린 적에게 불을 이으면 크게 터진다. 한쪽이 쓰러지면 다른 쪽이 대신 선다.`, false]); for (const o of RCH) if (rOn(o.n)) q.push([o.title, rDone(o.n) ? '완료' : `${o.n}장. ${o.sub}`, rDone(o.n)]); return q;
   };
   const wm = makeWorldMap, AT = [['서리골', 300, 130], ['엠버 평원', 520, 420], ['하르벤', 330, 420], ['성화의 사원', 330, 500], ['왕도', 860, 560], ['첫 화로', 1010, 500], ['하얀 방', 760, 200], ['하르벤 다리', 330, 330], ['첫 불의 산', 620, 160], ['산꼭대기', 620, 90]];
   makeWorldMap = function () {
     if (!isTale2()) return wm.apply(this, arguments);
     return { update() { if (pr('cancel') || pr('menu') || pr('ok')) { consume('cancel'); consume('menu'); consume('ok'); Snd.sfx('cancel'); Game.pop(this); } },
       draw() { ctx.fillStyle = UI.ink; ctx.fillRect(0, 0, W, H); win(16, 16, W - 32, 44); txt('둘이 걸어온 길', 32, 26, UI.accent, 24); const c = rCur(), n = c ? c.n : 10;
-        for (let i = 1; i < n; i++) { const [, a, b] = AT[i - 1], [, x, y] = AT[i], d = Math.hypot(x - a, y - b); ctx.fillStyle = UI.dim; for (let k = 0; k < d; k += 18) ctx.fillRect(R2(a + (x - a) * k / d), R2(b + (y - b) * k / d), 8, 4); } AT.slice(0, n).forEach(([s, x, y], i) => { const on = i === n - 1; win(x - 80, y - 22, 160, 44); txt(s, x, y - 10, on ? UI.accent : UI.text, 20, 'center'); }); txt('C · X  닫기', W / 2, 660, UI.dim, 20, 'center'); } };
+        for (let i = 1; i < n; i++) { const [, a, b] = AT[i - 1], [, x, y] = AT[i], d = Math.hypot(x - a, y - b); ctx.fillStyle = UI.dim; for (let k = 0; k < d; k += 18) ctx.fillRect(R2(a + (x - a) * k / d), R2(b + (y - b) * k / d), 8, 4); } AT.slice(0, n).forEach(([s, x, y], i) => { const on = i === n - 1; win(x - 80, y - 22, 160, 44); txt(s, x, y - 10, on ? UI.accent : UI.text, 20, 'center'); }); txt(`${keyName('menu')} · ${keyName('cancel')}  닫기`, W / 2, 660, UI.dim, 20, 'center'); } };
   };
 }
 
