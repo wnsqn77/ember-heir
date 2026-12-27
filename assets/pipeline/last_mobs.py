@@ -17,7 +17,7 @@ def hue(r, g, b, keep):  # the coat of the one that already walks in the game: t
     return f
 
 
-GREY = hue(1.18, 1.12, 1.25, lambda c: (c[..., 0] > 150) & (c[..., 1] < 80)); NAVY = hue(1.2, 1.08, 1.9, lambda c: (c[..., 0] > 140) & (c[..., 1] < 70)); ASH = hue(.52, .47, .62, lambda c: (c[..., 0] > 170) & (c[..., 2] < 130))
+GREY = hue(1.18, 1.12, 1.25, lambda c: (c[..., 0] > 150) & (c[..., 1] < 80)); NAVY = hue(1.2, 1.08, 1.9, lambda c: (c[..., 0] > 140) & (c[..., 1] < 70)); PALE = hue(1.75, 1.7, 1.8, lambda c: c[..., 1] > 200); ASH = hue(.52, .47, .62, lambda c: (c[..., 0] > 170) & (c[..., 2] < 130))
 
 
 def frill(t):  # the line only round bodies: thin strokes of wind, claws and sparks keep their light
@@ -113,7 +113,7 @@ if __name__ == '__main__':
     pair('wraith', '148', .25, .25, fly=1); pair('icewisp', '148', .25, .25, fly=1); pair('frostghost', '148', .25, .25, fly=1, up=6)
     pair('ashbat', '148', 1 / 8, .15, fly=1, _fly=0)
     eight('culthound', .22); eight('whitehound', .22); eight('icepatrol', .32); eight('patrolman', .287); eight('shieldman', .3); eight('ashguard', .29)
-    eight('ashshadow', .3); eight('lastwinter', .36, up=4, fly=1); eight('wickwisp', .32, fly=1); eight('firemote', .25, by='cell', fly=1); eight('ratboss', .4); eight('rabbitboss', .38)
+    eight('ashshadow', .3, tone=PALE); eight('lastwinter', .36, up=4, fly=1); eight('wickwisp', .32, fly=1); eight('firemote', .25, by='cell', fly=1); eight('ratboss', .4); eight('rabbitboss', .38)
     pair('tombwisp', '164', N, N, fly=1, up=4); pair('swamp', '164', N, N); pair('fireskull', '164', N, .235, fly=1, _swap=BONE); pair('frostfiend', '164', N, N)
     if only in 'frostbeast': [sheet('g3_frostbeast' + a, '164_g3_frostfiend' + a, 4, .25) for a in ('', '_act')]  # the great one of the plains, drawn at twice the dot
     pair('frostgolem', '164', .25, .25); pair('iceskel', '164', .25, .25, swap=STEEL); pair('ghoul', '164', .24, .27); pair('rabbit', '164', .185, .16, swap=HARE)

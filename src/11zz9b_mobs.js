@@ -3,7 +3,7 @@
 // The ready and gather pictures show before the blow, whatever kind of blow it is: a dash, a heavy strike, a leap, a shot, or a flyer's swoop.
 const G3 = { // enemy ids: [picture, steps a second, { ds: size of a dot, stand: frame of the attack strip it stands on, hurt: the frame when struck }]
   moth: ['wraith', 5], 'wisp k4wisp k8wisp': ['icewisp', 7], 'ghost k11ghost r3red r3blue r9red r9blue': ['frostghost', 6], 'ashbat minebat': ['ashbat', 10],
-  raidhound: ['culthound', 9], r2dog: ['whitehound', 9], fvwarden: ['icepatrol', 5], k8guard: ['patrolman', 6], r8shield: ['shieldman', 5], k3ash: ['ashguard', 6], k3wisp: ['wickwisp', 6], k2ember: ['firemote', 9], r1wisp: ['lastwinter', 5], k6shade: ['ashshadow', 7],
+  raidhound: ['culthound', 9], r2dog: ['whitehound', 9], fvwarden: ['icepatrol', 5], k8guard: ['patrolman', 6], r8shield: ['shieldman', 5], k3ash: ['ashguard', 6], k3wisp: ['wickwisp', 6], k2ember: ['firemote', 9], r1wisp: ['lastwinter', 5], k6shade: ['ashshadow', 7], k6night: ['ashshadow', 5, { ds: 2 }],
   coinratking: ['ratboss', 9], coinrabbitking: ['rabbitboss', 8], tombwisp: ['tombwisp', 6], shroom: ['swamp', 5], 'bat k10spark': ['fireskull', 7], 'yeti k4yeti k8yeti r9yeti': ['frostfiend', 5, { ds: 1.5 }], k4beast: ['frostbeast', 5, { ds: 2 }], frostgolem: ['frostgolem', 4],
   'knight k11knight': ['iceskel', 6, { stand: 0, hurt: 0 }], 'lavaslime ashhand': ['ghoul', 6], gravekeeper: ['ghoul', 6, { ds: 1.5 }], 'swarmrabbit k1rabbit coinrabbit': ['rabbit', 9], 'mirrorman k11mirror r9mirror': ['mirrorman', 5],
 };
@@ -17,6 +17,7 @@ function g3Pose(m, sp) {
   if (m.st === 'rec') return [A, N[m.wT > 0.25 ? 2 : 3]];
   if (m.st === 'cast') return [A, N[1]];
   if (m.atkAnim > 0) { const t = m.atkT || 0; return [A, N[t < 0.3 ? 0 : t < 0.6 ? 1 : t < 0.92 ? 2 : 3]]; }
+  if (m.thf) { const T = m.thf, s = T.st; if (s === 'bite' || s === 'puff' || s === 'dig') return [A, 0]; if (T.king && T.all < 0.8) return [A, 1]; } // the king rears up when he comes, and squats to catch his breath
   if (!h || m.boss || m.thf || m.spawnT > 0) return m.fly || Math.abs(m.vx) > 8 ? step() : [K, 0];
   const dx = Math.abs(heroCX() - m.x - m.w / 2), dy = Math.abs(h.y + h.h / 2 - m.y - m.h / 2), sees = !h.dead && ((dx < (m.d.aggro || 180) && dy < (m.fly ? 220 : 90)) || (m.angry > 0 && dx < 500));
   if (m.d.shot) { // it draws breath before it throws or spits
