@@ -15,7 +15,7 @@ app = os.path.join(top, 'resources', 'app'); os.makedirs(app)
 pk = json.load(open(os.path.join(root, 'desktop', 'package.json'), encoding='utf-8'))
 # name and productName as in the native build: the saves (%APPDATA%) stay the same
 json.dump({k: pk[k] for k in ('name', 'productName', 'version', 'description', 'main', 'author', 'license') if k in pk}, open(os.path.join(app, 'package.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
-for f in ('main.js', 'icon.png'): shutil.copy(os.path.join(root, 'desktop', f), app)
+for f in [f for f in os.listdir(os.path.join(root, 'desktop')) if f.endswith('.js')] + ['icon.png']: shutil.copy(os.path.join(root, 'desktop', f), app)
 shutil.copytree(os.path.join(work, 'dist'), os.path.join(app, 'app'))
 note = f'''잿불의 계승자 {stamp}
 

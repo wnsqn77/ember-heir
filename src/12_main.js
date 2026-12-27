@@ -72,8 +72,8 @@ const TitleMode = {
       const o = this.opts();
       const many = o.length > 4, pitch = many ? 32 : 36, top = many ? 172 : 196; // 5 rows: tighter + higher so the window clears the brazier (bowl at y 362)
       if (this.sure) { const s = `「${this.sure}」 지난 기록이 새 기록에 덮입니다`, tw = txtW(s, 20); const y = top + o.length * pitch + 28; win(cx - tw / 2 - 20, y, tw + 40, 36); txt(s, cx, y + 8, UI.text, 20, 'center'); }
-      win(cx - 120, top, 240, o.length * pitch + 20);
-      o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - 112, y - (many ? 0 : 2), 224, many ? 28 : 32, i === this.i); txt(s, cx - 84 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
+      const ww = Math.max(240, R2(Math.max(...o.map(s => txtW(s, 20))) + 76)); win(cx - ww / 2, top, ww, o.length * pitch + 20); // as wide as its longest line
+      o.forEach((s, i) => { const y = top + 10 + i * pitch; selRow(cx - ww / 2 + 8, y - (many ? 0 : 2), ww - 16, many ? 28 : 32, i === this.i); txt(s, cx - ww / 2 + 36 + (i === this.i ? 4 : 0), y + 4, i === this.i ? UI.accent : UI.text, 20); });
     }
     { const s = `${keyName('ok')} 결정 · ${keyName('cancel')} 취소 · 방향키 이동`; ctx.fillStyle = UI.ink; ctx.fillRect(cx - 160, H - 34, 320, 28); txt(s, cx, H - 30, '#d4cede', 20, 'center'); } // on its own plate: the cliff behind it is pale
   }
