@@ -5585,5 +5585,365 @@
   "fw": 52,
   "fh": 52,
   "n": 1
+ },
+ "pl_m_wolf_atk": {
+  "file": "pl_m_wolf_atk.png",
+  "fw": 82,
+  "fh": 52,
+  "n": 4
+ },
+ "pl_m_spider_atk": {
+  "file": "pl_m_spider_atk.png",
+  "fw": 78,
+  "fh": 64,
+  "n": 4
+ },
+ "pl_m_cinderwisp_atk": {
+  "file": "pl_m_cinderwisp_atk.png",
+  "fw": 120,
+  "fh": 80,
+  "n": 4
+ },
+ "pl_m_ember_slime_atk": {
+  "file": "pl_m_ember_slime_atk.png",
+  "fw": 74,
+  "fh": 76,
+  "n": 4
+ },
+ "g3_wraith": {
+  "file": "g3_wraith.png",
+  "fw": 90,
+  "fh": 102,
+  "n": 4
+ },
+ "g3_wraith_act": {
+  "file": "g3_wraith_act.png",
+  "fw": 134,
+  "fh": 108,
+  "n": 4
+ },
+ "g3_icewisp": {
+  "file": "g3_icewisp.png",
+  "fw": 90,
+  "fh": 84,
+  "n": 4
+ },
+ "g3_icewisp_act": {
+  "file": "g3_icewisp_act.png",
+  "fw": 150,
+  "fh": 82,
+  "n": 4
+ },
+ "g3_frostghost": {
+  "file": "g3_frostghost.png",
+  "fw": 134,
+  "fh": 96,
+  "n": 4
+ },
+ "g3_frostghost_act": {
+  "file": "g3_frostghost_act.png",
+  "fw": 138,
+  "fh": 92,
+  "n": 4
+ },
+ "g3_ashbat": {
+  "file": "g3_ashbat.png",
+  "fw": 68,
+  "fh": 54,
+  "n": 4
+ },
+ "g3_ashbat_act": {
+  "file": "g3_ashbat_act.png",
+  "fw": 66,
+  "fh": 52,
+  "n": 4
+ },
+ "g3_culthound": {
+  "file": "g3_culthound.png",
+  "fw": 78,
+  "fh": 50,
+  "n": 4
+ },
+ "g3_culthound_act": {
+  "file": "g3_culthound_act.png",
+  "fw": 78,
+  "fh": 44,
+  "n": 4
+ },
+ "g3_whitehound": {
+  "file": "g3_whitehound.png",
+  "fw": 78,
+  "fh": 42,
+  "n": 4
+ },
+ "g3_whitehound_act": {
+  "file": "g3_whitehound_act.png",
+  "fw": 82,
+  "fh": 44,
+  "n": 4
+ },
+ "g3_icepatrol": {
+  "file": "g3_icepatrol.png",
+  "fw": 114,
+  "fh": 108,
+  "n": 4
+ },
+ "g3_icepatrol_act": {
+  "file": "g3_icepatrol_act.png",
+  "fw": 134,
+  "fh": 110,
+  "n": 4
+ },
+ "g3_patrolman": {
+  "file": "g3_patrolman.png",
+  "fw": 64,
+  "fh": 86,
+  "n": 4
+ },
+ "g3_patrolman_act": {
+  "file": "g3_patrolman_act.png",
+  "fw": 102,
+  "fh": 96,
+  "n": 4
+ },
+ "g3_shieldman": {
+  "file": "g3_shieldman.png",
+  "fw": 92,
+  "fh": 92,
+  "n": 4
+ },
+ "g3_shieldman_act": {
+  "file": "g3_shieldman_act.png",
+  "fw": 118,
+  "fh": 96,
+  "n": 4
+ },
+ "g3_ashguard": {
+  "file": "g3_ashguard.png",
+  "fw": 78,
+  "fh": 100,
+  "n": 4
+ },
+ "g3_ashguard_act": {
+  "file": "g3_ashguard_act.png",
+  "fw": 136,
+  "fh": 76,
+  "n": 4
+ },
+ "g3_ashshadow": {
+  "file": "g3_ashshadow.png",
+  "fw": 82,
+  "fh": 82,
+  "n": 4
+ },
+ "g3_ashshadow_act": {
+  "file": "g3_ashshadow_act.png",
+  "fw": 120,
+  "fh": 82,
+  "n": 4
+ },
+ "g3_lastwinter": {
+  "file": "g3_lastwinter.png",
+  "fw": 96,
+  "fh": 98,
+  "n": 4
+ },
+ "g3_lastwinter_act": {
+  "file": "g3_lastwinter_act.png",
+  "fw": 138,
+  "fh": 96,
+  "n": 4
+ },
+ "g3_wickwisp": {
+  "file": "g3_wickwisp.png",
+  "fw": 82,
+  "fh": 82,
+  "n": 4
+ },
+ "g3_wickwisp_act": {
+  "file": "g3_wickwisp_act.png",
+  "fw": 128,
+  "fh": 66,
+  "n": 4
+ },
+ "g3_firemote": {
+  "file": "g3_firemote.png",
+  "fw": 54,
+  "fh": 58,
+  "n": 4
+ },
+ "g3_firemote_act": {
+  "file": "g3_firemote_act.png",
+  "fw": 58,
+  "fh": 50,
+  "n": 4
+ },
+ "g3_ratboss": {
+  "file": "g3_ratboss.png",
+  "fw": 158,
+  "fh": 82,
+  "n": 4
+ },
+ "g3_ratboss_act": {
+  "file": "g3_ratboss_act.png",
+  "fw": 142,
+  "fh": 102,
+  "n": 4
+ },
+ "g3_rabbitboss": {
+  "file": "g3_rabbitboss.png",
+  "fw": 112,
+  "fh": 108,
+  "n": 4
+ },
+ "g3_rabbitboss_act": {
+  "file": "g3_rabbitboss_act.png",
+  "fw": 142,
+  "fh": 92,
+  "n": 4
+ },
+ "g3_tombwisp": {
+  "file": "g3_tombwisp.png",
+  "fw": 66,
+  "fh": 86,
+  "n": 4
+ },
+ "g3_tombwisp_act": {
+  "file": "g3_tombwisp_act.png",
+  "fw": 100,
+  "fh": 74,
+  "n": 4
+ },
+ "g3_swamp": {
+  "file": "g3_swamp.png",
+  "fw": 78,
+  "fh": 82,
+  "n": 4
+ },
+ "g3_swamp_act": {
+  "file": "g3_swamp_act.png",
+  "fw": 106,
+  "fh": 100,
+  "n": 4
+ },
+ "g3_fireskull": {
+  "file": "g3_fireskull.png",
+  "fw": 72,
+  "fh": 90,
+  "n": 4
+ },
+ "g3_fireskull_act": {
+  "file": "g3_fireskull_act.png",
+  "fw": 100,
+  "fh": 90,
+  "n": 4
+ },
+ "g3_frostfiend": {
+  "file": "g3_frostfiend.png",
+  "fw": 80,
+  "fh": 76,
+  "n": 4
+ },
+ "g3_frostfiend_act": {
+  "file": "g3_frostfiend_act.png",
+  "fw": 94,
+  "fh": 76,
+  "n": 4
+ },
+ "g3_frostbeast": {
+  "file": "g3_frostbeast.png",
+  "fw": 92,
+  "fh": 88,
+  "n": 4
+ },
+ "g3_frostbeast_act": {
+  "file": "g3_frostbeast_act.png",
+  "fw": 110,
+  "fh": 88,
+  "n": 4
+ },
+ "g3_frostgolem": {
+  "file": "g3_frostgolem.png",
+  "fw": 130,
+  "fh": 114,
+  "n": 4
+ },
+ "g3_frostgolem_act": {
+  "file": "g3_frostgolem_act.png",
+  "fw": 122,
+  "fh": 120,
+  "n": 4
+ },
+ "g3_iceskel": {
+  "file": "g3_iceskel.png",
+  "fw": 92,
+  "fh": 120,
+  "n": 4
+ },
+ "g3_iceskel_act": {
+  "file": "g3_iceskel_act.png",
+  "fw": 162,
+  "fh": 104,
+  "n": 4
+ },
+ "g3_ghoul": {
+  "file": "g3_ghoul.png",
+  "fw": 96,
+  "fh": 110,
+  "n": 4
+ },
+ "g3_ghoul_act": {
+  "file": "g3_ghoul_act.png",
+  "fw": 148,
+  "fh": 96,
+  "n": 4
+ },
+ "g3_rabbit": {
+  "file": "g3_rabbit.png",
+  "fw": 100,
+  "fh": 58,
+  "n": 4
+ },
+ "g3_rabbit_act": {
+  "file": "g3_rabbit_act.png",
+  "fw": 82,
+  "fh": 66,
+  "n": 4
+ },
+ "g3_mirrorman": {
+  "file": "g3_mirrorman.png",
+  "fw": 84,
+  "fh": 86,
+  "n": 4
+ },
+ "g3_mirrorman_bare": {
+  "file": "g3_mirrorman_bare.png",
+  "fw": 56,
+  "fh": 86,
+  "n": 4
+ },
+ "g3_mirrorman_act": {
+  "file": "g3_mirrorman_act.png",
+  "fw": 98,
+  "fh": 84,
+  "n": 4
+ },
+ "g3_mirrorman_bare_act": {
+  "file": "g3_mirrorman_bare_act.png",
+  "fw": 62,
+  "fh": 84,
+  "n": 4
+ },
+ "g3_mirrorman_turn": {
+  "file": "g3_mirrorman_turn.png",
+  "fw": 78,
+  "fh": 86,
+  "n": 4
+ },
+ "g3_mirrorman_bare_daze": {
+  "file": "g3_mirrorman_bare_daze.png",
+  "fw": 66,
+  "fh": 92,
+  "n": 3
  }
 }
