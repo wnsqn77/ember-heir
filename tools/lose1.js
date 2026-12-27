@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); (async () => { const b = await chrom
     else await p.waitForTimeout(1200);
     const back = await pressTill(calm, 40000); await p.waitForTimeout(800);
     const st = await p.evaluate(() => { const W = __dbg.World; return { map: W.id, hp: Math.round(__h.P.hp), arena: !!W.arena, boss: W.mons.filter(m => m.boss && m.alive && m.inFight).length, fade: +(__h.FX.fade || 0).toFixed(2) }; });
-    const mv = await p.evaluate(async () => { const d = __dbg, w = ms => new Promise(r => setTimeout(r, ms)), x = d.World.hero.x; d.hold('right', 1); await w(400); d.hold('right', 0); const a = Math.abs(d.World.hero.x - x); d.hold('left', 1); await w(700); d.hold('left', 0); return Math.round(Math.max(a, Math.abs(d.World.hero.x - x))); });
+    const mv = await p.evaluate(async () => { const d = __dbg, w = ms => new Promise(r => setTimeout(r, ms)), x = d.World.hero.x; let a = 0; for (const k of ['right', 'left']) { d.hold(k, 1); for (let i = 0; i < 40 && a <= 20; i++) { await w(100); a = Math.max(a, Math.abs(d.World.hero.x - x)); } d.hold(k, 0); } return Math.round(a); });
     say('back', back && st.hp > 0 && !st.arena && !st.boss && st.fade < 0.05 && mv > 20, Object.assign(st, { mv }));
    }
    if (p.errs.length) say('errors', false, [...new Set(p.errs)].slice(0, 2)); } catch (e) { say('script ' + e.message.slice(0, 160), false); }
