@@ -5000,12 +5000,6 @@
   "fh": 360,
   "n": 1
  },
- "bg_harven_fore": {
-  "file": "bg_harven_fore.png",
-  "fw": 600,
-  "fh": 360,
-  "n": 1
- },
  "bg_lair_back": {
   "file": "bg_lair_back.png",
   "fw": 596,
@@ -5231,12 +5225,6 @@
  "bg_harvensnow_mid": {
   "file": "bg_harvensnow_mid.png",
   "fw": 436,
-  "fh": 360,
-  "n": 1
- },
- "bg_harvensnow_fore": {
-  "file": "bg_harvensnow_fore.png",
-  "fw": 550,
   "fh": 360,
   "n": 1
  },

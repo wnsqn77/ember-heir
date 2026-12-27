@@ -27,7 +27,7 @@ for a in (
     three('lair', '156_bg_lair', (.7, .4), (.45, .45), (.6, .3), N156),
     three('archive', '157_archive', (.78, .3), (.55, .4), (.5, .4), sat=1.2),
     three('chaintower', '157_chaintower', (.75, .3), (.5, .4), (.45, .45), sat=1.25),
-    three('mirrorhall', '157_mirrorhall', (.6, .4), (.5, .4), (.42, .4), set=1, sat=1.3),
+    three('mirrorhall', '157_mirrorhall', (.5, .45), (.4, .45), (.42, .4), set=1, sat=1.3),
     three('roots', '157_roots', (.62, .4), (.5, .45), (.45, .4), set=1, sat=1.25),
     three('drumcave', '158_drumcave', (.75, .3), (.42, .5), (.5, .4), set=1, stone='back'),
     three('forge', '158_forge', (.85, .3), (.58, .4), (.5, .4), set=1),
@@ -40,6 +40,7 @@ for a in (
     three('starhall', '159_starhall', (.8, .3), (.55, .4), (.5, .4), set=1),
     {'bg_capital': D(raw='136_bg_capital', dim=.68, mute=.35, sat=1.1), 'bg_springvale': D(raw='136_bg_springvale', dim=.78, mute=.35, green=1), 'bg_firstfire': D(raw='136_bg_firstfire', dim=1, mute=.2)},
 ): JOBS.update(a)
+for k in ('bg_harven_fore', 'bg_harvensnow_fore'): del JOBS[k]  # one thick post in front of the town: it hid the houses and the people
 
 
 def star(a):  # 48x48 mark at a fixed place

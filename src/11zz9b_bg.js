@@ -5,19 +5,24 @@ const BG2 = {}, BG2_OF = {}, bg2St = { id: null, up: 0, t: 0, cx: 0, cy: 0 };
 {
   const three = (k, o = {}) => { if (ASSET_MAN['bg_' + k + '_back']) BG2[k] = Object.assign({ L: [['bg_' + k + '_back', 0.05], ['bg_' + k + '_mid', 0.16], ['bg_' + k + '_fore', 0.32]].filter((l, i) => ASSET_MAN[l[0]] && !(o.no || []).includes(i)) }, o); };
   const one = (k, o = {}) => { if (ASSET_MAN['bg_' + k]) BG2[k] = Object.assign({ L: [['bg_' + k, 0.06]] }, o); };
-  three('temple', { sink: 18 }); three('mirrorhall', { motes: 1, sink: 18 }); // their far picture ends in a black floor: a little deeper behind the ground
-  for (const k of ['harven', 'lair', 'forge', 'hotcave', 'drumcave', 'tomb', 'burning', 'starhall']) three(k);
+  three('temple', { sink: [18] }); three('mirrorhall', { motes: 1, sink: [18] }); // their far picture ends in a black floor: a little deeper behind the ground
+  three('harven', { sink: [0, 50] }); /* its near layer, a wall of posts and roofs, hid the town and is not used */ three('burning', { sink: [0, 60] }); // more sky over the roofs
+  three('lair', { sink: [0, 100] }); // the spine over the ribs is seen
+  for (const k of ['forge', 'hotcave', 'drumcave', 'tomb', 'starhall']) three(k);
   for (const k of ['archive', 'chaintower', 'roots', 'whitepass', 'snowplain', 'harvensnow']) three(k, { motes: 1 });
-  for (const k of ['capital', 'springvale', 'firstfire']) one(k);
+  one('capital', { sink: [110] }); one('springvale', { sink: [110] }); one('firstfire', { sink: [70] }); // the walls, the meadow and the stairs in front go behind the ground, so that the towers, the hills and the fire are seen
   const put = (bg, ...ids) => { for (const id of ids) if (MAPS[id]) BG2_OF[id] = bg; };
-  put('temple', 'temple', 'trial', 'kt3', 'kt4', 'kt5', 'kt10', 'ktrial', 'r4temple', 'r10temple', 'windshrine');
+  put('temple', 'temple', 'trial', 'kt3', 'kt4', 'kt5', 'kt10', 'ktrial', 'r4temple', 'r10temple', 'windshrine', 'r5hall');
   put('harven', 'r3haven', 'tomyard');
   put(() => MAPS.village.cold() ? 'harvensnow' : 'harven', 'village'); // the sacred fire is gone: snow on the roofs until it is back
   put('harvensnow', 'kh3', 'kh4', 'kh7', 'kh10');
   put('lair', 'lair'); put('forge', 'forge1', 'forge2'); put('hotcave', 'hotcave'); put('drumcave', 'drumcave'); put('tomb', 'tomb', 'tombice');
   put('archive', 'archive'); put('chaintower', 'chaintower'); put('roots', 'roots'); put('mirrorhall', 'mirrorhall'); put('starhall', 'starhall');
   put('burning', 'kv2'); put('whitepass', 'kpass', 'r9climb'); put('snowplain', 'kpl4');
-  put('capital', 'r5city'); put('firstfire', 'r6deep'); put(() => P.flags.r1won ? 'springvale' : null, 'r1vale');
+  put('capital', 'r5city'); put('firstfire', 'r6deep'); put('springvale', 'r2plain');
+  if (BG2.mirrorhall) MAPS.mirrorhall.props = MAPS.mirrorhall.props.filter(p => !/^mir_wall/.test(p[0])); // the drawn hall stands in for the plain wall
+  if (BG_SPEC.white) for (const id of ['r4white', 'r7white']) MAPS[id].bg = 'white'; // the same white room as in Kael's story
+  if (BG_SPEC.bridge) MAPS.r8bridge.bg = 'bridge';
 }
 function bg2Key() { const f = BG2_OF[World.id], k = typeof f === 'function' ? f() : f; return k && BG2[k] && IMG[BG2[k].L[0][0]] ? k : null; }
 function bg2Lift(cx, cy, low) { // how much ground covers the bottom of the view (the middle one of the columns seen), followed slowly so a jump never shakes the picture
@@ -29,11 +34,12 @@ function bg2Lift(cx, cy, low) { // how much ground covers the bottom of the view
 }
 function bg2Draw(S, cx, cy) {
   const z = CAMZ.z || 1, top = CAMZ.oy == null ? cy : -CAMZ.oy / z, low = Math.min(cy + VIEW_H, top + VIEW_H / z), up = bg2Lift(cx, cy, low), vt = top - cy, vb = low - cy, D = Math.max(0, World.h * TS - low);
-  S.L.forEach(([key, f], i) => {
-    const im = IMG[key]; if (!im) return; const w = im.width * 2, h = im.height * 2, yb = R2(Math.min(vb - up + D * f * 0.6 + (i ? 0 : S.sink || 0), vt + h));
+  let Y = 1e9; S.L.forEach(([key, f], i) => {
+    const im = IMG[key]; if (!im) return; const w = im.width * 2, h = im.height * 2, yb = R2(Math.min(vb - up + D * f * 0.6 + (S.sink && S.sink[i] || 0), vt + h));
     for (let x = -R2(((cx * f) % w + w) % w); x < W; x += w) ctx.drawImage(im, x, yb - h, w, h);
-    if (yb < vb) { if (!i) ctx.drawImage(im, 0, im.height - 1, im.width, 1, 0, yb, W, VIEW_H - yb); if (i === S.L.length - 1) { ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, yb, W, VIEW_H - yb); } } // under the picture (a deep pit): the dark it ends in
+Y = Math.min(Y, yb);
   });
+  if (Y < vb) { const d = mistCanvas('#0d0a14', 32); for (let x = -R2(((cx * 0.16) % 320 + 320) % 320); x < W; x += 320) ctx.drawImage(d, x, Y - 64, 320, 64); ctx.fillStyle = '#0d0a14'; ctx.fillRect(0, Y, W, VIEW_H - Y); } // a pit deeper than the picture: it goes down into the dark
   if (S.motes) { ctx.fillStyle = 'rgba(230,240,255,0.5)'; for (let i = 0; i < 30; i++) ctx.fillRect(R2(((i * 97 + gameTime * 12 - cx * 0.2) % W + W) % W), R2((i * 61 + gameTime * 20) % VIEW_H), 2, 2); }
 }
 { const bg = drawBG; drawBG = function (m, cx, cy) { const k = m === World.m && bg2Key(); if (!k) return bg.apply(this, arguments); bg2Draw(BG2[k], cx, cy); if (World.id === STH.map) sthSky(cx, cy); }; }
