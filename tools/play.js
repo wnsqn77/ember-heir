@@ -13,11 +13,14 @@ const fs = require('fs'), path = require('path');
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html');
   await p.waitForFunction(() => window.__dbg && window.__dbg.Game.stack.length > 0, null, { timeout: 20000 });
+  if (process.env.SLOW) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW }); // SLOW=8: like a busy PC
   let n = 0;
+  // the game steps at most 0.05 s a picture, so on a busy PC its time falls behind the clock: a wait also lasts that many pictures
+  const wait = ms => Promise.all([p.waitForTimeout(ms), Promise.race([p.waitForTimeout(ms * 4 + 1000), p.evaluate(k => new Promise(r => { const f = () => k-- > 0 ? requestAnimationFrame(f) : r(); f(); }), Math.ceil(ms / 50)).catch(() => { })])]);
   const api = {
-    p, wait: ms => p.waitForTimeout(ms),
-    key: async (k, ms = 80) => { await p.evaluate(k => __dbg.pressKey(k), k); await p.waitForTimeout(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
-    hold: async (k, ms) => { await p.evaluate(k => __dbg.pressKey(k), k); await p.waitForTimeout(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
+    p, wait,
+    key: async (k, ms = 80) => { await p.evaluate(k => __dbg.pressKey(k), k); await wait(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
+    hold: async (k, ms) => { await p.evaluate(k => __dbg.pressKey(k), k); await wait(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
     shot: async name => { n++; const f = path.join(out, String(n).padStart(2, '0') + '_' + name + '.png'); await p.locator('canvas#cv').screenshot({ path: f }); console.log('shot', f); },
     ev: (fn, arg) => p.evaluate(fn, arg),
     // press ok until no dialog/narration is on top (max n)
@@ -26,7 +29,7 @@ const fs = require('fs'), path = require('path');
       // a slow machine can miss the two presses that start a new game: with no record at all, press on until there is a player (T-20261227-11)
       for (let i = 0; i < 40 && await p.evaluate(() => !__dbg.P && __dbg.Game.top() === __dbg.TitleMode && !Object.keys(localStorage).some(k => /_v\d$/.test(k))); i++) { await api.key('ok'); await p.waitForTimeout(250); }
       let idle = 0;
-      for (let i = 0; i < max && idle < 8; i++) { if (await busyNow()) { idle = 0; await api.key('ok', 40); await p.waitForTimeout(70); } else { idle++; await p.waitForTimeout(150); } }
+      for (let i = 0; i < max && idle < 8; i++) { if (await busyNow()) { idle = 0; await api.key('ok', 40); await wait(70); } else { idle++; await p.waitForTimeout(150); } }
     },
   };
   try { await scen(api); } catch (e) { errs.push('scenario: ' + e.message); }
