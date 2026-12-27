@@ -166,7 +166,7 @@ Object.assign(A, {
   };
   const hu = heroUpdate; heroUpdate = function (h) { const r = hu.apply(this, arguments); if (h === World.hero && h.roll && isKael()) h.stepT = gameTime + 3; return r; };
   const bs = A.blinkSkill; A.blinkSkill = function (r, ice) { if (ice) World.hero.stepT = gameTime + 3; return bs.apply(this, arguments); };
-  const fd = fxDraw; fxDraw = function (cx, cy, back) { fd.apply(this, arguments); const h = World.hero; if (back || !h || h.dead || !h.buffs.mirror) return; const im = IMG.iceblock; if (!im) return; ctx.globalAlpha = 0.75; ctx.drawImage(im, 0, 0, 32, 64, R2(heroCX() - cx) - 24, R2(h.y - cy) - 10, 48, 84); ctx.globalAlpha = 1; };
+  const fd = fxDraw; fxDraw = function (cx, cy, back) { fd.apply(this, arguments); const h = World.hero; if (back || !h || h.dead || !h.buffs.mirror) return; if (ASSET_MAN.fx_k_mirror) return; const im = IMG.iceblock; if (!im) return; ctx.globalAlpha = 0.75; ctx.drawImage(im, 0, 0, 32, 64, R2(heroCX() - cx) - 24, R2(h.y - cy) - 10, 48, 84); ctx.globalAlpha = 1; };
 }
 // ---- points: one branch filled after the first page (chapter 9, when his fire turns to ice), or evenly over all ----
 function kaelFill(pick) {

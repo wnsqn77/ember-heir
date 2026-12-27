@@ -843,7 +843,7 @@
   "file": "hero_kael.png",
   "fw": 144,
   "fh": 144,
-  "n": 63
+  "n": 87
  },
  "fx_s_firebolt": {
   "file": "pl_fx_firebolt.png",
@@ -4969,5 +4969,155 @@
   "fw": 77,
   "fh": 64,
   "n": 1
+ },
+ "fx_k_lance": {
+  "file": "fx_k_lance.png",
+  "fw": 128,
+  "fh": 40,
+  "n": 4
+ },
+ "fx_k_lance_hit": {
+  "file": "fx_k_lance_hit.png",
+  "fw": 112,
+  "fh": 112,
+  "n": 4
+ },
+ "fx_k_splinter": {
+  "file": "fx_k_splinter.png",
+  "fw": 40,
+  "fh": 40,
+  "n": 4
+ },
+ "fx_k_mark": {
+  "file": "fx_k_mark.png",
+  "fw": 36,
+  "fh": 36,
+  "n": 5
+ },
+ "fx_k_icicle": {
+  "file": "fx_k_icicle.png",
+  "fw": 60,
+  "fh": 72,
+  "n": 4
+ },
+ "fx_k_winterspear": {
+  "file": "fx_k_winterspear.png",
+  "fw": 320,
+  "fh": 160,
+  "n": 4
+ },
+ "fx_k_glacier": {
+  "file": "fx_k_glacier.png",
+  "fw": 110,
+  "fh": 176,
+  "n": 5
+ },
+ "fx_k_freeze": {
+  "file": "fx_k_freeze.png",
+  "fw": 104,
+  "fh": 112,
+  "n": 4
+ },
+ "fx_k_spread": {
+  "file": "fx_k_spread.png",
+  "fw": 240,
+  "fh": 240,
+  "n": 4
+ },
+ "fx_k_zero": {
+  "file": "fx_k_zero.png",
+  "fw": 400,
+  "fh": 400,
+  "n": 5
+ },
+ "fx_k_avalanche": {
+  "file": "fx_k_avalanche.png",
+  "fw": 168,
+  "fh": 130,
+  "n": 4
+ },
+ "fx_k_field": {
+  "file": "fx_k_field.png",
+  "fw": 96,
+  "fh": 24,
+  "n": 4
+ },
+ "fx_k_glide": {
+  "file": "fx_k_glide.png",
+  "fw": 192,
+  "fh": 72,
+  "n": 4
+ },
+ "fx_k_dance": {
+  "file": "fx_k_dance.png",
+  "fw": 208,
+  "fh": 152,
+  "n": 4
+ },
+ "fx_k_whiteout": {
+  "file": "fx_k_whiteout.png",
+  "fw": 236,
+  "fh": 190,
+  "n": 6
+ },
+ "fx_k_leap": {
+  "file": "fx_k_leap.png",
+  "fw": 100,
+  "fh": 150,
+  "n": 4
+ },
+ "fx_k_step": {
+  "file": "fx_k_step.png",
+  "fw": 48,
+  "fh": 28,
+  "n": 4
+ },
+ "fx_k_mirror": {
+  "file": "fx_k_mirror.png",
+  "fw": 76,
+  "fh": 100,
+  "n": 4
+ },
+ "fx_k_mirror_break": {
+  "file": "fx_k_mirror_break.png",
+  "fw": 200,
+  "fh": 200,
+  "n": 4
+ },
+ "fx_k_wall": {
+  "file": "fx_k_wall.png",
+  "fw": 76,
+  "fh": 134,
+  "n": 5
+ },
+ "fx_k_thorn": {
+  "file": "fx_k_thorn.png",
+  "fw": 200,
+  "fh": 180,
+  "n": 4
+ },
+ "fx_k_keep": {
+  "file": "fx_k_keep.png",
+  "fw": 200,
+  "fh": 176,
+  "n": 4
+ },
+ "fx_k_keep_wave": {
+  "file": "fx_k_keep_wave.png",
+  "fw": 320,
+  "fh": 52,
+  "n": 4
+ },
+ "fx_k_shardfan": {
+  "file": "fx_k_shardfan.png",
+  "fw": 72,
+  "fh": 56,
+  "n": 4
+ },
+ "skicons_kael": {
+  "file": "skicons_kael.png",
+  "fw": 17,
+  "fh": 17,
+  "n": 33
  }
 }
