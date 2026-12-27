@@ -2,7 +2,7 @@
 // Two sets of the four skill slots; R (pad: right stick click) changes from one to the other, in the field and in the skill tree. The slots could always be
 // changed in the menu, one at a time; cooldowns belong to the skill, so nothing comes back sooner. Not in a set fight (World.fight). The first change fills the
 // second set with learned skills that have no slot. A new skill that finds no free slot goes to the other set.
-// New save fields: P.keysB (the set that is put away), P.setB (1 = the second set is in hand). New flag: setTip.
+// New save fields: P.keysB (the set that is put away), P.setB (1 = the second set is in hand). New flags: setTip, slotTip.
 const SKSET = { gap: 0.4, t: -9, n: 4 };
 KEYMAP.KeyR = ['kset']; PADMAP[11] = ['kset'];
 const setNo = () => P && P.setB ? 2 : 1;
@@ -14,6 +14,10 @@ function setSwap(quiet) {
 {
   const up = World.update; World.update = function () {
     const h = this.hero; if (h && !this.busy && !h.dead && pr('kset')) { consume('kset'); if (this.fight) { floatW(heroCX(), h.y - 14, '큰 싸움 중에는 바꿀 수 없다', '#9a90aa', 16); Snd.sfx('bad'); } else setSwap(); }
+    if (h && !P.flags.slotTip && !this.busy && !this.fight && !h.dead && P.keys.includes(null)) { // a learned skill lies in no slot while one is empty: said once
+      const id = activeSkills().find(id => !SKILLS[id].basic && !P.keys.includes(id) && !(P.keysB && P.keysB.includes(id)));
+      if (id) { P.flags.slotTip = 1; toast(`빈 스킬 칸이 있다. ${keyName('menu')} → 스킬 트리에서 「${SKILLS[id].name}」 넣기`, UI.accent); }
+    }
     return up.apply(this, arguments);
   };
   const ak = autoKey; autoKey = function (id) {

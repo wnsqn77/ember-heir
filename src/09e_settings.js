@@ -7,8 +7,8 @@
 // lock a menu. The pad follows the player's choice in the field and the default table in menus.
 // Every text that names a key asks keyName(action) (keyJ adds the right particle, keyMini is the 1-2 letter form for the slots).
 const CFG_KEY = 'ember_heir_settings_v1';
-const CFG_DEF = { all: 10, mus: 10, sfx: 10, mute: 0, shake: 0, flash: 0, nums: 1, text: 1, away: 1, hint: 2 }; // hint 2: pad names only while a pad is being used
-const CFG_MAX = { all: 10, mus: 10, sfx: 10, mute: 1, shake: 2, flash: 2, nums: 1, text: 3, away: 1, hint: 2 };
+const CFG_DEF = { all: 10, mus: 10, sfx: 10, amb: 10, mob: 1, mute: 0, shake: 0, flash: 0, nums: 1, text: 1, away: 1, hint: 2 }; // hint 2: pad names only while a pad is being used
+const CFG_MAX = { all: 10, mus: 10, sfx: 10, amb: 10, mob: 1, mute: 1, shake: 2, flash: 2, nums: 1, text: 3, away: 1, hint: 2 };
 const CFG = Object.assign({
   keys: null, pad: null, // null = the default table
   shakeK() { return [1, 0.4, 0][this.shake]; }, flashK() { return [1, 0.3, 0][this.flash]; }, textK() { return [0.6, 1, 2, 2][this.text]; },
@@ -17,12 +17,13 @@ const CFG = Object.assign({
   let d = null; try { d = JSON.parse(localStorage.getItem(CFG_KEY)); } catch (e) { }
   if (d && typeof d === 'object') {
     for (const k in CFG_DEF) if (Number.isInteger(d[k]) && d[k] >= 0 && d[k] <= CFG_MAX[k]) CFG[k] = d[k];
+    if (d.amb === undefined) CFG.amb = CFG.sfx; // settings from before 2026-12-28: the place was as loud as the effects
     if (d.keys && typeof d.keys === 'object') CFG.keys = d.keys; if (Array.isArray(d.pad)) CFG.pad = d.pad; // looked at closely in keyTab / padTab
   }
 }
 function cfgSave() { const o = { v: 1 }; for (const k in CFG_DEF) o[k] = CFG[k]; if (CFG.keys) o.keys = CFG.keys; if (CFG.pad) o.pad = CFG.pad; try { localStorage.setItem(CFG_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 const volStep = n => Math.pow(n / 10, 1.5); // the ear hears steps evenly this way; 10 = as loud as before
-function cfgSound() { Snd.vAll = volStep(CFG.all); Snd.vMus = volStep(CFG.mus); Snd.vSfx = volStep(CFG.sfx); Snd.on = !CFG.mute; Snd.applyVol(); if (typeof AudioF !== 'undefined') AudioF.tick(); }
+function cfgSound() { Snd.vAll = volStep(CFG.all); Snd.vMus = volStep(CFG.mus); Snd.vSfx = volStep(CFG.sfx); Snd.vAmb = volStep(CFG.amb); Snd.on = !CFG.mute; Snd.applyVol(); if (typeof AudioF !== 'undefined') AudioF.tick(); }
 cfgSound();
 
 // ---------- keys ----------
@@ -149,13 +150,16 @@ const SET_PAGES = [['소리', '소리'], ['조작 · 키보드', '키보드'], [
 const setRow = (k, name, vals, desc) => ({ t: 'pick', k, name, vals, desc, get: () => CFG[k], set: v => { CFG[k] = v; cfgSave(); } });
 const setVol = (k, name, desc) => ({ t: 'vol', k, name, desc, get: () => CFG[k], set: v => { CFG[k] = v; cfgSound(); cfgSave(); } });
 function setTest(k) { // a sound to judge the new loudness by, at once
+  if (k === 'amb') return; // heard by itself, on a map
   if (k === 'sfx') Snd.sfx('slash'); else if (k === 'all') Snd.sfx('ok');
   else if (!AudioF.mus && !Snd.timer) [523, 659, 784].forEach((f, i) => Snd.tone(f, 0.22, 'triangle', 0.16, i * 0.1, Snd.mg)); // no music here: three notes on the music line
 }
 const SET_ROWS = [
   () => [setVol('all', '전체 소리', '모든 소리의 크기.'), setVol('mus', '배경음', '음악의 크기. 바꾸면 바로 들린다.'), setVol('sfx', '효과음', '때리고 뛰고 고르는 소리의 크기. 바꾸면 한 번 들려준다.'),
+    setVol('amb', '맵 바탕 소리', '바람과 동굴 같은 장소의 소리. 맵 안에서 바꾸면 바로 들린다.'),
+    setRow('mob', '몬스터 소리', ['끔', '켬'], '작은 몬스터가 내는 소리. 늑대 우두머리와 보스의 소리는 그대로 난다.'),
     { t: 'pick', k: 'mute', name: '소리 끄기', vals: ['끄지 않음', '모두 끔'], desc: '크기는 그대로 두고 모든 소리를 끈다.', get: () => CFG.mute, set: v => { CFG.mute = v; cfgSound(); cfgSave(); } },
-    { t: 'reset', name: '처음 값으로', what: '소리', go: () => { for (const k of ['all', 'mus', 'sfx', 'mute']) CFG[k] = CFG_DEF[k]; cfgSound(); cfgSave(); } }],
+    { t: 'reset', name: '처음 값으로', what: '소리', go: () => { for (const k of ['all', 'mus', 'sfx', 'amb', 'mob', 'mute']) CFG[k] = CFG_DEF[k]; cfgSound(); cfgSave(); } }],
   () => [{ t: 'preset', name: '키 묶음' }, ...Object.keys(keyDef()).map(a => ({ t: 'key', a, name: actLabel(a) })), { t: 'reset', name: '처음 값으로', what: '모든 키', go: () => keyUse(keyDef()) }],
   () => [setRow('hint', '안내에 나오는 이름', ['키보드', '패드', '쓰는 쪽'], '게임 안내에 나오는 키 이름. 쓰는 쪽: 마지막에 누른 것을 따른다.'), ...PAD_BTN.map((_, c) => ({ t: 'pad', c, name: padLabel(c) })), { t: 'reset', name: '처음 값으로', what: '모든 단추', go: () => { CFG.pad = null; padT = null; CFG.hint = CFG_DEF.hint; cfgSave(); } }],
   () => [{ t: 'pick', k: 'view', name: '화면 크기', vals: CAM_VIEWS.map(v => v[0]), desc: '가까이 볼수록 사람이 크고, 멀리 볼수록 길이 넓게 보인다.', get: () => camView.i, set: v => camViewNext(v - camView.i) },
@@ -173,7 +177,7 @@ function makeSettings() {
     pg: 0, inside: false, i: 0, col: 0, msg: '', msgBad: 0, wait: 0, sure: 0, hot: [], popT: -9,
     rows() { return SET_ROWS[this.pg] ? SET_ROWS[this.pg]() : []; },
     say(s, bad) { this.msg = s; this.msgBad = bad ? 1 : 0; if (bad) Snd.sfx('bad'); },
-    goIn(i = 0) { this.inside = true; this.i = i; this.col = 0; this.msg = ''; this.sure = 0; },
+    goIn(i = 0) { this.inside = true; this.i = i; this.col = 0; this.msg = ''; this.sure = 0; Input.rep.right = Infinity; }, // the → that came in here does not go on to change the first row while it is held
     // waiting for a new key
     listen(r) {
       this.wait = r.t === 'key' ? 1 : 2; this.msg = ''; this.msgBad = 0;

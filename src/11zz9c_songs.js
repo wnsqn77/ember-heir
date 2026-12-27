@@ -43,7 +43,7 @@ const MOB_VOICE = [['m_spider', /거미/], ['m_ghoul', /구울|마귀|마왕귀|
 const mobVoice = m => { const d = m.d || {}; if (d.voice === undefined) d.voice = MOB_VOICE.find(v => v[1].test(d.name || '')) || null; return d.voice; };
 let voiceT = 0; // game time before which nobody speaks
 function mobSpeak(m) {
-  const v = mobVoice(m); if (!v || !Snd.ac || World.busy || gameTime < voiceT) return false;
+  const v = mobVoice(m); if (!v || !CFG.mob || !Snd.ac || World.busy || gameTime < voiceT) return false;
   voiceT = gameTime + 0.7; m.voT = gameTime + 4 + Math.random() * 5; const far = Math.abs(heroCX() - m.x - m.w / 2) / 640;
   return AudioF.sfx('sfx_' + v[0], (v[3] || 0.8) * Math.max(0.25, 1 - far), (v[2] || 1) * (0.93 + Math.random() * 0.14));
 }
@@ -68,7 +68,7 @@ const Amb = {
     const w = this.want(); let to = 0;
     if (w !== this.name) { if (this.a && this.v > 0.004) to = 0; else { if (this.a) try { this.a.pause(); } catch (e) { } this.a = null; this.name = w; this.v = 0; const b = w && AudioF.el('amb_' + w); if (b) { this.a = b.cloneNode(); this.a.loop = true; this.a.volume = 0; this.a.play().catch(() => { }); } } }
     if (!this.a) return;
-    if (w === this.name) to = AudioF.vol('sfx') * AMB_GAIN[w] * AudioF.duck * (AudioF.mus || Snd.timer ? 1 : 1.8);
+    if (w === this.name) to = AudioF.vol('amb') * AMB_GAIN[w] * AudioF.duck * (AudioF.mus || Snd.timer ? 1 : 1.8);
     this.v += Math.max(-0.02, Math.min(0.02, to - this.v)); this.a.volume = Math.max(0, Math.min(1, this.v));
   },
 };

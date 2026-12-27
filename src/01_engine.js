@@ -305,7 +305,7 @@ function drawPixIcon(name, cols, x, y, k = 2) { const c = pixIcon(name, cols); c
 const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 function nfreq(n) { const m = n.match(/^([A-G][#b]?)(\d)$/); if (!m) return 0; const semi = NOTE[m[1]] + (parseInt(m[2]) + 1) * 12; return 440 * Math.pow(2, (semi - 69) / 12); }
 const Snd = {
-  ac: null, on: true, cur: null, song: null, chs: null, timer: null, vol: 0.5, vAll: 1, vMus: 1, vSfx: 1, // the three of the settings screen (1 = as loud as it was made)
+  ac: null, on: true, cur: null, song: null, chs: null, timer: null, vol: 0.5, vAll: 1, vMus: 1, vSfx: 1, vAmb: 1, // the four of the settings screen (1 = as loud as it was made)
   unlock() {
     if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume().catch(() => { }); return; }
     try {

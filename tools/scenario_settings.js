@@ -61,7 +61,7 @@ module.exports = async (t) => {
 
   // ---- mouse / finger ----
   const tapAt = async (x, y) => { const r = await D(() => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width]; }); await t.p.mouse.click(r[0] + x * r[2] / 1280, r[1] + y * r[2] / 1280); await t.wait(120); };
-  await tapAt(100, 100); s = await S(); ok('click: a page', s.pg === 0 && s.inside, s); await tapAt(264 + 24 + 300 + 6 * 32 + 10, 68 + 24 + 28); ok('click: on the bar = that step', await D(() => __set.CFG.all) === 7, await D(() => __set.CFG.all)); await tapAt(264 + 24 + 456 + 184, 68 + 24 + 3 * 56 + 20); ok('click: the arrow turns the sound on again', await D(() => !__set.CFG.mute && __set.Snd.on)); await K('Escape');
+  await tapAt(100, 100); s = await S(); ok('click: a page', s.pg === 0 && s.inside, s); await tapAt(264 + 24 + 300 + 6 * 32 + 10, 68 + 24 + 28); ok('click: on the bar = that step', await D(() => __set.CFG.all) === 7, await D(() => __set.CFG.all)); await tapAt(264 + 24 + 456 + 184, 68 + 24 + 5 * 56 + 20); ok('click: the arrow turns the sound on again', await D(() => !__set.CFG.mute && __set.Snd.on)); await K('Escape');
   // an open wait ends with a pad or a touch button too
   await goKey('atk'); await K('Enter'); await t.key('cancel'); await t.wait(80); ok('touch 취소 ends the wait', !(await S()).wait && await D(() => !__set.CFG.keys || __dbg.Game.stack.length > 1));
 

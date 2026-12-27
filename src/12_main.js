@@ -7,7 +7,7 @@ const TitleMode = {
     const o = ['새로운 모험']; if (loadSave('rian')) o.push('이어하기');
     if (rianCleared()) { o.push('카엘의 이야기'); if (loadSave('kael1')) o.push('카엘의 이야기 이어하기'); o.push('서리골의 봄'); if (loadSave('kael')) o.push('서리골의 봄 이어하기'); } // second story, after the first ending
     if (kael1Cleared()) { o.push(RIAN2); if (loadSave('rian2')) o.push('리안 2편 이어하기'); } // opened by the last scene of Kael's part 1
-    o.push('설정'); return o;
+    o.push('설정', '만든 사람들'); return o;
   },
   update(dt) {
     this.t += dt;
@@ -24,6 +24,7 @@ const TitleMode = {
       else if (slot[c] && loadSave(slot[c])) { this.sure = c; this.i = 0; Snd.sfx('ok'); return; }
       Snd.sfx('ok');
       if (c === '설정') { Game.push(makeSettings()); return; }
+      if (c === '만든 사람들') { Game.push(makeCredits()); return; }
       if (c === '새로운 모험') { P = newPlayer(); Game.pop(this); introScene(); }
       if (c === '카엘의 이야기') { P = newKael1(); Game.pop(this); kael1Intro(); }
       if (c === RIAN2) { Game.pop(this); rian2Teaser(); }
