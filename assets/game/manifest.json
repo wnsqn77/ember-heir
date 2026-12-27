@@ -4969,5 +4969,293 @@
   "fw": 77,
   "fh": 64,
   "n": 1
+ },
+ "g2_morkan": {
+  "file": "g2_morkan.png",
+  "fw": 208,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_morkan_act": {
+  "file": "g2_morkan_act.png",
+  "fw": 208,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_morkan2": {
+  "file": "g2_morkan2.png",
+  "fw": 208,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_morkan2_act": {
+  "file": "g2_morkan2_act.png",
+  "fw": 208,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_nightfire": {
+  "file": "g2_nightfire.png",
+  "fw": 272,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_nightfire_act": {
+  "file": "g2_nightfire_act.png",
+  "fw": 272,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_nightshades": {
+  "file": "g2_nightshades.png",
+  "fw": 320,
+  "fh": 200,
+  "n": 4
+ },
+ "g2_nightshades_act": {
+  "file": "g2_nightshades_act.png",
+  "fw": 320,
+  "fh": 200,
+  "n": 4
+ },
+ "g2_whitekeeper": {
+  "file": "g2_whitekeeper.png",
+  "fw": 240,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_whitekeeper_act": {
+  "file": "g2_whitekeeper_act.png",
+  "fw": 240,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_whitechief": {
+  "file": "g2_whitechief.png",
+  "fw": 224,
+  "fh": 144,
+  "n": 4
+ },
+ "g2_whitechief_act": {
+  "file": "g2_whitechief_act.png",
+  "fw": 224,
+  "fh": 144,
+  "n": 4
+ },
+ "g2_whiteexam": {
+  "file": "g2_whiteexam.png",
+  "fw": 192,
+  "fh": 128,
+  "n": 4
+ },
+ "g2_whiteexam_act": {
+  "file": "g2_whiteexam_act.png",
+  "fw": 192,
+  "fh": 128,
+  "n": 4
+ },
+ "g2_whitehunter": {
+  "file": "g2_whitehunter.png",
+  "fw": 216,
+  "fh": 112,
+  "n": 4
+ },
+ "g2_whitehunter_act": {
+  "file": "g2_whitehunter_act.png",
+  "fw": 216,
+  "fh": 112,
+  "n": 4
+ },
+ "g2_whitesoldier": {
+  "file": "g2_whitesoldier.png",
+  "fw": 112,
+  "fh": 64,
+  "n": 4
+ },
+ "g2_whitesoldier_act": {
+  "file": "g2_whitesoldier_act.png",
+  "fw": 112,
+  "fh": 64,
+  "n": 4
+ },
+ "g2_stonehearth": {
+  "file": "g2_stonehearth.png",
+  "fw": 176,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_stonehearth_act": {
+  "file": "g2_stonehearth_act.png",
+  "fw": 176,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_stonegate": {
+  "file": "g2_stonegate.png",
+  "fw": 160,
+  "fh": 120,
+  "n": 4
+ },
+ "g2_stonegate_act": {
+  "file": "g2_stonegate_act.png",
+  "fw": 160,
+  "fh": 120,
+  "n": 4
+ },
+ "g2_morkangeneral": {
+  "file": "g2_morkangeneral.png",
+  "fw": 208,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_morkangeneral_act": {
+  "file": "g2_morkangeneral_act.png",
+  "fw": 208,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_firestatue": {
+  "file": "g2_firestatue.png",
+  "fw": 256,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_firestatue_act": {
+  "file": "g2_firestatue_act.png",
+  "fw": 256,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_alphawolf": {
+  "file": "g2_alphawolf.png",
+  "fw": 176,
+  "fh": 112,
+  "n": 4
+ },
+ "g2_alphawolf_act": {
+  "file": "g2_alphawolf_act.png",
+  "fw": 176,
+  "fh": 112,
+  "n": 4
+ },
+ "g2_fiendking": {
+  "file": "g2_fiendking.png",
+  "fw": 240,
+  "fh": 192,
+  "n": 4
+ },
+ "g2_fiendking_act": {
+  "file": "g2_fiendking_act.png",
+  "fw": 240,
+  "fh": 192,
+  "n": 4
+ },
+ "g2_yeti": {
+  "file": "g2_yeti.png",
+  "fw": 176,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_yeti_act": {
+  "file": "g2_yeti_act.png",
+  "fw": 176,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_frostifrit": {
+  "file": "g2_frostifrit.png",
+  "fw": 256,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_frostifrit_act": {
+  "file": "g2_frostifrit_act.png",
+  "fw": 256,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_shardhardun": {
+  "file": "g2_shardhardun.png",
+  "fw": 224,
+  "fh": 176,
+  "n": 4
+ },
+ "g2_shardhardun_act": {
+  "file": "g2_shardhardun_act.png",
+  "fw": 224,
+  "fh": 176,
+  "n": 4
+ },
+ "gm_heartecho": {
+  "file": "gm_heartecho.png",
+  "fw": 256,
+  "fh": 256,
+  "n": 4
+ },
+ "gm_heartborn": {
+  "file": "gm_heartborn.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 4
+ },
+ "gm_heartborn_atk": {
+  "file": "gm_heartborn_atk.png",
+  "fw": 160,
+  "fh": 160,
+  "n": 4
+ },
+ "g2_heartshard_red": {
+  "file": "g2_heartshard_red.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "g2_heartshard_blue": {
+  "file": "g2_heartshard_blue.png",
+  "fw": 64,
+  "fh": 64,
+  "n": 4
+ },
+ "g2_whiteclaw": {
+  "file": "g2_whiteclaw.png",
+  "fw": 80,
+  "fh": 64,
+  "n": 4
+ },
+ "g2_gravekeeper_act": {
+  "file": "g2_gravekeeper_act.png",
+  "fw": 176,
+  "fh": 144,
+  "n": 4
+ },
+ "g2_gravekeeper_out": {
+  "file": "g2_gravekeeper_out.png",
+  "fw": 144,
+  "fh": 144,
+  "n": 4
+ },
+ "grave_hands": {
+  "file": "grave_hands.png",
+  "fw": 72,
+  "fh": 88,
+  "n": 4
+ },
+ "grave_heap": {
+  "file": "grave_heap.png",
+  "fw": 96,
+  "fh": 48,
+  "n": 3
+ },
+ "grave_ash": {
+  "file": "grave_ash.png",
+  "fw": 56,
+  "fh": 48,
+  "n": 4
+ },
+ "icon_gravebone": {
+  "file": "icon_gravebone.png",
+  "fw": 24,
+  "fh": 24,
+  "n": 1
  }
 }
