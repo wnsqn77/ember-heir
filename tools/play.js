@@ -23,6 +23,8 @@ const fs = require('fs'), path = require('path');
     // press ok until no dialog/narration is on top (max n)
     skip: async (max = 400) => {
       const busyNow = () => p.evaluate(() => { const t = __dbg.Game.top(); return (t && t !== __dbg.WorldMode && t !== __dbg.TitleMode) || (__dbg.World.busy > 0 && !__dbg.World.fight) || __dbg.FXfade > 0; });
+      // a slow machine can miss the two presses that start a new game: with no record at all, press on until there is a player (T-20261227-11)
+      for (let i = 0; i < 40 && await p.evaluate(() => !__dbg.P && __dbg.Game.top() === __dbg.TitleMode && !Object.keys(localStorage).some(k => /_v\d$/.test(k))); i++) { await api.key('ok'); await p.waitForTimeout(250); }
       let idle = 0;
       for (let i = 0; i < max && idle < 8; i++) { if (await busyNow()) { idle = 0; await api.key('ok', 40); await p.waitForTimeout(70); } else { idle++; await p.waitForTimeout(150); } }
     },

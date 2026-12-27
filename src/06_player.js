@@ -136,7 +136,18 @@ function saveGame() { P.lastSave = Date.now(); try { const k = saveKey(), old = 
 function saveOk(s) { try { const d = s && JSON.parse(s); return d && typeof d === 'object' && d.lv > 0 ? d : null; } catch (e) { return null; } }
 function loadSave(who) { try { const k = saveKey(who), s = localStorage.getItem(k); return s ? saveOk(s) || saveOk(localStorage.getItem(k + '_bak')) : null; } catch (e) { return null; } }
 function rianCleared() { try { if (localStorage.getItem(CLEAR_KEY)) return true; const d = loadSave('rian'); return !!(d && d.flags && d.flags.ending); } catch (e) { return false; } }
-function applySave(d) { P = Object.assign(newPlayer(), d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; if (P.map && !MAPS[P.map]) { P.map = P.tale === 1 ? 'kv1' : P.tale === 2 ? 'r1vale' : 'village'; P.x = null; } migrateSkills(); awakenCheck(); clampHP(); }
+// a record with holes (null, or a number that is none) gets a new player's value there, one level deep too (T-20261227-9)
+function mendSave(d, base = newPlayer(), deep = 1) {
+  const o = Object.assign({}, base, d);
+  for (const k in base) {
+    const b = base[k], v = o[k]; if (b === null) continue;
+    if (v === null || v === undefined || typeof v !== typeof b || Array.isArray(v) !== Array.isArray(b) || (typeof b === 'number' && !Number.isFinite(v))) o[k] = b;
+    else if (deep && (k === 'eq' || k === 'base')) o[k] = mendSave(v, b, 0);
+  }
+  if (deep) for (const g of ['inv', 'skills', 'owned']) for (const k in o[g]) if (o[g][k] === null) delete o[g][k];
+  return o;
+}
+function applySave(d) { P = mendSave(d); P.keys = P.keys || [null, null, null, null]; P.flags = P.flags || {}; P.owned = P.owned || {}; P.locked = P.locked || {}; if (!P.path && CLASSES[P.cls] && CLASSES[P.cls].branch) P.path = CLASSES[P.cls].branch; if (P.map && !MAPS[P.map]) { P.map = P.tale === 1 ? 'kv1' : P.tale === 2 ? 'r1vale' : 'village'; P.x = null; } migrateSkills(); awakenCheck(); clampHP(); }
 // skills that no longer exist (the old 불사조 사제 path became 소환사): refund their points, clear their hotkeys
 function migrateSkills() {
   let back = 0; for (const id in P.skills) if (!SKILLS[id]) { back += P.skills[id]; delete P.skills[id]; }

@@ -1830,3 +1830,4 @@ Source fragments needed for the rewrite are in `wip/`.
 - REQ-ART-170(62장): 같은 인물로 볼 수 있는 것만 넣음(`last_170.py`, `11zz9b_req170.js`, 시험 `req170`). 얼굴 그림과 나란히 놓고 골랐다. 안 넣은 것과 까닭은 `design_talk.md` 대빵 검토. 맞는 크기는 모두 전과 같다.
 - PC 테스트(27일) 8개 처리: 화로 그림, 겹치던 이름, 집 옆 돌벽, 출구 이름표, HP 막대 잔상, 시험 도구가 `check: BAD`를 못 세던 것. PC에서 exe 실행·저장·이어하기 확인됨.
 - 소리 마지막 납품(REQ-MUS-016~022) 99개 중 49개 적용: 곡 14개와 게임 오버, 맵 바탕 소리 8개, 리안 스킬 14개, 작은 몬스터 목소리 8개, 빗나감·나쁜 상태·빛줄기·하얀 방. `src/11zz9c_songs.js`, `assets/pipeline/last_sounds.py`, 시험 `scenario_songs.js`. 나머지 50개(카엘 스킬 19, 화면과 몸짓 23, 늑대 2, 보스 6)는 이미 녹음된 소리(CC0)가 들어가 있어 그대로 둠. 곡마다 음량이 달라 재서 맞춤. 귀로 들어 본 사람은 아직 없음 [확인필요].
+- PC 2차 테스트 3개 처리: 일부 칸이 빈 저장도 열림(`mendSave`, 시험 `scenario_saveholes.js`), kitecrow와 mana 시험의 타이밍. 남은 일을 `TODO.md`에 정리.
