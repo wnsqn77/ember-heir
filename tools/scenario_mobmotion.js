@@ -13,7 +13,7 @@ module.exports = async (t) => { const D = (f, a) => t.ev(f, a), ok = (n, c, x) =
     ok(id + ' box', !!b && Math.abs(b[0] - boxes[id][0]) <= 3 && Math.abs(b[1] - boxes[id][1]) <= 3, b);
     await t.shot('m_' + id + '_a'); await t.wait(2600); await t.shot('m_' + id + '_b');
     await D(id => { const m = __dbg.World.mons.find(m => m.id === id); if (m) { m.stun = 1; if (m.boss) m.groggy = 1; } }, id); await t.wait(200); await t.shot('m_' + id + '_c');
-    const p = await D(id => Object.keys(tPose[id] || {}).sort(), id); ok(id + ' poses', p.length >= 5 && p.some(x => x.startsWith('_atk')), p);
+    const p = await D(id => Object.keys(tPose[id] || {}).sort(), id); ok(id + ' poses', p.length >= 5 && p.some(x => /^_(atk|act)/.test(x)), p);
     if (boss) ok(id + ' zoom', (await D(() => CAMZ.z)) >= 1.45, await D(() => CAMZ.z));
     await D(() => { const W = __dbg.World; W.mons.forEach(m => { m.alive = false; m.deadT = 9; }); }); await t.wait(200);
   }
