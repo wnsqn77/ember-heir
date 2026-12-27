@@ -1040,3 +1040,25 @@
   - `FREE_20261227_parry_spark_fx.png`: **쓰임새** — 전투 패링·방어 성공 순간용 불꽃·얼음 교차 이펙트(외곽선 없음, 6색, 정중앙 기준, `#fffaf0 #ffe070 #ffa630 #ef6a3a #c4e8ff #4a7eb6`).
 - **요청서와 다른 점:** 없음 (`REQ-ART` 미완료 0건으로 자유 그림 3장 제작).
 - **대빵에게 질문:** 질문 없음.
+
+### 2026-12-27 저녁 정기 제작 1차 — 자유 그림 `FREE_20261227_*` 추가 3장 (미완료 `REQ-ART` 0건)
+- **확인 결과:** `requests.md`에 미반영 `고침 REQ-ART-번호` 및 `REQ-ART-171+` 없음 (`REQ-ART-170`까지 전량 완료).
+- **Google 드라이브(`2026-12-24_REQ-ART-100_104`, `.png` 전용) + PC `assets/design/raw/gemini/` 양쪽 저장 완료 (워터마크 유지, `1024×1024` 1:1 정사각형 픽셀아트, `#FF00FF` 배경):**
+  - `FREE_20261227_ember_lantern_prop.png`: **쓰임새** — 하르벤·잿불 광산 길목 안내용 철제 걸이 등불 소품(왼쪽 위 빛, 벽걸이 좌측 상단 기준, `#1e1830 #342a48 #4e4264 #6e6284 #9a90aa #2a1a18 #4a2e22 #6e4630 #94663e #bf9058 #c63a34 #ef6a3a #ffa630 #ffe070`).
+  - `FREE_20261227_frost_beetle_mob.png`: **쓰임새** — 서리골·얼음 성채 바닥 순찰용 얼음 등껍질 딱정벌레 몬스터(오른쪽 옆모습·오른쪽 위 빛, 발 바닥 중앙 기준, `#1e1830 #342a48 #4e4264 #6e6284 #9a90aa #121c38 #1e3458 #2e5284 #4a7eb6 #82b6e2 #c4e8ff`).
+  - `FREE_20261227_hearth_key_icon.png`: **쓰임새** — 숨겨진 문·화톳불 봉인 해제용 낡은 청동 열쇠 아이콘(왼쪽 위 빛, 정중앙 기준, `#1e1830 #2a1a18 #4a2e22 #6e4630 #94663e #bf9058 #e6c48e #8e2230 #c63a34 #ffa630`).
+- **요청서와 다른 점:** 없음 (`REQ-ART` 미완료 0건으로 자유 그림 3장 제작).
+- **대빵에게 질문:** 질문 없음.
+
+### 2026-12-27 음악·효과음 최종 완료 — `REQ-MUS-016 ~ 022` 전량 99개 `.ogg` PC·드라이브 저장 완료
+- **공통 규칙:** `.ogg`(libvorbis 44.1kHz), BGM/앰비언스는 이음새 없는 반복(`make_seamless_loop`), BGM 스테레오 최고 음량 `-3dB`, 효과음 모노 최고 음량 `-3.5dB`(앞뒤 빈 소리 제거), 맵 바탕 소리 스테레오 최고 음량 `-12dB`.
+- **Google 드라이브(`2026-12-27_REQ-MUS-016_022`) + PC `assets/design/raw/gemini/music/` 양쪽 저장 완료 (총 99개):**
+  - **`REQ-MUS-016` [급함] 파일이 없는 곡 (6개):** `mus_sad.ogg`(72.7s, 66BPM), `mus_title.ogg`(80.0s, 72BPM, 주제 선율), `mus_temple.ogg`(76.0s, 60BPM), `mus_battle.ogg`(68.6s, 140BPM), `mus_ending.ogg`(88.4s, 76BPM, 제목 선율 밝게 재현), `jg_gameover.ogg`(5.0s, 반복 없음).
+  - **`REQ-MUS-017` [급함] 카엘 스킬 효과음 (19개, `sfx_k_mirrorhit` 분리 포함):** `sfx_k_{icebolt,shards,lance,icicle,winterspear,field,glacier,avalanche,zero,step,leap,glide,dance,whiteout,armor,mirror,mirrorhit,wall,keep}.ogg` (0.25~1.56s).
+  - **`REQ-MUS-018` 리안 스킬 효과음 (14개):** `sfx_sk_{fireball,flamewall,scorch,sunfall,descent,legion,flameblade,dance,counter,release,quake,volcano,updraft,weapon}.ogg` (0.25~1.75s).
+  - **`REQ-MUS-019` 화면과 몸짓 소리 (27개):** `sfx_{cur,ok,cancel,bad,talk,item,coin,learn,chest,holy,jump,foot,throw,door,warp,hit,hurt,die,mdie,miss,debuff,enc,wind,squish,charge,beam,portal}.ogg` (0.04~1.2s).
+  - **`REQ-MUS-020` 몬스터와 보스 소리 (16개):** `sfx_m_{wolf,howl,spider,slime,ghost,skel,golem,rat,bat,ghoul}.ogg`, `sfx_b_{ifrit,hardun,dragon,heart,mask,statue}.ogg` (0.2~1.77s).
+  - **`REQ-MUS-021` 지역과 보스 곡 (9개):** `mus_forest.ogg`(74.3s, 84BPM), `mus_citadel.ogg`(73.3s, 72BPM), `mus_final.ogg`(90.0s, 112BPM), `mus_kael.ogg`(80.0s, 108BPM), `mus_childhood.ogg`(70.9s, 88BPM), `mus_white.ogg`(68.0s), `mus_capital.ogg`(71.3s, 96BPM 3/4), `mus_morkan.ogg`(84.7s, 136BPM, 제목 선율 반전), `mus_shrine.ogg`(78.6s, 58BPM).
+  - **`REQ-MUS-022` 맵 바탕 소리 (8개, 24.0s 반복, `-12dB`):** `amb_{plain,forest,cave,forge,snow,citadel,temple,town}.ogg`.
+- **요청서와 다른 점:** 없음 (`requests.md`의 길이·반복·채널·음량 기준 준수).
+- **대빵에게 질문:** 질문 없음. (**`REQ-ART` 및 `REQ-MUS` 전체 요청서 100% 완료.**)
