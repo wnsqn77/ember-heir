@@ -9,7 +9,7 @@ const done = new Set(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('
 
 const jobs = r => {
   const L = fs.readdirSync(__dirname).filter(f => /^scenario_.*\.js$/.test(f)).map(f => ({ name: f.slice(9, -3), a: d => ['play.js', d, 'tools/' + f], good: /errors \(0\)/ }));
-  L.push({ name: '~whole', a: d => ['whole.js', d, r, '123', 20], good: /: clean ·/, min: 75 });
+  L.push({ name: '~whole', a: d => ['whole.js', d, r, '123', 45], good: /: clean ·/, env: { IDLE: '600' }, min: 150 });
   for (let k = 0; k < 4; k++) L.push({ name: '~monkey' + k, a: () => ['monkey.js', k, 4, port, 12, r], good: /^part \d+: \d+ maps, 0 with notes, 0 errors/m, min: 40 });
   L.push({ name: '~monkeymenu', a: () => ['monkey.js', 0, 1, port, 12, r], good: /^part \d+: \d+ maps, 0 with notes, 0 errors/m, env: { MENU: '1' } });
   for (const t of ['lose', 'lose1']) for (let k = 0; k < 2; k++) L.push({ name: '~' + t + k, a: () => [t + '.js', k, 2, port], good: /^ok /m, min: 40 });
