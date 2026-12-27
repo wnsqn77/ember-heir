@@ -218,7 +218,7 @@ function makeSettings() {
       SET_PAGES.forEach(([s], i) => { const y = Y + 12 + i * 40, on = i === this.pg; selRow(24, y, 224, 36, on); txt(s, 40 + (on && !this.inside ? 4 : 0), y + 8, on ? this.inside ? UI.text : UI.accent : UI.text, 20); hot.push([24, y, 224, 36, () => { m.pg = i; m.msg = ''; m.inside = false; if (i === SET_PAGES.length - 1) m.close(); else { m.goIn(); Snd.sfx('ok'); } }]); });
       const ty = Y + SET_PAGES.length * 40 + 32; win(16, ty, 240, Y + PH - ty); txt('알아 두기', 32, ty + 14, UI.dim, 20);
       { let y = ty + 44; for (const s of ['열기는 화염 스킬을 쓰거나 맞으면 차오른다. 가득 차면 궁극기의 연료.', `모닥불 · 화로 앞에서 ${keyJ('up', '로')} 쉬고 기록한다.`]) { for (const l of wrap(s, 208, 20)) { txt(l, 32, y, UI.text, 20); y += 24; } y += 12; } }
-      const L = this.rows(); if (L.length) {
+      const kn = a => codeName(keyTab()[a][0]), L = this.rows(); if (L.length) {
         win(X, Y, PW, PH); const two = this.pg === 1 || this.pg === 2, p = two ? Math.min(32, Math.floor((PH - 32 - 26) / L.length)) : 56, top = Y + 16 + (two ? 26 : 8), RW = two ? 636 : PW - 32;
         if (this.pg === 1) { txt('첫째 키', x0 + 372, Y + 14, UI.dim, 20, 'center'); txt('둘째 키', x0 + 532, Y + 14, UI.dim, 20, 'center'); } if (this.pg === 2) txt('단추', x0 + 372, Y + 14, UI.dim, 20, 'center');
         L.forEach((r, i) => {
@@ -232,7 +232,7 @@ function makeSettings() {
             cells.forEach((s, c) => { const kx = x0 + 312 + c * 160, sel = on && c === (r.t === 'key' ? this.col : 0), w8 = sel && this.wait; nine(sel ? 'sel' : 'dim', kx, y + 1, 120, rh - 2); txt(w8 ? Math.floor(gameTime * 3) % 2 ? '누르세요' : '' : s, kx + 60, cy - 2 - (sel ? pop : 0), w8 ? UI.accent : s === '—' ? '#6e6284' : UI.text, 20, 'center'); hot.push([kx, y, 120, rh, () => { pick(); m.col = c; m.press(r); }]); });
           }
         });
-        if (this.pg === 1) this.side(X + RW + 32, '언제나 되는 키', ['메뉴에서는 화살표 · Enter · Esc · Backspace가 늘 움직임 · 결정 · 취소다.', 'Esc는 언제나 메뉴를 연다.'], '함께 누르기', [[`${keyName('down')} + ${keyName('jump')}`, '발판 내려가기'], [`공중 ${keyName('down')} + ${keyName('atk')}`, '내려찍기'], [`공중 ${keyName('roll')}`, '맞힌 직후: 뛰어넘기']]);
+        if (this.pg === 1) this.side(X + RW + 32, '언제나 되는 키', ['메뉴에서는 화살표 · Enter · Esc · Backspace가 늘 움직임 · 결정 · 취소다.', 'Esc는 언제나 메뉴를 연다.'], '함께 누르기', [[`${kn('down')} + ${kn('jump')}`, '발판 내려가기'], [`공중 ${kn('down')} + ${kn('atk')}`, '내려찍기'], [`공중 ${kn('roll')}`, '맞힌 직후: 뛰어넘기']]);
         if (this.pg === 2) { const g = padFind(); this.side(X + RW + 32, g ? '패드가 이어져 있다' : '패드가 없다', [g ? '바꿀 줄에서 결정을 누르고 새 단추를 누르자.' : '패드를 꽂고 아무 단추나 누르면 알아본다.', '왼쪽 스틱과 방향 단추는 언제나 이동이다.'], '메뉴에서는 늘 같다', [['A', '결정'], ['B', '취소'], ['X Y LB RB', '스킬 1~4 자리'], ['Start', '메뉴']]); }
       }
       // the line at the bottom: what this is, or what just happened
