@@ -1011,3 +1011,26 @@
   - `FREE_20261227_archive_scroll_icon.png`: 서고·유물 수집용 밀봉 양피지 두루마리 아이콘(2x, 왼쪽 위 빛).
 - **비고:** `REQ-ART-160_pr_gate.png`는 기존 드라이브 객체(`1amH-YiAcVx9i7BlO9kOgldrz8RiuJ7K4M`)가 404를 반환해 재생성·재업로드(`1IgnhWL1S5eUwOUDEsJBoEJQEKP1CS-t3`) 후 PC 저장했습니다.
 - **대빵에게 질문:** 질문 없음. (남은 미술 요청 없음, `REQ-MUS-016~022`는 별도 진행 가능.)
+
+### 2026-12-27 저녁 정기 제작 3차 — `REQ-ART-170 | 고칠 그림 모음 (마지막 부탁)` 전량 완료 (62장 PC·드라이브 저장 완료)
+- **통일 그림체·격자 기준:** 32색 고정 팔레트(`#1e1830 #342a48 #4e4264 #6e6284 #9a90aa #d4cede #fffaf0 #2a1a18 #4a2e22 #6e4630 #94663e #bf9058 #e6c48e #5a1424 #8e2230 #c63a34 #ef6a3a #ffa630 #ffe070 #1c3024 #30502e #52783a #8cae52 #121c38 #1e3458 #2e5284 #4a7eb6 #82b6e2 #c4e8ff #3a2a5a #8a6aa0`), `#1e1830` 연속 1px 외곽선(검은 테두리·밝은 림 없음), 3단계 평면 명암, 차분한 채도(강조색은 작은 불·얼음·눈에만 사용), 안티에일리어싱·흐림·그라데이션·발광·글자 없음. 인물·적·보스는 오른쪽 옆모습·오른쪽 위 빛, `#FF00FF` 단색 배경(타이틀 화면 2장 제외), 발 기준선 하단 4px 여백 정렬, 우하단 Gemini 별표 워터마크 유지.
+- **가로 띠 비율:** 4프레임 걷기/공격 띠는 `4:1`, 2프레임 서기 띠·타이틀 화면은 `16:9`로 생성.
+- **Google 드라이브(`2026-12-24_REQ-ART-100_104`, `.png` 전용) + PC `assets/design/raw/gemini/` 양쪽 저장 완료 (총 62장):**
+  - **항목 1 보스 16명 걷기·공격 4프레임 띠 (32장):** `REQ-ART-170_g3_{hardun,ifrit,sirin,heart,ignar,nightmare,hellcat,eraser,captain,iska,berk,vaylen,tombwarden,archwarden,wardenchief,forgekeeper}{,_act}.png`
+  - **항목 2 NPC 7명 서기/걷기 띠 (14장):** `REQ-ART-170_fk_{bram,sirin,hild,reffather,refkid,defector,fvhunter}_{idle,walk}.png`
+  - **항목 3 카엘 수정 지팡이 동작 (5장):** `REQ-ART-170_kael_sk_{throw,glide,spin,guard,kneel}.png`
+  - **항목 4 심장에 묶인 카엘 (2장):** `REQ-ART-170_g2_kaelbound{,_act}.png`
+  - **항목 5 무덤지기 구울 (1장):** `REQ-ART-170_g2_gravekeeper.png`
+  - **항목 6 타이틀 화면 (2장):** `REQ-ART-170_title_{kael,rian2}.png`
+  - **항목 7 걷기 띠 보강 (6장):** `REQ-ART-170_g2_{shardhardun,firestatue,morkan2,stonehearth,whiteexam,whitehand}.png`
+- **요청서와 다른 점:** 없음 (`requests.md`의 띠 형태·비율·고정 32색·`#1e1830` 외곽선 기준 준수).
+- **대빵에게 질문:** 질문 없음. (`REQ-ART` 전체 요청서 전량 완료, `REQ-MUS-016, 018, 021, 022`는 별도 진행 가능.)
+
+### 2026-12-27 저녁 정기 제작 2차 — 자유 그림 `FREE_20261227_*` 추가 3장 (미완료 `REQ-ART` 0건)
+- **확인 결과:** `requests.md`에 미반영 `고침 REQ-ART-번호` 및 `REQ-ART-171+` 없음 (`REQ-ART-170`까지 전량 완료).
+- **Google 드라이브(`2026-12-24_REQ-ART-100_104`, `.png` 전용) + PC `assets/design/raw/gemini/` 양쪽 저장 완료 (워터마크 유지, `1024×1024` 1:1 정사각형 픽셀아트, `#FF00FF` 배경):**
+  - `FREE_20261227_frost_shrine_prop.png`: **쓰임새** — 서리골·얼음 성채 구역 체크포인트·성소용 얼음 결정 제단 소품(왼쪽 위 빛, 바닥 중앙 기준, `#1e1830 #342a48 #4e4264 #6e6284 #9a90aa #d4cede #121c38 #1e3458 #2e5284 #4a7eb6 #82b6e2 #c4e8ff`).
+  - `FREE_20261227_ash_wisp_mob.png`: **쓰임새** — 잿불 광산·무너진 서고 구역용 부유 재 도깨비불 몬스터(오른쪽 옆모습·오른쪽 위 빛, 정중앙 기준, `#1e1830 #342a48 #4e4264 #6e6284 #9a90aa #2a1a18 #4a2e22 #5a1424 #8e2230 #c63a34 #ef6a3a #ffa630 #ffe070`).
+  - `FREE_20261227_parry_spark_fx.png`: **쓰임새** — 전투 패링·방어 성공 순간용 불꽃·얼음 교차 이펙트(외곽선 없음, 6색, 정중앙 기준, `#fffaf0 #ffe070 #ffa630 #ef6a3a #c4e8ff #4a7eb6`).
+- **요청서와 다른 점:** 없음 (`REQ-ART` 미완료 0건으로 자유 그림 3장 제작).
+- **대빵에게 질문:** 질문 없음.
