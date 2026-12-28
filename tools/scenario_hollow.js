@@ -5,13 +5,16 @@ module.exports = async (t) => {
   const press = k => D(k => __dbg.pressKey(k), k), rel = k => D(k => __dbg.releaseKey(k), k);
   const st = () => D(() => { const h = __dbg.World.hero; return { x: (h.x + h.w / 2) / 32, y: Math.round((h.y + h.h) / 32 * 10) / 10, g: h.onGround, vy: h.vy }; });
   const go = async (m, sp) => { await D(([m, sp]) => { __dbg.World.hero = null; __dbg.World.load(m, sp); __dbg.World.mons = []; }, [m, sp]); await t.wait(500); };
-  const walk = async (x, tol = 0.35) => { for (let i = 0; i < 90; i++) { const s = await st(), d = x - s.x; if (Math.abs(d) < tol) break; const k = d > 0 ? 'right' : 'left'; await press(k); await t.wait(25); await rel(k); } await t.wait(120); };
-  const hop = async (a, b, y) => { // jump to the shelf [a,b] with its top at y, from the nearest edge
-    const s0 = await st(), mid = (a + b + 1) / 2, k = mid > s0.x ? 'right' : 'left';
-    await press(k); await t.wait(30); await press('jump');
-    for (let i = 0; i < 45; i++) { await t.wait(16); const s = await st(); if ((k === 'right' && s.x > mid) || (k === 'left' && s.x < mid)) { await rel(k); } if (s.g && i > 12) break; }
-    await rel('jump'); await rel(k); await t.wait(80); const s = await st(); return s.g && Math.abs(s.y - y) < 0.2 && s.x > a - 0.4 && s.x < b + 1.4;
-  };
+  // the bot steers inside the page, picture by picture: from outside it let go of the keys too late when the PC was busy
+  const bot = (kind, a, b, y) => D(([kind, a, b, y]) => new Promise(done => {
+    const h = __dbg.World.hero, X = () => (h.x + h.w / 2) / 32, held = {}, key = (k, on) => { if (!!held[k] !== on) { held[k] = on; on ? __dbg.pressKey(k) : __dbg.releaseKey(k); } }, end = () => { for (const k in held) key(k, false); done(); };
+    const mid = (a + b + 1) / 2, dir = mid > X() ? 'right' : 'left', t0 = __dbg.P.time; let n = 0, still = 0, up = 0;
+    const f = () => { n++; const T = __dbg.P.time - t0;
+      if (kind === 'walk') { const d = a - X(), k = d > 0 ? 'right' : 'left'; if (Math.abs(d) < b) { key('left', false); key('right', false); if (++still > 3) return end(); } else { still = 0; key(k === 'left' ? 'right' : 'left', false); key(k, Math.abs(d) > 1.2 || n % 2 === 0); } if (T > 6) return end(); }
+      else { if (!up) key(dir, true); if (n > 2) key('jump', true); if (dir === 'right' ? X() > mid : X() < mid) { up = 1; key(dir, false); } if (T > 0.3 && h.onGround || T > 2) return end(); }
+      requestAnimationFrame(f); }; f(); }), [kind, a, b, y]);
+  const walk = async (x, tol = 0.35) => { await bot('walk', x, tol); await t.wait(120); };
+  const hop = async (a, b, y) => { await bot('hop', a, b, y); await t.wait(80); const s = await st(); return s.g && Math.abs(s.y - y) < 0.2 && s.x > a - 0.4 && s.x < b + 1.4; }; // jump to the shelf [a,b] with its top at y, from the nearest edge
   const vis = (x, y) => D(([x, y]) => __dbg.MAPS.hollowtree.platVis(x, y), [x, y]);
   const lit = () => D(() => __dbg.World.ents.filter(e => /^resin/.test(e.id || '') && e.fire()).map(e => e.id).join());
   await t.wait(500); await D(() => localStorage.clear());

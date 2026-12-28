@@ -14,9 +14,10 @@ const fs = require('fs'), path = require('path');
   await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html');
   await p.waitForFunction(() => window.__dbg && window.__dbg.Game.stack.length > 0, null, { timeout: 20000 });
   if (process.env.SLOW) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW }); // SLOW=8: like a busy PC
+  if (process.env.STALL) await p.evaluate(ms => setInterval(() => { const t = performance.now(); while (performance.now() - t < ms); }, 700), +process.env.STALL); // STALL=250: stops for a moment again and again
   let n = 0;
-  // the game steps at most 0.05 s a picture, so on a busy PC its time falls behind the clock: a wait also lasts that many pictures
-  const wait = ms => Promise.all([p.waitForTimeout(ms), Promise.race([p.waitForTimeout(ms * 4 + 1000), p.evaluate(k => new Promise(r => { const f = () => k-- > 0 ? requestAnimationFrame(f) : r(); f(); }), Math.ceil(ms / 50)).catch(() => { })])]);
+  // the game steps at most 0.05 s a picture, so when the PC is busy or stops for a moment its time falls behind the clock: a wait also lasts that much game time
+  const wait = ms => Promise.all([p.waitForTimeout(ms), Promise.race([p.waitForTimeout(ms * 4 + 1000), p.evaluate(ms => new Promise(r => { let last = 0, sum = 0; const f = t => { if (last) sum += Math.min(50, t - last); last = t; sum >= ms ? r() : requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms).catch(() => { })])]);
   const api = {
     p, wait,
     key: async (k, ms = 80) => { await p.evaluate(k => __dbg.pressKey(k), k); await wait(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
