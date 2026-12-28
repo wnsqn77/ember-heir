@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); (async () => { const [K, N] = proces
  await p.goto('http://localhost:' + port + '/index.html'); await p.waitForFunction(() => window.__dbg && __dbg.Game.stack.length > 0); await p.waitForTimeout(600);
  const maps = (await p.evaluate(() => Object.keys(__dbg.MAPS))).filter((_, i) => i % N === K).slice(0, process.env.MENU ? 3 : 99); const bad = [];
  for (const m of maps) { where = m; // a fresh page: a change of map still going on ended in the next map's story (2026-12-28, an error that was not the game's)
-  await p.goto('http://localhost:' + port + '/index.html'); await p.waitForFunction(() => window.__dbg && __dbg.Game.stack.length > 0); await p.waitForTimeout(300); await p.evaluate(() => { window.__T = performance.now(); __h.stopRaf(); }); await p.waitForTimeout(100);
+  await p.goto('http://localhost:' + port + '/index.html'); await p.waitForFunction(() => window.__dbg && __dbg.Game.stack.length > 0); await p.waitForTimeout(300); await p.evaluate(() => { window.__T = performance.now(); __h.stopRaf(); }); await p.waitForFunction(() => window.__f, null, { polling: 50 });
   const r = await p.evaluate(async ([m, sec, seed, menu]) => {
    const d = __dbg, W = d.World, notes = new Set(); let s = seed * 7919 + [...m].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7); const R = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }, pick = a => a[Math.floor(R() * a.length)];
    localStorage.clear(); const tale = /^k/.test(m) ? 1 : /^r\d/.test(m) ? 2 : 0; d.Game.stack = [d.WorldMode]; W.fight = null; W.arena = null;
