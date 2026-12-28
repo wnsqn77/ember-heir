@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
   const errs = []; // a check that fails counts too: BAD lines, console.error in a scenario, and `bad [...]` lists that are not empty (T-20261225-2)
   const log = console.log, cerr = console.error; console.error = (...a) => { errs.push('check: ' + a.join(' ')); cerr(...a); };
   console.log = (...a) => { if (/^(check: )?BAD\b/.test(String(a[0])) || (a[0] === 'bad' && String(a[1]) !== '[]')) errs.push('check: ' + a.join(' ')); log(...a); };
-  p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+  p.on('console', m => { if (/error from the audio device/.test(m.text())) return log('note', m.text()); /* the PC's sound device, not the game; the next key press wakes the sound again */ if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html');
   await p.waitForFunction(() => window.__dbg && window.__dbg.Game.stack.length > 0, null, { timeout: 20000 });
@@ -17,11 +17,15 @@ const fs = require('fs'), path = require('path');
   if (process.env.STALL) await p.evaluate(ms => setInterval(() => { const t = performance.now(); while (performance.now() - t < ms); }, 700), +process.env.STALL); // STALL=250: stops for a moment again and again
   let n = 0;
   // the game steps at most 0.05 s a picture, so when the PC is busy or stops for a moment its time falls behind the clock: a wait also lasts that much game time
-  const wait = ms => Promise.all([p.waitForTimeout(ms), Promise.race([p.waitForTimeout(ms * 4 + 1000), p.evaluate(ms => new Promise(r => { let last = 0, sum = 0; const f = t => { if (last) sum += Math.min(50, t - last); last = t; sum >= ms ? r() : requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms).catch(() => { })])]);
+  const pass = ([ms, k]) => new Promise(r => { // in the page; a key is let go here too, or a slow answer to the driver turns one press into a repeating one
+    if (k) __dbg.pressKey(k); const t0 = performance.now(); let last = t0, sum = 0;
+    const f = t => { sum += Math.max(0, Math.min(50, t - last)); last = Math.max(last, t); const real = performance.now() - t0; if ((sum >= ms && real >= ms) || real > ms * 4 + 1000) { if (k) __dbg.releaseKey(k); r(); } else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const wait = ms => Promise.all([p.waitForTimeout(ms), Promise.race([p.waitForTimeout(ms * 4 + 1000), p.evaluate(pass, [ms]).catch(() => { })])]);
+  const press = (k, ms) => p.evaluate(pass, [ms, k]).catch(e => { if (!/context was destroyed|navigation/i.test(e.message)) throw e; }); // a key that opens the page anew
   const api = {
     p, wait,
-    key: async (k, ms = 80) => { await p.evaluate(k => __dbg.pressKey(k), k); await wait(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
-    hold: async (k, ms) => { await p.evaluate(k => __dbg.pressKey(k), k); await wait(ms); await p.evaluate(k => __dbg.releaseKey(k), k); },
+    key: (k, ms = 80) => press(k, ms),
+    hold: press,
     shot: async name => { n++; const f = path.join(out, String(n).padStart(2, '0') + '_' + name + '.png'); await p.locator('canvas#cv').screenshot({ path: f }); console.log('shot', f); },
     ev: (fn, arg) => p.evaluate(fn, arg),
     // press ok until no dialog/narration is on top (max n)

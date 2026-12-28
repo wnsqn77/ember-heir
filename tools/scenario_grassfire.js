@@ -13,7 +13,8 @@ module.exports = async (t) => {
   await t.wait(500); const a = await D(() => __dbg.World.mons[0] ? __dbg.World.mons[0].hp : 0); ok('burn damage', a < hp0[1], [hp0[1], a]);
   await D(() => { __dbg.World.mons = []; /* only the fire: the slime wakes up and bumps into him */ __dbg.World.hero.x = 11.5 * 32; __dbg.World.hero.inv = 0; window.__hp = __dbg.P.hp; }); await t.wait(500); ok('Rian unhurt', await D(() => __dbg.P.hp >= __hp));
   await t.wait(400); await t.shot('burnt');
-  await go(96.9, 1); const g0 = await gold(); await t.key('atk'); await t.wait(3800); ok('pouch', await D(() => __dbg.P.flags.grsBox) === 1); await D(() => { __dbg.World.hero.x = 103 * 32; }); await t.wait(900); const g1 = await gold(); ok('gold', g1 > g0, [g0, g1]); await t.shot('pouch');
+  await go(96.9, 1); const g0 = await gold(); await t.key('atk'); await t.wait(3800); ok('pouch', await D(() => __dbg.P.flags.grsBox) === 1); // the coins fly apart: go to each
+  await D(() => { __dbg.World.hero.x = 103 * 32; }); await t.wait(900); for (let i = 0; i < 5 && await D(() => { const W = __dbg.World, d = W.drops.find(d => d.kind === 'gold'); if (d) W.hero.x = d.x; return !!d; }); i++) await t.wait(300); const g1 = await gold(); ok('gold', g1 > g0, [g0, g1]); await t.shot('pouch');
   await go(96.9, 1); await t.key('atk'); await t.wait(3800); ok('pouch only once', await D(() => __dbg.World.drops ? __dbg.World.drops.length : 0) === 0);
   // dogs: x110 is a two-tile wall; the hero hops onto the ledge out of the way
   const dash = async (id, x, face, hx, hy) => { await go(hx, -face); await D(([id, x, face, hx, hy]) => { const W = __dbg.World; W.mons = []; const m = __dbg.spawnMon(id, x * 32, 12 * 32); m.face = face; m.st = 'dash'; m.wT = 0.5; m.spawnT = 0; const h = W.hero; h.x = hx * 32; h.y = hy * 32 - h.h; h.inv = 3; }, [id, x, face, hx, hy]); };

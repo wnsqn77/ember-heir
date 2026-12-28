@@ -7,7 +7,7 @@ module.exports = async (t) => {
   await D(() => { const P = __dbg.P; Object.assign(P.flags, { stolen: 1, intro: 1, igni: 1, ember1: 1, ember2: 1, gateMine: 1, gateSnow: 1, kaelRival: 1, kaelAlly: 1 }); P.lv = 14; P.skills = { firebolt: 1 }; P.eq.wpn = 'staff0'; P.owned.staff5 = 1;
     window.__t = []; const T = __dbg.World.toasts; });
   const clear = () => D(() => { const W = __dbg.World; W.mons = []; W.hits = []; W.haz = []; W.hero.inv = 0; W.hero.vx = 0; __dbg.P.hp = __dbg.stats().hp; });
-  const go = async m => { await D(m => { __dbg.World.hero = null; __dbg.World.load(m, 'L'); }, m); await t.wait(500); await t.skip(60); await clear(); };
+  const go = async m => { await D(m => { window.__noHorde = 1; __dbg.World.hero = null; __dbg.World.load(m, 'L'); __dbg.World.mons = []; /* or the golem at the mine door fells him while the test waits */ }, m); await t.wait(500); await t.skip(60); await clear(); };
   const at = async (n, off = 0) => { await clear(); await D(([n, off]) => { const W = __dbg.World, e = W.ents.find(e => e.id === 'touch' + n), s = [1, 1, 1, 1, -1, 1][n - 1], h = W.hero; h.x = e.x + s * (28 + off) - h.w / 2; h.y = e.y - h.h - 0.5; h.vy = 0; h.face = -s; }, [n, off]); await t.wait(500); };
   const spots = [['forest', 1], ['mines1', 2], ['mines2', 3], ['snow1', 4], ['snow2', 5], ['citadel1', 6]];
   const bad = [];
